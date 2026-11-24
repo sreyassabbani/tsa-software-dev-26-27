@@ -2,6 +2,7 @@
 
 **Concept not confirmed:** this document develops the rated-debugging proposal. The supplied conversation also contains the discovery-based AI portal and CONNECT. [The roadmap](roadmap.md#software-development-is-a-separate-decision) records the unresolved choice; this proposal is not evidence of team approval. Do not start Software Development implementation until that choice is recorded.
 
+- [Roadmap](roadmap.md) for the concept decision and next steps.
 - [spec.md](spec.md): what we build
 - [visual.md](visual.md): Copy Desk look, tablet layout, and live demo visuals
 - [presentation.md](presentation.md): the seven minutes, the code questions and the table
@@ -112,7 +113,7 @@ Two that pass:
 
 ### Overlap with Webmaster
 
-Webmaster dropped Glicko-2, Rush, Bots, and Ghost Runs in favor of Confidence Checks, so the two entries now have completely distinct mechanics as well as separate codebases. **Move Software Development into its own dedicated GitHub repository before writing code** so the submitted repo has a clean commit history and zero Webmaster files.
+Webmaster dropped Glicko-2, Rush, Bots, and Ghost Runs in favor of Confidence Checks, so the two entries now have completely distinct mechanics as well as separate codebases. This repository holds the Software Development entry. See the [roadmap](roadmap.md) for the concept decision before implementation.
 
 ## Open questions
 

@@ -187,6 +187,6 @@ Code Documentation (×2) is scored from the repo, so its first screen is a desig
 
 ## Next steps (start Milestone 1)
 
-1. Split Software Development into its own dedicated GitHub repo, lock working name + stack, send the 5-question student survey, and run the Week-1 iPad runtime spike.
+1. Once the team records its [concept decision](roadmap.md#software-development-is-a-separate-decision), lock the working name and stack, send the 5-question student survey, and run the Week-1 iPad runtime spike.
 2. Build component tokens sized for three viewing distances + the Copy Desk puzzle screen, line marks (`valid_lines`-safe), test receipt, live Trace Fork, generator funnel, and sprint scoreboard.
 3. Prove the 3 core P0 pillars before touching any P1/P2 extras.

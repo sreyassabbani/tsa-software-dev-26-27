@@ -1,6 +1,6 @@
 # Software Development: presentation
 
-The [prototype](prototype/index.html) starts with a solo walkthrough of one bug, its fix, and the test receipt. Rehearse the solo flow first. Add the race only if the team can demonstrate the same learning loop without it and the race proves reliable on the competition hardware.
+The [prototype](../../prototype/index.html) starts with a solo walkthrough of one bug, its fix, and the test receipt. Rehearse the solo flow first. Add the race only if the team can demonstrate the same learning loop without it and the race proves reliable on the competition hardware.
 
 ## The format (2027 & 2028 guide)
 

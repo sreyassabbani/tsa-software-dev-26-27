@@ -1,6 +1,6 @@
 # Software Development: visual directions
 
-The [prototype](prototype/index.html) uses the light Copy Desk direction in a responsive two-panel layout. The review shows authored before-and-after snapshots for the curated puzzles. The directions below describe the proposed full build.
+The [prototype](../../prototype/index.html) uses the light Copy Desk direction in a responsive two-panel layout. The review shows authored before-and-after snapshots for the curated puzzles. The directions below describe the proposed full build.
 
 **Draft. This is a divergent list, and nothing here is decided.** The aim is to collect many options and narrow them down on paper. No code or mockups until the spec and these directions are settled. After that, a proper component system comes first, and screens are built from it.
 
@@ -187,6 +187,6 @@ Code Documentation (×2) is scored from the repo, so its first screen is a desig
 
 ## Next steps (start Milestone 1)
 
-1. Once the team records its [concept decision](roadmap.md#software-development-is-a-separate-decision), lock the working name and stack, send the 5-question student survey, and run the Week-1 iPad runtime spike.
+1. Once the team records its [concept decision](../roadmap.md#software-development-is-a-separate-decision), lock the working name and stack, send the 5-question student survey, and run the Week-1 iPad runtime spike.
 2. Build component tokens sized for three viewing distances + the Copy Desk puzzle screen, line marks (`valid_lines`-safe), test receipt, live Trace Fork, generator funnel, and sprint scoreboard.
 3. Prove the 3 core P0 pillars before touching any P1/P2 extras.

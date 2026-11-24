@@ -1,8 +1,8 @@
 # Software Development: feature spec
 
-The [offline prototype](prototype/index.html) uses six curated Python puzzles, fixed candidate edits, and precomputed test receipts. Its flow is predict, locate, fix, explain, and review. The [playtest](playtest.md) will inform which of the planned features below advance to the competition build.
+The [offline prototype](../../prototype/index.html) uses six curated Python puzzles, fixed candidate edits, and precomputed test receipts. Its flow is predict, locate, fix, explain, and review. The [playtest](playtest.md) will inform which of the planned features below advance to the competition build.
 
-Draft. No name yet (it comes last, see [principles](principles.md)).
+Draft. No name yet (it comes last, see [principles](../principles.md)).
 
 Priorities:
 - **P0:** it can't be demoed without it.
@@ -131,7 +131,7 @@ Keep it as we go, not at the end:
 - **An AI hint chat.** It's an API call with nothing to explain, and it needs internet.
 - **Accounts** beyond local browser storage.
 - **Java**, until the Python version is finished.
-- **A mascot that talks** or confetti. See [principles](principles.md).
+- **A mascot that talks** or confetti. See [principles](../principles.md).
 
 ## Milestones
 

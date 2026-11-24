@@ -1,6 +1,6 @@
 # Software Development: presentation
 
-**Concept not confirmed:** this document develops the rated-debugging proposal. The supplied conversation also contains the discovery-based AI portal and CONNECT. [The roadmap](roadmap.md#software-development-is-a-separate-decision) records the unresolved choice; this proposal is not evidence of team approval. Do not start Software Development implementation until that choice is recorded.
+The [prototype](prototype/index.html) starts with a solo walkthrough of one bug, its fix, and the test receipt. Rehearse the solo flow first. Add the race only if the team can demonstrate the same learning loop without it and the race proves reliable on the competition hardware.
 
 ## The format (2027 & 2028 guide)
 

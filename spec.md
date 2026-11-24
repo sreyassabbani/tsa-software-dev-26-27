@@ -1,6 +1,6 @@
 # Software Development: feature spec
 
-**Concept not confirmed:** this document develops the rated-debugging proposal. The supplied conversation also contains the discovery-based AI portal and CONNECT. [The roadmap](roadmap.md#software-development-is-a-separate-decision) records the unresolved choice; this proposal is not evidence of team approval. Do not start Software Development implementation until that choice is recorded.
+The [offline prototype](prototype/index.html) uses six curated Python puzzles, fixed candidate edits, and precomputed test receipts. Its flow is predict, locate, fix, explain, and review. The [playtest](playtest.md) will inform which of the planned features below advance to the competition build.
 
 Draft. No name yet (it comes last, see [principles](principles.md)).
 
@@ -137,7 +137,7 @@ Keep it as we go, not at the end:
 
 Working backwards from the real Georgia TSA freeze (**Feb 12, 2027, 9:00 PM** in `myGATSA`):
 
-1. **Week 1 spike & survey (late Nov 2026):** create dedicated SD GitHub repo, lock framework/stack & working name, send **5-question student survey** to 30+ classmates/chapter members, draft the plain-English featured demo puzzle, and benchmark **offline Pyodide on a real iPad vs. native Python subprocess on the laptop**.
+1. **Validation prototype:** use the six curated puzzles to test the learning loop, prepare the assessment items, and run the [playtest](playtest.md). Benchmark offline execution on the competition hardware before committing to any live Python runtime.
 2. **Core loop + Glicko-2 (mid Dec 2026):** 15 starter puzzles (with `valid_lines` support), Glicko-2 tested against Glickman's paper, Copy Desk UI on iPad, live `sys.settrace` Trace Fork.
 3. **Generator + Synced Sprint (mid Jan 2027):** all 25–30 starter puzzles, 6-operator generator + live inspection funnel, pocket travel router 1-puzzle synced sprint, Explain It Back. Chapter playtest.
 4. **Docs, paperwork & 10 timed rehearsals (late Jan – Feb 8, 2027):** root `README.md` with hand-drawn architecture diagram & 5-file Code Tour, automated test report, 1-page Plan of Work Log, advisor-signed Copyright Checklist, 10 timed 7-minute runs + surprise code questions + router-unplug drill.

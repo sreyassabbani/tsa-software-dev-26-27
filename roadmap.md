@@ -8,4 +8,8 @@ Before Software Development coding, record the chosen audience, educational/trai
 
 ## Current status
 
-This repository contains the [planning documents](README.md) and the [official event guide and rating form](rules/hs-software-development-guide-2027-2028.pdf). Implementation starts after the team records its concept decision.
+The rated-debugging proposal is moving into a validation prototype. The [browser prototype](prototype/index.html) has six Python puzzles and two review conditions. The [playtest protocol](playtest.md) defines what to measure before selecting the full competition project. Learning outcomes still need to be measured.
+
+1. Run the learning test with intro CS learners. Check whether learners can explain a fix and solve unfamiliar bugs after practice.
+2. If the evidence supports continuing, build a reliable solo demo with a reviewed puzzle bank, verified test receipts, and rehearsed code explanations.
+3. Decide whether to add a live generator, ratings, or multiplayer after testing the core experience.

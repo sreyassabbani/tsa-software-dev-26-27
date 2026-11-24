@@ -1,12 +1,13 @@
 # Software Development 2026–27
 
-**Concept not confirmed:** this document develops the rated-debugging proposal. The supplied conversation also contains the discovery-based AI portal and CONNECT. [The roadmap](roadmap.md#software-development-is-a-separate-decision) records the unresolved choice; this proposal is not evidence of team approval. Do not start Software Development implementation until that choice is recorded.
+The initial product is a browser-based Python debugging trainer for intro CS learners. The team is testing the rated-debugging proposal with a small offline prototype before deciding on the full competition build. Open [the prototype](prototype/index.html) in a browser to try it. It uses local files and runs without an account, a server, or an internet connection.
 
-- [Roadmap](roadmap.md) for the concept decision and next steps.
-- [spec.md](spec.md): what we build
-- [visual.md](visual.md): Copy Desk look, tablet layout, and live demo visuals
-- [presentation.md](presentation.md): the seven minutes, the code questions and the table
-- [principles.md](principles.md): how we decide, and the taste rules
+The project also produces the playtest and its evidence, documented source code and tests, and a live competition demonstration with a code interview. The team's proposal describes the larger product if the prototype supports it.
+
+- [Roadmap](roadmap.md) for the current decision and build sequence.
+- [Playtest protocol](playtest.md) for running the prototype and assessing learning.
+- [Feature spec](spec.md), [visual directions](visual.md), and [presentation plan](presentation.md) for the proposed competition build.
+- [Shared principles](principles.md) for product decisions and design.
 
 ## The theme (exact wording)
 

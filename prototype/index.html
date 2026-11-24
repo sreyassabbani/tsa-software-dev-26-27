@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice finding, fixing, and explaining short Python bugs.">
+  <title>Debugging Practice</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="puzzles.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="layout header-content">
+      <h1>Debugging Practice</h1>
+      <span id="progress"></span>
+    </div>
+  </header>
+  <main class="layout">
+    <div id="workspace">
+      <section class="intro" aria-labelledby="puzzle-title">
+        <p class="eyebrow">Python practice</p>
+        <h2 id="puzzle-title" tabindex="-1"></h2>
+        <p id="goal"></p>
+      </section>
+      <div class="workspace-grid">
+        <section class="panel code-panel" aria-labelledby="code-title">
+          <h3 id="code-title">Program</h3>
+          <pre id="program"></pre>
+          <div class="example">
+            <h4>Failing example</h4>
+            <code id="example-call"></code>
+            <dl>
+              <div><dt>Expected</dt><dd id="expected"></dd></div>
+              <div><dt>Actual</dt><dd id="actual"></dd></div>
+            </dl>
+          </div>
+        </section>
+        <section class="panel exercise" aria-labelledby="step-title">
+          <div id="step"></div>
+          <p id="status" role="status"></p>
+        </section>
+      </div>
+    </div>
+    <section id="complete" class="panel complete" hidden aria-labelledby="complete-title">
+      <h2 id="complete-title" tabindex="-1">Practice complete</h2>
+      <p id="summary"></p>
+      <button type="button" id="restart">Practice again</button>
+    </section>
+  </main>
+</body>
+</html>

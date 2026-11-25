@@ -1,0 +1,43 @@
+# AGENTS.md
+
+How we build this repository. It applies to teammates and to coding agents alike.
+
+## What lives where
+
+- `engine/`: pure TypeScript with no React, DOM, clock or network. It holds seeded randomness, counting, search, recognition, the adversary, timelines, the lab flow and the `Lab` contract. Judges pick from this code for Coding Explanation (×3), so every module has to be explainable cold in 60 seconds.
+- `components/ui/`: generic primitives, such as Button.
+- `components/stage/`: product primitives: Screen, glyphs, tally, the adversary, the block tray, the failure panel, the predecessor card and the scene player.
+- `labs/`: one folder per lab, built on `engine/lab.ts`.
+- `app/`: TanStack Start routes. `/dev` is the component gallery.
+- `docs/`: plans and decisions. `prototype/` is the old debugging prototype, kept as the fallback. It isn't built or linted.
+
+## Commands
+
+```sh
+devenv shell -- bun install
+devenv shell -- bun run dev    # http://127.0.0.1:3000
+devenv shell -- bun test       # engine tests
+devenv shell -- bun run ci     # lint, type check, tests, production build
+```
+
+## Rules
+
+1. **Plan before code.** Know the purpose, what must stay true, where the responsibility ends, how it can fail, and what you are *not* doing.
+2. **Make invalid states unrepresentable.**
+   - Use tagged unions, not flags.
+   - Constructors validate (`createTimeline`, `createArsenal`).
+   - The lab flow is an explicit state machine (`engine/flow.ts`), and a bad transition returns a reason.
+3. **The engine stays pure and deterministic.**
+   - Randomness comes in through `createRandom(seed)`.
+   - Nothing reads the clock or the network.
+   - The same invention always breaks the same way.
+4. **AI never goes in the engine.** It may sit at an edge, such as the optional online translator, and the engine verifies whatever it produces.
+5. **Tests prove invariants.** Every engine module has a `*.test.ts`. A bug fix adds a regression test.
+6. **Every fact on screen has a source.** Dates, names and numbers in lab content cite a primary source in that lab's data.
+7. **Small modules.** Aim for under about 150 lines. Comments say why, not what.
+8. **Design follows the docs:** [principles](docs/principles.md) and [visual directions](docs/software-dev/visual.md). Sample data is always labeled as sample.
+9. **Debt goes in [TODO.md](TODO.md)** with an acceptance test, never as a silent TODO in code.
+
+## Commits
+
+Start with the subsystem: `engine: add era-locked arsenal`, `stage: scene player`, `docs: judging rounds`. Add a body only when the reason or a tradeoff matters.

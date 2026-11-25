@@ -1,0 +1,258 @@
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { type ReactNode, useState } from "react"
+import { AdversaryLine, AdversaryMark } from "@/components/stage/adversary"
+import { BlockTray } from "@/components/stage/block-tray"
+import { FailurePanel } from "@/components/stage/failure-panel"
+import { GlyphRow, type GlyphState } from "@/components/stage/glyph"
+import { PredecessorCard } from "@/components/stage/predecessor-card"
+import { ScenePlayer } from "@/components/stage/scene-player"
+import { Kicker, Screen } from "@/components/stage/screen"
+import { Tally } from "@/components/stage/tally"
+import { Button } from "@/components/ui/button"
+import { countOccurrences, rankCounts } from "@/engine/counting"
+import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
+import type { BlockSpec } from "@/engine/lab"
+import { type Beat, createTimeline, type StandardVisual, type Timeline } from "@/engine/timeline"
+
+/**
+ * Every primitive, with sample data clearly labeled as sample. This page is for
+ * building and reviewing components; no lesson content lives here.
+ */
+export const Route = createFileRoute("/dev")({ component: Gallery })
+
+const SAMPLE_TEXT = "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG"
+
+const sampleTally = rankCounts(countOccurrences(SAMPLE_TEXT.replaceAll(" ", "")))
+    .slice(0, 6)
+    .map((entry) => ({ label: entry.item, count: entry.count }))
+
+const sampleBlocks: BlockSpec[] = [
+    { id: "a", name: "Sample block A", summary: "A piece the learner invents with." },
+    { id: "b", name: "Sample block B", summary: "Blocks are toggles in one row." },
+    { id: "c", name: "Sample block C", summary: "The tray scrolls under the thumb." },
+    { id: "d", name: "Sample block D", summary: "Chosen blocks use the accent." }
+]
+
+const sampleBeats: Record<Beat, Timeline<StandardVisual>> = {
+    open: createTimeline("open", [
+        {
+            id: "problem",
+            durationMs: 3500,
+            caption: "Sample opening: a real problem and its stakes, with no solution.",
+            visual: { kind: "title", kicker: "Sample · the problem", text: "A real problem" }
+        },
+        {
+            id: "question",
+            durationMs: 4000,
+            caption: "Then one question.",
+            visual: { kind: "glyphs", rows: ["THE QUICK", "BROWN FOX"] }
+        }
+    ]),
+    crux: createTimeline("crux", [
+        {
+            id: "count",
+            durationMs: 3500,
+            caption: "Sample crux: the adversary shows its work.",
+            visual: { kind: "tally", entries: sampleTally, highlight: sampleTally[0]?.label }
+        },
+        {
+            id: "found",
+            durationMs: 3000,
+            caption: "Then it holds still on the smallest failure.",
+            visual: { kind: "glyphs", rows: ["THE QUICK BROWN"], highlight: ["O"] }
+        }
+    ]),
+    reveal: createTimeline("reveal", [
+        {
+            id: "name",
+            durationMs: 4000,
+            caption: "Sample reveal: who invented it first, and when.",
+            visual: { kind: "title", kicker: "Sample · who", text: "Someone, long ago" }
+        },
+        {
+            id: "compare",
+            durationMs: 5000,
+            caption: "Your invention beside theirs.",
+            visual: {
+                kind: "compare",
+                left: { label: "Yours", rows: ["A → D", "B → E", "C → F"] },
+                right: { label: "Theirs", rows: ["A → D", "B → E", "C → F"] }
+            }
+        }
+    ])
+}
+
+type SampleOutcome = { readonly kind: "broken" | "survived" }
+type SampleState = FlowState<SampleOutcome, string>
+type SampleEvent = FlowEvent<SampleOutcome, string>
+
+function sampleEvents(state: SampleState): { label: string; event: SampleEvent }[] {
+    const era = "era" in state ? state.era : 0
+    return [
+        { label: "begin", event: { type: "begin" } },
+        { label: "submit", event: { type: "submit" } },
+        {
+            label: "judge: broken",
+            event: { type: "judge", outcome: { kind: "broken" }, found: "sample method" }
+        },
+        {
+            label: "judge: survived",
+            event: { type: "judge", outcome: { kind: "survived" }, found: "sample method" }
+        },
+        { label: "repair", event: { type: "repair" } },
+        { label: "next era", event: { type: "advanceEra", era: era + 100 } },
+        { label: "reveal", event: { type: "reveal" } },
+        { label: "apply", event: { type: "apply" } },
+        { label: "finish", event: { type: "finish" } }
+    ]
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <section className="mt-10 border-rule border-t pt-6">
+            <Kicker>{title}</Kicker>
+            <div className="mt-4 flex flex-col gap-4">{children}</div>
+        </section>
+    )
+}
+
+function Gallery() {
+    const [chosen, setChosen] = useState<string[]>(["b"])
+    const [playing, setPlaying] = useState<Beat | undefined>(undefined)
+    const [flow, setFlow] = useState<SampleState>(() => startFlow(1500))
+    const [refusal, setRefusal] = useState<string | undefined>(undefined)
+
+    const toggle = (id: string) =>
+        setChosen((current) =>
+            current.includes(id) ? current.filter((value) => value !== id) : [...current, id]
+        )
+
+    const send = (event: SampleEvent) => {
+        const result = transition(flow, event)
+        if (result.ok) {
+            setFlow(result.state)
+            setRefusal(undefined)
+        } else {
+            setRefusal(result.reason)
+        }
+    }
+
+    const glyphStates: GlyphState[] = ["idle", "active", "found", "pass", "fail"]
+
+    return (
+        <Screen
+            top={
+                <div className="flex items-center justify-between">
+                    <p className="font-mono text-ink-soft text-xs uppercase tracking-widest">
+                        Component gallery · sample data
+                    </p>
+                    <Link to="/" className="text-ink-soft text-sm underline underline-offset-4">
+                        Home
+                    </Link>
+                </div>
+            }
+        >
+            <Section title="Buttons">
+                <div className="flex flex-wrap gap-2">
+                    <Button>Primary</Button>
+                    <Button tone="quiet">Quiet</Button>
+                    <Button tone="bare">Bare</Button>
+                    <Button disabled>Disabled</Button>
+                </div>
+                <Button width="full">Full width</Button>
+            </Section>
+
+            <Section title="Glyphs">
+                <GlyphRow text="SAMPLE" />
+                <GlyphRow text="STATES" stateAt={(_, index) => glyphStates[index % 5] ?? "idle"} />
+                <GlyphRow text="0110 1001" size="sm" label="Sample bits" />
+            </Section>
+
+            <Section title="Tally">
+                <Tally
+                    entries={sampleTally}
+                    highlight={sampleTally[0]?.label}
+                    caption={`Letter counts in a sample sentence (${SAMPLE_TEXT.length} characters).`}
+                />
+            </Section>
+
+            <Section title="Adversary">
+                <AdversaryMark size={56} />
+                <AdversaryLine
+                    era="Sample era"
+                    knows="one technique"
+                    line="One short line. Never a cheer."
+                />
+            </Section>
+
+            <Section title="Block tray">
+                <BlockTray blocks={sampleBlocks} chosen={chosen} onToggle={toggle} />
+                <p className="font-mono text-ink-soft text-xs">
+                    chosen: {chosen.join(", ") || "none"}
+                </p>
+            </Section>
+
+            <Section title="Failure panel">
+                <FailurePanel
+                    technique={{ name: "a sample technique", by: "Someone", when: "the 800s" }}
+                    rows={[
+                        { label: "Sent", value: "SAMPLE MESSAGE" },
+                        { label: "Recovered", value: "SAMPLE MESSAGE" }
+                    ]}
+                    explanation="Sample explanation: the smallest concrete failure, in words a judge can check by eye."
+                />
+            </Section>
+
+            <Section title="Predecessor card">
+                <PredecessorCard
+                    predecessor={{
+                        kind: "recognized",
+                        name: "A sample method",
+                        by: "Someone",
+                        year: "1553"
+                    }}
+                    yours={<GlyphRow text="ABC" size="sm" />}
+                    theirs={<GlyphRow text="ABC" size="sm" />}
+                />
+                <PredecessorCard
+                    predecessor={{ kind: "unknown" }}
+                    yours={<GlyphRow text="XYZ" size="sm" />}
+                />
+            </Section>
+
+            <Section title="Cinematic beats">
+                <div className="flex flex-wrap gap-2">
+                    {(["open", "crux", "reveal"] as const).map((beat) => (
+                        <Button key={beat} tone="quiet" onClick={() => setPlaying(beat)}>
+                            Play {beat} ({sampleBeats[beat].totalMs / 1000}s)
+                        </Button>
+                    ))}
+                </div>
+            </Section>
+
+            <Section title="Lab flow">
+                <pre className="overflow-x-auto rounded-tile bg-paper-deep p-3 font-mono text-xs">
+                    {JSON.stringify(flow, null, 2)}
+                </pre>
+                {refusal ? <p className="text-fail text-sm">✗ {refusal}</p> : null}
+                <div className="flex flex-wrap gap-2">
+                    {sampleEvents(flow).map(({ label, event }) => (
+                        <Button key={label} tone="quiet" onClick={() => send(event)}>
+                            {label}
+                        </Button>
+                    ))}
+                    <Button tone="bare" onClick={() => setFlow(startFlow(1500))}>
+                        Reset
+                    </Button>
+                </div>
+            </Section>
+
+            {playing ? (
+                <ScenePlayer
+                    timeline={sampleBeats[playing]}
+                    onClose={() => setPlaying(undefined)}
+                />
+            ) : null}
+        </Screen>
+    )
+}

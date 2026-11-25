@@ -1,0 +1,37 @@
+{
+    "name": "tsa-sd-26-27",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite dev",
+        "build": "vite build",
+        "test": "bun test engine",
+        "typecheck": "tsc --noEmit",
+        "fmt": "biome format --write .",
+        "check": "biome check .",
+        "ci": "biome ci . && tsc --noEmit && bun test engine && vite build"
+    },
+    "dependencies": {
+        "@base-ui/react": "^1.8.0",
+        "@tanstack/react-router": "^1.170.33",
+        "@tanstack/react-start": "^1.168.50",
+        "class-variance-authority": "^0.7.1",
+        "clsx": "^2.1.1",
+        "react": "^19.2.8",
+        "react-dom": "^19.2.8",
+        "tailwind-merge": "^3.6.0"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.3.10",
+        "@tailwindcss/vite": "^4.3.3",
+        "@types/bun": "^1.4.1",
+        "@types/react": "^19.2.18",
+        "@types/react-dom": "^19.2.7",
+        "@vitejs/plugin-react": "^6.3.0",
+        "tailwindcss": "^4.3.3",
+        "typescript": "^5.9.3",
+        "vite": "^8.3.8",
+        "vite-tsconfig-paths": "^6.1.1"
+    }
+}

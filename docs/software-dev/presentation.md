@@ -1,81 +1,55 @@
-# Software Development: presentation
+# Presentation
 
-The [prototype](../../prototype/index.html) starts with a solo walkthrough of one bug, its fix, and the test receipt. Rehearse the solo flow first. Add the race only if the team can demonstrate the same learning loop without it and the race proves reliable on the competition hardware.
+The format and the rating form are in the [judging overview](README.md). Judges fill in the whole form at the table, so the seven minutes also have to show evidence for the project lines.
 
-## The format (2027 & 2028 guide)
+## The seven minutes (draft, 6:30 with a 30-second buffer)
 
-- Up to 7 minutes of presentation and 3 minutes of questions, timed with a stopwatch.
-- Up to three presenters, and two or more judges.
-- Judges must ask at least one question about the code we submitted.
-- Required contents: design process, end-user applications, a demonstration, and information on the design.
-- We bring all the hardware. The laptop runs on battery only, there's no Wi-Fi, and the setup has to fit in 2'×2'×2'.
-- The 12 semifinalists do it all again.
+The judge experiences the idea before we explain it.
 
-## What the judges score at the table
-
-They fill in the whole rating form there, not only the presentation half, so the seven minutes have to show evidence for the project lines too.
-
-| Line | Points | Where we earn it |
+| Time | What happens | Required heading |
 | --- | --- | --- |
-| Creativity | 20 | the generator and the race |
-| Software Coding Practices | 20 | one minute on requirements, design and testing, with real artifacts |
-| Complexity | 20 | the generator and the sandbox, shown working live |
-| Technical Skill | 10 | the product flowing without a hitch |
-| Code Documentation | 20 | the repo; say where the code tour starts |
-| Resources and AI Reflection | 10 | submitted beforehand; one sentence in the talk on how we used AI |
-| Organization and Knowledge | 10 | everyone knows everything |
-| Articulation | 10 | a clear story, no jargon |
-| Team Participation | 10 | three speakers, real handoffs, everyone answers questions |
-| Coding Explanation | 30 | the three-minute question period |
+| 0:00 | Hand a judge the phone: "Make a cipher nobody can read." They build one; the app encrypts the Zimmermann telegram with it. | demonstration |
+| 0:40 | The adversary cracks it live by counting letters. "Al-Kindi, Baghdad, the 800s." | demonstration |
+| 1:10 | The judge repairs it, and usually invents a repeating shift. "You just invented Bellaso's cipher, 1553." The adversary jumps to 1863 and breaks that one too (Kasiski). | demonstration |
+| 2:00 | Twenty seconds of their reveal beat: their invention next to Bellaso's. | demonstration |
+| 2:20 | **The hook:** "What just happened to you is what school never does." The physics student, the programmer, inert knowledge, answers to questions nobody got to ask. | end-user applications |
+| 3:20 | **Branch by judge:** Fair Elections on Burlington's real ballots for a teacher; Torn QR Codes with a scribbled QR code that still scans for a parent or engineer; Shorter Messages for a CS judge. | demonstration |
+| 4:10 | Design process: the problem, the decisions, the research, what playtesting changed. | design process |
+| 5:10 | Architecture: one lab contract, the attack engines, the era-locked adversary, the recognizer, cinematic beats built from code. | information on the design |
+| 6:00 | Close: one sentence. | |
 
-## The seven minutes (draft)
+If a judge won't play, a presenter invents while another narrates. Rehearse that version just as often.
 
-The script runs 6:30, leaving 30 seconds for overruns.
+**The three-minute version:** the cipher (0:00–2:20), then one sentence each for the hook, design and architecture.
 
-| Time | What happens | Who | Required heading |
-| --- | --- | --- | --- |
-| 0:00–0:55 | **Hook & Problem (hands free—don't hand over the iPad yet):** who we are, one punchy contrast (*"Every coding site trains writing code from scratch; almost none train finding bugs in code you didn't write—even though students read AI and teammate code every day"*), plus our survey numbers and CS teacher quote. | A → B | end-user applications |
-| 0:55–1:40 | **Synced 1-Puzzle Sprint:** hand the judge the iPad at `0:55`. Shared `3-2-1` countdown on both iPads and the laptop scoreboard, 35-second cap on one ultra-readable 8-line featured puzzle. | A drives, C talks | demonstration |
-| 1:40–2:45 | **The Payoff (Review):** live test receipt, **live `sys.settrace` Trace Fork** pinpointing the exact variable divergence, and the 4-second **"Explain it back"** comprehension check. | C | demonstration |
-| 2:45–4:05 | **Generator:** a judge picks a function from a short list, and the inspection screen shows the real filter counts (`84 → 52 → 19 → 6`), subtlety ranking, one subtle accepted bug, and one rejected infinite loop (`stopped at 10,000 steps in 3 ms`). | C | information on the design |
-| 4:05–5:10 | **Design process:** survey → requirements → 5 small core modules → automated tests (Glicko-2 paper test + operator/filter/tracer tests + report) → playtest metrics (fix accuracy + comprehension). | B | design process |
-| 5:10–5:55 | **Who uses it:** high school students, self-learners, and CS teachers (importing homework functions + JSON/QR puzzle packs named as future work). | A | end-user applications |
-| 5:55–6:30 | **Close:** one concrete thing playtesting changed and one clean closing sentence. | B | |
+## Code questions (30 points)
 
-**If a judge won't play:** judges usually do, but don't push if one doesn't. Two presenters race each other, or one presenter solves a puzzle while narrating. Rehearse this version just as often as the main one.
-
-**Slides:** few, and only where a picture beats the product: the evidence, the architecture diagram and what playtesting showed. Keep them in the app or on the laptop, not on a separate device.
-
-## Code questions (30 points — ×3, biggest single score line)
-
-Never assume judges will be lenient at State or Nationals semifinals. Prepare by architecture rather than memorizing scripts:
-
-- Keep all 5 core modules (`mutator.py`, `filter.py`, `tracer.py`, `glicko2.ts`, `clock_sync.ts`) pure, plain, and under ~150 lines, linked from a **"Start the Code Tour Here"** table in our dedicated repo's root `README.md`.
-- Keep all 5 tabs already open in the laptop editor before walking in so any presenter can walk through any file cold in 45 seconds.
-- Practice 3-minute surprise code questions in every rehearsal.
+Judges pick from *all* the code we submitted.
+- **Keep the core small, pure and commented.** List it in the root README's code tour, and have those files open in the editor before walking in.
+- **Run a cold-pick drill every week.** Someone outside the team picks a random 30-line region. Each presenter explains its purpose and how it's built in 60 seconds, and a teacher scores it against the form. Pass: at least 8 of 10 for every presenter.
+- **Agents quiz presenters** on random modules between drills.
 
 ## The table
 
-- **Dress code (20% penalty if wrong):** official royal blue TSA shirt, gray/black dress pants or skirt (no jeans, leggings, cargo pockets, or shorts), black dress shoes + dark socks (no sneakers or boots).
-- **Hardware:** the laptop, a **$30 pocket travel router** on a USB battery bank (`192.168.8.1`), two iPads on stands (with matte screen protectors), a spare laptop with the exact build in the bag, and a **printed backup binder** (Plan of Work Log, advisor-signed Student Copyright Checklist, architecture diagram, test report).
-- **Measure it at home** with a tape. `2'×2'×2'` is tight once there are stands; setup window is typically 5 minutes.
-- **Before walking in:** everything charged, the travel router on, the local server running, Pyodide preloaded, and the tablets on the start screen locked to the app (Guided Access). Table setup takes under 60 seconds.
-- **Fallbacks, in order:**
-  1. The router/network fails: the judge plays the featured puzzle solo on the laptop and gets the same live review.
-  2. The laptop fails: switch to the spare.
-  3. Everything fails: a screen recording of the full demo, on the laptop and on a phone.
+- **Bring all three kinds of device:**
+  - **a phone** (iPhone) with the app installed; it's what the first judge holds;
+  - **an iPad** with the app installed, for a second judge or judge vs. judge;
+  - **a MacBook** on battery, which runs the app as the fallback and has the code open for questions;
+  - a second phone if one is available, so two judges can each hold one;
+  - a printed QR code to scribble on;
+  - a printed binder: Plan of Work Log, the signed Copyright Checklist, the architecture diagram and the test report.
+- **Offline:** the app is installed beforehand and needs no network. Judge vs. judge falls back to passing one phone.
+- **Measure the setup at home** against 2'×2'×2'.
+- **Attire:** TSA competition attire. A violation costs 20%.
 
 ## Rehearsal
 
-- At least ten full timed runs before the **Feb 12** submission / **Mar 17–20** State conference. Record them and watch them back.
-- Present to people who've never seen it (teachers, parents) and let them be the judges, including a surprise code question.
-- Practice the failure drills: unplug the travel router in the middle of the sprint.
-- Keep a three-minute version for events running late.
+- At least ten full timed runs before Feb 12. Record them and watch them back.
+- Present to people who've never seen it, including a surprise code question.
 - After the preliminary round, write down every question we fumbled and fix the answers before the semifinal.
 
 ## Delivery
 
-- Talk to the judges, not the screen. One person drives the product while another talks.
-- No jargon until asked: "rated like chess puzzles" before "Glicko-2".
-- Hand off by name ("[name] will show how the puzzles are made").
-- No reading from notes. Every presenter answers at least one question.
+- One person drives while another talks, and everyone talks to the judges, not the screen.
+- No jargon until asked: "the app counts your letters," not "frequency analysis."
+- Hand off by name, and every presenter answers at least one question.

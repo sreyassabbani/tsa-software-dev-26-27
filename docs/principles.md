@@ -20,6 +20,7 @@ These apply to both entries and should outlast any one plan. When a decision is 
 - **At most one mascot, and it stays quiet.**
   - It works as an identity: logo, favicon, empty states, the 404 page, loading screens, and maybe one small reaction on a results screen (pleased or unimpressed).
   - It never talks in the main interface, never cheers, and never guilt-trips. Duolingo's owl is the example of what not to do.
+  - **In this entry, the one character is the adversary** (see the [roadmap](roadmap.md#the-adversary)). It's an opponent, not a mascot. It acts first and says at most one short line about what it found, during an attack. It never cheers, taunts or guilt-trips, and it can be beaten.
   - It is drawn by a person (one of us, or commissioned), not generated.
   - Good examples: Rust's Ferris, the Go gopher, GitHub's Octocat, Mailchimp's Freddie.
   - A mediocre mascot is worse than none. Show the drawing to five honest people—if it doesn't land right away, ship with crisp geometric icons and no mascot.

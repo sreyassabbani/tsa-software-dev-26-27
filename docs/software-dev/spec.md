@@ -1,145 +1,185 @@
-# Software Development: feature spec
+# REFRAME: spec
 
-The [offline prototype](../../prototype/index.html) uses six curated Python puzzles, fixed candidate edits, and precomputed test receipts. Its flow is predict, locate, fix, explain, and review. The [playtest](playtest.md) will inform which of the planned features below advance to the competition build.
+Draft. REFRAME is a working name; naming comes last (see [principles](../principles.md)). The concept, the full lab list and the reasoning behind both are in the [roadmap](../roadmap.md).
 
-Draft. No name yet (it comes last, see [principles](../principles.md)).
+## The claim
 
-Priorities:
-- **P0:** it can't be demoed without it.
-- **P1:** what makes it win.
-- **P2:** only if there's time.
+Students learn every tool as the answer to a question they never got to ask, so the tool doesn't come to mind when the question shows up again. REFRAME gives them the question first. They invent an answer, an engine attacks it, and they repair it. Then they meet the person in history who invented the same thing and find where it runs in their own life.
 
-Each feature lists the rating-form line it earns.
+## One engine, every lab
 
-## Who it's for
+Each lab implements one contract, `Lab` in [`engine/lab.ts`](../../engine/lab.ts). A lab defines its invention as plain data, plus a function that runs it. Everything else comes from the shared engine:
 
-- **Students** in an intro CS course, AP CS Principles or AP CS A, practicing on their own or in class.
-- **Teachers**, who want debugging practice built from the code they already teach.
-- **Self-learners**, the same as students but with no class around them.
-
-**The problem:** practice is almost all writing code. Debugging gets learned by accident, and students now read a lot of code they didn't write.
-
-**How we'll know it works:** there's no formal class pilot, because the administrative pain isn't worth it. Instead, teammates, friends and chapter members play during development, and we write down where they get stuck. If there's time, a few of them take a short debugging test before and after a week of use. We report what we measure along with how many people it comes from, even if the numbers are small. *(Overall benefit, Coding Practices: requirements and testing)*
-
-## The core loop (P0 — Pillar 1 of 3)
-
-1. **Puzzle.** A short program (8 lines for beginners; about 12 on an iPad, with no scrolling or wrapping; at most 25 on a laptop), a one-line description of what it should do, and one failing example: input, expected output, actual output. A timer counts up.
-2. **Find.** Tap a line to select it, then tap again to commit. Blank lines and comments can't be selected. Every puzzle schema supports `valid_lines` (so if fixing line 5 *or* line 6 genuinely solves the bug, neither gets unfairly penalized). The first committed line is what gets rated; you can keep trying afterwards to learn.
-3. **Fix.** Beginners pick from two to four candidate edits (auto-generated from operator templates for simple operator/boundary bugs, hand-authored for structural bugs like aliasing or mutable defaults, all checked by us). Advanced players edit the line directly. Either way, the fix is graded by running hidden tests, so any correct fix counts, not only ours.
-4. **Review.** The test receipt (every test's before-and-after status), the diff, **a live Trace Fork** (side-by-side variable snapshots up to the exact first divergence, computed live via `sys.settrace` on *every* puzzle—hand-written, generated, or a player's own fix), a 4-second **"Explain it back"** comprehension check (included on the featured demo puzzle; P1 across all puzzles), the bug's theme, and your time and rating change.
-
-**Featured demo puzzle (non-coder-proof):** must read like plain English so even a judge who doesn't write Python can spot the bug immediately (for example, `apply_discount(price, is_member)` with an obvious `>` vs. `>=` or `+` vs. `-` mistake—never list comprehensions or slice tricks).
-
-Keyboard: `j`/`k` move between lines, `Enter` selects, `1`–`4` pick a fix, `n` goes to the next puzzle.
-
-*(Technical Skill: flow; Creativity)*
-
-## Ratings (P0)
-
-- **Glicko-2** for players and puzzles. Each attempt counts as a game between the player and the puzzle: the player wins if the first committed line is the right one and the fix passes. Time is shown but not rated, as on Lichess.
-- **New players** start at 1500 with high uncertainty, so the first few puzzles calibrate quickly.
-- **Choosing the next puzzle:** an unseen puzzle rated near the player, leaning toward themes they miss (P1).
-- **Puzzle ratings** start from our own estimates (by theme and length) and update as people play. Puzzles with too few attempts are marked provisional.
-- **Tested against the paper:** Glickman's Glicko-2 paper includes a worked example (a 1500 player with RD 200 plays three games and ends at 1464.06, RD 151.52). That becomes our first unit test.
-
-*(Complexity, Technical Skill, Coding Explanation)*
-
-## Where puzzles come from
-
-### Hand-written starter set (P0)
-
-**25–30 immaculate, playtested puzzles** covering all six single-line themes (4–5 per theme), each checked by two of us. Tag a curated subset as **"Plausible AI-Style Bugs"** (bugs that look totally clean at a glance—aliasing, mutable defaults, off-by-one slices—and still pass happy-path tests). Real, idiomatic code beats rushing 60 sloppy puzzles.
-
-### The generator (P0 for the demo: the six single-line operators and the inspection screen with real per-filter counts; the rest P2)
-
-**Input:** a correct Python function and its tests.
-
-**Mutation operators**, each tied to a theme:
-
-| Theme | Example change |
-| --- | --- |
-| Off-by-one | `range(n)` → `range(n - 1)`, `<` → `<=`, `i + 1` → `i` |
-| Wrong operator | `//` → `/`, `and` → `or`, `==` → `is` |
-| Shared reference | `b = a[:]` → `b = a`, `[[0] * n for _ in range(m)]` → `[[0] * n] * m` |
-| Mutable default | `seen=None` → `seen=[]` (the `if seen is None` check then never runs) |
-| Early return (P2: moves a line) | `return` moved inside the loop |
-| Wrong base case | `n == 0` → `n == 1` |
-| Accumulator not reset (P2: moves a line) | `total = 0` moved outside the outer loop |
-| Wrong variable | two variables of the same type swapped at one use |
-| Order of steps (P2: moves a line) | two adjacent dependent statements swapped |
-
-**The filter.** A mutant becomes a puzzle only if it:
-1. still parses and runs (syntax errors are the compiler's job, not a puzzle)
-2. fails at least one test, so the bug is real
-3. passes at least one test, so it's a subtle bug and not a broken function
-4. changes one line, so "click the line" has exactly one answer
-5. isn't flagged by our tiny built-in Python `ast` checker (~40 lines catching undefined names, unused variables, and dead branches—zero external offline packages like `pyflakes` inside Pyodide)
-6. isn't a duplicate of an existing puzzle once the diff is normalized
-
-Surviving mutants are ranked by **subtlety** (`tests_passed / total_tests`—a bug passing 5 of 6 tests ranks way higher than one breaking everything). Whether a bug is *realistic* is still judged by people: the starter set sets the standard, every generated puzzle has a report button, and teachers approve puzzles before students see them.
-
-**Sandbox & live tracer (`sys.settrace`).** **Week-1 runtime spike:** test offline Pyodide cold-start and Safari memory on our real iPads vs. running native Python in a sandboxed subprocess on our local competition laptop (instant ~2ms execution and zero iPad memory risk for the live demo, while Pyodide powers the hosted browser build). Either way, one clean ~80-line Python `sys.settrace` hook powers both:
-1. **Instant timeout guard:** stops infinite loops after 10,000 executed lines in <5ms with zero worker reboots.
-2. **Live Trace Fork:** records local variables per line for `buggy_fn(input)` vs. `fixed_fn(input)` and highlights the exact first divergence on *any* puzzle.
-Nothing touches the network or the disk.
-
-*(Complexity, Creativity, Coding Explanation)*
-
-## Modes (sorted cleanly — cut bloat before Feb 12)
-
-| Mode | What it is | Priority |
+| Part | What it does | Example (Secret Messages) |
 | --- | --- | --- |
-| Rated Practice | Core debugging loop, endless (Pillar 1) | P0 |
-| Live 1-Puzzle Sprint (Race) | Two iPads + laptop scoreboard, synced `3-2-1` countdown, 35-second cap on the plain-English featured puzzle so the live Review gets a full minute (Pillar 2) | P0 |
-| Generator Inspection Screen | Live 6-operator mutation funnel + accepted/rejected examples (Pillar 3) | P0 |
-| Progress Screen | Rating graph, accuracy by theme (10+ attempts), reopenable history | P1 |
-| First-to-Three Race / Teacher Import | Multi-puzzle local race; paste a function + tests to generate a puzzle set | P2 (post-State) |
+| `question` | what the learner answers by inventing | "Make a cipher nobody can read." |
+| `blocks` | the pieces a learner invents with | swap letters, shift, keyword shift, scramble order, decoys, several symbols for one letter |
+| `arsenal` | the adversary's attacks, each dated to its first publication | letter counting (800s), Kasiski (1863) |
+| `firstEra` | the year the adversary starts in | 1586 |
+| `measure` | what the invention costs or achieves, on real data | key length; message length |
+| `families` | historical methods, recognized by *behavior*, most specific first | "Bellaso's cipher, 1553" |
+| `open`, `crux`, `reveal` | the three cinematic beats; `crux` and `reveal` are built from the learner's own invention | Mary's letters; your letter count; Bellaso's page beside your key |
+| `life` | where the method that won runs today, and a real thing to try | the lock icon; your chats |
 
-## Progress (P1)
+The adversary tries every technique known in the current era, oldest first. It returns the **smallest concrete failure**, or "survived" along with the next threat history produced ([`engine/adversary.ts`](../../engine/adversary.ts)).
 
-- rating graph
-- accuracy by theme and the weakest themes
-- history of attempts, each one reopenable
-- streak of days practiced
+**Recognition is by behavior, not by which blocks were used.** A learner who stacks a swap on top of a shift still built a single-alphabet cipher, because each letter always maps to the same symbol. The engine measures that, so creative combinations are judged by what they do. When the behavior matches no method in the library, the app says so honestly: "We don't know of anyone who used exactly this. Here's how it holds up."
+
+**The attack is the scaffold.** Research on learning by inventing finds students rarely invent working methods without support. Here the support is the specific failure the adversary found: "your most common symbol is probably E," or "your code can't tell `EE` from `I`." It points at what to fix without giving the answer.
+
+## Labs for Georgia State
+
+### Secret Messages (first build, and the demo)
+
+- **Blocks:** substitute letters, shift by n, shift by a repeating keyword, use the previous letter as the key (autokey), scramble positions, insert decoys, several symbols for common letters.
+- **Real text:** the 1917 Zimmermann telegram in English, about 300 letters. Learners can also type their own message, with a warning that short messages are harder to crack.
+- **Attacks, picked by the cipher's measured behavior:**
+  - single-alphabet ciphers: letter frequency, then hill-climbing on four-letter-sequence statistics;
+  - repeating-key ciphers: Kasiski's repeated chunks and the index of coincidence to find the key length, then frequency analysis per column;
+  - key as long as the message and never reused: no attack, and the app explains why.
+- **Recognizes:**
+  - the Caesar shift;
+  - single-alphabet substitution (Al-Kindi's target);
+  - Bellaso's repeating key (1553, credited to Vigenère);
+  - autokey (the cipher Vigenère actually invented, 1586);
+  - homophonic substitution (the Great Cipher of Louis XIV, unread for about 200 years);
+  - transposition;
+  - the one-time pad.
+- **Life:** the browser lock and encrypted chats. That leads to Secrets in Public at Nationals.
+
+### Torn QR Codes
+
+- **Blocks:** repeat bits, add a check bit over bits you choose, add a checksum.
+- **Attack:** flip every single bit, then every pair of bits, and show the first error the scheme misses or "fixes" wrong.
+- **Recognizes:** repetition code, single parity (detects but can't fix), row-and-column parity (CS Unplugged's card trick), Hamming(7,4).
+- **Measure:** bits sent per bit of message.
+- **Life:** the camera scans a real QR code that the learner has scribbled over. Real QR codes use Reed–Solomon codes, a stronger relative of what they built, and the app says that plainly.
+
+### Shorter Messages
+
+- **Blocks:** assign a dot-dash (or 0/1) code to each letter.
+- **Attack:**
+  - the Sardinas–Patterson test, which finds the shortest message that two different texts would both produce;
+  - length measured on real English text.
+- **Recognizes:** fixed length (like ASCII), frequency-ordered (like Morse, 1840s), prefix-free, optimal (Huffman, 1952).
+- **Life:** compress your own pasted text, and see the zip and image formats that use Huffman codes.
+
+### Fair Elections
+
+- **Blocks:** points per rank, eliminate the last place and recount, head-to-head comparisons, approval.
+- **Real data:** Burlington, Vermont, 2009, with 8,980 ranked ballots. Download the raw file and verify the totals.
+- **Attack:** search small sets of ballots for the classic failures:
+  - a candidate who beats everyone head-to-head still loses;
+  - ranking a candidate *higher* makes them lose;
+  - a spoiler candidate changes the winner.
+- **Recognizes:** plurality, Borda, instant runoff, Condorcet/Copeland, approval.
+- **Life:** class mode runs a real ranked class vote through everyone's rules.
+
+## Screens (phone, vertical)
+
+1. **Home:** the lab cards, the Toolkit and Challenges. The first tap opens Secret Messages' problem clip.
+2. **Open beat:** full screen, up to 10 seconds, captions on, tap to skip.
+3. **Workbench:** your invention at the top, blocks in a tray at the bottom, a live preview in the middle (your encrypted message, your code, your rule's winner).
+4. **Attack:** the adversary's line and the attack working on screen: letters being counted, bits flipping, ballots tallying. When it breaks you, the **crux beat** (up to 8 seconds) plays full screen, then holds on the smallest failure.
+5. **Predecessor card:** "You just invented ___ (year, person)," with your invention beside theirs.
+6. **Reveal beat:** full screen and vertical, up to 75 seconds, built from the learner's own invention. Tap to pause, captions always on.
+7. **Life:** the real-world try (scan a QR code, compress your text, the class vote).
+8. **Toolkit:** each invention with its predecessor and the attack that beat it.
+9. **Challenges:** a mixed problem; pick a tool from your Toolkit, or "none fits."
+
+## Features and the points they earn
+
+| Feature | Rating-form line |
+| --- | --- |
+| Attack engines: frequency analysis with hill-climbing, Kasiski and index of coincidence, every-bit-flip search, Sardinas–Patterson, paradox search over ballots | Complexity, Coding Explanation |
+| The era-locked adversary: history sets the difficulty | Creativity, Complexity |
+| Recognizer that matches behavior on a test suite | Complexity, Creativity |
+| Huffman builder (priority queue), Hamming syndrome decoder, voting-rule interpreter | Complexity, Coding Explanation |
+| Cinematic beats generated from the learner's invention, with time limits enforced in code | Creativity, Technical Skill |
+| The lab flow as an explicit state machine, and the Toolkit | Technical Skill (flow) |
+| Challenges that mix tools | benefit; the inert-knowledge claim |
+| Judge vs. judge, class mode | end-user applications |
+| Installable offline web app | Technical Skill; the no-Wi-Fi rule |
+| Real data: the Zimmermann telegram, Burlington ballots, English letter frequencies | Creativity, Organization and Knowledge |
+
+## Code judges might pick
+
+Each module stays small, pure and commented, and is listed in the root README's code tour.
+
+**Built:**
+- `engine/adversary.ts`: the era-locked arsenal.
+- `engine/search.ts`: smallest failure first, and hill-climbing.
+- `engine/counting.ts`: counts and the index of coincidence.
+- `engine/recognition.ts`: recognition by behavior.
+- `engine/timeline.ts`: cinematic beats and their time limits.
+- `engine/flow.ts`: the lab state machine.
+- `engine/random.ts`: seeded randomness.
+
+**Planned with the labs:** the substitution and periodic crackers, Sardinas–Patterson, the Huffman builder, the Hamming decoder, the voting rules and the paradox search.
 
 ## Architecture
 
-- **Web app** in TypeScript. Framework still to be decided; pick what the team can explain.
-- **Runs fully offline.** All assets, including Pyodide, are served from the laptop. No CDN calls during the demo.
-- **At the competition:** the laptop runs a small local server that serves the app and relays races over WebSockets. A **$30 pocket travel router** (e.g., GL.iNet on a USB battery bank—fits inside `2'×2'×2'`, fixed `192.168.8.1` LAN, zero cellular dependency, no iOS hotspot drops) connects the laptop and iPads.
-- **Clock sync for races:** the client sends its time, the server replies with its own, and the client estimates the offset from several round trips, keeping the one with the shortest delay. Races start at an agreed server time, so both screens reveal the puzzle together.
-- **Storage:** each device keeps its own progress locally. A hosted copy collects playtesters' attempts when online. The competition laptop carries a snapshot of that data for puzzle ratings.
+**Stack:**
+- TanStack Start (React 19) on Vite 8, with Tailwind CSS 4.
+- Base UI primitives.
+- TypeScript in strict mode.
+- Bun for installs and tests, and Biome for formatting and linting.
+- The project's dev environment pins Node 24 and Bun.
+- TanStack Start leaves room for one server function, the optional AI translator, so the API key never reaches the browser.
 
-## Code judges might pick (Coding Explanation = 30 pts, ×3)
+**Layers.** Each layer depends only on the ones above it:
 
-Never bet on lenient judges at State or Nationals. Keep each of the 5 core modules **pure, clean, well-commented, and under ~150 lines** (`mutator.py`, `filter.py`, `tracer.py`, `glicko2.ts`, `clock_sync.ts`), indexed from a **"Start the Code Tour Here"** table in our dedicated repo's root `README.md`, so any presenter can walk through any module cold in 45 seconds.
+| Layer | Folder | What's in it | Status |
+| --- | --- | --- | --- |
+| Engine | `engine/` | pure TypeScript with no React, DOM, clock or network: seeded randomness, counting, search, recognition, the adversary, timelines, the lab flow, the lab contract | built; 49 tests |
+| Interface primitives | `components/ui/` | Button | built |
+| Product primitives | `components/stage/` | screen, glyphs, tally, adversary mark and line, block tray, failure panel, predecessor card, scene player | built |
+| Labs | `labs/` | one folder per lab: its invention, attacks, families and beats, built on the contract | next |
+| App | `app/` | routes: home, a lab route, and the component gallery at `/dev` | home and gallery built |
 
-*(Coding Explanation ×3, Code Documentation ×2)*
+**Run it:**
+```sh
+devenv shell -- bun install
+devenv shell -- bun run dev    # http://127.0.0.1:3000; add --host to open it on a phone
+devenv shell -- bun run ci     # lint, type check, engine tests, production build
+```
 
-## Evidence for Coding Practices (×2)
+## Next build: Secret Messages
 
-Keep it as we go, not at the end:
-- **Requirements:** survey results, notes from a conversation with a CS teacher, user stories.
-- **Design:** this spec, a hand-drawn 1-page architecture diagram, and decision notes ("why Pyodide", "why Glicko-2", "why `sys.settrace`").
-- **Implementation:** reviewed pull requests and a clean commit history in our dedicated SD GitHub repo.
-- **Testing:** unit tests (Glicko-2 against the paper, all 6 mutation operators, the filter, the tracer), an end-to-end test of the core loop, playtest sessions with notes, and a generated test report.
-- **Required TSA forms:** 1-page **Plan of Work Log** (date, task, time, initials) + advisor-signed **Student Copyright Checklist** (plus a clean printed backup binder at the table).
+- **The lab folder:** the cipher invention as data and the blocks.
+- **Behavior measurement:** single-alphabet, periodic or aperiodic.
+- **Crackers:**
+  - letter counting with hill-climbing;
+  - Kasiski and the index of coincidence.
+- **Recognition:** families for Caesar, substitution, Bellaso and autokey.
+- **The real text:** the Zimmermann telegram, with its source.
+- **Tests:**
+  - round trips;
+  - cracking the telegram under known keys for every family;
+  - the right technique wins in the right era.
+- **The flow on screen:** open beat → workbench → attack and crux beat → repair → predecessor card → reveal beat → life.
 
-## Not building (cut completely before Feb 12)
+## AI translator (online, optional)
 
-- **Extra modes:** Daily mode, Rush mode, Class room host, QR Judge-vs-Judge join, "Watch One Variable" hint, and Streak calendar (keep focus 100% on the 3 core P0 pillars).
-- **An AI hint chat.** It's an API call with nothing to explain, and it needs internet.
-- **Accounts** beyond local browser storage.
-- **Java**, until the Python version is finished.
-- **A mascot that talks** or confetti. See [principles](../principles.md).
+- **What it does:** a learner types an invention in words, and Claude Opus 5.5, called from a server function with structured output, turns it into the lab's invention data.
+- **The checks:**
+  - the engine checks it works (decrypt(encrypt(x)) = x on the real text);
+  - the learner confirms "is this what you meant?" before the adversary attacks.
+- **Cost:** about 3 cents a translation (an estimate).
+- **Offline or no key:** the feature switches off and says why, and the blocks still work.
+- **When:** only after the four State labs work. Details in the [roadmap](../roadmap.md#ai-in-the-product).
 
-## Milestones
+## Not in the product
 
-Working backwards from the real Georgia TSA freeze (**Feb 12, 2027, 9:00 PM** in `myGATSA`):
+- AI chat or AI grading. The core has to be code we can explain, and it has to run offline. The only AI feature is the optional translator above, and the engine verifies its output.
+- AI-generated lessons, faces or voices.
+- Accounts and a server; progress stays on the device.
+- Leaderboards and ratings.
 
-1. **Validation prototype:** use the six curated puzzles to test the learning loop, prepare the assessment items, and run the [playtest](playtest.md). Benchmark offline execution on the competition hardware before committing to any live Python runtime.
-2. **Core loop + Glicko-2 (mid Dec 2026):** 15 starter puzzles (with `valid_lines` support), Glicko-2 tested against Glickman's paper, Copy Desk UI on iPad, live `sys.settrace` Trace Fork.
-3. **Generator + Synced Sprint (mid Jan 2027):** all 25–30 starter puzzles, 6-operator generator + live inspection funnel, pocket travel router 1-puzzle synced sprint, Explain It Back. Chapter playtest.
-4. **Docs, paperwork & 10 timed rehearsals (late Jan – Feb 8, 2027):** root `README.md` with hand-drawn architecture diagram & 5-file Code Tour, automated test report, 1-page Plan of Work Log, advisor-signed Copyright Checklist, 10 timed 7-minute runs + surprise code questions + router-unplug drill.
-5. **Georgia TSA State Freeze: Feb 12, 2027 (9:00 PM).** (State conference: **Mar 17–20, 2027**, Athens, GA.)
-6. **Nationals polish (Apr – mid-May 2027):** apply State feedback, add P1 Progress screen, freeze before mid-May Nationals deadline (Conference: **June 23–27, 2027**, Orlando, FL).
+## Risks
+
+- **Nobody invents anything:** if the blocks are too open, learners stall; if they're too narrow, they're just picking options. Every lab's first invention has to be natural ("send it three times," "swap letters"), and the attack drives the next one.
+- **Short messages break the cracker:** keep the real text to at least 300 letters, and warn learners who type their own short message.
+- **Recognition is wrong:** fix the test suites, and allow "not in our library."
+- **Politics in Fair Elections:** Burlington 2009 is local and old. Show the rules, not the parties.
+- **Accuracy:** every date, name and number on screen needs a primary source. The roadmap marks what's still unverified.

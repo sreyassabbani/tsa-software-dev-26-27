@@ -20,6 +20,7 @@ devenv shell -- bun run dev    # http://127.0.0.1:3000
 devenv shell -- bun test       # engine and lab tests
 devenv shell -- bun run ci     # lint, type check, tests, production build
 devenv shell -- bun run check:offline   # build, then load it offline in Chromium (run `bunx playwright install chromium` once)
+devenv shell -- bun run phone   # build, then serve it over HTTPS on our tailnet so a phone can install it
 ```
 
 ## Rules

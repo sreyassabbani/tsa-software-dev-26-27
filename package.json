@@ -11,6 +11,7 @@
         "fmt": "biome format --write .",
         "check": "biome check .",
         "check:offline": "vite build && node scripts/check-offline.mjs",
+        "phone": "vite build && node scripts/phone.mjs",
         "ci": "biome ci . && tsc --noEmit && bun test engine labs && vite build"
     },
     "dependencies": {

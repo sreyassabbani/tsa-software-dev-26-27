@@ -140,7 +140,8 @@ Each module stays small, pure and commented, and is listed in the root README's 
 **Run it:**
 ```sh
 devenv shell -- bun install
-devenv shell -- bun run dev    # http://127.0.0.1:3000; add --host to open it on a phone
+devenv shell -- bun run dev    # http://127.0.0.1:3000; add --host to look at it on a phone (no offline mode)
+devenv shell -- bun run phone  # the production build over HTTPS on our tailnet, so a phone can install it and run offline
 devenv shell -- bun run ci     # lint, type check, engine tests, production build
 ```
 

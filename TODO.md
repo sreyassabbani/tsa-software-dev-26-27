@@ -37,7 +37,7 @@ The engine half is built (`labs/secret-messages/`). Still open:
 - **What:** the app installs to a phone's home screen and works with no network. Start it early: the caching approach decides how routes render.
 - **Done when:**
   - a production build loads `/` and `/dev` in a headless browser with the network off, after one online visit;
-  - it's hosted over HTTPS, installed on an iPhone with Add to Home Screen, and in airplane mode the app cold-launches full screen and a lab runs end to end.
+  - served with `bun run phone` (HTTPS over our tailnet), installed on an iPhone with Add to Home Screen, and in airplane mode the app cold-launches full screen and a lab runs end to end.
 
 ## Start fresh
 

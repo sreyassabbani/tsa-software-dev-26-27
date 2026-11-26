@@ -82,6 +82,16 @@ export function Judged({
                     >
                         {next ? "Stop here" : "Where it runs today"}
                     </Button>
+                    {!next ||
+                    (found.kind === "recognized" && found.family.id === "one-time-pad") ? (
+                        <Button
+                            tone="bare"
+                            width="full"
+                            onClick={() => dispatch({ type: "repair" })}
+                        >
+                            Send another message
+                        </Button>
+                    ) : null}
                 </div>
             }
         >

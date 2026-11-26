@@ -2,12 +2,17 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { alphabet } from "@/labs/secret-messages/cipher"
 import { cn } from "@/lib/utils"
-import { type DraftStep, freshPad } from "./draft"
+import type { DraftStep } from "./draft"
+import { nextUnusedPad } from "./pad-history"
 
-type Props<S extends DraftStep> = { step: S; onChange: (step: S) => void }
+type Props<S extends DraftStep> = {
+    step: S
+    onChange: (step: S) => void
+    usedPadKeys?: readonly string[]
+}
 
 /** The settings for one step of the learner's cipher, sized for a thumb. */
-export function StepEditor({ step, onChange }: Props<DraftStep>) {
+export function StepEditor({ step, onChange, usedPadKeys = [] }: Props<DraftStep>) {
     switch (step.kind) {
         case "shift":
             return <ShiftEditor step={step} onChange={onChange} />
@@ -17,7 +22,7 @@ export function StepEditor({ step, onChange }: Props<DraftStep>) {
         case "autokey":
             return <KeywordEditor step={step} onChange={onChange} />
         case "one-time-pad":
-            return <PadEditor step={step} onChange={onChange} />
+            return <PadEditor step={step} onChange={onChange} usedPadKeys={usedPadKeys} />
     }
 }
 
@@ -135,21 +140,42 @@ function KeywordEditor({
     )
 }
 
-function PadEditor({ step, onChange }: Props<Extract<DraftStep, { kind: "one-time-pad" }>>) {
+function PadEditor({
+    step,
+    onChange,
+    usedPadKeys = []
+}: Props<Extract<DraftStep, { kind: "one-time-pad" }>>) {
+    const lastUsed = usedPadKeys.at(-1)
+    const reused = usedPadKeys.includes(step.key)
     return (
-        <div className="flex items-center justify-between gap-3">
-            <p className="min-w-0 text-sm">
-                <span className="block truncate font-mono">{step.key.slice(0, 18)}…</span>
-                <span className="text-ink-soft">
-                    {step.key.length} random letters, made on this phone
-                </span>
-            </p>
-            <Button
-                tone="quiet"
-                onClick={() => onChange({ ...step, key: freshPad(step.key.length) })}
-            >
-                New pad
-            </Button>
+        <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-3">
+                <p className="min-w-0 text-sm">
+                    <span className="block truncate font-mono">{step.key.slice(0, 18)}…</span>
+                    <span className="text-ink-soft">
+                        {reused
+                            ? "Already sent once"
+                            : `${step.key.length} random letters, made on this phone`}
+                    </span>
+                </p>
+                <Button
+                    tone="quiet"
+                    onClick={() =>
+                        onChange({ ...step, key: nextUnusedPad(step.key.length, usedPadKeys) })
+                    }
+                >
+                    New pad
+                </Button>
+            </div>
+            {lastUsed && !reused ? (
+                <Button
+                    tone="bare"
+                    className="self-start px-0 text-sm"
+                    onClick={() => onChange({ ...step, key: lastUsed })}
+                >
+                    Reuse last pad
+                </Button>
+            ) : null}
         </div>
     )
 }

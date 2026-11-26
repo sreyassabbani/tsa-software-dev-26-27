@@ -5,6 +5,7 @@ import { Kicker, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { blocks, createInvention, type Message } from "@/labs/secret-messages"
 import { type DraftStep, inLayout, newStep, type StepKind, toCipherStep } from "./draft"
+import { nextUnusedPad } from "./pad-history"
 import { StepEditor } from "./step-editor"
 
 const PREVIEW_CHARS = 120
@@ -18,6 +19,7 @@ export function Workbench({
     steps,
     era,
     knows,
+    usedPadKeys,
     onChange,
     onSend
 }: {
@@ -26,12 +28,16 @@ export function Workbench({
     era: string
     /** What the adversary can do in this era: "letter counting". */
     knows: string
+    usedPadKeys: readonly string[]
     onChange: (steps: readonly DraftStep[]) => void
     onSend: () => void
 }) {
     const result = useMemo(
-        () => (steps.length === 0 ? undefined : createInvention(message, steps.map(toCipherStep))),
-        [message, steps]
+        () =>
+            steps.length === 0
+                ? undefined
+                : createInvention(message, steps.map(toCipherStep), { usedPadKeys }),
+        [message, steps, usedPadKeys]
     )
     const preview =
         result?.kind === "valid"
@@ -40,11 +46,18 @@ export function Workbench({
 
     const toggle = (id: string) => {
         const kind = id as StepKind
-        onChange(
-            steps.some((step) => step.kind === kind)
-                ? steps.filter((step) => step.kind !== kind)
-                : [...steps, newStep(kind, message.letters.length)]
-        )
+        if (steps.some((step) => step.kind === kind)) {
+            onChange(steps.filter((step) => step.kind !== kind))
+            return
+        }
+        const created =
+            kind === "one-time-pad"
+                ? ({
+                      kind,
+                      key: nextUnusedPad(message.letters.length, usedPadKeys)
+                  } satisfies DraftStep)
+                : newStep(kind, message.letters.length)
+        onChange([...steps, created])
     }
     const update = (index: number, next: DraftStep) =>
         onChange(steps.map((step, i) => (i === index ? next : step)))
@@ -84,7 +97,11 @@ export function Workbench({
                                     </span>
                                     {blocks.find((block) => block.id === step.kind)?.name}
                                 </p>
-                                <StepEditor step={step} onChange={(next) => update(index, next)} />
+                                <StepEditor
+                                    step={step}
+                                    usedPadKeys={usedPadKeys}
+                                    onChange={(next) => update(index, next)}
+                                />
                             </li>
                         ))}
                     </ol>

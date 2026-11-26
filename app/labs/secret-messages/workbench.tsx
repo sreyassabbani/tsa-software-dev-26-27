@@ -1,0 +1,107 @@
+import { useMemo } from "react"
+import { AdversaryLine } from "@/components/stage/adversary"
+import { BlockTray } from "@/components/stage/block-tray"
+import { Kicker, Screen } from "@/components/stage/screen"
+import { Button } from "@/components/ui/button"
+import { blocks, createInvention, type Message } from "@/labs/secret-messages"
+import { type DraftStep, inLayout, newStep, type StepKind, toCipherStep } from "./draft"
+import { StepEditor } from "./step-editor"
+
+const PREVIEW_CHARS = 120
+
+/**
+ * Where the learner invents. Their cipher is at the top, the real message
+ * re-encrypts live in the middle, and the blocks sit under the thumb.
+ */
+export function Workbench({
+    message,
+    steps,
+    era,
+    knows,
+    onChange,
+    onSend
+}: {
+    message: Message
+    steps: readonly DraftStep[]
+    era: string
+    /** What the adversary can do in this era: "letter counting". */
+    knows: string
+    onChange: (steps: readonly DraftStep[]) => void
+    onSend: () => void
+}) {
+    const result = useMemo(
+        () => (steps.length === 0 ? undefined : createInvention(message, steps.map(toCipherStep))),
+        [message, steps]
+    )
+    const preview =
+        result?.kind === "valid"
+            ? inLayout(message.text, result.invention.ciphertext)
+            : message.text
+
+    const toggle = (id: string) => {
+        const kind = id as StepKind
+        onChange(
+            steps.some((step) => step.kind === kind)
+                ? steps.filter((step) => step.kind !== kind)
+                : [...steps, newStep(kind, message.letters.length)]
+        )
+    }
+    const update = (index: number, next: DraftStep) =>
+        onChange(steps.map((step, i) => (i === index ? next : step)))
+
+    const blocker =
+        steps.length === 0
+            ? "Pick a block below to start."
+            : result?.kind === "invalid"
+              ? result.reason
+              : undefined
+
+    const dock = (
+        <>
+            <BlockTray blocks={blocks} chosen={steps.map((step) => step.kind)} onToggle={toggle} />
+            {blocker ? <p className="mt-2 text-ink-soft text-sm">{blocker}</p> : null}
+            <Button width="full" className="mt-3" disabled={blocker !== undefined} onClick={onSend}>
+                Send it
+            </Button>
+        </>
+    )
+
+    return (
+        <Screen dock={dock}>
+            <section aria-labelledby="cipher" className="mt-2">
+                <Kicker id="cipher">Your cipher</Kicker>
+                {steps.length === 0 ? (
+                    <p className="mt-3 rounded-tile border border-rule border-dashed px-4 py-5 text-center text-ink-soft">
+                        Nothing yet. Your message goes out exactly as written.
+                    </p>
+                ) : (
+                    <ol className="mt-3 flex flex-col gap-3">
+                        {steps.map((step, index) => (
+                            <li key={step.kind} className="rounded-tile border border-rule p-3">
+                                <p className="mb-2 font-medium text-[15px]">
+                                    <span className="mr-2 font-mono text-ink-soft text-xs">
+                                        {index + 1}
+                                    </span>
+                                    {blocks.find((block) => block.id === step.kind)?.name}
+                                </p>
+                                <StepEditor step={step} onChange={(next) => update(index, next)} />
+                            </li>
+                        ))}
+                    </ol>
+                )}
+            </section>
+
+            <section aria-labelledby="preview" className="mt-6">
+                <Kicker id="preview">What gets sent</Kicker>
+                <p className="mt-2 break-words font-mono text-[15px] uppercase leading-relaxed">
+                    {preview.slice(0, PREVIEW_CHARS)}
+                    <span className="text-ink-soft">… {message.letters.length} letters in all</span>
+                </p>
+            </section>
+
+            <div className="mt-6 mb-2">
+                <AdversaryLine era={era} line="Send it. I'll try to read it." knows={knows} />
+            </div>
+        </Screen>
+    )
+}

@@ -134,8 +134,8 @@ Each module stays small, pure and commented, and is listed in the root README's 
 | Engine | `engine/` | pure TypeScript with no React, DOM, clock or network: seeded randomness, counting, search, recognition, the adversary, timelines, the lab flow, the lab contract | built, with tests |
 | Interface primitives | `components/ui/` | Button | built |
 | Product primitives | `components/stage/` | screen, glyphs, tally, adversary mark and line, block tray, failure panel, predecessor card, scene player | built |
-| Labs | `labs/` | one folder per lab: its invention, attacks, families and beats, built on the contract | next |
-| App | `app/` | routes: home, a lab route, and the component gallery at `/dev` | home and gallery built |
+| Labs | `labs/` | one folder per lab: its invention, attacks, families and beats, built on the contract | Secret Messages engine built |
+| App | `app/` | routes: home, a lab route, and the component gallery at `/dev`; lab screens in `app/labs/` | home, gallery and Secret Messages built |
 
 **Run it:**
 ```sh

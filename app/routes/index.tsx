@@ -27,9 +27,13 @@ function Home() {
 
             <section className="mt-10" aria-labelledby="labs">
                 <Kicker id="labs">Labs</Kicker>
-                <p className="mt-3 rounded-tile border border-rule border-dashed px-4 py-6 text-center text-ink-soft">
-                    The first lab is being built.
-                </p>
+                <Link
+                    to="/labs/secret-messages"
+                    className="mt-3 block rounded-tile border border-rule px-4 py-4 outline-none hover:bg-paper-deep focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                    <span className="block font-semibold text-[19px]">Secret Messages</span>
+                    <span className="mt-1 block text-ink-soft">Make a cipher nobody can read.</span>
+                </Link>
             </section>
 
             <p className="mt-auto pt-10 text-sm">

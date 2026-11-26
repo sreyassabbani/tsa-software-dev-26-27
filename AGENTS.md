@@ -8,7 +8,7 @@ How we build this repository. It applies to teammates and to coding agents alike
 - `components/ui/`: generic primitives, such as Button.
 - `components/stage/`: product primitives: Screen, glyphs, tally, the adversary, the block tray, the failure panel, the predecessor card and the scene player.
 - `labs/`: one folder per lab, built on `engine/lab.ts`.
-- `app/`: TanStack Start routes. `/dev` is the component gallery.
+- `app/`: TanStack Start routes. `/dev` is the component gallery. `app/labs/<lab>/` holds each lab's screens; its attacks run in a Web Worker.
 - `offline/`: the build hook and service worker that let the installed app run with no network. `scripts/check-offline.mjs` proves it in headless Chromium.
 - `docs/`: plans and decisions. `prototype/` is the old debugging prototype, kept as the fallback. It isn't built or linted.
 

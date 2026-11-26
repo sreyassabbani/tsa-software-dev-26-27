@@ -4,25 +4,20 @@ Known gaps, each with the test that proves it's done.
 
 ## Secret Messages, the first lab
 
-- **What:** `labs/secret-messages/` on the `Lab` contract: the cipher blocks, behavior measurement, the crackers (letter counting with hill-climbing; Kasiski and the index of coincidence), families (Caesar, substitution, Bellaso, autokey), the Zimmermann telegram with its source, and the three beats.
-- **Done when:**
-  - on a phone, a learner goes from the open beat to the life step;
-  - engine tests crack the telegram under three known keys for each family;
-  - the 1586 adversary can't break Bellaso's cipher, and the 1863 adversary can.
+Built: the engine (`labs/secret-messages/`) and the lab on screen (`/labs/secret-messages`, in `app/labs/secret-messages/`). A learner goes from the open beat through invent, attack, repair, the predecessor card and the life step. Attacks run in a Web Worker. Still open:
 
-### Secret Messages: engine follow-ups
-
-The engine half is built (`labs/secret-messages/`). Still open:
-- **Autokey attack.** Plaintext autokey survives everything today. Friedman's *Military Cryptanalysis, Part III* (1939) describes a published attack.
-  - **Done when:** a sourced implementation recovers the telegram under three primers and isn't available before its verified publication year.
-- **Pad at the edge.** The app has to generate one-time pad letters (uniformly random, outside the engine) and keep the history of used pads. A learner never types a pad, because a weak pad like `AAAA…` would still be recognized as a one-time pad.
+- **The crux beat.** The attack animation plays inline; the full-screen crux beat (up to 8 seconds) built from the learner's own break isn't there yet.
+  - **Done when:** every break plays a crux timeline made from that invention's evidence, within the 8-second budget.
+- **The reveal beat.** The predecessor card shows the method in one line; the up-to-75-second story with archival images and narration isn't built.
+  - **Done when:** each family has a reveal timeline with sourced images and captions, and "Theirs" shows the inventor's own version beside the learner's.
+- **Check the opening's facts.** `labs/secret-messages/open.ts` cites the National Archives and Lasry et al. (2023), but both block automated fetches, so nobody has checked the lines against them yet.
+  - **Done when:** a teammate confirms each caption against a source in a browser and records the page or section next to it.
+- **Review the life step's copy.** The lock-icon paragraph in `app/labs/secret-messages/lab.tsx` makes claims about modern ciphers.
+  - **Done when:** each claim is cited or cut.
+- **Pad history.** The pad is generated on the phone with `crypto.getRandomValues`, so a learner never types one. Reuse only matters once learners can send their own messages; then the used-pad history has to persist.
   - **Done when:** a second message gets a fresh pad, and resubmitting the first pad returns the reuse error.
-- **Long key periods.** Stacked keywords with coprime lengths can exceed the 16,384-letter probe budget.
-  - **Done when:** such a stack reports its period, or says plainly that it couldn't measure it.
-- **Phone timing.** The hardest crack takes about 190 ms on an M4 laptop.
-  - **Done when:** it stays under one second on the oldest phone we'll demo on.
-- **Dates marked `verify`** in `labs/secret-messages/history.ts`: Al-Kindi is cut off at 899, but he died around 873, so his death is the tighter bound.
-  - **Done when:** each date cites a primary source or a scholarly edition, and nothing is marked `verify`.
+- **Phone timing.** The slowest crack takes about 300 ms on an M4 laptop, off the main thread.
+  - **Done when:** the attack starts animating within one second on the oldest phone we'll demo on.
 
 ## Serving at the judging table
 

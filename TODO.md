@@ -23,9 +23,9 @@ Built: the engine (`labs/secret-messages/`) and the lab on screen (`/labs/secret
 
 - **What:** a production server for the TanStack Start build, run on the MacBook.
 - **Done when:**
-  - `bun run build` and the server run on the MacBook on battery with Wi-Fi off;
-  - the phone and iPad reach it through a LAN-only router;
-  - if the router fails, the MacBook alone runs the whole demo.
+  - `bun run build` and the server run on the MacBook on battery, on the network we bring (a hotspot or travel router; see [demo.md](docs/software-dev/demo.md));
+  - the phone and iPad reach it over that network;
+  - with the network off, the installed app on each device runs the whole lab, and the MacBook alone can run it too.
 
 ## Offline install
 

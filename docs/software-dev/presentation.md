@@ -38,7 +38,7 @@ Judges pick from *all* the code we submitted.
   - a second phone if one is available, so two judges can each hold one;
   - a printed QR code to scribble on;
   - a printed binder: Plan of Work Log, the signed Copyright Checklist, the architecture diagram and the test report.
-- **Offline:** the app is installed beforehand and needs no network. Judge vs. judge falls back to passing one phone.
+- **Network:** we bring our own (a hotspot or travel router), and the installed app needs no network if it drops. Judge vs. judge falls back to passing one phone. The full checklist is in [demo.md](demo.md).
 - **Ready before we sit down:** every device is on Secret Messages' open beat, so the judge's first touch is the problem, not a home screen. Between judges and between rounds, a presenter taps **Start fresh** on each device.
 - **Measure the setup at home** against 2'×2'×2'.
 - **Attire:** TSA competition attire. A violation costs 20%.

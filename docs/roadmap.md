@@ -121,7 +121,7 @@ This replaces the "quiet mascot" rule in [principles](principles.md) for this en
   - The model proposes, the engine verifies, and the person confirms.
 - **Model and cost:** Claude Opus 5.5, at $4 per million tokens in and $20 out. A translation is roughly 2,000 tokens in and 1,000 out, so about 3 cents (*an estimate*). A whole demo costs well under a dollar, so there's no need to save credits by using a weaker model.
 - **Judging is always live with us at the table** (see the [judging overview](software-dev/README.md)), so we choose when this runs.
-- **The demo can't depend on it.** There's no Wi-Fi, and a hotspot needs a backup plan, so the block workbench is the default and works offline.
+- **The demo can't depend on it.** The venue has no Wi-Fi. We bring our own network, but the rules require a backup plan for when it drops, so the block workbench is the default and works offline.
 - **The submitted code should run without our key.** Judges won't run it (they check that it's complete and quiz us on it), but without a key the feature switches off and says why.
 
 **Our view:** the AI translator is worth adding only after the four State labs work. It makes the invention truly free-form, but the blocks already deliver the "I invented it" moment.

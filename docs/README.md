@@ -5,6 +5,7 @@
 - [software-dev/spec.md](software-dev/spec.md): the lab contract, the Georgia State labs, screens, features and the first build.
 - [software-dev/playtest.md](software-dev/playtest.md): first playtests, the learning check, and the fallback prototype test.
 - [software-dev/presentation.md](software-dev/presentation.md): the seven minutes, code questions, the table, and rehearsal.
+- [software-dev/demo.md](software-dev/demo.md): demo day checklist: the network, devices, installing on a phone, settings, the judge's path, and what to do when something breaks.
 - [software-dev/visual.md](software-dev/visual.md): specific interface details.
 - [principles.md](principles.md): how we decide, and the taste rules. Shared with the Webmaster entry; each repo keeps its own copy.
 - [The Software Development guide and rating form](rules/hs-software-development-guide-2027-2028.pdf) from the *High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences*.

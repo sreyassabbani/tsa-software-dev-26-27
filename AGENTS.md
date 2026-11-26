@@ -9,6 +9,7 @@ How we build this repository. It applies to teammates and to coding agents alike
 - `components/stage/`: product primitives: Screen, glyphs, tally, the adversary, the block tray, the failure panel, the predecessor card and the scene player.
 - `labs/`: one folder per lab, built on `engine/lab.ts`.
 - `app/`: TanStack Start routes. `/dev` is the component gallery.
+- `offline/`: the build hook and service worker that let the installed app run with no network. `scripts/check-offline.mjs` proves it in headless Chromium.
 - `docs/`: plans and decisions. `prototype/` is the old debugging prototype, kept as the fallback. It isn't built or linted.
 
 ## Commands
@@ -16,8 +17,9 @@ How we build this repository. It applies to teammates and to coding agents alike
 ```sh
 devenv shell -- bun install
 devenv shell -- bun run dev    # http://127.0.0.1:3000
-devenv shell -- bun test       # engine tests
+devenv shell -- bun test       # engine and lab tests
 devenv shell -- bun run ci     # lint, type check, tests, production build
+devenv shell -- bun run check:offline   # build, then load it offline in Chromium (run `bunx playwright install chromium` once)
 ```
 
 ## Rules

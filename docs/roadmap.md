@@ -159,7 +159,7 @@ This can only be tested once the first lab exists:
   - The engine primitives every lab shares: seeded randomness, counting, search, recognition, the era-locked adversary, timelines with enforced time limits, and the lab flow.
   - The interface primitives, and a component gallery at `/dev`.
   - Details in the [spec](software-dev/spec.md#architecture).
-- **Next:** Secret Messages, the first lab, built on that foundation.
+- **Next:** Secret Messages, the first lab, built on that foundation: the engine half first, then offline install, then the lab on screen, and the home screen last (order and reasons in the [spec](software-dev/spec.md#next-build-secret-messages-in-this-order)).
 - **Georgia State (freeze Feb 12):** four labs (Secret Messages, Torn QR Codes, Shorter Messages, Fair Elections) with their cinematic beats, the Toolkit, Challenges, and judge vs. judge.
 - **Nationals (mid-May):** Secrets in Public, Who Gets Which School, Ranking the Web, the Deep End, class mode and a teacher view.
 

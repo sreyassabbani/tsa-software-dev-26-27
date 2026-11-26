@@ -31,7 +31,13 @@ Nothing on the rating form scores looks (see the [judging overview](README.md)).
 - **The crux beat** runs up to 8 seconds, the moment the adversary breaks you: your own message collapsing into a letter count, the bit it slipped past your scheme. Then it holds on the smallest failure.
 - **The reveal beat** runs up to 75 seconds: the inventor's story, with your invention beside theirs.
 - **The empty Toolkit** shows the outline of the first card with the words "Your first invention goes here".
-- **Resetting a lab** offers Undo, not "Are you sure?"
+- **Resetting a lab,** or **Start fresh** for the whole device, offers Undo, not "Are you sure?"
+
+## Components
+
+- **Start from what the screen has to do, not from a catalog.** Write the screen's one job first ("change the cipher and see it re-encrypt"), then pick the smallest control that does it.
+- **No catalog imports.** Don't pull in a component library or registry wholesale. A third-party component comes in only when a lab screen needs it, and it's restyled to these rules.
+- **Watch for costume-swapping:** a component dropped into a lab because it exists (a signature pad, a Kanban board) instead of because the lab's mechanism calls for it.
 
 ## Type and color
 

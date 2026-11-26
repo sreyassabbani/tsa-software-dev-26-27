@@ -10,6 +10,20 @@ Known gaps, each with the test that proves it's done.
   - engine tests crack the telegram under three known keys for each family;
   - the 1586 adversary can't break Bellaso's cipher, and the 1863 adversary can.
 
+### Secret Messages: engine follow-ups
+
+The engine half is built (`labs/secret-messages/`). Still open:
+- **Autokey attack.** Plaintext autokey survives everything today. Friedman's *Military Cryptanalysis, Part III* (1939) describes a published attack.
+  - **Done when:** a sourced implementation recovers the telegram under three primers and isn't available before its verified publication year.
+- **Pad at the edge.** The app has to generate one-time pad letters (uniformly random, outside the engine) and keep the history of used pads. A learner never types a pad, because a weak pad like `AAAA…` would still be recognized as a one-time pad.
+  - **Done when:** a second message gets a fresh pad, and resubmitting the first pad returns the reuse error.
+- **Long key periods.** Stacked keywords with coprime lengths can exceed the 16,384-letter probe budget.
+  - **Done when:** such a stack reports its period, or says plainly that it couldn't measure it.
+- **Phone timing.** The hardest crack takes about 190 ms on an M4 laptop.
+  - **Done when:** it stays under one second on the oldest phone we'll demo on.
+- **Dates marked `verify`** in `labs/secret-messages/history.ts`: Al-Kindi is cut off at 899, but he died around 873, so his death is the tighter bound.
+  - **Done when:** each date cites a primary source or a scholarly edition, and nothing is marked `verify`.
+
 ## Serving at the judging table
 
 - **What:** a production server for the TanStack Start build, run on the MacBook.
@@ -20,8 +34,18 @@ Known gaps, each with the test that proves it's done.
 
 ## Offline install
 
-- **What:** the app installs to a phone's home screen and works with no network.
-- **Done when:** it's hosted over HTTPS, installed on an iPhone, and in airplane mode the app opens and a lab runs end to end.
+- **What:** the app installs to a phone's home screen and works with no network. Start it early: the caching approach decides how routes render.
+- **Done when:**
+  - a production build loads `/` and `/dev` in a headless browser with the network off, after one online visit;
+  - it's hosted over HTTPS, installed on an iPhone with Add to Home Screen, and in airplane mode the app cold-launches full screen and a lab runs end to end.
+
+## Start fresh
+
+- **What:** progress lives on the device, with no accounts. Home shows Continue for a lab in progress, and Start fresh clears the device's progress for the next person, with Undo.
+- **Done when:**
+  - after Start fresh, the app opens exactly as it would on first install;
+  - Undo restores the cleared progress;
+  - a judge's invention is never visible to the next judge after Start fresh.
 
 ## The adversary's art
 

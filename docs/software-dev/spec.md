@@ -32,7 +32,7 @@ The adversary tries every technique known in the current era, oldest first. It r
 ### Secret Messages (first build, and the demo)
 
 - **Blocks:** substitute letters, shift by n, shift by a repeating keyword, use the previous letter as the key (autokey), scramble positions, insert decoys, several symbols for common letters.
-- **Real text:** the 1917 Zimmermann telegram in English, about 300 letters. Learners can also type their own message, with a warning that short messages are harder to crack.
+- **Real text:** the 1917 Zimmermann telegram in English, about 300 letters. It's always the starting message; the lab never opens on a short sample. Learners can also type their own message, but the adversary refuses one too short to count and says why, so a cipher can never "survive" just by being short.
 - **Attacks, picked by the cipher's measured behavior:**
   - single-alphabet ciphers: letter frequency, then hill-climbing on four-letter-sequence statistics;
   - repeating-key ciphers: Kasiski's repeated chunks and the index of coincidence to find the key length, then frequency analysis per column;
@@ -77,7 +77,7 @@ The adversary tries every technique known in the current era, oldest first. It r
 
 ## Screens (phone, vertical)
 
-1. **Home:** the lab cards, the Toolkit and Challenges. The first tap opens Secret Messages' problem clip.
+1. **Home:** the lab cards, the Toolkit and Challenges, plus **Continue** when a lab is in progress and **Start fresh**, which clears this device's progress for the next person (with Undo). The first tap opens Secret Messages' problem clip. There are no welcome slides or sign-up: the open beat is the onboarding. At the judging table the phone is already on the open beat, so home matters for playtests and real learners, not the judge's first ten seconds.
 2. **Open beat:** full screen, up to 10 seconds, captions on, tap to skip.
 3. **Workbench:** your invention at the top, blocks in a tray at the bottom, a live preview in the middle (your encrypted message, your code, your rule's winner).
 4. **Attack:** the adversary's line and the attack working on screen: letters being counted, bits flipping, ballots tallying. When it breaks you, the **crux beat** (up to 8 seconds) plays full screen, then holds on the smallest failure.
@@ -131,7 +131,7 @@ Each module stays small, pure and commented, and is listed in the root README's 
 
 | Layer | Folder | What's in it | Status |
 | --- | --- | --- | --- |
-| Engine | `engine/` | pure TypeScript with no React, DOM, clock or network: seeded randomness, counting, search, recognition, the adversary, timelines, the lab flow, the lab contract | built; 49 tests |
+| Engine | `engine/` | pure TypeScript with no React, DOM, clock or network: seeded randomness, counting, search, recognition, the adversary, timelines, the lab flow, the lab contract | built, with tests |
 | Interface primitives | `components/ui/` | Button | built |
 | Product primitives | `components/stage/` | screen, glyphs, tally, adversary mark and line, block tray, failure panel, predecessor card, scene player | built |
 | Labs | `labs/` | one folder per lab: its invention, attacks, families and beats, built on the contract | next |
@@ -144,20 +144,23 @@ devenv shell -- bun run dev    # http://127.0.0.1:3000; add --host to open it on
 devenv shell -- bun run ci     # lint, type check, engine tests, production build
 ```
 
-## Next build: Secret Messages
+## Next build: Secret Messages, in this order
 
-- **The lab folder:** the cipher invention as data and the blocks.
-- **Behavior measurement:** single-alphabet, periodic or aperiodic.
-- **Crackers:**
-  - letter counting with hill-climbing;
-  - Kasiski and the index of coincidence.
-- **Recognition:** families for Caesar, substitution, Bellaso and autokey.
-- **The real text:** the Zimmermann telegram, with its source.
-- **Tests:**
-  - round trips;
-  - cracking the telegram under known keys for every family;
-  - the right technique wins in the right era.
-- **The flow on screen:** open beat → workbench → attack and crux beat → repair → predecessor card → reveal beat → life.
+The test for what comes next: does it make the first 2:20 of the [presentation](presentation.md) work better? A landing page, a sign-up flow or a component catalog doesn't.
+
+1. **The engine half of the lab** (`labs/secret-messages/`, pure TypeScript):
+   - the cipher invention as data, and the blocks;
+   - a message constructor that refuses text too short to count;
+   - behavior measurement: single-alphabet, periodic or aperiodic;
+   - crackers, each dated to when it was published: letter counting with hill-climbing (Al-Kindi, the 800s) and Kasiski's repeated chunks (1863); the index of coincidence is Friedman's (1922), so the 1863 adversary doesn't get it;
+   - recognition: families for Caesar, substitution, Bellaso, autokey and the one-time pad;
+   - the Zimmermann telegram and English letter statistics, with their sources;
+   - tests: round trips, cracking the telegram under known keys for every family, the right technique wins in the right era, and short messages are refused.
+
+   This is where the Complexity and Coding Explanation points are, so it comes first.
+2. **Offline install, early.** How the app caches itself shapes how routes render, so find out now, not in February. Prove it in a headless browser first, then on an iPhone (see [TODO](../../TODO.md#offline-install)).
+3. **The lab on screen,** built from the existing stage primitives: open beat → workbench → attack and crux beat → repair → predecessor card → reveal beat → life. A new component comes in only when this flow needs it.
+4. **Home last,** and small: lab cards, Continue and Start fresh (see [Screens](#screens-phone-vertical)). Polish it after the first playtests show where strangers get stuck.
 
 ## AI translator (online, optional)
 
@@ -173,13 +176,13 @@ devenv shell -- bun run ci     # lint, type check, engine tests, production buil
 
 - AI chat or AI grading. The core has to be code we can explain, and it has to run offline. The only AI feature is the optional translator above, and the engine verifies its output.
 - AI-generated lessons, faces or voices.
-- Accounts and a server; progress stays on the device.
+- Accounts, sign-up and a server, including a pretend shared account. Progress stays on the device, which already feels like "yours" with nothing to log in to. A fake login is staged interface, and a judge who asks "is that a real account?" would catch it.
 - Leaderboards and ratings.
 
 ## Risks
 
 - **Nobody invents anything:** if the blocks are too open, learners stall; if they're too narrow, they're just picking options. Every lab's first invention has to be natural ("send it three times," "swap letters"), and the attack drives the next one.
-- **Short messages break the cracker:** keep the real text to at least 300 letters, and warn learners who type their own short message.
+- **Short messages break the cracker:** keep the real text to at least 300 letters. The message constructor refuses anything too short to count, so the attack can't quietly fail on one.
 - **Recognition is wrong:** fix the test suites, and allow "not in our library."
 - **Politics in Fair Elections:** Burlington 2009 is local and old. Show the rules, not the parties.
 - **Accuracy:** every date, name and number on screen needs a primary source. The roadmap marks what's still unverified.

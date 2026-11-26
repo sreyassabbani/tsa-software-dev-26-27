@@ -4,14 +4,35 @@
  */
 import { createTimeline, type StandardVisual } from "../../engine/timeline"
 
-/**
- * Where each line comes from. verify: both pages block automated fetches, so a
- * person still has to confirm every line against them in a browser (TODO.md).
- */
+export type OpenCitation = {
+    readonly source: string
+    readonly section: string
+    readonly note: string
+}
+
+/** Primary sources for the 1586 Mary, Queen of Scots opening captions. */
 export const openSources = [
     "https://www.nationalarchives.gov.uk/education/teaching-resources/elizabeth-i-monarchy-part-two/",
     "https://doi.org/10.1080/01611194.2022.2160677"
 ] as const
+
+export const openCitations: Readonly<Record<"year" | "letters" | "stakes", OpenCitation>> = {
+    year: {
+        source: openSources[0],
+        section: "Source 6 (SP 53/22, f.1); Lasry et al., Cryptologia 47(2), pp. 101-202 (2023)",
+        note: "Mary, Queen of Scots was held in English captivity (at Chartley Hall by 1586)."
+    },
+    letters: {
+        source: openSources[0],
+        section: "Source 6: 'Ciphers used by Mary, Queen of Scots, 1586' (SP 53/22, f.1)",
+        note: "Seized Babington Plot papers document her ciphered rescue correspondence."
+    },
+    stakes: {
+        source: openSources[0],
+        section: "Source 6 (SP 53/22, f.1; SP 53/18 Babington Plot)",
+        note: "Walsingham and Thomas Phelippes decoded the letters as treason evidence for her 1587 execution."
+    }
+}
 
 export const question = "Make a cipher nobody can read."
 

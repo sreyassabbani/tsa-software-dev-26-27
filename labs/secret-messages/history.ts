@@ -60,3 +60,19 @@ export const openingEra = {
     year: 1586,
     source: "https://www.nationalarchives.gov.uk/education/teaching-resources/elizabeth-i-monarchy-part-two/"
 } as const
+
+// Standards cited in the closing "Where it runs today" screen.
+export const modernTls = {
+    tls13: {
+        label: "RFC 8446 (TLS 1.3)",
+        source: "https://www.rfc-editor.org/rfc/rfc8446"
+    },
+    aes: {
+        label: "FIPS 197 (AES)",
+        source: "https://doi.org/10.6028/NIST.FIPS.197-upd1"
+    },
+    keyExchange: {
+        label: "Diffie & Hellman, 1976",
+        source: "https://doi.org/10.1109/TIT.1976.1055638"
+    }
+} as const

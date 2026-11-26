@@ -45,6 +45,7 @@ export type JudgeRequest = {
     readonly steps: readonly CipherStep[]
     readonly era: number
     readonly seed: number
+    readonly usedPadKeys?: readonly string[]
 }
 
 export type Judgement =
@@ -54,6 +55,7 @@ export type Judgement =
           readonly ciphertext: string
           readonly outcome: Outcome
           readonly found: Found
+          readonly usedPadKeys: readonly string[]
       }
 
 /** How a year reads on screen when the data gives no wording of its own. */
@@ -65,7 +67,7 @@ function dated(item: { id: string; name: string; by: string; year: number; when?
     return { id: item.id, name: item.name, by: item.by, when: item.when ?? yearText(item.year) }
 }
 
-export function judge({ text, steps, era, seed }: JudgeRequest): Judgement {
+export function judge({ text, steps, era, seed, usedPadKeys }: JudgeRequest): Judgement {
     const message = createMessage(text)
     if (message.kind === "too-short") {
         return {
@@ -73,7 +75,7 @@ export function judge({ text, steps, era, seed }: JudgeRequest): Judgement {
             reason: `Counting needs at least ${message.minimum} letters to mean anything. This has ${message.count}.`
         }
     }
-    const made = createInvention(message.message, steps, { seed })
+    const made = createInvention(message.message, steps, { seed, usedPadKeys })
     if (made.kind === "invalid") {
         return { kind: "invalid", reason: made.reason }
     }
@@ -104,6 +106,7 @@ export function judge({ text, steps, era, seed }: JudgeRequest): Judgement {
         found:
             recognition.kind === "recognized"
                 ? { kind: "recognized", family: dated(recognition.family) }
-                : { kind: "unknown" }
+                : { kind: "unknown" },
+        usedPadKeys: made.usedPadKeys
     }
 }

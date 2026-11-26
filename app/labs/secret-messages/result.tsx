@@ -1,17 +1,9 @@
 import { FailurePanel, type FailureRow } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { blocks } from "@/labs/secret-messages"
+import { type FamilyId, theirsRows } from "@/labs/secret-messages/reveal"
 import { type DraftStep, toCipherStep } from "./draft"
 import type { Found, Outcome } from "./judge"
-
-/** What each method does, in one line. A description of the method, not a historical claim. */
-const howTheirsWorks: Record<string, string> = {
-    "one-time-pad": "A random key as long as the message, used once.",
-    autokey: "A keyword starts the key; the message itself continues it.",
-    bellaso: "A keyword, repeated, sets each letter's shift.",
-    caesar: "Every letter moves the same distance down the alphabet.",
-    substitution: "Each letter always becomes the same other letter."
-}
 
 function describe(step: DraftStep): string {
     const name = blocks.find((block) => block.id === step.kind)?.name ?? step.kind
@@ -27,6 +19,10 @@ function describe(step: DraftStep): string {
         case "one-time-pad":
             return `${name}: ${cipher.key.length} random letters`
     }
+}
+
+export function describeSteps(steps: readonly DraftStep[]): readonly string[] {
+    return steps.map(describe)
 }
 
 export function YourCipher({ steps }: { steps: readonly DraftStep[] }) {
@@ -55,7 +51,11 @@ export function Predecessor({ found, steps }: { found: Found; steps: readonly Dr
             yours={<YourCipher steps={steps} />}
             theirs={
                 found.kind === "recognized" ? (
-                    <p className="text-sm leading-snug">{howTheirsWorks[found.family.id]}</p>
+                    <ul className="flex flex-col gap-1 font-mono text-sm">
+                        {theirsRows(found.family.id as FamilyId).map((row) => (
+                            <li key={row}>{row}</li>
+                        ))}
+                    </ul>
                 ) : undefined
             }
         />

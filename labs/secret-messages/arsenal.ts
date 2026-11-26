@@ -1,10 +1,11 @@
 import { createArsenal, type Technique } from "../../engine/adversary"
-import { alKindi, kasiski } from "./history"
+import { type AutokeyEvidence, crackAutokey } from "./autokey"
+import { alKindi, givierge, kasiski } from "./history"
 import type { Invention } from "./invention"
 import { crackRepeatingKey, type KasiskiEvidence } from "./kasiski"
 import { type CountingEvidence, crackSubstitution } from "./substitution"
 
-export type Evidence = CountingEvidence | KasiskiEvidence
+export type Evidence = CountingEvidence | KasiskiEvidence | AutokeyEvidence
 
 const countingTechnique = {
     ...alKindi,
@@ -39,4 +40,27 @@ const kasiskiTechnique = {
     }
 } satisfies Technique<Invention, Evidence> & typeof kasiski
 
-export const arsenal = createArsenal<Invention, Evidence>([countingTechnique, kasiskiTechnique])
+const autokeyTechnique = {
+    ...givierge,
+    id: "autokey",
+    name: "Recovering the autokey primer",
+    attempt({ behavior, ciphertext, message, pad }) {
+        if (
+            pad.kind === "fresh" ||
+            behavior.kind !== "aperiodic" ||
+            behavior.primerLength === undefined
+        ) {
+            return { kind: "held" }
+        }
+        const evidence = crackAutokey(ciphertext)
+        return evidence?.plaintext === message.letters
+            ? { kind: "broke", evidence }
+            : { kind: "held" }
+    }
+} satisfies Technique<Invention, Evidence> & typeof givierge
+
+export const arsenal = createArsenal<Invention, Evidence>([
+    countingTechnique,
+    kasiskiTechnique,
+    autokeyTechnique
+])

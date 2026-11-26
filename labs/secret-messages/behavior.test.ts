@@ -44,6 +44,17 @@ test("measures a joint period beyond the selected message length", () => {
     expect(repeating.behavior).toEqual({ kind: "periodic", period: 437, shiftsOnly: true })
 })
 
+test("reports an unmeasured period for a repeating stack beyond the probe budget", () => {
+    // The keys are nonconstant with coprime lengths 127 and 131.
+    const repeating = invention(
+        { kind: "repeating-key", keyword: `B${"A".repeat(126)}` },
+        { kind: "repeating-key", keyword: `C${"A".repeat(130)}` }
+    )
+    expect(repeating.behavior).toEqual({ kind: "period-unmeasured" })
+    expect(recognize(repeating, families)).toEqual({ kind: "unknown" })
+    expect(measure(repeating).map(({ id }) => id)).toEqual(["message-length"])
+})
+
 test("reduces repeating keys whose shifts cancel to one alphabet", () => {
     const cancelled = invention(
         { kind: "repeating-key", keyword: "ABC" },

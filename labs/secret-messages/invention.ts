@@ -3,6 +3,7 @@ import { type CipherStep, runCipher, validateStep } from "./cipher"
 import type { Message } from "./message"
 
 const validatedInvention = Symbol("validated invention")
+const periodProbeBudget = 16_384
 
 export type Invention = {
     readonly [validatedInvention]: true
@@ -69,26 +70,31 @@ export function createInvention(
             history.add(step.key)
             pad = { kind: "fresh", letters: length }
         }
-        if (step.kind === "repeating-key" || step.kind === "autokey") {
+        if (step.kind === "autokey") {
             probeLength = Math.max(probeLength, step.keyword.length * 2 + 1)
         }
-        if (step.kind === "repeating-key" && jointCycle < 8192) {
+        if (step.kind === "repeating-key" && jointCycle * 2 <= periodProbeBudget) {
             const keyLength = step.keyword.length
             jointCycle *= keyLength / greatestCommonDivisor(jointCycle, keyLength)
+            if (jointCycle * 2 > periodProbeBudget) {
+                jointCycle = Number.POSITIVE_INFINITY
+            }
         }
         steps.push(Object.freeze(step))
     }
 
     // Two joint cycles let the probes distinguish the true period from smaller
     // coincidences. Cap the extra work when coprime keyword lengths compound.
-    probeLength = Math.max(probeLength, Math.min(jointCycle * 2, 16_384))
+    probeLength = Math.max(probeLength, Math.min(jointCycle * 2, periodProbeBudget))
     const apply = (letters: string) => runCipher(letters, steps, "encrypt")
     const invention: Invention = Object.freeze({
         [validatedInvention]: true as const,
         message,
         steps: Object.freeze(steps),
         behavior: Object.freeze(
-            measureBehavior(apply, pad.kind === "fresh" ? length : probeLength)
+            pad.kind === "fresh"
+                ? measureBehavior(apply, length)
+                : measureBehavior(apply, probeLength, jointCycle)
         ),
         seed,
         pad: Object.freeze(pad),

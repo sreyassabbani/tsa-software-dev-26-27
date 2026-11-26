@@ -2,10 +2,12 @@ import { expect, test } from "bun:test"
 import { createRandom } from "../../engine/random"
 import { recognize } from "../../engine/recognition"
 import { alphabet } from "./cipher"
+import { givierge } from "./history"
 import {
     arsenal,
     type CipherStep,
     createInvention,
+    createMessage,
     families,
     firstEra,
     measure,
@@ -95,10 +97,34 @@ test("a fresh pad survives every technique and measures one key letter per messa
     })
 })
 
-test("autokey survives the techniques in the current arsenal", () => {
-    expect(arsenal.attack(invention({ kind: "autokey", keyword: "QUEENLY" }), 3000).kind).toBe(
-        "survived"
-    )
+test.each([
+    "X",
+    "QUEENLY",
+    "WASHINGTON"
+])("recovers the telegram under autokey primer %s", (keyword) => {
+    const subject = invention({ kind: "autokey", keyword })
+    expect(arsenal.attack(subject, 1924)).toMatchObject({
+        kind: "survived",
+        tried: arsenal.knownAt(1863),
+        nextThreat: { id: "autokey", year: 1925 }
+    })
+    expect(arsenal.attack(subject, 1925)).toMatchObject({
+        kind: "broken",
+        technique: { ...givierge, id: "autokey", year: 1925 },
+        evidence: { kind: "autokey", primer: keyword, plaintext: telegram.letters }
+    })
+})
+
+test("a plausible plaintext guess still needs to match the whole original message", () => {
+    const result = createMessage("Z".repeat(telegram.letters.length))
+    if (result.kind !== "valid") {
+        throw new Error("The test needs a validated message.")
+    }
+    const subject = createInvention(result.message, [{ kind: "autokey", keyword: "KEY" }])
+    if (subject.kind !== "valid") {
+        throw new Error(subject.reason)
+    }
+    expect(arsenal.attack(subject.invention, 1925).kind).toBe("survived")
 })
 
 test("replaying the same invention and seed yields identical evidence", () => {

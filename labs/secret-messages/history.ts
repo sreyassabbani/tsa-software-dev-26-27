@@ -1,11 +1,12 @@
 // Al-Kindi, Treatise on Cryptanalysis (manuscript opening and a catalogue of the edited text).
-// verify: the date of composition is only known to the century. 899 is the era cutoff.
+// The treatise is undated. His approximate death year bounds its composition.
 export const alKindi = {
     by: "Al-Kindi",
-    year: 899,
+    year: 873,
     when: "the 800s",
     source: "https://commons.wikimedia.org/wiki/File:Al-kindi_cryptographic.png",
-    edition: "https://catalogue.bnf.fr/ark:/12148/cb46585841t"
+    edition: "https://catalogue.bnf.fr/ark:/12148/cb46585841t",
+    dating: "https://www.scribd.com/document/51366232/Arabic-Origins-of-Cryptology-Vol-1"
 } as const
 
 export const kasiski = {
@@ -13,6 +14,13 @@ export const kasiski = {
     year: 1863,
     when: "1863",
     source: "https://books.google.com/books?id=fB5dAAAAcAAJ" // Die Geheimschriften und die Dechiffrir-Kunst
+} as const
+
+// Cours de cryptographie, chapter VI, pp. 84–89. Givierge credits Commandant Bassières.
+export const givierge = {
+    by: "Marcel Givierge",
+    year: 1925,
+    source: "https://cnum.cnam.fr/PDF/cnum_8Y88.pdf#page=96"
 } as const
 
 export const bellaso = {

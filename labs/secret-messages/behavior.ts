@@ -7,6 +7,7 @@ export type Behavior =
           readonly shift: number | undefined
       }
     | { readonly kind: "periodic"; readonly period: number; readonly shiftsOnly: boolean }
+    | { readonly kind: "period-unmeasured" }
     | { readonly kind: "aperiodic"; readonly primerLength?: number }
 
 function rotation(mapping: string): number | undefined {
@@ -30,7 +31,11 @@ function repeatedPeriod(rows: readonly string[]): number | undefined {
     return period * 2 <= rows.length ? period : undefined
 }
 
-export function measureBehavior(encrypt: (probe: string) => string, length: number): Behavior {
+export function measureBehavior(
+    encrypt: (probe: string) => string,
+    length: number,
+    jointCycle?: number
+): Behavior {
     const constant = [...alphabet].map((letter) => letter.repeat(length))
     // At every position each letter is tested with two different histories.
     const ramps = [...alphabet].map((_, start) =>
@@ -66,6 +71,10 @@ export function measureBehavior(encrypt: (probe: string) => string, length: numb
         return isAutokey ? { kind: "aperiodic", primerLength: lag } : { kind: "aperiodic" }
     }
 
+    // A short repeating prefix cannot establish the period of the whole stack.
+    if (jointCycle !== undefined && jointCycle * 2 > length) {
+        return { kind: "period-unmeasured" }
+    }
     const rows = Array.from({ length }, (_, i) =>
         constantOutputs.map((output) => output[i]).join("")
     )

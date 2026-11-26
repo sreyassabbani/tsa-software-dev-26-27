@@ -4,19 +4,13 @@ Known gaps, each with the test that proves it's done.
 
 ## Secret Messages, the first lab
 
-Built: the engine (`labs/secret-messages/`) and the lab on screen (`/labs/secret-messages`, in `app/labs/secret-messages/`). A learner goes from the open beat through invent, attack, repair, the predecessor card and the life step. Attacks run in a Web Worker. Still open:
+Built: the engine (`labs/secret-messages/`) and the lab on screen (`/labs/secret-messages`, in `app/labs/secret-messages/`). A learner goes from the open beat through invent, attack, repair, the reveal beat (archival public-domain images + `"Yours"` vs. `"Theirs"` comparison), the predecessor card, and the cited life step, with persistent one-time pad reuse history. Attacks run in a Web Worker. Still open:
 
 - **The crux beat.** The attack animation plays inline; the full-screen crux beat (up to 8 seconds) built from the learner's own break isn't there yet.
   - **Done when:** every break plays a crux timeline made from that invention's evidence, within the 8-second budget.
-- **The reveal beat.** The predecessor card shows the method in one line; the up-to-75-second story with archival images and narration isn't built.
-  - **Done when:** each family has a reveal timeline with sourced images and captions, and "Theirs" shows the inventor's own version beside the learner's.
-- **Check the opening's facts.** `labs/secret-messages/open.ts` cites the National Archives and Lasry et al. (2023), but both block automated fetches, so nobody has checked the lines against them yet.
-  - **Done when:** a teammate confirms each caption against a source in a browser and records the page or section next to it.
-- **Review the life step's copy.** The lock-icon paragraph in `app/labs/secret-messages/lab.tsx` makes claims about modern ciphers.
-  - **Done when:** each claim is cited or cut.
-- **Pad history.** The pad is generated on the phone with `crypto.getRandomValues`, so a learner never types one. Reuse only matters once learners can send their own messages; then the used-pad history has to persist.
-  - **Done when:** a second message gets a fresh pad, and resubmitting the first pad returns the reuse error.
-- **Phone timing.** The slowest crack takes about 300 ms on an M4 laptop, off the main thread.
+- **Check the opening's facts.** `labs/secret-messages/open.ts` records `openCitations` for The National Archives Source 6 (`SP 53/22, f.1`) and Lasry et al. (2023, *Cryptologia* 47(2), pp. 101–202), but both URLs block automated fetches, so a human still has to confirm the lines directly in a browser.
+  - **Done when:** a teammate confirms each caption against those pages in a browser and records any final page/section edits next to it.
+- **Phone timing.** Under 4× CPU throttling in headless Chrome (`390×844`), the slowest substitution crack started animating in 52 ms and finished in 4.9 s; physical testing on the oldest demo phone is still open.
   - **Done when:** the attack starts animating within one second on the oldest phone we'll demo on.
 
 ## Serving at the judging table

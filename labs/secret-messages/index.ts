@@ -1,0 +1,128 @@
+import type { BlockSpec, Measurement } from "../../engine/lab"
+import type { Family } from "../../engine/recognition"
+import { alKindi, bellaso, caesar, oneTimePad, openingEra, vigenere } from "./history"
+import type { Invention } from "./invention"
+
+export { arsenal, type Evidence } from "./arsenal"
+export type { Behavior } from "./behavior"
+export type { CipherStep } from "./cipher"
+export {
+    createInvention,
+    decrypt,
+    encrypt,
+    type Invention,
+    type InventionOptions,
+    type InventionResult
+} from "./invention"
+export { createMessage, type Message, type MessageResult, minimumLetters } from "./message"
+export { telegram, telegramSource } from "./telegram"
+
+export const firstEra = openingEra.year
+
+export const blocks = [
+    { id: "shift", name: "Shift letters", summary: "Move every letter by the same amount." },
+    { id: "substitution", name: "Swap letters", summary: "Give each letter its own replacement." },
+    {
+        id: "repeating-key",
+        name: "Repeat a keyword",
+        summary: "Use each key letter as a shift, then repeat the key."
+    },
+    {
+        id: "autokey",
+        name: "Extend the key",
+        summary: "Start with a keyword, then use the message itself as the rest of the key."
+    },
+    {
+        id: "one-time-pad",
+        name: "Use a fresh pad",
+        summary: "Use one random key letter for each message letter."
+    }
+] as const satisfies readonly (BlockSpec & { id: import("./cipher").CipherStep["kind"] })[]
+
+type HistoricalFamily = Family<Invention> & {
+    readonly source: string
+    readonly when?: string
+    readonly research?: string
+}
+
+export const families = [
+    {
+        ...oneTimePad,
+        id: "one-time-pad",
+        name: "One-time pad",
+        // A ciphertext probe cannot establish randomness or rule out reuse across messages.
+        matches: ({ pad }) => pad.kind === "fresh"
+    },
+    {
+        ...vigenere,
+        id: "autokey",
+        name: "Plaintext autokey",
+        matches: ({ behavior }) =>
+            behavior.kind === "aperiodic" && behavior.primerLength !== undefined
+    },
+    {
+        ...bellaso,
+        id: "bellaso",
+        name: "Bellaso’s repeating-key idea",
+        matches: ({ behavior }) => behavior.kind === "periodic" && behavior.shiftsOnly
+    },
+    {
+        ...caesar,
+        id: "caesar",
+        name: "Caesar shift",
+        matches: ({ behavior }) =>
+            behavior.kind === "single-alphabet" && behavior.shift !== undefined
+    },
+    {
+        ...alKindi,
+        id: "substitution",
+        name: "Single-alphabet substitution",
+        matches: ({ behavior }) => behavior.kind === "single-alphabet"
+    }
+] as const satisfies readonly HistoricalFamily[]
+
+export function measure({ behavior, message, pad }: Invention): readonly Measurement[] {
+    const measurements: Measurement[] = [
+        {
+            id: "message-length",
+            label: "Message length",
+            value: message.letters.length,
+            unit: "letters",
+            better: "lower"
+        }
+    ]
+    if (pad.kind === "fresh") {
+        measurements.push({
+            id: "key-length",
+            label: "Pad length",
+            value: pad.letters,
+            unit: "letters",
+            better: "lower"
+        })
+    } else if (behavior.kind === "periodic") {
+        measurements.push({
+            id: "period",
+            label: "Repeating period",
+            value: behavior.period,
+            unit: "letters",
+            better: "higher"
+        })
+    } else if (behavior.kind === "aperiodic" && behavior.primerLength !== undefined) {
+        measurements.push({
+            id: "key-length",
+            label: "Primer length",
+            value: behavior.primerLength,
+            unit: "letters",
+            better: "lower"
+        })
+    } else if (behavior.kind === "single-alphabet") {
+        measurements.push({
+            id: "alphabets",
+            label: "Alphabets",
+            value: 1,
+            unit: "alphabet",
+            better: "higher"
+        })
+    }
+    return measurements
+}

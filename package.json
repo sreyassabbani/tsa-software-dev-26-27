@@ -6,11 +6,12 @@
     "scripts": {
         "dev": "vite dev",
         "build": "vite build",
-        "test": "bun test engine",
+        "test": "bun test engine labs",
         "typecheck": "tsc --noEmit",
         "fmt": "biome format --write .",
         "check": "biome check .",
-        "ci": "biome ci . && tsc --noEmit && bun test engine && vite build"
+        "check:offline": "vite build && node scripts/check-offline.mjs",
+        "ci": "biome ci . && tsc --noEmit && bun test engine labs && vite build"
     },
     "dependencies": {
         "@base-ui/react": "^1.8.0",
@@ -29,6 +30,7 @@
         "@types/react": "^19.2.18",
         "@types/react-dom": "^19.2.7",
         "@vitejs/plugin-react": "^6.3.0",
+        "playwright": "1.65.1",
         "tailwindcss": "^4.3.3",
         "typescript": "^5.9.3",
         "vite": "^8.3.8",

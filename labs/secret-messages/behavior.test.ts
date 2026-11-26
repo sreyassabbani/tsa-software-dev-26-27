@@ -1,0 +1,73 @@
+import { expect, test } from "bun:test"
+import { recognize } from "../../engine/recognition"
+import { alphabet } from "./cipher"
+import { type CipherStep, createInvention, families, measure, telegram } from "./index"
+
+function invention(...steps: CipherStep[]) {
+    const result = createInvention(telegram, steps)
+    if (result.kind !== "valid") {
+        throw new Error(result.reason)
+    }
+    return result.invention
+}
+
+test("recognizes a swap stacked on a shift by the resulting alphabet", () => {
+    const combined = invention(
+        { kind: "shift", by: 3 },
+        { kind: "substitution", mapping: `BA${alphabet.slice(2)}` }
+    )
+    expect(combined.behavior).toMatchObject({ kind: "single-alphabet", shift: undefined })
+    expect(recognize(combined, families)).toMatchObject({ family: { id: "substitution" } })
+})
+
+test("recognizes a substitution with a shifted alphabet as Caesar", () => {
+    const caesar = invention({ kind: "substitution", mapping: `${alphabet.slice(4)}ABCD` })
+    expect(caesar.behavior).toMatchObject({ kind: "single-alphabet", shift: 4 })
+    expect(recognize(caesar, families)).toMatchObject({ family: { id: "caesar" } })
+})
+
+test("reports the shortest period and recognizes equivalent stacks", () => {
+    const repeating = invention(
+        { kind: "repeating-key", keyword: "ABCABC" },
+        { kind: "shift", by: 3 }
+    )
+    expect(repeating.behavior).toEqual({ kind: "periodic", period: 3, shiftsOnly: true })
+    expect(recognize(repeating, families)).toMatchObject({ family: { id: "bellaso" } })
+    expect(measure(repeating)).toMatchObject([{ value: 355 }, { id: "period", value: 3 }])
+})
+
+test("measures a joint period beyond the selected message length", () => {
+    const repeating = invention(
+        { kind: "repeating-key", keyword: `B${"A".repeat(18)}` },
+        { kind: "repeating-key", keyword: `C${"A".repeat(22)}` }
+    )
+    expect(repeating.behavior).toEqual({ kind: "periodic", period: 437, shiftsOnly: true })
+})
+
+test("reduces repeating keys whose shifts cancel to one alphabet", () => {
+    const cancelled = invention(
+        { kind: "repeating-key", keyword: "ABC" },
+        { kind: "repeating-key", keyword: "AZY" }
+    )
+    expect(cancelled.behavior).toMatchObject({ kind: "single-alphabet", shift: 0 })
+})
+
+test("distinguishes periodic non-rotations from Bellaso", () => {
+    const combined = invention(
+        { kind: "repeating-key", keyword: "ABC" },
+        { kind: "substitution", mapping: `BA${alphabet.slice(2)}` }
+    )
+    expect(combined.behavior).toEqual({ kind: "periodic", period: 3, shiftsOnly: false })
+    expect(recognize(combined, families)).toEqual({ kind: "unknown" })
+})
+
+test("autokey recognition requires plaintext feedback and the matching rule", () => {
+    const autokey = invention({ kind: "autokey", keyword: "QUEENLY" })
+    expect(autokey.behavior).toEqual({ kind: "aperiodic", primerLength: 7 })
+    expect(recognize(autokey, families)).toMatchObject({ family: { id: "autokey" } })
+    expect(measure(autokey)[1]).toMatchObject({ id: "key-length", value: 7 })
+
+    const combined = invention(...autokey.steps, { kind: "shift", by: 3 })
+    expect(combined.behavior).toEqual({ kind: "aperiodic" })
+    expect(recognize(combined, families)).toEqual({ kind: "unknown" })
+})

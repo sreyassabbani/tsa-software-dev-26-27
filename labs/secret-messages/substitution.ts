@@ -1,0 +1,95 @@
+import { countOccurrences, rankCounts } from "../../engine/counting"
+import { createRandom, type Random } from "../../engine/random"
+import { hillClimb } from "../../engine/search"
+import { alphabet, alphabetSize, letterIndex, wrap } from "./cipher"
+import { lettersByFrequency, quadgramScorer } from "./english"
+
+type FrequencyMatch = {
+    readonly symbol: string
+    readonly count: number
+    readonly firstGuess: string
+    readonly matchedTo: string
+}
+
+export type CountingEvidence = {
+    readonly kind: "letter-counting"
+    readonly frequency: FrequencyMatch
+    readonly plaintext: string
+}
+
+function swap(mapping: readonly number[], random: Random): number[] {
+    const a = random.int(alphabetSize)
+    const b = (a + 1 + random.int(alphabetSize - 1)) % alphabetSize
+    const next = [...mapping]
+    next[a] = mapping[b] as number
+    next[b] = mapping[a] as number
+    return next
+}
+
+export function crackSubstitution(
+    ciphertext: string,
+    seed: number,
+    shiftOnly: boolean
+): CountingEvidence {
+    const counts = rankCounts(countOccurrences(ciphertext))
+    const mostCommon = counts[0]
+    if (mostCommon === undefined) {
+        throw new Error("Letter counting needs a ciphertext with letters.")
+    }
+    const symbols = counts.map(({ item }) => item).join("")
+    const ranked = symbols + [...alphabet].filter((letter) => !symbols.includes(letter)).join("")
+    const frequencyKey: number[] = []
+    for (const [rank, letter] of [...ranked].entries()) {
+        frequencyKey[letterIndex(letter)] = lettersByFrequency[rank] as number
+    }
+
+    const score = quadgramScorer(ciphertext)
+    let key = frequencyKey
+    if (shiftOnly) {
+        // A rotation has only 26 possible keys. Rank all of them for a complete search.
+        let bestScore = Number.NEGATIVE_INFINITY
+        for (let shift = 0; shift < alphabetSize; shift++) {
+            const candidate = frequencyKey.map((_, input) => wrap(input - shift))
+            const rating = score(candidate)
+            if (rating > bestScore) {
+                key = candidate
+                bestScore = rating
+            }
+        }
+    } else {
+        let starts = 0
+        const result = hillClimb({
+            random: createRandom(seed),
+            start(random) {
+                if (starts++ === 0) {
+                    return frequencyKey
+                }
+                // Nearby seeds retain useful frequency matches while escaping local peaks.
+                let candidate = frequencyKey
+                for (let i = 0; i < 7; i++) {
+                    candidate = swap(candidate, random)
+                }
+                return candidate
+            },
+            tweak: swap,
+            score,
+            restarts: 32,
+            patience: 900
+        })
+        key = result.best
+    }
+
+    return {
+        kind: "letter-counting",
+        frequency: {
+            symbol: mostCommon.item,
+            count: mostCommon.count,
+            firstGuess: alphabet[frequencyKey[letterIndex(mostCommon.item)] as number] as string,
+            matchedTo: alphabet[key[letterIndex(mostCommon.item)] as number] as string
+        },
+        plaintext: Array.from(
+            ciphertext,
+            (letter) => alphabet[key[letterIndex(letter)] as number]
+        ).join("")
+    }
+}

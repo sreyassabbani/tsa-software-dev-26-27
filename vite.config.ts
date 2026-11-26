@@ -3,6 +3,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import tsconfigPaths from "vite-tsconfig-paths"
+import { offlineBuild } from "./offline/build.ts"
 
 export default defineConfig({
     server: {
@@ -13,6 +14,7 @@ export default defineConfig({
     plugins: [
         tanstackStart({
             srcDirectory: "./app",
+            spa: { enabled: true },
             router: {
                 routesDirectory: "./routes",
                 generatedRouteTree: "./routeTree.gen.ts"
@@ -20,6 +22,7 @@ export default defineConfig({
         }),
         tailwindcss(),
         tsconfigPaths(),
-        viteReact()
+        viteReact(),
+        offlineBuild()
     ]
 })

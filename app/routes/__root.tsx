@@ -1,8 +1,9 @@
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router"
+import { createRootRoute, HeadContent, Link, Scripts, useRouter } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { Screen } from "@/components/stage/screen"
-import { PRODUCT_DESCRIPTION, PRODUCT_NAME } from "@/lib/site"
+import { PRODUCT_DESCRIPTION, PRODUCT_NAME, THEME_COLOR } from "@/lib/site"
 import appCss from "../globals.css?url"
+import "../offline"
 
 export const Route = createRootRoute({
     head: () => ({
@@ -12,28 +13,29 @@ export const Route = createRootRoute({
                 name: "viewport",
                 content: "width=device-width, initial-scale=1, viewport-fit=cover"
             },
-            { name: "theme-color", content: "#faf8f3" },
+            { name: "theme-color", content: THEME_COLOR },
             { name: "color-scheme", content: "light" },
+            { name: "apple-mobile-web-app-capable", content: "yes" },
+            { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+            { name: "apple-mobile-web-app-title", content: PRODUCT_NAME },
             { title: PRODUCT_NAME },
             { name: "description", content: PRODUCT_DESCRIPTION }
         ],
-        links: [{ rel: "stylesheet", href: appCss }]
+        links: [
+            { rel: "stylesheet", href: appCss },
+            { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
+            ...(import.meta.env.PROD ? [{ rel: "manifest", href: "/app.webmanifest" }] : [])
+        ]
     }),
-    component: RootComponent,
+    shellComponent: RootDocument,
     notFoundComponent: NotFound
 })
 
-function RootComponent() {
-    return (
-        <RootDocument>
-            <Outlet />
-        </RootDocument>
-    )
-}
-
 function RootDocument({ children }: { children: ReactNode }) {
+    const router = useRouter()
+
     return (
-        <html lang="en">
+        <html lang="en" data-app-shell={router.isShell() ? "" : undefined}>
             <head>
                 <HeadContent />
             </head>

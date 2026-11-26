@@ -3,7 +3,7 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { BEAT_BUDGET_MS } from "../../engine/timeline"
 import { families } from "./index"
-import { type FamilyId, revealFor } from "./reveal"
+import { type FamilyId, revealFor, revealSpecs } from "./reveal"
 
 describe("reveal beat timelines", () => {
     it("builds a valid <=75s reveal timeline with local archival art for every family", () => {
@@ -33,4 +33,10 @@ describe("reveal beat timelines", () => {
             }
         }
     })
+})
+
+it("links every archival image to its public-domain file page", () => {
+    for (const spec of Object.values(revealSpecs)) {
+        expect(spec.imageSource).toStartWith("https://commons.wikimedia.org/wiki/File:")
+    }
 })

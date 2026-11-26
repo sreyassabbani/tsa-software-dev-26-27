@@ -9,6 +9,8 @@ export type RevealSpec = {
     readonly imageSrc: string
     readonly imageAlt: string
     readonly imageCredit: string
+    /** The image's file page, which records its public-domain status. */
+    readonly imageSource: string
     readonly artifactCaption: string
     readonly compareCaption: string
     readonly legacyText: string
@@ -22,7 +24,9 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         who: caesar.by,
         when: caesar.when,
         imageSrc: "/images/secret-messages/suetonius-caesar.jpg",
-        imageAlt: "Medieval manuscript of Suetonius's Lives of the Caesars",
+        imageSource:
+            "https://commons.wikimedia.org/wiki/File:Suetonius,_De_vita_Caesarum,_Berlin,_Ms._lat._fol._28.jpg",
+        imageAlt: "A page from a manuscript of Suetonius's Lives of the Caesars",
         imageCredit:
             "Suetonius, De vita Caesarum (Berlin, Ms. lat. fol. 28) · Public domain via Wikimedia Commons",
         artifactCaption:
@@ -41,6 +45,7 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         who: alKindi.by,
         when: alKindi.when,
         imageSrc: "/images/secret-messages/al-kindi.png",
+        imageSource: "https://commons.wikimedia.org/wiki/File:Al-kindi_cryptographic.png",
         imageAlt: "First page of Al-Kindi's manuscript on deciphering cryptographic messages",
         imageCredit: "Al-Kindi, Treatise on Cryptanalysis · Public domain via Wikimedia Commons",
         artifactCaption:
@@ -61,6 +66,7 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         who: bellaso.by,
         when: String(bellaso.year),
         imageSrc: "/images/secret-messages/bellaso-1553.jpg",
+        imageSource: "https://commons.wikimedia.org/wiki/File:Bellaso_1553.JPG",
         imageAlt: "Page from Giovan Battista Bellaso's 1553 book La cifra",
         imageCredit:
             "Giovan Battista Bellaso, La cifra (1553) · Public domain via Wikimedia Commons",
@@ -82,11 +88,13 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         who: vigenere.by,
         when: String(vigenere.year),
         imageSrc: "/images/secret-messages/vigenere-1586.jpg",
+        imageSource:
+            "https://commons.wikimedia.org/wiki/File:Trait%C3%A9_Des_Chiffres_Ou_Secr%C3%A8tes_Mani%C3%A8res_D%27%C3%89crire_Cover.jpg",
         imageAlt: "Title page of Blaise de Vigenère's 1586 Traicté des chiffres",
         imageCredit:
             "Blaise de Vigenère, Traicté des chiffres (1586) · Public domain via Wikimedia Commons",
         artifactCaption:
-            "In 1586—the same year Mary wrote from Chartley—Vigenère published the autokey cipher.",
+            "In 1586, the year of Mary's ciphered letters, Vigenère published the autokey cipher.",
         compareCaption:
             "Using the message itself after a short primer stops the key from repeating.",
         legacyText: "No repeating period.",
@@ -103,6 +111,7 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         who: oneTimePad.by,
         when: oneTimePad.when,
         imageSrc: "/images/secret-messages/nsa-diana-otp.png",
+        imageSource: "https://commons.wikimedia.org/wiki/File:NSA_DIANA_one_time_pad.tiff",
         imageAlt: "Declassified NSA DIANA one-time pad sheet",
         imageCredit: "Declassified NSA DIANA one-time pad · Public domain via Wikimedia Commons",
         artifactCaption:

@@ -14,7 +14,7 @@ import { AttackShow } from "./attack-show"
 import { type DraftStep, toCipherStep } from "./draft"
 import { type Found, type Judgement, type Outcome, yearText } from "./judge"
 import { Judged } from "./judged"
-import { loadUsedPads, recordUsedPads, refreshUsedPadSteps } from "./pad-history"
+import { loadUsedPads, padsUsedBefore, recordUsedPads, refreshUsedPadSteps } from "./pad-history"
 import { describeSteps, Predecessor } from "./result"
 import { Workbench } from "./workbench"
 
@@ -58,8 +58,12 @@ export function SecretMessagesLab() {
 
     // Each time the flow enters an attack, judge the cipher in the current era.
     const attackEra = state.stage === "attacking" ? state.era : undefined
+    const attempts = state.stage === "attacking" ? state.attempts : undefined
+    // Sending on to a later era keeps the attempt count; a new message raises it.
+    const judgedAttempts = useRef<number>(undefined)
     useEffect(() => {
         if (attackEra === undefined) return
+        const sameMessage = attempts === judgedAttempts.current
         let live = true
         setJudged(undefined)
         void judgeOffThread({
@@ -67,10 +71,11 @@ export function SecretMessagesLab() {
             steps: steps.map(toCipherStep),
             era: attackEra,
             seed: 0,
-            usedPadKeys: usedPadsRef.current
+            usedPadKeys: padsUsedBefore(usedPadsRef.current, steps, sameMessage)
         }).then((result) => {
             if (!live) return
             if (result.kind === "invalid") throw new Error(result.reason)
+            judgedAttempts.current = attempts
             setJudged(result)
             if (result.usedPadKeys.length > 0) {
                 setUsedPads((current) => recordUsedPads(current, result.usedPadKeys))
@@ -79,7 +84,7 @@ export function SecretMessagesLab() {
         return () => {
             live = false
         }
-    }, [attackEra, steps])
+    }, [attackEra, attempts, steps])
 
     const era = "era" in state ? state.era : firstEra
     const eraText = yearText(era)

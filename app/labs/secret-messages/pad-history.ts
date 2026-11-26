@@ -66,3 +66,18 @@ export function refreshUsedPadSteps(
             : step
     )
 }
+
+/**
+ * The pads that count as already used for this attack. Sending the same
+ * ciphertext on to a later era is still one message, not a second use of its
+ * pad, so that attack leaves the invention's own pad out of the history.
+ */
+export function padsUsedBefore(
+    history: readonly string[],
+    steps: readonly DraftStep[],
+    sameMessage: boolean
+): readonly string[] {
+    if (!sameMessage) return history
+    const own = new Set(steps.flatMap((step) => (step.kind === "one-time-pad" ? [step.key] : [])))
+    return history.filter((key) => !own.has(key))
+}

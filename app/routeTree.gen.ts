@@ -16,6 +16,7 @@ import { Route as GigRouteImport } from './routes/gig'
 import { Route as LoopRouteImport } from './routes/loop'
 import { Route as StoryRouteImport } from './routes/story'
 import { Route as LabsSecretMessagesRouteImport } from './routes/labs.secret-messages'
+import { Route as LabsShorterMessagesRouteImport } from './routes/labs.shorter-messages'
 import { Route as LabsTelegramRouteImport } from './routes/labs.telegram'
 import { Route as LabsTornQrRouteImport } from './routes/labs.torn-qr'
 
@@ -54,6 +55,11 @@ const LabsSecretMessagesRoute = LabsSecretMessagesRouteImport.update({
   path: '/labs/secret-messages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabsShorterMessagesRoute = LabsShorterMessagesRouteImport.update({
+  id: '/labs/shorter-messages',
+  path: '/labs/shorter-messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsTelegramRoute = LabsTelegramRouteImport.update({
   id: '/labs/telegram',
   path: '/labs/telegram',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/loop'
     | '/story'
     | '/labs/secret-messages'
+    | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/loop'
     | '/story'
     | '/labs/secret-messages'
+    | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/loop'
     | '/story'
     | '/labs/secret-messages'
+    | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   LoopRoute: typeof LoopRoute
   StoryRoute: typeof StoryRoute
   LabsSecretMessagesRoute: typeof LabsSecretMessagesRoute
+  LabsShorterMessagesRoute: typeof LabsShorterMessagesRoute
   LabsTelegramRoute: typeof LabsTelegramRoute
   LabsTornQrRoute: typeof LabsTornQrRoute
 }
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabsSecretMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/labs/shorter-messages': {
+      id: '/labs/shorter-messages'
+      path: '/labs/shorter-messages'
+      fullPath: '/labs/shorter-messages'
+      preLoaderRoute: typeof LabsShorterMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/labs/telegram': {
       id: '/labs/telegram'
       path: '/labs/telegram'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoopRoute: LoopRoute,
   StoryRoute: StoryRoute,
   LabsSecretMessagesRoute: LabsSecretMessagesRoute,
+  LabsShorterMessagesRoute: LabsShorterMessagesRoute,
   LabsTelegramRoute: LabsTelegramRoute,
   LabsTornQrRoute: LabsTornQrRoute,
 }

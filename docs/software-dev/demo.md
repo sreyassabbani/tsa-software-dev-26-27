@@ -13,7 +13,7 @@ Everything we need to do and know to run the demo at the judging table. The seve
 
 | Device | Role | Ready when |
 | --- | --- | --- |
-| iPhone | the first judge holds it | installed from the Home Screen icon, open on Secret Messages' opening scene |
+| iPhone | the first judge holds it | installed from the Home Screen icon, open on the meetup workbench |
 | iPad | a second judge, or judge vs. judge | same as the iPhone |
 | MacBook, on battery | serves the app; has the code open for questions; runs the whole demo alone if every phone fails | `bun run build` done, code tour files open in the editor |
 | Second phone, if we have one | two judges at once | same as the iPhone |
@@ -40,17 +40,15 @@ Reinstall after every change we want in the demo. An update reaches an installed
 
 ## Between judges and between rounds
 
-- **Start fresh** on each device, so the next judge starts at the opening scene. **Not built yet:** until it is, close the app and reopen it.
-- Put each device back on the opening scene before the next judge sits down.
+- **Start fresh** on each device, so the next judge starts at the meetup workbench. **Not built yet:** until it is, close the app and reopen it.
+- Put each device back on the meetup workbench before the next judge sits down.
 
 ## The path a judge takes (the first 2:20)
 
-1. The opening scene plays: Mary, Queen of Scots, 1586. "Make a cipher nobody can read."
-2. The judge picks **Swap letters** and swaps a few pairs, or **Shift letters**, then taps **Send it**.
-3. The adversary counts letters live and reads the telegram. Al-Kindi, the 800s.
-4. **Repair it.** Most people now try **Repeat a keyword**. It holds in 1586, and the card says "You just invented Bellaso's repeating-key idea, 1553".
-5. **Send it to 1863.** Kasiski's repeated chunks break it, with the repeat highlighted.
-6. If there's time: **Use a fresh pad** survives every era, and the card names Shannon, 1949.
+1. Open Secret Messages on “Meet me after school.” Let the judge author their own private key and send Friday’s and Saturday’s notes.
+2. Show the actual notes and the friend’s reading. Give the judge time to keep or revise the convention without suggesting a repair.
+3. Open the archive to compare the judge’s signals with Mary’s cipher chart.
+4. Let the judge pick a phone challenge. In Dinner for one, let them edit and preview the story themselves. The telegram lab is available from the archive for a deeper cipher demonstration.
 
 If a judge won't play, one presenter invents while another narrates. Rehearse that version as often as the main one.
 
@@ -81,6 +79,6 @@ If a judge won't play, one presenter invents while another narrates. Rehearse th
 
 - Start fresh and Continue on the home screen.
 - The full-screen crux beat when the adversary breaks a cipher.
-- A teammate confirming the opening scene's captions against their sources in a browser.
+- A teammate confirming the meetup workbench's captions against their sources in a browser.
 - Testing the install and airplane mode on a real iPhone.
 - Timing the slowest crack on the oldest phone we'll bring.

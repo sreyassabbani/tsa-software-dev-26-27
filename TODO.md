@@ -4,7 +4,7 @@ Known gaps, each with the test that proves it's done.
 
 ## Secret Messages, the first lab
 
-Built: the engine (`labs/secret-messages/`) and the lab on screen (`/labs/secret-messages`, in `app/labs/secret-messages/`). A learner goes from the open beat through invent, attack, repair, the reveal beat (archival public-domain images + `"Yours"` vs. `"Theirs"` comparison), the predecessor card, and the cited life step, with persistent one-time pad reuse history. Attacks run in a Web Worker. Still open:
+The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenges and the deeper telegram exercise at `/labs/telegram`. The remaining items below concern the telegram exercise. There, a learner goes from the open beat through invent, attack, repair, the reveal beat (archival public-domain images + `"Yours"` vs. `"Theirs"` comparison), the predecessor card, and the cited life step, with persistent one-time pad reuse history. Attacks run in a Web Worker. Still open:
 
 - **The crux beat.** The attack animation plays inline; the full-screen crux beat (up to 8 seconds) built from the learner's own break isn't there yet.
   - **Done when:** every break plays a crux timeline made from that invention's evidence, within the 8-second budget.

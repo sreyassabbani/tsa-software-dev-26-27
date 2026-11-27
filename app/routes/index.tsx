@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { AdversaryMark } from "@/components/stage/adversary"
 import { Kicker, Screen } from "@/components/stage/screen"
 import { PRODUCT_NAME } from "@/lib/site"
 
@@ -10,18 +9,16 @@ function Home() {
         <Screen
             top={
                 <p className="font-mono text-ink-soft text-xs uppercase tracking-widest">
-                    {PRODUCT_NAME} · working name
+                    {PRODUCT_NAME}
                 </p>
             }
         >
             <section className="mt-10">
-                <AdversaryMark size={48} />
                 <h1 className="mt-6 font-semibold text-[34px] leading-[1.1] tracking-tight">
                     Invent it. Watch it get attacked. Meet who invented it first.
                 </h1>
                 <p className="mt-4 text-[17px] text-ink-soft leading-snug">
-                    Every lab starts with a real problem. You build an answer from a few pieces, the
-                    adversary tries to break it, and history tells you who had the same idea.
+                    Make your own rule and see what someone else can figure out.
                 </p>
             </section>
 
@@ -32,7 +29,12 @@ function Home() {
                     className="mt-3 block rounded-tile border border-rule px-4 py-4 outline-none hover:bg-paper-deep focus-visible:ring-2 focus-visible:ring-accent"
                 >
                     <span className="block font-semibold text-[19px]">Secret Messages</span>
-                    <span className="mt-1 block text-ink-soft">Make a cipher nobody can read.</span>
+                    <span className="mt-1 block text-ink-soft">
+                        Pass two notes. Keep the meetup between friends.
+                    </span>
+                </Link>
+                <Link className="mt-5 block min-h-11 underline" to="/challenges">
+                    Try a challenge
                 </Link>
             </section>
 

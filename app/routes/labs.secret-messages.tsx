@@ -1,4 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { SecretMessagesLab } from "@/app/labs/secret-messages/lab"
+import { Meetup } from "@/app/labs/secret-messages/meetup"
 
-export const Route = createFileRoute("/labs/secret-messages")({ component: SecretMessagesLab })
+export const Route = createFileRoute("/labs/secret-messages")({ component: Meetup })

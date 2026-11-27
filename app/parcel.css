@@ -1,0 +1,285 @@
+.parcel {
+    min-height: 100svh;
+    color: #fdf9ed;
+    background: radial-gradient(ellipse at 80% 5%, #354682 0, transparent 62%), #182849;
+    font-family: var(--font-sans);
+}
+.parcel-wrap {
+    max-width: 620px;
+    margin: auto;
+    padding: 0 clamp(20px, 5vw, 48px) 40px;
+}
+.parcel-head,
+.parcel-date,
+.ticket-upper,
+.ticket-tear,
+.ticket-label,
+.venue span {
+    font: 600 11px / 1.5 var(--font-mono);
+    letter-spacing: 0.065em;
+    text-transform: uppercase;
+}
+.parcel-head,
+.parcel-date,
+.ticket-upper,
+.ticket-tear,
+.ticket-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.parcel-head {
+    height: 54px;
+    border-bottom: 1px solid #ffffff40;
+}
+.parcel-head a {
+    padding: 14px 0;
+}
+.parcel-date {
+    color: #f0c59e;
+    margin: clamp(16px, 3.8vh, 38px) 0 8px;
+}
+.parcel-date span {
+    font-size: 9px;
+    color: #cccfdf;
+}
+.parcel-title {
+    font:
+        500 clamp(42px, 8.6vw, 74px) / 0.98 Georgia,
+        serif;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+}
+.parcel-lede {
+    max-width: 42ch;
+    line-height: 1.4;
+    color: #f0ede4;
+    margin: 12px 0 22px;
+    font-size: clamp(15px, 3.7vw, 18px);
+}
+.party-ticket {
+    position: relative;
+    color: #202c48;
+    background: #f6e7c3;
+    box-shadow:
+        5px 11px 0 #101b35,
+        0 20px 38px #101b3550;
+    border-radius: 4px;
+    transform: rotate(-1deg);
+    overflow: hidden;
+}
+.ticket-upper {
+    padding: 9px 18px;
+    background: #f5b78c;
+    border-bottom: 1px solid #222c47;
+}
+.ticket-body {
+    padding: 15px 20px 13px;
+}
+.ticket-label {
+    color: #565246;
+    font-size: 10px;
+}
+.ticket-script {
+    font:
+        italic 21px / 1.35 Georgia,
+        serif;
+    margin: 4px 0 10px;
+}
+.venue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 64px;
+    border: 2px dashed #9b432e;
+    padding: 9px 12px;
+    background: #ffeed0;
+    text-align: left;
+    color: #713725;
+    transition: background 0.15s;
+}
+.venue:hover {
+    background: #ffdbac;
+}
+.venue strong {
+    font:
+        700 clamp(25px, 6vw, 48px) / 1 Georgia,
+        serif;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+}
+.venue span {
+    max-width: 9em;
+    font-size: 10px;
+}
+.ticket-tear {
+    border-top: 2px dashed #9f9683;
+    padding: 8px 20px;
+}
+.ticket-tear i {
+    width: 66px;
+    height: 14px;
+    background: repeating-linear-gradient(
+        90deg,
+        #28344b 0 2px,
+        transparent 2px 4px,
+        #28344b 4px 5px,
+        transparent 5px 8px
+    );
+}
+.ticket-art {
+    height: clamp(85px, 16svh, 155px);
+    overflow: hidden;
+    position: relative;
+    background: repeating-linear-gradient(-37deg, transparent 0 20px, #f6c29444 20px 22px), #df815e;
+    border-bottom: 2px solid #223653;
+}
+.cabinet {
+    position: absolute;
+    bottom: -10%;
+    left: 20%;
+    height: 100%;
+    width: 22%;
+    background: #223653;
+    clip-path: polygon(
+        12% 0,
+        85% 0,
+        94% 15%,
+        83% 24%,
+        76% 49%,
+        100% 61%,
+        100% 100%,
+        0 100%,
+        0 57%,
+        17% 44%,
+        22% 21%,
+        9% 18%
+    );
+    transform: rotate(-5deg);
+}
+.cabinet i,
+.cabinet b,
+.cabinet em {
+    position: absolute;
+    display: block;
+    background: #efb383;
+}
+.cabinet i {
+    top: 6%;
+    left: 20%;
+    width: 56%;
+    height: 9%;
+}
+.cabinet b {
+    top: 24%;
+    left: 28%;
+    width: 45%;
+    height: 24%;
+    background: repeating-linear-gradient(0deg, #a0c5ba 0 3px, #80aaa7 3px 4px);
+    transform: skewX(-13deg);
+}
+.cabinet em {
+    top: 57%;
+    left: 20%;
+    width: 60%;
+    height: 4%;
+}
+.cabinet.second {
+    left: 48%;
+    height: 86%;
+    transform: rotate(7deg);
+}
+.cabinet.third {
+    left: 76%;
+    height: 70%;
+    transform: rotate(12deg);
+}
+.mark-field {
+    background: #fff5df;
+    border-bottom: 1px solid #ada28b;
+}
+.stamp-pad,
+.ink-stamp {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+}
+.stamp-pad {
+    touch-action: none;
+    width: min(100%, 260px);
+    margin: auto;
+}
+.stamp-pad button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 34px;
+}
+.stamp-pad button:before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #9d978a;
+    pointer-events: none;
+}
+.stamp-pad button[data-on="true"]:before {
+    width: 20px;
+    height: 20px;
+    background: #253e69;
+}
+.ink-stamp {
+    width: 76px;
+    aspect-ratio: 1.5;
+    align-items: center;
+    justify-items: center;
+}
+.ink-stamp i {
+    border-radius: 50%;
+    width: 60%;
+    aspect-ratio: 1;
+}
+.ink-stamp i[data-on="true"] {
+    background: currentColor;
+}
+.alias {
+    width: 100%;
+    min-height: 64px;
+    padding: 9px 12px;
+    font:
+        italic 24px Georgia,
+        serif;
+}
+.ticket-tools button,
+.parcel-send label {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+}
+.ticket-tools button {
+    text-decoration: underline;
+}
+.parcel-send {
+    margin-top: 22px;
+}
+.pass-ticket {
+    width: 100%;
+    border-radius: 4px;
+    min-height: 52px;
+    color: #202c48;
+    background: #ffc199;
+    font-weight: 700;
+}
+.pass-ticket:disabled {
+    background: #626d86;
+    color: #f8f4e9;
+}
+.parcel button:focus-visible,
+.parcel a:focus-visible {
+    outline: 3px solid #dd7048;
+    outline-offset: 2px;
+}

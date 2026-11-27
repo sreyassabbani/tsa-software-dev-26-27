@@ -8,13 +8,13 @@ The judge experiences the idea before we explain it.
 
 | Time | What happens | Required heading |
 | --- | --- | --- |
-| 0:00 | Hand a judge the phone: "Make a cipher nobody can read." They build one; the app encrypts the Zimmermann telegram with it. | demonstration |
-| 0:40 | The adversary cracks it live by counting letters. "Al-Kindi, Baghdad, the 800s." | demonstration |
-| 1:10 | The judge repairs it, and usually invents a repeating shift. "You just invented Bellaso's cipher, 1553." The adversary jumps to 1863 and breaks that one too (Kasiski). | demonstration |
-| 2:00 | Twenty seconds of their reveal beat: their invention next to Bellaso's. | demonstration |
-| 2:20 | **The hook:** "What just happened to you is what school never does." The physics student, the programmer, inert knowledge, answers to questions nobody got to ask. | end-user applications |
-| 3:20 | **Branch by judge:** Fair Elections on Burlington's real ballots for a teacher; Torn QR Codes with a scribbled QR code that still scans for a parent or engineer; Shorter Messages for a CS judge. | demonstration |
-| 4:10 | Design process: the problem, the decisions, the research, what playtesting changed. | design process |
+| 0:00 | Hand over the phone on “Meet me after school.” The judge makes a private key and writes two notes. | demonstration |
+| 0:40 | Show the notes the interceptor received and the places the friend read. Leave the next decision to the judge. | demonstration |
+| 1:10 | Let the judge revise or keep their rule. Open the archive and compare their key with Mary’s chart. | demonstration |
+| 2:00 | Open Challenges. If the judge picks Dinner for one, hand them the draft. Let them decide what to share before showing the viewer’s copy. | demonstration |
+| 2:20 | Explain the physics student who knows the formulas and still needs to choose one. Ask which clue the judge used in their own decision. | end-user applications |
+| 3:20 | Open the optional telegram lab for the era-locked cipher attacks. | demonstration |
+| 4:10 | Design process: the problem, the decisions, the research, how the first workbench gave away the repair. | design process |
 | 5:10 | Architecture: one lab contract, the attack engines, the era-locked adversary, the recognizer, cinematic beats built from code. | information on the design |
 | 6:00 | Close: one sentence. | |
 
@@ -39,7 +39,7 @@ Judges pick from *all* the code we submitted.
   - a printed QR code to scribble on;
   - a printed binder: Plan of Work Log, the signed Copyright Checklist, the architecture diagram and the test report.
 - **Network:** we bring our own (a hotspot or travel router), and the installed app needs no network if it drops. Judge vs. judge falls back to passing one phone. The full checklist is in [demo.md](demo.md).
-- **Ready before we sit down:** every device is on Secret Messages' open beat, so the judge's first touch is the problem, not a home screen. Between judges and between rounds, a presenter taps **Start fresh** on each device.
+- **Ready before we sit down:** every device is on Secret Messages' meetup workbench, so the judge's first touch is the problem, not a home screen. Between judges and between rounds, reopen the meetup route to clear the judge’s notes.
 - **Measure the setup at home** against 2'×2'×2'.
 - **Attire:** TSA competition attire. A violation costs 20%.
 

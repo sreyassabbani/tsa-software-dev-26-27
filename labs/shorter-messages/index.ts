@@ -2,21 +2,11 @@ import { countOccurrences } from "../../engine/counting"
 import type { BlockSpec, Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
 import { telegram } from "../secret-messages/telegram"
-import {
-    analyzeTable,
-    arsenal,
-    type CompressionEvidence,
-    type CompressionInvention
-} from "./arsenal"
-import { type CompressionFamilyId, cruxFor, open, revealFor } from "./beats"
-import { deflate, huffman, morseVail, sardinasPatterson } from "./history"
-import { buildHuffmanCodes, compressText } from "./huffman"
-import {
-    type CodeTable,
-    findShortestAmbiguity,
-    isPrefixFree,
-    isUniquelyDecodable
-} from "./sardinas-patterson"
+import { analyzeTable, type CompressionInvention } from "./arsenal"
+import type { CompressionFamilyId } from "./beats"
+import { deflate, huffman, morseVail } from "./history"
+import { buildHuffmanCodes } from "./huffman"
+import type { CodeTable } from "./sardinas-patterson"
 
 export {
     arsenal,

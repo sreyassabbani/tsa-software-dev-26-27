@@ -1,9 +1,9 @@
 import type { BlockSpec, Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
-import { arsenal, type FlipEvidence, type QrInvention } from "./arsenal"
-import { cruxFor, open, type QrFamilyId, revealFor } from "./beats"
+import type { QrInvention } from "./arsenal"
+import type { QrFamilyId } from "./beats"
 import { buildCodebook, type CodeStep, minimumDistance } from "./code"
-import { cardTrick, hamming, modelV, qrCode, reedSolomon } from "./history"
+import { cardTrick, hamming, modelV, reedSolomon } from "./history"
 
 export { arsenal, type FlipEvidence, type QrInvention } from "./arsenal"
 export { cruxFor, open, type QrFamilyId, revealFor } from "./beats"

@@ -1,6 +1,11 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { loadProgress, markLabCompleted, saveTelegramDraft } from "@/app/lib/progress"
+import {
+    loadProgress,
+    markLabCompleted,
+    recordToolkitEntry,
+    saveTelegramDraft
+} from "@/app/lib/progress"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { Kicker, Screen } from "@/components/stage/screen"
@@ -144,6 +149,20 @@ export function SecretMessagesLab() {
             if (result.kind === "invalid") throw new Error(result.reason)
             judgedAttempts.current = attempts
             setJudged(result)
+            recordToolkitEntry({
+                id: `telegram:${result.found.kind === "recognized" ? result.found.family.id : "custom"}`,
+                labId: "telegram",
+                labTitle: "Secret Messages",
+                summary: describeSteps(steps).join(" · "),
+                predecessor:
+                    result.found.kind === "recognized"
+                        ? `${result.found.family.name} (${result.found.family.when})`
+                        : "Custom cipher",
+                status:
+                    result.outcome.kind === "broken"
+                        ? `Broken by ${result.outcome.technique.name.toLowerCase()} (${yearText(attackEra)})`
+                        : `Held in ${yearText(attackEra)}`
+            })
             if (result.usedPadKeys.length > 0) {
                 setUsedPads((current) => recordUsedPads(current, result.usedPadKeys))
             }

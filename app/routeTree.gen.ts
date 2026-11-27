@@ -15,6 +15,8 @@ import { Route as DevRouteImport } from './routes/dev'
 import { Route as GigRouteImport } from './routes/gig'
 import { Route as LoopRouteImport } from './routes/loop'
 import { Route as StoryRouteImport } from './routes/story'
+import { Route as ToolkitRouteImport } from './routes/toolkit'
+import { Route as LabsFairElectionsRouteImport } from './routes/labs.fair-elections'
 import { Route as LabsSecretMessagesRouteImport } from './routes/labs.secret-messages'
 import { Route as LabsShorterMessagesRouteImport } from './routes/labs.shorter-messages'
 import { Route as LabsTelegramRouteImport } from './routes/labs.telegram'
@@ -50,6 +52,16 @@ const StoryRoute = StoryRouteImport.update({
   path: '/story',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolkitRoute = ToolkitRouteImport.update({
+  id: '/toolkit',
+  path: '/toolkit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabsFairElectionsRoute = LabsFairElectionsRouteImport.update({
+  id: '/labs/fair-elections',
+  path: '/labs/fair-elections',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsSecretMessagesRoute = LabsSecretMessagesRouteImport.update({
   id: '/labs/secret-messages',
   path: '/labs/secret-messages',
@@ -78,6 +90,8 @@ export interface FileRoutesByFullPath {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
+  '/toolkit': typeof ToolkitRoute
+  '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
@@ -90,6 +104,8 @@ export interface FileRoutesByTo {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
+  '/toolkit': typeof ToolkitRoute
+  '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
@@ -103,6 +119,8 @@ export interface FileRoutesById {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
+  '/toolkit': typeof ToolkitRoute
+  '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
@@ -117,6 +135,8 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/story'
+    | '/toolkit'
+    | '/labs/fair-elections'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
     | '/labs/telegram'
@@ -129,6 +149,8 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/story'
+    | '/toolkit'
+    | '/labs/fair-elections'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
     | '/labs/telegram'
@@ -141,6 +163,8 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/story'
+    | '/toolkit'
+    | '/labs/fair-elections'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
     | '/labs/telegram'
@@ -154,6 +178,8 @@ export interface RootRouteChildren {
   GigRoute: typeof GigRoute
   LoopRoute: typeof LoopRoute
   StoryRoute: typeof StoryRoute
+  ToolkitRoute: typeof ToolkitRoute
+  LabsFairElectionsRoute: typeof LabsFairElectionsRoute
   LabsSecretMessagesRoute: typeof LabsSecretMessagesRoute
   LabsShorterMessagesRoute: typeof LabsShorterMessagesRoute
   LabsTelegramRoute: typeof LabsTelegramRoute
@@ -204,6 +230,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/toolkit': {
+      id: '/toolkit'
+      path: '/toolkit'
+      fullPath: '/toolkit'
+      preLoaderRoute: typeof ToolkitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labs/fair-elections': {
+      id: '/labs/fair-elections'
+      path: '/labs/fair-elections'
+      fullPath: '/labs/fair-elections'
+      preLoaderRoute: typeof LabsFairElectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/labs/secret-messages': {
       id: '/labs/secret-messages'
       path: '/labs/secret-messages'
@@ -242,6 +282,8 @@ const rootRouteChildren: RootRouteChildren = {
   GigRoute: GigRoute,
   LoopRoute: LoopRoute,
   StoryRoute: StoryRoute,
+  ToolkitRoute: ToolkitRoute,
+  LabsFairElectionsRoute: LabsFairElectionsRoute,
   LabsSecretMessagesRoute: LabsSecretMessagesRoute,
   LabsShorterMessagesRoute: LabsShorterMessagesRoute,
   LabsTelegramRoute: LabsTelegramRoute,

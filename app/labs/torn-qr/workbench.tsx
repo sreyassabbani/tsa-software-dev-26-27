@@ -129,7 +129,6 @@ export function QrWorkbench({
                     <ol className="mt-3 flex flex-col gap-3">
                         {steps.map((step, index) => (
                             <li
-                                // biome-ignore lint/suspicious/noArrayIndexKey: user-ordered list of check bits
                                 key={`${step.kind}-${index}`}
                                 className="rounded-tile border border-rule p-3"
                             >

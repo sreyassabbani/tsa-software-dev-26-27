@@ -31,11 +31,6 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 - **What:** a teammate draws the character to replace `AdversaryMark`.
 - **Done when:** five people outside the team react well to the drawing. If they don't, the geometric mark stays.
 
-## Fonts
-
-- **What:** self-host the chosen sans and mono.
-- **Done when:** loading a page makes no font requests to the network.
-
 ## Narration
 
 - **What:** the team records narration for each reveal beat.

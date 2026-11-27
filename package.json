@@ -12,6 +12,7 @@
         "check": "biome check .",
         "check:offline": "vite build && node scripts/check-offline.mjs",
         "phone": "vite build && node scripts/phone.mjs",
+        "serve": "vite build && node scripts/serve.mjs",
         "ci": "biome ci . && tsc --noEmit && bun test engine labs app && vite build"
     },
     "dependencies": {

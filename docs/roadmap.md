@@ -166,5 +166,4 @@ This can only be tested once the first lab exists:
 ## Status
 
 - **Proposed 2026-11-25, not yet recorded by the team.** Record the decision here.
-- **Fallback: Proof**, the rated debugging trainer. Its app foundation is on `feat/app-foundation` (Daivik), and the six-puzzle [prototype](../prototype/index.html) is on `main`. That branch's Vite + React + TypeScript setup can be reused here.
 - **Open:** the name.

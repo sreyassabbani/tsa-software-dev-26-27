@@ -25,10 +25,3 @@ Use 5–8 people who haven't seen it, including at least two who don't like math
 ## 3. Nationals upgrade
 
 Each tester does one lab inventing first and another watching first, with the order balanced. Each person is then their own control.
-
-## Fallback: the debugging prototype
-
-If the team falls back to Proof, use its six-puzzle [prototype](../../prototype/index.html) on `main`, which has [trace feedback](../../prototype/index.html?feedback=trace) and [test-results feedback](../../prototype/index.html?feedback=tests) conditions:
-- Give 10–12 intro CS learners a baseline, then five unseen bugs the next day.
-- Continue if the median trace-group learner solves one more of the five.
-- First check that a bot which never reads the spec can't beat chance by more than 10 points.

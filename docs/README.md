@@ -3,7 +3,7 @@
 - [roadmap.md](roadmap.md): the concept, the labs, who it's for, prior art and the release plan.
 - [software-dev/README.md](software-dev/README.md): how the event is judged, line by line against the rating form. Start here.
 - [software-dev/spec.md](software-dev/spec.md): the lab contract, the Georgia State labs, screens, features and the first build.
-- [software-dev/playtest.md](software-dev/playtest.md): first playtests, the learning check, and the fallback prototype test.
+- [software-dev/playtest.md](software-dev/playtest.md): first playtests and the learning check.
 - [software-dev/presentation.md](software-dev/presentation.md): the seven minutes, code questions, the table, and rehearsal.
 - [software-dev/demo.md](software-dev/demo.md): demo day checklist: the network, devices, installing on a phone, settings, the judge's path, and what to do when something breaks.
 - [software-dev/visual.md](software-dev/visual.md): specific interface details.

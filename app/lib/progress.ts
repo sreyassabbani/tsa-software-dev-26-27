@@ -24,10 +24,20 @@ export type TelegramDraft = {
     readonly revealPlayed?: boolean
 }
 
+export type ToolkitEntry = {
+    readonly id: string
+    readonly labId: string
+    readonly labTitle: string
+    readonly summary: string
+    readonly predecessor: string
+    readonly status: string
+}
+
 export type DeviceProgress = {
     readonly meetup?: MeetupDraft
     readonly telegram?: TelegramDraft
     readonly completedLabs: readonly string[]
+    readonly toolkit?: readonly ToolkitEntry[]
 }
 
 export type DeviceBackup = {
@@ -61,11 +71,21 @@ export function loadProgress(storage?: Storage): DeviceProgress {
         return {
             meetup: parsed.meetup,
             telegram: parsed.telegram,
-            completedLabs
+            completedLabs,
+            toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
         }
     } catch {
         return { completedLabs: [] }
     }
+}
+
+export function recordToolkitEntry(entry: ToolkitEntry, storage?: Storage): void {
+    const store = getStorage(storage)
+    if (!store) return
+    const current = loadProgress(store)
+    const existing = current.toolkit ?? []
+    const toolkit = [...existing.filter((item) => item.id !== entry.id), entry]
+    writeProgress({ ...current, toolkit }, store)
 }
 
 export function saveMeetupDraft(draft: MeetupDraft, storage?: Storage): void {
@@ -92,7 +112,8 @@ export function markLabCompleted(labId: string, storage?: Storage): void {
     const next: DeviceProgress = {
         completedLabs,
         meetup: labId === "secret-messages" ? undefined : current.meetup,
-        telegram: labId === "telegram" ? undefined : current.telegram
+        telegram: labId === "telegram" ? undefined : current.telegram,
+        toolkit: current.toolkit
     }
     writeProgress(next, store)
 }
@@ -101,7 +122,14 @@ export function hasDeviceProgress(storage?: Storage): boolean {
     const store = getStorage(storage)
     if (!store) return false
     const progress = loadProgress(store)
-    if (progress.meetup || progress.telegram || progress.completedLabs.length > 0) return true
+    if (
+        progress.meetup ||
+        progress.telegram ||
+        progress.completedLabs.length > 0 ||
+        (progress.toolkit?.length ?? 0) > 0
+    ) {
+        return true
+    }
     try {
         const pads = store.getItem(USED_PADS_KEY)
         if (!pads) return false

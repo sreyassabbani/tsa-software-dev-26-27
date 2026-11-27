@@ -19,7 +19,7 @@ Each lab implements one contract, `Lab` in [`engine/lab.ts`](../../engine/lab.ts
 | `measure` | what the invention costs or achieves, on real data | key length; message length |
 | `families` | historical methods, recognized by *behavior*, most specific first | "Bellaso's cipher, 1553" |
 | `open`, `crux`, `reveal` | the three cinematic beats; `crux` and `reveal` are built from the learner's own invention | Mary's letters; your letter count; Bellaso's page beside your key |
-| `life` | where the method that won runs today, and a real thing to try | the lock icon; your chats |
+| `life` | where the method that won runs today, and a real thing to try | https pages; your chats |
 
 The adversary tries every technique known in the current era, oldest first. It returns the **smallest concrete failure**, or "survived" along with the next threat history produced ([`engine/adversary.ts`](../../engine/adversary.ts)).
 
@@ -45,7 +45,7 @@ The adversary tries every technique known in the current era, oldest first. It r
   - homophonic substitution (the Great Cipher of Louis XIV, unread for about 200 years);
   - transposition;
   - the one-time pad.
-- **Life:** the browser lock and encrypted chats. That leads to Secrets in Public at Nationals.
+- **Life:** every https page and encrypted chats, in plain words (browsers dropped the lock icon). That leads to Secrets in Public at Nationals.
 
 ### Torn QR Codes
 

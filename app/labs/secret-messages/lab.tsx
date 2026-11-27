@@ -197,13 +197,20 @@ export function SecretMessagesLab() {
                 >
                     <Kicker>Where it runs today</Kicker>
                     <h2 className="mt-3 font-semibold text-[26px] leading-tight tracking-tight">
-                        The lock icon in your browser
+                        Every web address that starts with https
                     </h2>
                     <p className="mt-3 text-[17px] text-ink-soft leading-snug">
-                        HTTPS secures the page with TLS 1.3 and a symmetric cipher like AES, so
-                        ciphertext reveals nothing about letter counts or repeats. The one-time
-                        pad&apos;s catch remains: both sides must share a secret key while anyone
-                        can listen—the problem ephemeral key exchange solves.
+                        Those pages reach you scrambled. Today&apos;s ciphers leave no letter counts
+                        or repeats to find, the clues that broke ciphers here.
+                    </p>
+                    <p className="mt-3 text-[17px] text-ink-soft leading-snug">
+                        They still have the pad&apos;s catch: you and the website need the same
+                        secret key, and you&apos;ve never met. In 1976, Whitfield Diffie and Martin
+                        Hellman showed how two strangers can agree on one while anyone listens.
+                    </p>
+                    <p className="mt-3 text-[17px] leading-snug">
+                        Try it: open any website and tap the address bar. If it starts with https,
+                        that page came to you scrambled.
                     </p>
                     <p className="mt-4 font-mono text-ink-soft text-xs">
                         Sources: {modernTls.tls13.label} · {modernTls.aes.label} ·{" "}

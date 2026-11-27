@@ -50,7 +50,7 @@ A judge who has never thought about cryptography reinvents three centuries of it
 
 | Lab | The real problem | What people tend to invent | How the app breaks it | Who invented it | Where it's running now | Release |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Secret Messages** | keep a message unreadable | swapped letters; then a repeating shift | counting letters (Al-Kindi, 800s); repeated chunks (Kasiski, 1863) | Bellaso 1553; Shannon 1949 | the lock icon in your browser, your chats | State |
+| **Secret Messages** | keep a message unreadable | swapped letters; then a repeating shift | counting letters (Al-Kindi, 800s); repeated chunks (Kasiski, 1863) | Bellaso 1553; Shannon 1949 | every https page, your chats | State |
 | **Torn QR Codes** | a scribbled-on QR code still scans. How? | "send it three times"; then check bits | flips bits until your scheme misses one | Hamming, Bell Labs, 1950; Reed and Solomon, 1960 | every QR code (Denso Wave, 1994), phone storage | State |
 | **Shorter Messages** | send text with fewer signals | short codes for common letters | finds two messages your code can't tell apart | Morse and Vail, 1840s; Huffman's term paper (written instead of a final exam), 1952 | zip files, images | State |
 | **Fair Elections** | pick one winner from ranked ballots | points per rank; drop last place and recount | runs your rule on the real 8,980 ballots from Burlington, Vermont's 2009 mayoral race, then searches for elections where your rule picks the wrong winner | Borda 1770, Condorcet 1785, Arrow 1951 | ranked-choice elections | State |

@@ -9,10 +9,11 @@ type Props<S extends DraftStep> = {
     step: S
     onChange: (step: S) => void
     usedPadKeys?: readonly string[]
+    messageLength?: number
 }
 
 /** The settings for one step of the learner's cipher, sized for a thumb. */
-export function StepEditor({ step, onChange, usedPadKeys = [] }: Props<DraftStep>) {
+export function StepEditor({ step, onChange, usedPadKeys = [], messageLength }: Props<DraftStep>) {
     switch (step.kind) {
         case "shift":
             return <ShiftEditor step={step} onChange={onChange} />
@@ -22,7 +23,14 @@ export function StepEditor({ step, onChange, usedPadKeys = [] }: Props<DraftStep
         case "autokey":
             return <KeywordEditor step={step} onChange={onChange} />
         case "one-time-pad":
-            return <PadEditor step={step} onChange={onChange} usedPadKeys={usedPadKeys} />
+            return (
+                <PadEditor
+                    step={step}
+                    onChange={onChange}
+                    usedPadKeys={usedPadKeys}
+                    messageLength={messageLength}
+                />
+            )
     }
 }
 
@@ -143,10 +151,12 @@ function KeywordEditor({
 function PadEditor({
     step,
     onChange,
-    usedPadKeys = []
+    usedPadKeys = [],
+    messageLength
 }: Props<Extract<DraftStep, { kind: "one-time-pad" }>>) {
     const lastUsed = usedPadKeys.at(-1)
     const reused = usedPadKeys.includes(step.key)
+    const targetLength = messageLength ?? step.key.length
     return (
         <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
@@ -161,7 +171,7 @@ function PadEditor({
                 <Button
                     tone="quiet"
                     onClick={() =>
-                        onChange({ ...step, key: nextUnusedPad(step.key.length, usedPadKeys) })
+                        onChange({ ...step, key: nextUnusedPad(targetLength, usedPadKeys) })
                     }
                 >
                     New pad

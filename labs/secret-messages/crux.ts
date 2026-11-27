@@ -1,0 +1,135 @@
+import { countOccurrences, rankCounts } from "../../engine/counting"
+import { createTimeline, type StandardVisual, type Timeline } from "../../engine/timeline"
+import type { Evidence } from "./arsenal"
+
+const ROW_WIDTH = 12
+
+function glyphRows(text: string): readonly string[] {
+    const clean = text.replace(/[^A-Za-z]/g, "").toUpperCase()
+    const first = clean.slice(0, ROW_WIDTH)
+    const second = clean.slice(ROW_WIDTH, ROW_WIDTH * 2)
+    return second ? [first, second] : [first]
+}
+
+function kasiskiRows(ciphertext: string, chunk: string | undefined): readonly string[] {
+    if (!chunk) return glyphRows(ciphertext)
+    const index = ciphertext.indexOf(chunk)
+    const start = Math.max(0, index - 4)
+    return glyphRows(ciphertext.slice(start, start + ROW_WIDTH * 2))
+}
+
+/**
+ * Builds an evidence-driven <=8s full-screen crux timeline for any break,
+ * confronting the learner with the exact weakness in their own ciphertext.
+ */
+export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<StandardVisual> {
+    switch (evidence.kind) {
+        case "letter-counting": {
+            const entries = rankCounts(countOccurrences(ciphertext))
+                .slice(0, 6)
+                .map(({ item, count }) => ({ label: item, count }))
+            const { symbol, count, firstGuess } = evidence.frequency
+
+            return createTimeline<StandardVisual>("crux", [
+                {
+                    id: "count",
+                    durationMs: 2600,
+                    caption: `Your most common symbol is ${symbol}, ${count} times.`,
+                    visual: { kind: "tally", entries, highlight: symbol }
+                },
+                {
+                    id: "match",
+                    durationMs: 2200,
+                    caption: `In English, E is most common. Match ${symbol} to ${firstGuess}, and the rest follows.`,
+                    visual: {
+                        kind: "title",
+                        kicker: "Al-Kindi, the 800s",
+                        text: `${symbol} → ${firstGuess}`
+                    }
+                },
+                {
+                    id: "read",
+                    durationMs: 2600,
+                    caption: "Your cipher opens right up.",
+                    visual: {
+                        kind: "glyphs",
+                        rows: glyphRows(evidence.plaintext),
+                        highlight: [firstGuess]
+                    }
+                }
+            ])
+        }
+
+        case "kasiski": {
+            const repeat = evidence.repeats[0]
+            const repeatCaption = repeat
+                ? `${repeat.chunk} shows up again ${repeat.spacing} letters later.`
+                : `Repeated spacings point to a ${evidence.period}-letter key.`
+
+            return createTimeline<StandardVisual>("crux", [
+                {
+                    id: "repeats",
+                    durationMs: 2600,
+                    caption: repeatCaption,
+                    visual: {
+                        kind: "glyphs",
+                        rows: kasiskiRows(ciphertext, repeat?.chunk),
+                        highlight: repeat ? [...new Set(repeat.chunk)] : undefined
+                    }
+                },
+                {
+                    id: "period",
+                    durationMs: 2200,
+                    caption: `Split the text into ${evidence.period} columns, and each column is a simple shift.`,
+                    visual: {
+                        kind: "title",
+                        kicker: "Kasiski, 1863",
+                        text: `Key length: ${evidence.period}`
+                    }
+                },
+                {
+                    id: "read",
+                    durationMs: 2600,
+                    caption: "Every column falls to letter counting.",
+                    visual: {
+                        kind: "glyphs",
+                        rows: glyphRows(evidence.plaintext)
+                    }
+                }
+            ])
+        }
+
+        case "autokey":
+            return createTimeline<StandardVisual>("crux", [
+                {
+                    id: "primer",
+                    durationMs: 2400,
+                    caption: `After ${evidence.primer.length} letters, your message becomes its own key.`,
+                    visual: {
+                        kind: "title",
+                        kicker: "Givierge, 1925",
+                        text: `Primer: ${evidence.primer}`
+                    }
+                },
+                {
+                    id: "chain",
+                    durationMs: 2500,
+                    caption: `Guess ${evidence.primer}, and each recovered letter unlocks a later one.`,
+                    visual: {
+                        kind: "glyphs",
+                        rows: [evidence.primer, evidence.plaintext.slice(0, ROW_WIDTH)],
+                        highlight: [...new Set(evidence.primer)]
+                    }
+                },
+                {
+                    id: "read",
+                    durationMs: 2500,
+                    caption: "The whole message unrolls from the start.",
+                    visual: {
+                        kind: "glyphs",
+                        rows: glyphRows(evidence.plaintext)
+                    }
+                }
+            ])
+    }
+}

@@ -1,6 +1,7 @@
+import { USED_PADS_KEY } from "@/app/lib/progress"
 import { type DraftStep, freshPad } from "./draft"
 
-const STORAGE_KEY = "reframe:secret-messages:used-pads"
+const STORAGE_KEY = USED_PADS_KEY
 const MAX_STORED_PADS = 50
 
 export function loadUsedPads(): readonly string[] {

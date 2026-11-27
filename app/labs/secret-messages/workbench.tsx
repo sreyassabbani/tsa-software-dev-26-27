@@ -1,9 +1,16 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { BlockTray } from "@/components/stage/block-tray"
 import { Kicker, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
-import { blocks, createInvention, type Message } from "@/labs/secret-messages"
+import {
+    blocks,
+    createInvention,
+    createMessage,
+    type Message,
+    measure,
+    minimumLetters
+} from "@/labs/secret-messages"
 import { type DraftStep, inLayout, newStep, type StepKind, toCipherStep } from "./draft"
 import { nextUnusedPad } from "./pad-history"
 import { StepEditor } from "./step-editor"
@@ -15,34 +22,47 @@ const PREVIEW_CHARS = 120
  * re-encrypts live in the middle, and the blocks sit under the thumb.
  */
 export function Workbench({
-    message,
+    defaultMessage,
+    messageText,
     steps,
     era,
     knows,
     usedPadKeys,
+    onMessageTextChange,
     onChange,
     onSend
 }: {
-    message: Message
+    defaultMessage: Message
+    messageText: string
     steps: readonly DraftStep[]
     era: string
     /** What the adversary can do in this era: "letter counting". */
     knows: string
     usedPadKeys: readonly string[]
+    onMessageTextChange: (text: string) => void
     onChange: (steps: readonly DraftStep[]) => void
     onSend: () => void
 }) {
+    const [editingMessage, setEditingMessage] = useState(
+        () => messageText.trim() !== defaultMessage.text.trim()
+    )
+    const parsed = useMemo(() => createMessage(messageText), [messageText])
+    const activeMessage = parsed.kind === "valid" ? parsed.message : undefined
+    const letterCount =
+        parsed.kind === "valid" ? parsed.message.letters.length : defaultMessage.letters.length
+
     const result = useMemo(
         () =>
-            steps.length === 0
+            steps.length === 0 || !activeMessage
                 ? undefined
-                : createInvention(message, steps.map(toCipherStep), { usedPadKeys }),
-        [message, steps, usedPadKeys]
+                : createInvention(activeMessage, steps.map(toCipherStep), { usedPadKeys }),
+        [activeMessage, steps, usedPadKeys]
     )
     const preview =
-        result?.kind === "valid"
-            ? inLayout(message.text, result.invention.ciphertext)
-            : message.text
+        result?.kind === "valid" && activeMessage
+            ? inLayout(activeMessage.text, result.invention.ciphertext)
+            : messageText
+    const measurements = result?.kind === "valid" ? measure(result.invention) : []
 
     const toggle = (id: string) => {
         const kind = id as StepKind
@@ -52,22 +72,21 @@ export function Workbench({
         }
         const created =
             kind === "one-time-pad"
-                ? ({
-                      kind,
-                      key: nextUnusedPad(message.letters.length, usedPadKeys)
-                  } satisfies DraftStep)
-                : newStep(kind, message.letters.length)
+                ? ({ kind, key: nextUnusedPad(letterCount, usedPadKeys) } satisfies DraftStep)
+                : newStep(kind, letterCount)
         onChange([...steps, created])
     }
     const update = (index: number, next: DraftStep) =>
         onChange(steps.map((step, i) => (i === index ? next : step)))
 
     const blocker =
-        steps.length === 0
-            ? "Pick a block below to start."
-            : result?.kind === "invalid"
-              ? result.reason
-              : undefined
+        parsed.kind === "too-short"
+            ? `Counting needs at least ${parsed.minimum} letters to mean anything. This has ${parsed.count}.`
+            : steps.length === 0
+              ? "Pick a block below to start."
+              : result?.kind === "invalid"
+                ? result.reason
+                : undefined
 
     const dock = (
         <>
@@ -100,6 +119,7 @@ export function Workbench({
                                 <StepEditor
                                     step={step}
                                     usedPadKeys={usedPadKeys}
+                                    messageLength={letterCount}
                                     onChange={(next) => update(index, next)}
                                 />
                             </li>
@@ -109,11 +129,54 @@ export function Workbench({
             </section>
 
             <section aria-labelledby="preview" className="mt-6">
-                <Kicker id="preview">What gets sent</Kicker>
+                <div className="flex items-center justify-between gap-2">
+                    <Kicker id="preview">What gets sent</Kicker>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (editingMessage) {
+                                onMessageTextChange(defaultMessage.text)
+                                setEditingMessage(false)
+                            } else {
+                                setEditingMessage(true)
+                            }
+                        }}
+                        className="min-h-11 px-1 text-ink-soft text-xs underline underline-offset-4 hover:text-ink"
+                    >
+                        {editingMessage ? "Use 1917 telegram" : "Write your own"}
+                    </button>
+                </div>
+                {editingMessage ? (
+                    <div className="mt-2">
+                        <textarea
+                            rows={3}
+                            aria-label="Your message"
+                            value={messageText}
+                            onChange={(event) => onMessageTextChange(event.target.value)}
+                            placeholder={`Write at least ${minimumLetters} letters…`}
+                            className="w-full rounded-tile border border-rule bg-paper p-3 font-mono text-sm leading-relaxed outline-none focus:border-accent"
+                        />
+                        <p className="mt-1 font-mono text-ink-soft text-xs">
+                            {parsed.kind === "valid"
+                                ? `${parsed.message.letters.length} letters ready`
+                                : `${parsed.count} of ${parsed.minimum} letters needed`}
+                        </p>
+                    </div>
+                ) : null}
                 <p className="mt-2 break-words font-mono text-[15px] uppercase leading-relaxed">
                     {preview.slice(0, PREVIEW_CHARS)}
-                    <span className="text-ink-soft">… {message.letters.length} letters in all</span>
+                    <span className="text-ink-soft">
+                        …{" "}
+                        {parsed.kind === "valid"
+                            ? `${parsed.message.letters.length} letters in all`
+                            : `${parsed.count} letters`}
+                    </span>
                 </p>
+                {measurements.length > 0 ? (
+                    <p className="mt-2 font-mono text-ink-soft text-xs">
+                        {measurements.map((m) => `${m.label}: ${m.value} ${m.unit}`).join(" · ")}
+                    </p>
+                ) : null}
             </section>
 
             <div className="mt-6 mb-2">

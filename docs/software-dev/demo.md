@@ -40,7 +40,7 @@ Reinstall after every change we want in the demo. An update reaches an installed
 
 ## Between judges and between rounds
 
-- **Start fresh** on each device, so the next judge starts at the meetup workbench. **Not built yet:** until it is, close the app and reopen it.
+- Tap **Start fresh** on Home on each device (with Undo if tapped by mistake), so the next judge starts clean on the meetup workbench with no prior notes, drafts, or pads.
 - Put each device back on the meetup workbench before the next judge sits down.
 
 ## The path a judge takes (the first 2:20)
@@ -77,8 +77,6 @@ If a judge won't play, one presenter invents while another narrates. Rehearse th
 
 ## Before we can demo, still missing
 
-- Start fresh and Continue on the home screen.
-- The full-screen crux beat when the adversary breaks a cipher.
 - A teammate confirming the meetup workbench's captions against their sources in a browser.
 - Testing the install and airplane mode on a real iPhone.
 - Timing the slowest crack on the oldest phone we'll bring.

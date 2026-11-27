@@ -1,11 +1,13 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { loadProgress, markLabCompleted, saveTelegramDraft } from "@/app/lib/progress"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { Kicker, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
-import { arsenal, firstEra, telegram } from "@/labs/secret-messages"
+import { arsenal, createMessage, firstEra, telegram } from "@/labs/secret-messages"
+import { cruxFor } from "@/labs/secret-messages/crux"
 import { modernTls } from "@/labs/secret-messages/history"
 import { open } from "@/labs/secret-messages/open"
 import { type FamilyId, revealFor } from "@/labs/secret-messages/reveal"
@@ -25,22 +27,87 @@ const knowsAt = (era: number) =>
         .map((technique) => technique.name.toLowerCase())
         .join(" and ")
 
+function letterCountOf(text: string): number {
+    const parsed = createMessage(text)
+    return parsed.kind === "valid" ? parsed.message.letters.length : telegram.letters.length
+}
+
 /** Secret Messages, start to finish, driven by the engine's lab state machine. */
 export function SecretMessagesLab() {
     const navigate = useNavigate()
     const [state, setState] = useState<State>(() => startFlow(firstEra))
     const [steps, setSteps] = useState<readonly DraftStep[]>([])
+    const [messageText, setMessageText] = useState(telegram.text)
     const [judged, setJudged] = useState<Extract<Judgement, { kind: "judged" }>>()
-    const [usedPads, setUsedPads] = useState<readonly string[]>(() => loadUsedPads())
+    const [usedPads, setUsedPads] = useState<readonly string[]>([])
     const usedPadsRef = useRef(usedPads)
     usedPadsRef.current = usedPads
     const [revealPlayed, setRevealPlayed] = useState(false)
+    const hydrated = useRef(false)
+
+    // Hydrate after mount so SSR and first client render match without hydration errors.
+    useEffect(() => {
+        setUsedPads(loadUsedPads())
+        const saved = loadProgress().telegram
+        if (saved) {
+            setSteps(saved.steps)
+            if (saved.messageText) setMessageText(saved.messageText)
+            if (saved.judged) setJudged(saved.judged)
+            if (saved.revealPlayed !== undefined) setRevealPlayed(saved.revealPlayed)
+            if (saved.stage === "judged" && saved.judged) {
+                setState({
+                    stage: "judged",
+                    era: saved.era,
+                    attempts: saved.attempts,
+                    outcome: saved.judged.outcome,
+                    found: saved.judged.found
+                })
+            } else if (saved.stage === "revealing" && saved.judged) {
+                setState({
+                    stage: "revealing",
+                    era: saved.era,
+                    attempts: saved.attempts,
+                    outcome: saved.judged.outcome,
+                    found: saved.judged.found
+                })
+            } else if (saved.stage === "applying") {
+                setState({ stage: "applying", attempts: saved.attempts })
+            } else {
+                setState({ stage: "inventing", era: saved.era, attempts: saved.attempts })
+            }
+        }
+        hydrated.current = true
+    }, [])
+
+    useEffect(() => {
+        if (!hydrated.current) return
+        if (state.stage === "finished") {
+            markLabCompleted("telegram")
+            return
+        }
+        if (
+            state.stage === "inventing" ||
+            state.stage === "judged" ||
+            state.stage === "revealing" ||
+            state.stage === "applying"
+        ) {
+            saveTelegramDraft({
+                stage: state.stage,
+                era: "era" in state ? state.era : firstEra,
+                attempts: state.attempts,
+                steps,
+                messageText,
+                judged,
+                revealPlayed
+            })
+        }
+    }, [state, steps, messageText, judged, revealPlayed])
 
     const dispatch = useCallback(
         (event: FlowEvent<Outcome, Found>) => {
             if (event.type === "repair") {
                 setSteps((current) =>
-                    refreshUsedPadSteps(current, usedPads, telegram.letters.length)
+                    refreshUsedPadSteps(current, usedPadsRef.current, letterCountOf(messageText))
                 )
             }
             if (event.type === "reveal") {
@@ -53,7 +120,7 @@ export function SecretMessagesLab() {
                 return next.state
             })
         },
-        [usedPads]
+        [messageText]
     )
 
     // Each time the flow enters an attack, judge the cipher in the current era.
@@ -67,7 +134,7 @@ export function SecretMessagesLab() {
         let live = true
         setJudged(undefined)
         void judgeOffThread({
-            text: telegram.text,
+            text: messageText,
             steps: steps.map(toCipherStep),
             era: attackEra,
             seed: 0,
@@ -84,7 +151,7 @@ export function SecretMessagesLab() {
         return () => {
             live = false
         }
-    }, [attackEra, attempts, steps])
+    }, [attackEra, attempts, messageText, steps])
 
     const era = "era" in state ? state.era : firstEra
     const eraText = yearText(era)
@@ -93,10 +160,12 @@ export function SecretMessagesLab() {
     }, [judged, dispatch])
 
     const startNextMessage = useCallback(() => {
-        setSteps((current) => refreshUsedPadSteps(current, usedPads, telegram.letters.length))
+        setSteps((current) =>
+            refreshUsedPadSteps(current, usedPadsRef.current, letterCountOf(messageText))
+        )
         setJudged(undefined)
         setState({ stage: "inventing", era: firstEra, attempts: 0 })
-    }, [usedPads])
+    }, [messageText])
 
     switch (state.stage) {
         case "opening":
@@ -104,22 +173,32 @@ export function SecretMessagesLab() {
         case "inventing":
             return (
                 <Workbench
-                    message={telegram}
+                    defaultMessage={telegram}
+                    messageText={messageText}
                     steps={steps}
                     era={eraText}
                     knows={knowsAt(era)}
                     usedPadKeys={usedPads}
+                    onMessageTextChange={setMessageText}
                     onChange={setSteps}
                     onSend={() => dispatch({ type: "submit" })}
                 />
             )
         case "attacking":
+            if (judged && judged.outcome.kind === "broken") {
+                return (
+                    <ScenePlayer
+                        timeline={cruxFor(judged.ciphertext, judged.outcome.evidence)}
+                        onClose={finishAttack}
+                    />
+                )
+            }
             return (
                 <Screen>
                     {judged ? (
                         <AttackShow
                             key={era}
-                            text={telegram.text}
+                            text={messageText}
                             ciphertext={judged.ciphertext}
                             outcome={judged.outcome}
                             era={eraText}
@@ -138,6 +217,7 @@ export function SecretMessagesLab() {
         case "judged":
             return (
                 <Judged
+                    text={messageText}
                     state={state}
                     steps={steps}
                     judged={judged}

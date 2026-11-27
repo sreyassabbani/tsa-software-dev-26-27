@@ -1,5 +1,11 @@
 import { Link } from "@tanstack/react-router"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import {
+    loadProgress,
+    type MeetupScene,
+    markLabCompleted,
+    saveMeetupDraft
+} from "@/app/lib/progress"
 import {
     type Delivery,
     deliver,
@@ -11,10 +17,9 @@ import { Intercept } from "./intercept"
 import { MeetupHistory } from "./meetup-history"
 import { Ink, isStamp, StampPad } from "./stamp"
 
-type Scene = "ticket" | "friday" | "saturday" | "result" | "archive"
 const place = "arcade"
 export function Meetup() {
-    const [scene, setScene] = useState<Scene>("ticket")
+    const [scene, setScene] = useState<MeetupScene>("ticket")
     const [notes, setNotes] = useState<NotePair>(["", ""])
     const [key, setKey] = useState<KeyEntry[]>([])
     const [draft, setDraft] = useState("")
@@ -22,10 +27,49 @@ export function Meetup() {
     const [editing, setEditing] = useState(false)
     const [tell, setTell] = useState(false)
     const [attempt, setAttempt] = useState<{ current: Delivery; previous?: Delivery }>()
+    const hydrated = useRef(false)
+
+    // Hydrate after mount so SSR and first client render match without hydration errors.
+    useEffect(() => {
+        const saved = loadProgress().meetup
+        if (saved && saved.scene !== "ticket" && saved.scene !== "archive") {
+            setNotes(saved.notes)
+            setKey([...saved.key])
+            if (saved.attempt) setAttempt({ ...saved.attempt })
+            if (saved.scene === "friday") {
+                const value = saved.notes[0]
+                setDraft(value)
+                setTyping(Boolean(value) && !isStamp(value))
+                setEditing(true)
+                setScene("friday")
+            } else if (saved.scene === "saturday") {
+                const value = saved.notes[1] || saved.notes[0]
+                setDraft(value)
+                setTyping(Boolean(value) && !isStamp(value))
+                setEditing(false)
+                setScene("saturday")
+            } else if (saved.scene === "result" && saved.attempt) {
+                setScene("result")
+            }
+        }
+        hydrated.current = true
+    }, [])
+
+    useEffect(() => {
+        if (!hydrated.current) return
+        if (scene === "archive") {
+            markLabCompleted("secret-messages")
+            return
+        }
+        if (scene !== "ticket") {
+            saveMeetupDraft({ scene, notes, key, attempt })
+        }
+    }, [scene, notes, key, attempt])
+
     const friday = scene === "friday"
     const mark = readSignal(draft)
     const known = key.some((e) => e.signal === mark)
-    function go(next: Scene) {
+    function go(next: MeetupScene) {
         setScene(next)
         window.scrollTo(0, 0)
     }

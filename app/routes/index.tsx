@@ -57,7 +57,7 @@ function Home() {
                     </p>
                     <Link
                         to="/toolkit"
-                        className="font-mono text-ink-soft text-xs uppercase tracking-wider underline underline-offset-4 hover:text-ink"
+                        className="inline-flex min-h-11 items-center font-mono text-ink-soft text-xs uppercase tracking-wider underline underline-offset-4 hover:text-ink"
                     >
                         Toolkit{toolkitCount > 0 ? ` (${toolkitCount})` : ""}
                     </Link>
@@ -223,7 +223,10 @@ function Home() {
             ) : null}
 
             <div className="mt-auto flex items-center justify-between gap-4 border-rule border-t pt-4 text-sm">
-                <Link to="/dev" className="text-ink-soft underline underline-offset-4">
+                <Link
+                    to="/dev"
+                    className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4"
+                >
                     Component gallery
                 </Link>
                 {hasProgress ? (

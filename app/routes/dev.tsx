@@ -146,12 +146,16 @@ function Gallery() {
                     <p className="font-mono text-ink-soft text-xs uppercase tracking-widest">
                         Component gallery · sample data
                     </p>
-                    <Link to="/" className="text-ink-soft text-sm underline underline-offset-4">
+                    <Link
+                        to="/"
+                        className="inline-flex min-h-11 items-center text-ink-soft text-sm underline underline-offset-4"
+                    >
                         Home
                     </Link>
                 </div>
             }
         >
+            <h1 className="sr-only">Component gallery</h1>
             <Section title="Buttons">
                 <div className="flex flex-wrap gap-2">
                     <Button>Primary</Button>

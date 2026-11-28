@@ -4,7 +4,7 @@ import { markLabCompleted, recordToolkitEntry } from "@/app/lib/progress"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
-import { Screen } from "@/components/stage/screen"
+import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import type { AttackOutcome } from "@/engine/adversary"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
@@ -24,6 +24,7 @@ import {
     revealFor,
     SYMBOLS
 } from "@/labs/shorter-messages"
+import { CompressionVisual } from "./collision-view"
 import { CompressionLife } from "./life"
 import { CompressionWorkbench } from "./workbench"
 
@@ -131,6 +132,7 @@ export function ShorterMessagesLab() {
                 const ev = outcome.evidence
                 return (
                     <Screen
+                        top={<LabTopBar title="Shorter Messages" detail={String(era)} />}
                         dock={
                             <div className="flex flex-col gap-2">
                                 <Button width="full" onClick={() => dispatch({ type: "repair" })}>
@@ -146,35 +148,40 @@ export function ShorterMessagesLab() {
                             </div>
                         }
                     >
-                        {ev.kind === "ambiguous" ? (
-                            <FailurePanel
-                                technique={{
-                                    name: outcome.technique.name,
-                                    by: outcome.technique.by,
-                                    when: outcome.technique.when ?? String(outcome.technique.year)
-                                }}
-                                rows={[
-                                    { label: "Wire bits", value: ev.bits },
-                                    { label: "Reading 1", value: ev.firstMessage },
-                                    { label: "Reading 2", value: ev.secondMessage }
-                                ]}
-                                explanation={`Both “${ev.firstMessage}” and “${ev.secondMessage}” encode to ${ev.bits}. Make sure no letter’s code is the start of another letter’s code.`}
-                            />
-                        ) : (
-                            <FailurePanel
-                                technique={{
-                                    name: outcome.technique.name,
-                                    by: outcome.technique.by,
-                                    when: outcome.technique.when ?? String(outcome.technique.year)
-                                }}
-                                rows={[
-                                    { label: "Your code", value: `${ev.yourBits} bits` },
-                                    { label: "Huffman tree", value: `${ev.optimalBits} bits` },
-                                    { label: "Extra bits", value: `+${ev.wastedBits} bits` }
-                                ]}
-                                explanation={`Your code is uniquely decodable, but shorter codes for E and T save ${ev.wastedBits} bits on the real passage.`}
-                            />
-                        )}
+                        <div className="flex flex-col gap-4">
+                            <CompressionVisual evidence={ev} table={table} />
+                            {ev.kind === "ambiguous" ? (
+                                <FailurePanel
+                                    technique={{
+                                        name: outcome.technique.name,
+                                        by: outcome.technique.by,
+                                        when:
+                                            outcome.technique.when ?? String(outcome.technique.year)
+                                    }}
+                                    rows={[
+                                        { label: "Wire bits", value: ev.bits },
+                                        { label: "Reading 1", value: ev.firstMessage },
+                                        { label: "Reading 2", value: ev.secondMessage }
+                                    ]}
+                                    explanation={`Both “${ev.firstMessage}” and “${ev.secondMessage}” encode to ${ev.bits}. Make sure no letter’s code is the start of another letter’s code.`}
+                                />
+                            ) : (
+                                <FailurePanel
+                                    technique={{
+                                        name: outcome.technique.name,
+                                        by: outcome.technique.by,
+                                        when:
+                                            outcome.technique.when ?? String(outcome.technique.year)
+                                    }}
+                                    rows={[
+                                        { label: "Your code", value: `${ev.yourBits} bits` },
+                                        { label: "Huffman tree", value: `${ev.optimalBits} bits` },
+                                        { label: "Extra bits", value: `+${ev.wastedBits} bits` }
+                                    ]}
+                                    explanation={`Your code is uniquely decodable, but shorter codes for E and T save ${ev.wastedBits} bits on the real passage.`}
+                                />
+                            )}
+                        </div>
                     </Screen>
                 )
             }
@@ -182,6 +189,7 @@ export function ShorterMessagesLab() {
             const next = outcome.nextThreat
             return (
                 <Screen
+                    top={<LabTopBar title="Shorter Messages" detail={String(era)} />}
                     dock={
                         <div className="flex flex-col gap-2">
                             {next ? (
@@ -255,6 +263,7 @@ export function ShorterMessagesLab() {
             }
             return (
                 <Screen
+                    top={<LabTopBar title="Shorter Messages" detail="Predecessor" />}
                     dock={
                         <div className="flex flex-col gap-2">
                             <Button width="full" onClick={() => dispatch({ type: "apply" })}>

@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Tally } from "@/components/stage/tally"
 import { Button } from "@/components/ui/button"
 import {
@@ -11,6 +11,7 @@ import {
     evaluateRule,
     type VotingRule
 } from "@/labs/fair-elections"
+import { PairwiseGrid } from "./pairwise-grid"
 
 function describeRule(rule: VotingRule): string {
     switch (rule.kind) {
@@ -84,7 +85,7 @@ export function ElectionWorkbench({
     )
 
     return (
-        <Screen dock={dock}>
+        <Screen top={<LabTopBar title="Fair Elections" detail={era} />} dock={dock}>
             <section aria-labelledby="rule-head" className="mt-2">
                 <Kicker id="rule-head">Your voting rule</Kicker>
                 <div className="mt-3 rounded-tile border border-rule p-3">
@@ -131,7 +132,7 @@ export function ElectionWorkbench({
                 <p className="mt-2 font-semibold text-lg">
                     Your rule picks <span className="text-accent">{result.winner}</span>
                 </p>
-                <div className="mt-3">
+                <div className="mt-3 flex flex-col gap-3">
                     <Tally
                         entries={result.scores.map((s) => ({
                             label: s.candidate.split(" ").at(-1) ?? s.candidate,
@@ -139,6 +140,10 @@ export function ElectionWorkbench({
                         }))}
                         highlight={result.winner.split(" ").at(-1)}
                         caption={burlingtonSource.label}
+                    />
+                    <PairwiseGrid
+                        election={BURLINGTON_FINALISTS}
+                        title="Head-to-head matchups (same ballots)"
                     />
                 </div>
             </section>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { BlockTray } from "@/components/stage/block-tray"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import {
     blocks,
@@ -99,7 +99,7 @@ export function Workbench({
     )
 
     return (
-        <Screen dock={dock}>
+        <Screen top={<LabTopBar title="Telegram cipher" detail={era} />} dock={dock}>
             <section aria-labelledby="cipher" className="mt-2">
                 <Kicker id="cipher">Your cipher</Kicker>
                 {steps.length === 0 ? (

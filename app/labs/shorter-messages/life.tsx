@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { compressText, deflate } from "@/labs/shorter-messages"
 
@@ -15,6 +15,7 @@ export function CompressionLife({ onDone, onRetry }: { onDone: () => void; onRet
 
     return (
         <Screen
+            top={<LabTopBar title="Shorter Messages" detail="Real world" />}
             dock={
                 <div className="flex flex-col gap-2">
                     <Button width="full" onClick={onDone}>

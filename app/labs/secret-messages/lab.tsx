@@ -8,7 +8,7 @@ import {
 } from "@/app/lib/progress"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { ScenePlayer } from "@/components/stage/scene-player"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
 import { arsenal, createMessage, firstEra, telegram } from "@/labs/secret-messages"
@@ -258,6 +258,7 @@ export function SecretMessagesLab() {
             }
             return (
                 <Screen
+                    top={<LabTopBar title="Telegram cipher" detail={eraText} />}
                     dock={
                         <div className="flex flex-col gap-2">
                             <Button width="full" onClick={() => dispatch({ type: "apply" })}>
@@ -283,6 +284,7 @@ export function SecretMessagesLab() {
         case "applying":
             return (
                 <Screen
+                    top={<LabTopBar title="Telegram cipher" detail={eraText} />}
                     dock={
                         <div className="flex flex-col gap-2">
                             <Button width="full" onClick={() => dispatch({ type: "finish" })}>

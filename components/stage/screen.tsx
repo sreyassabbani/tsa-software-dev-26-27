@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
@@ -38,5 +39,22 @@ export function Kicker({ children, id }: { children: ReactNode; id?: string }) {
         <h2 id={id} className="font-mono text-ink-soft text-xs uppercase tracking-widest">
             {children}
         </h2>
+    )
+}
+
+/** Slim top bar so standalone iOS PWA users always have a one-tap way back to Home. */
+export function LabTopBar({ title, detail }: { title: string; detail?: string }) {
+    return (
+        <div className="flex items-center justify-between gap-3 text-sm">
+            <Link
+                to="/"
+                className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"
+            >
+                ← Home
+            </Link>
+            <span className="truncate font-mono text-ink-soft text-xs uppercase tracking-wider">
+                {detail ? `${title} · ${detail}` : title}
+            </span>
+        </div>
     )
 }

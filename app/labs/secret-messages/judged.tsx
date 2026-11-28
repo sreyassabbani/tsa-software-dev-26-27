@@ -1,4 +1,4 @@
-import { Screen } from "@/components/stage/screen"
+import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import type { FlowEvent, FlowState } from "@/engine/flow"
 import { AttackShow } from "./attack-show"
@@ -40,6 +40,7 @@ export function Judged({
     if (outcome.kind === "broken") {
         return (
             <Screen
+                top={<LabTopBar title="Telegram cipher" detail={yearText(era)} />}
                 dock={
                     <div className="flex flex-col gap-2">
                         <Button width="full" onClick={() => dispatch({ type: "repair" })}>
@@ -66,6 +67,7 @@ export function Judged({
     const next = outcome.nextThreat
     return (
         <Screen
+            top={<LabTopBar title="Telegram cipher" detail={yearText(era)} />}
             dock={
                 <div className="flex flex-col gap-2">
                     {next ? (

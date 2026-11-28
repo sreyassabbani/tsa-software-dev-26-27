@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import {
     blocks,
@@ -70,7 +70,7 @@ export function CompressionWorkbench({
     )
 
     return (
-        <Screen dock={dock}>
+        <Screen top={<LabTopBar title="Shorter Messages" detail={era} />} dock={dock}>
             <section aria-labelledby="code-table" className="mt-2">
                 <Kicker id="code-table">Your 0/1 codes (ordered by frequency)</Kicker>
                 <div className="mt-3 grid grid-cols-2 gap-2">

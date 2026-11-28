@@ -20,7 +20,6 @@ function MixedChallenges() {
     const picked = current ? answers[current.id] : undefined
     const score = scoreMixedRun(answers)
 
-    // Keyboard shortcuts: 1-5 select an option; Enter advances after answering.
     useEffect(() => {
         if (done || !current) return
         const onKey = (event: KeyboardEvent) => {
@@ -42,12 +41,15 @@ function MixedChallenges() {
     }, [done, current, picked, index])
 
     const topNav = (
-        <div className="flex items-center justify-between text-sm">
-            <Link to="/" className="text-ink-soft underline underline-offset-4">
+        <div className="flex items-center justify-between border-rule border-b pb-3 text-sm">
+            <Link
+                to="/"
+                className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"
+            >
                 ← Home
             </Link>
             <span className="font-mono text-ink-soft text-xs uppercase tracking-wider">
-                {done ? "Summary" : `${index + 1} of ${MIXED_CHALLENGES.length}`}
+                {done ? "Scorecard" : `${index + 1} of ${MIXED_CHALLENGES.length}`}
             </span>
         </div>
     )
@@ -66,7 +68,7 @@ function MixedChallenges() {
                                 setDone(false)
                             }}
                         >
-                            Try again
+                            Run it again
                         </Button>
                         <Link
                             to="/toolkit"
@@ -78,21 +80,21 @@ function MixedChallenges() {
                 }
             >
                 <Kicker>Choosing the right tool</Kicker>
-                <h1 className="mt-2 font-semibold text-[30px] leading-tight">
-                    {score.correct} of {score.total} right
+                <h1 className="editorial-title mt-2">
+                    {score.correct} of {score.total} matched.
                 </h1>
                 <p className="mt-2 text-ink-soft text-[16px] leading-snug">
-                    Knowing how a tool works is only half the skill. The other half is noticing
-                    which situation calls for it — and when none of them fits.
+                    No lab name was given. Spotting when a tool does not apply matters as much as
+                    knowing how it works.
                 </p>
 
-                <ul className="mt-5 flex flex-col gap-2">
+                <ul className="index-list mt-6">
                     {MIXED_CHALLENGES.map((item) => {
                         const ok = answers[item.id] === item.correct
                         return (
                             <li
                                 key={item.id}
-                                className="flex items-center justify-between gap-2 rounded-tile border border-rule px-3 py-2.5 text-sm"
+                                className="flex items-center justify-between gap-2 border-rule border-b py-3 text-sm"
                             >
                                 <span>{item.title}</span>
                                 <span
@@ -122,34 +124,30 @@ function MixedChallenges() {
                             else setIndex((n) => n + 1)
                         }}
                     >
-                        {index + 1 >= MIXED_CHALLENGES.length ? "See results" : "Next problem"}
+                        {index + 1 >= MIXED_CHALLENGES.length ? "See scorecard" : "Next case"}
                     </Button>
                 ) : null
             }
         >
-            <section className="mt-2">
-                <Kicker>No lab named · pick the tool</Kicker>
-                <h1 className="mt-2 font-semibold text-[26px] leading-tight">{current.title}</h1>
-                <p className="mt-3 text-[17px] leading-snug">{current.scenario}</p>
+            <section className="paper-slip mt-3">
+                <Kicker>Case {index + 1} · no lab named</Kicker>
+                <h1 className="editorial-sub mt-2">{current.title}</h1>
+                <p className="mt-2.5 text-[16px] leading-relaxed">{current.scenario}</p>
             </section>
 
-            <div className="mt-6 flex flex-col gap-2">
+            <div className="mt-5">
                 {TOOL_OPTIONS.map((option, optIdx) => {
                     const selected = picked === option.id
                     const showCorrect = picked !== undefined && option.id === current.correct
+                    const state = showCorrect ? "pass" : selected ? "fail" : undefined
                     return (
                         <button
                             key={option.id}
                             type="button"
+                            data-state={state}
                             disabled={picked !== undefined}
                             onClick={() => setAnswers({ ...answers, [current.id]: option.id })}
-                            className={`flex min-h-11 items-start justify-between gap-3 rounded-tile border px-4 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
-                                showCorrect
-                                    ? "border-pass bg-paper-deep"
-                                    : selected
-                                      ? "border-fail bg-paper-deep"
-                                      : "border-rule bg-paper hover:bg-paper-deep"
-                            }`}
+                            className="choice-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         >
                             <span>
                                 <span className="block font-medium text-[15px]">
@@ -158,7 +156,7 @@ function MixedChallenges() {
                                 </span>
                                 <span className="block text-ink-soft text-xs">{option.hint}</span>
                             </span>
-                            <kbd className="hidden rounded border border-rule px-1.5 py-0.5 font-mono text-[11px] text-ink-soft sm:inline-block">
+                            <kbd className="hidden font-mono text-ink-soft text-xs sm:inline-block">
                                 {optIdx + 1}
                             </kbd>
                         </button>
@@ -168,8 +166,8 @@ function MixedChallenges() {
 
             {picked ? (
                 <div
-                    className={`mt-5 rounded-tile border p-4 text-sm ${
-                        isRight ? "border-pass/40" : "border-fail/40"
+                    className={`mt-5 border-l-2 pl-4 text-sm ${
+                        isRight ? "border-pass" : "border-fail"
                     }`}
                 >
                     <p
@@ -179,9 +177,9 @@ function MixedChallenges() {
                     >
                         {isRight ? "✓ Good call" : "✗ Different fit"}
                     </p>
-                    <p className="mt-2 leading-snug">{current.whyRight}</p>
+                    <p className="mt-1.5 leading-snug">{current.whyRight}</p>
                     {!isRight ? (
-                        <p className="mt-2 text-ink-soft leading-snug">{current.whyOtherFails}</p>
+                        <p className="mt-1.5 text-ink-soft leading-snug">{current.whyOtherFails}</p>
                     ) : null}
                 </div>
             ) : null}

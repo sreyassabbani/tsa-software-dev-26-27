@@ -45,15 +45,15 @@ export function PairwiseGrid({ election, title }: { election: Election; title?: 
     }
 
     return (
-        <div className="rounded-tile border border-rule p-3">
+        <div className="paper-slip">
             {title ? (
                 <p className="mb-2 font-mono text-ink-soft text-xs uppercase tracking-wider">
                     {title}
                 </p>
             ) : null}
-            <ul className="flex flex-col gap-1.5 font-mono text-xs">
+            <ul className="font-mono text-xs">
                 {pairs.map((p) => (
-                    <li key={p.key} className="flex items-center justify-between gap-2">
+                    <li key={p.key} className="ledger-row">
                         <span>
                             <strong>{shortName(p.winner)}</strong>{" "}
                             <span className="text-ink-soft">{p.tie ? "ties" : "beats"}</span>{" "}

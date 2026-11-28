@@ -28,34 +28,32 @@ export function CompressionLife({ onDone, onRetry }: { onDone: () => void; onRet
             }
         >
             <Kicker>Where it runs today</Kicker>
-            <h2 className="mt-3 font-semibold text-[26px] leading-tight tracking-tight">
-                ZIP files, PNG images, and gzip
-            </h2>
-            <p className="mt-3 text-[16px] text-ink-soft leading-snug">
-                Paste or type anything below. This runs David Huffman’s exact 1952 tree builder on
-                your characters and compares it against fixed 8-bit ASCII.
+            <h2 className="editorial-sub mt-2">ZIP files, PNG images, and gzip.</h2>
+            <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
+                Paste or type anything below. This builds David Huffman’s exact 1952 tree on your
+                characters and compares the total bits against fixed 8-bit ASCII.
             </p>
 
-            <div className="mt-4">
+            <div className="paper-slip mt-4">
                 <textarea
                     rows={3}
                     aria-label="Text to compress"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    className="w-full rounded-tile border border-rule bg-paper p-3 font-mono text-sm leading-relaxed outline-none focus:border-accent"
+                    className="w-full border-rule border-b bg-transparent p-1 font-mono text-sm leading-relaxed outline-none focus:border-accent"
                 />
                 <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs">
-                    <div className="rounded-tile border border-rule p-2.5">
+                    <div>
                         <span className="block text-ink-soft">8-bit ASCII</span>
-                        <strong className="mt-1 block text-base">{stats.rawBits} b</strong>
+                        <strong className="mt-0.5 block text-base">{stats.rawBits} b</strong>
                     </div>
-                    <div className="rounded-tile border border-rule p-2.5">
+                    <div>
                         <span className="block text-ink-soft">Huffman</span>
-                        <strong className="mt-1 block text-base">{stats.huffmanBits} b</strong>
+                        <strong className="mt-0.5 block text-base">{stats.huffmanBits} b</strong>
                     </div>
-                    <div className="rounded-tile border border-rule p-2.5">
+                    <div>
                         <span className="block text-ink-soft">Saved</span>
-                        <strong className="mt-1 block text-base text-pass">{savedPct}%</strong>
+                        <strong className="mt-0.5 block text-base text-pass">{savedPct}%</strong>
                     </div>
                 </div>
                 {stats.encodedPreview ? (

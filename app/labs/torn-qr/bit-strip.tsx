@@ -5,7 +5,7 @@ import type { FlipEvidence } from "@/labs/torn-qr"
 export function BitFlipView({ evidence }: { evidence: FlipEvidence }) {
     const flipped = new Set(evidence.flippedIndices)
     return (
-        <div className="flex flex-col gap-3 rounded-tile border border-rule p-4">
+        <div className="paper-slip flex flex-col gap-3">
             <div className="flex flex-col gap-1">
                 <p className="font-mono text-ink-soft text-xs uppercase tracking-wider">
                     Sent ({evidence.input})

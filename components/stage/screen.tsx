@@ -45,7 +45,7 @@ export function Kicker({ children, id }: { children: ReactNode; id?: string }) {
 /** Slim top bar so standalone iOS PWA users always have a one-tap way back to Home. */
 export function LabTopBar({ title, detail }: { title: string; detail?: string }) {
     return (
-        <div className="flex items-center justify-between gap-3 text-sm">
+        <div className="flex items-center justify-between gap-3 border-rule border-b pb-2 text-sm">
             <Link
                 to="/"
                 className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"

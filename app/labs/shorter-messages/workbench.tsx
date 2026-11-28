@@ -72,12 +72,12 @@ export function CompressionWorkbench({
     return (
         <Screen top={<LabTopBar title="Shorter Messages" detail={era} />} dock={dock}>
             <section aria-labelledby="code-table" className="mt-2">
-                <Kicker id="code-table">Your 0/1 codes (ordered by frequency)</Kicker>
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <Kicker id="code-table">Typesetter’s tray (common letters first)</Kicker>
+                <div className="mt-3 grid grid-cols-2 gap-x-4 border-rule border-t">
                     {SYMBOLS.map((sym) => (
                         <label
                             key={sym}
-                            className="flex items-center justify-between gap-2 rounded-tile border border-rule px-3 py-2"
+                            className="flex items-center justify-between gap-2 border-rule border-b py-1.5"
                         >
                             <span className="font-mono text-sm">
                                 <strong>{sym}</strong>{" "}
@@ -92,15 +92,15 @@ export function CompressionWorkbench({
                                 inputMode="numeric"
                                 maxLength={8}
                                 placeholder="01"
-                                className="min-h-11 w-24 rounded-tile border border-rule bg-paper px-2 text-right font-mono text-base tracking-widest outline-none focus:border-accent"
+                                className="min-h-11 w-24 border-rule border-b bg-transparent px-1 text-right font-mono text-base tracking-widest outline-none focus:border-accent"
                             />
                         </label>
                     ))}
                 </div>
             </section>
 
-            <section aria-labelledby="wire-preview" className="mt-6">
-                <Kicker id="wire-preview">Bit stream on the wire (no pauses)</Kicker>
+            <section aria-labelledby="wire-preview" className="paper-tape mt-6">
+                <Kicker id="wire-preview">Telegraph tape (no pauses)</Kicker>
                 <p className="mt-2 break-all font-mono text-sm leading-relaxed">
                     {previewBits || "Enter 0s and 1s for every letter above."}
                     {previewBits ? (

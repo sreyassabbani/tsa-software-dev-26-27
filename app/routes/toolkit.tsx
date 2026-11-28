@@ -42,8 +42,11 @@ function Toolkit() {
     return (
         <Screen
             top={
-                <div className="flex items-center justify-between text-sm">
-                    <Link to="/" className="text-ink-soft underline underline-offset-4">
+                <div className="flex items-center justify-between border-rule border-b pb-3 text-sm">
+                    <Link
+                        to="/"
+                        className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"
+                    >
                         ← Home
                     </Link>
                     {entries.length > 0 ? (
@@ -59,18 +62,16 @@ function Toolkit() {
             }
         >
             <section className="mt-4">
-                <Kicker>Toolkit</Kicker>
-                <h1 className="mt-2 font-semibold text-[28px] leading-tight tracking-tight">
-                    What you invented
-                </h1>
+                <Kicker>Field notebook</Kicker>
+                <h1 className="editorial-title mt-2">What you built.</h1>
                 <p className="mt-2 text-ink-soft text-[16px] leading-snug">
-                    Every method you built, who invented it first, and how it held up.
+                    Your rules, who beat you to them in history, and where they cracked.
                 </p>
             </section>
 
             {undoBackup ? (
-                <div className="mt-5 flex items-center justify-between rounded-tile border border-rule px-4 py-2 text-sm">
-                    <span className="text-ink-soft">Toolkit cleared.</span>
+                <div className="paper-slip mt-5 flex items-center justify-between text-sm">
+                    <span className="text-ink-soft">Notebook cleared.</span>
                     <button
                         type="button"
                         onClick={handleUndo}
@@ -82,20 +83,22 @@ function Toolkit() {
             ) : null}
 
             {entries.length === 0 ? (
-                <div className="mt-6 rounded-tile border border-rule border-dashed px-5 py-10 text-center">
-                    <p className="font-medium text-ink-soft">Your first invention goes here</p>
+                <div className="mt-7 border-rule border-y border-dashed px-4 py-10 text-center">
+                    <p className="font-serif text-ink-soft text-lg italic">
+                        Your first invention goes here
+                    </p>
                     <Link
                         to="/labs/secret-messages"
                         className="mt-4 inline-flex min-h-11 items-center text-accent text-sm underline underline-offset-4"
                     >
-                        Start with Secret Messages →
+                        Open Secret Messages →
                     </Link>
                 </div>
             ) : (
-                <ul className="mt-6 flex flex-col gap-3">
+                <ul className="index-list mt-6">
                     {entries.map((entry) => (
-                        <li key={entry.id} className="rounded-tile border border-rule p-4">
-                            <div className="flex items-center justify-between gap-2">
+                        <li key={entry.id} className="index-row flex-col gap-1">
+                            <div className="flex w-full items-baseline justify-between gap-2">
                                 <span className="font-mono text-ink-soft text-xs uppercase tracking-wider">
                                     {entry.labTitle}
                                 </span>
@@ -106,11 +109,11 @@ function Toolkit() {
                                     Reopen →
                                 </Link>
                             </div>
-                            <p className="mt-1 font-semibold text-[18px]">{entry.predecessor}</p>
-                            <p className="mt-1 break-words font-mono text-ink-soft text-xs">
+                            <p className="font-semibold text-[18px]">{entry.predecessor}</p>
+                            <p className="break-words font-mono text-ink-soft text-xs">
                                 {entry.summary}
                             </p>
-                            <p className="mt-2 text-sm">{entry.status}</p>
+                            <p className="mt-1 text-sm">{entry.status}</p>
                         </li>
                     ))}
                 </ul>

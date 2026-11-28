@@ -159,6 +159,9 @@ function Home() {
                     <Link className="inline-flex min-h-11 items-center underline" to="/challenges">
                         Try a challenge
                     </Link>
+                    <Link className="inline-flex min-h-11 items-center underline" to="/versus">
+                        Judge vs. Judge
+                    </Link>
                 </div>
             </section>
 

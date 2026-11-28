@@ -30,10 +30,19 @@ function pickWinner(
     scores: ReadonlyMap<string, number>,
     candidates: readonly string[]
 ): RuleEvaluation {
+    if (candidates.length === 0) {
+        throw new RangeError("an election needs at least one candidate")
+    }
     const ordered = [...candidates]
         .map((candidate) => ({ candidate, score: scores.get(candidate) ?? 0 }))
         .sort((a, b) =>
-            b.score !== a.score ? b.score - a.score : a.candidate.localeCompare(b.candidate)
+            b.score !== a.score
+                ? b.score - a.score
+                : a.candidate < b.candidate
+                  ? -1
+                  : a.candidate > b.candidate
+                    ? 1
+                    : 0
         )
     return { winner: (ordered[0] as { candidate: string }).candidate, scores: ordered }
 }
@@ -151,7 +160,7 @@ export function evaluateRule(election: Election, rule: VotingRule): RuleEvaluati
             }
         }
         const sorted = [...tallies.entries()].sort((a, b) =>
-            a[1] !== b[1] ? a[1] - b[1] : b[0].localeCompare(a[0])
+            a[1] !== b[1] ? a[1] - b[1] : a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0
         )
         const eliminated = (sorted[0] as [string, number])[0]
         active = active.filter((c) => c !== eliminated)

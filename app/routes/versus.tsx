@@ -43,11 +43,12 @@ function Versus() {
 
     const toggleBlock = (id: string) => {
         const kind = id as StepKind
-        if (steps.some((s) => s.kind === kind)) {
-            setSteps(steps.filter((s) => s.kind !== kind))
-            return
-        }
-        setSteps([...steps, newStep(kind, telegram.letters.length)])
+        setSteps((prev) => {
+            if (prev.some((s) => s.kind === kind)) {
+                return prev.filter((s) => s.kind !== kind)
+            }
+            return [...prev, newStep(kind, telegram.letters.length)]
+        })
     }
 
     const lockCipher = () => {
@@ -70,6 +71,10 @@ function Versus() {
             return
         }
         setError(undefined)
+        setVerdict(undefined)
+        setShiftGuess(3)
+        setKeywordGuess("")
+        setShareCode("")
         setChallenge(res.challenge)
         setPhase("attack")
     }
@@ -371,7 +376,9 @@ function Versus() {
                                     <StepEditor
                                         step={step}
                                         onChange={(next) =>
-                                            setSteps(steps.map((s, i) => (i === index ? next : s)))
+                                            setSteps((prev) =>
+                                                prev.map((s, i) => (i === index ? next : s))
+                                            )
                                         }
                                     />
                                 </li>

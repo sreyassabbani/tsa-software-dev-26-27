@@ -85,7 +85,7 @@ export function evaluateGuess(challenge: DuelChallenge, guess: GuessStep): Guess
         guess.kind === "shift" ? "" : guess.keyword.replace(/[^A-Za-z]/g, "").toUpperCase()
     const step: CipherStep =
         guess.kind === "shift"
-            ? { kind: "shift", by: ((guess.by % 26) + 26) % 26 }
+            ? { kind: "shift", by: ((Math.trunc(guess.by) % 26) + 26) % 26 }
             : { kind: guess.kind, keyword: cleanKeyword || "A" }
 
     const plaintext = runCipher(challenge.ciphertext, [step], "decrypt")

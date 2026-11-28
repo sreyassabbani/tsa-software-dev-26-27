@@ -60,17 +60,27 @@ export function firstFailing<C>(
     fails: (candidate: C) => boolean,
     limit = Number.POSITIVE_INFINITY
 ): SearchResult<C> {
+    if (
+        limit !== Number.POSITIVE_INFINITY &&
+        (!Number.isFinite(limit) || !Number.isInteger(limit) || limit < 0)
+    ) {
+        throw new RangeError(`limit must be a non-negative integer, got ${limit}`)
+    }
     let checked = 0
-    for (const candidate of cases) {
+    const iterator = cases[Symbol.iterator]()
+    while (true) {
         if (checked >= limit) {
             return { kind: "none", checked, exhausted: false }
         }
+        const next = iterator.next()
+        if (next.done) {
+            return { kind: "none", checked, exhausted: true }
+        }
         checked++
-        if (fails(candidate)) {
-            return { kind: "found", failing: candidate, checked }
+        if (fails(next.value)) {
+            return { kind: "found", failing: next.value, checked }
         }
     }
-    return { kind: "none", checked, exhausted: true }
 }
 
 export type HillClimbOptions<S> = {

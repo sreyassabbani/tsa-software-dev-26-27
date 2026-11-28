@@ -61,6 +61,12 @@ export function createInvention(steps: readonly CodeStep[]): QrInventionResult {
         if (step.kind === "check-bit" && step.covers.length === 0) {
             return { kind: "invalid", reason: "Pick at least one data bit for every check bit." }
         }
+        if (
+            step.kind === "check-bit" &&
+            step.covers.some((c) => !Number.isInteger(c) || c < 0 || c > 3)
+        ) {
+            return { kind: "invalid", reason: "Check-bit covers must name data bits 0–3." }
+        }
     }
     const codebook = buildCodebook(steps)
     const codewordLength = codebook[0]?.codeword.length ?? 4

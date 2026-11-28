@@ -22,7 +22,7 @@ function Evidence({ result }: { result: Delivery }) {
             <p className="text-lg">
                 {repeated
                     ? "Same signal twice. If your friend can read both notes with that key, you’re going back."
-                    : signals[0].toLowerCase() === signals[1].toLowerCase()
+                    : (signals[0] ?? "").toLowerCase() === (signals[1] ?? "").toLowerCase()
                       ? "Different capitals, same spelling. Sam can still connect these notes."
                       : "No exact repeat. That clue alone can’t link these plans."}
             </p>

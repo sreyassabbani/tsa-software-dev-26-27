@@ -1,5 +1,5 @@
 import { createArsenal, type Technique } from "../../engine/adversary"
-import { huffman, morseVail, sardinasPatterson } from "./history"
+import { huffman, sardinasPatterson } from "./history"
 import { buildHuffmanCodes } from "./huffman"
 import {
     type CodeTable,
@@ -35,10 +35,11 @@ export type CompressionEvidence =
       }
 
 const ambiguityTechnique = {
-    ...morseVail,
+    ...sardinasPatterson,
     id: "ambiguity",
     name: "Finding two messages with the same code",
     by: sardinasPatterson.by,
+    year: sardinasPatterson.year,
     attempt(invention) {
         const witness = findShortestAmbiguity(invention.table)
         if (!witness) return { kind: "held" }

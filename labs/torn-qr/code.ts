@@ -103,6 +103,13 @@ export type DecodeResult =
 
 /** Maximum-likelihood (nearest-neighbor) decoder over the full codebook. */
 export function decodeWord(received: readonly Bit[], codebook: readonly CodeEntry[]): DecodeResult {
+    if (codebook.length === 0) {
+        throw new RangeError("decodeWord needs a non-empty codebook")
+    }
+    const expected = (codebook[0] as CodeEntry).codeword.length
+    if (received.length !== expected) {
+        throw new RangeError(`received word has ${received.length} bits, expected ${expected}`)
+    }
     let bestDist = Number.POSITIVE_INFINITY
     let matches: Word4[] = []
     for (const entry of codebook) {

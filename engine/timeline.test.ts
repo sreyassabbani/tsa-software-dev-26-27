@@ -76,3 +76,10 @@ describe("fillSlots", () => {
         expect(() => fillSlots(timeline, {})).toThrow(RangeError)
     })
 })
+
+test("playhead rejects non-finite elapsed times", () => {
+    const timeline = createTimeline("open", [title("a", 1000)])
+    for (const elapsed of [NaN, Infinity, -Infinity]) {
+        expect(() => playheadAt(timeline, elapsed)).toThrow(RangeError)
+    }
+})

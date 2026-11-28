@@ -34,15 +34,16 @@ export function buildHuffmanCodes(counts: Readonly<Record<string, number>>): Cod
         weight
     }))
 
+    const cmpKey = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
     const byWeight = (a: Node, b: Node) =>
-        a.weight !== b.weight ? a.weight - b.weight : nodeKey(a).localeCompare(nodeKey(b))
+        a.weight !== b.weight ? a.weight - b.weight : cmpKey(nodeKey(a), nodeKey(b))
 
     while (queue.length > 1) {
         queue.sort(byWeight)
         const left = queue.shift() as Node
         const right = queue.shift() as Node
         const minSymbol =
-            nodeKey(left).localeCompare(nodeKey(right)) <= 0 ? nodeKey(left) : nodeKey(right)
+            cmpKey(nodeKey(left), nodeKey(right)) <= 0 ? nodeKey(left) : nodeKey(right)
         queue.push({
             kind: "branch",
             weight: left.weight + right.weight,

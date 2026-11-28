@@ -230,8 +230,9 @@ export function TornQrLab() {
                             }
                             yours={
                                 <ul className="flex flex-col gap-1 font-mono text-sm">
-                                    {yoursLines.map((line) => (
-                                        <li key={line}>{line}</li>
+                                    {yoursLines.map((line, i) => (
+                                        // biome-ignore lint/suspicious/noArrayIndexKey: lines may repeat
+                                        <li key={`${line}-${i}`}>{line}</li>
                                     ))}
                                 </ul>
                             }
@@ -300,8 +301,9 @@ export function TornQrLab() {
                         }
                         yours={
                             <ul className="flex flex-col gap-1 font-mono text-sm">
-                                {yoursLines.map((line) => (
-                                    <li key={line}>{line}</li>
+                                {yoursLines.map((line, i) => (
+                                    // biome-ignore lint/suspicious/noArrayIndexKey: lines may repeat
+                                    <li key={`${line}-${i}`}>{line}</li>
                                 ))}
                             </ul>
                         }

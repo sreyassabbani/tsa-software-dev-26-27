@@ -18,8 +18,8 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
     const [reason, setReason] = useState("")
     const [receipt, setReceipt] = useState<{ action: string; reason: string }>()
     const changed = badges[0] !== "✿" || badges[1] !== "☄"
-    const originalLinks = readStory(["✿", "☄"], mark).linkedLines.length > 0
     const reader = readStory(badges, mark)
+    const originalLinks = reader.linkedLines.length > 0
     function open(next: Page) {
         setPage(next)
         window.scrollTo(0, 0)
@@ -203,7 +203,7 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
                                 badges={badges}
                                 decide={(next) => {
                                     if (next) setBadges(next)
-                                    setIncluded({ ...included, dinner: !!next })
+                                    setIncluded((prev) => ({ ...prev, dinner: !!next }))
                                     open("drafts")
                                 }}
                             />
@@ -212,7 +212,7 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
                             <div className="mt-6 flex gap-2">
                                 <Button
                                     onClick={() => {
-                                        setIncluded({ ...included, [page]: true })
+                                        setIncluded((prev) => ({ ...prev, [page]: true }))
                                         open("drafts")
                                     }}
                                 >
@@ -221,7 +221,7 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
                                 <Button
                                     tone="bare"
                                     onClick={() => {
-                                        setIncluded({ ...included, [page]: false })
+                                        setIncluded((prev) => ({ ...prev, [page]: false }))
                                         open("drafts")
                                     }}
                                 >

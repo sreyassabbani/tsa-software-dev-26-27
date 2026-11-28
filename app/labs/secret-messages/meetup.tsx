@@ -68,7 +68,7 @@ export function Meetup() {
 
     const friday = scene === "friday"
     const mark = readSignal(draft)
-    const known = key.some((e) => e.signal === mark)
+    const known = key.some((e) => readSignal(e.signal) === mark)
     function go(next: MeetupScene) {
         setScene(next)
         window.scrollTo(0, 0)

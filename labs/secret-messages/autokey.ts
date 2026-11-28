@@ -30,7 +30,7 @@ export function crackAutokey(ciphertext: string): AutokeyEvidence | undefined {
     const letters = Array.from(ciphertext, letterIndex)
     // Givierge's recovery treats each column as independent. Leave enough
     // letters per column for the frequency estimate and bound the trial lengths.
-    const maxLag = Math.min(32, Math.floor(letters.length / 16))
+    const maxLag = Math.min(48, Math.floor(letters.length / 8))
     let best: AutokeyEvidence | undefined
     let bestScore = Number.NEGATIVE_INFINITY
     for (let lag = 1; lag <= maxLag; lag++) {

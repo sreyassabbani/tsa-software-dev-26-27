@@ -19,7 +19,7 @@ export function Tally({
     return (
         <figure className="w-full">
             <ol className="flex flex-col gap-1.5">
-                {entries.map((entry) => {
+                {entries.map((entry, index) => {
                     const isHighlighted = entry.label === highlight
                     return (
                         <li
@@ -29,13 +29,16 @@ export function Tally({
                             <span className={isHighlighted ? "text-accent" : undefined}>
                                 {entry.label}
                             </span>
-                            <span className="h-3 rounded-sm bg-current/10">
+                            <span className="h-3 overflow-hidden rounded-sm bg-rule">
                                 <span
                                     className={cn(
-                                        "block h-full rounded-sm transition-[width] duration-300",
-                                        isHighlighted ? "bg-accent" : "bg-current/45"
+                                        "block h-full origin-left rounded-sm transition-[width,transform] duration-500 ease-out",
+                                        isHighlighted ? "bg-accent" : "bg-ink/45"
                                     )}
-                                    style={{ width: `${(entry.count / largest) * 100}%` }}
+                                    style={{
+                                        width: `${(entry.count / largest) * 100}%`,
+                                        animation: `tally-in 420ms var(--ease-out-soft) ${index * 40}ms both`
+                                    }}
                                 />
                             </span>
                             <span className="text-right tabular-nums">{entry.count}</span>

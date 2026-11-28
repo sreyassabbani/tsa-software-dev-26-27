@@ -146,7 +146,9 @@ function MixedChallenges() {
                             type="button"
                             data-state={state}
                             disabled={picked !== undefined}
-                            onClick={() => setAnswers({ ...answers, [current.id]: option.id })}
+                            onClick={() =>
+                                setAnswers((prev) => ({ ...prev, [current.id]: option.id }))
+                            }
                             className="choice-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         >
                             <span>

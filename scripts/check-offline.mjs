@@ -213,7 +213,7 @@ try {
         const send = page.getByRole("button", { name: "Send it", exact: true })
         assert.equal(await send.isEnabled(), false)
         await page.getByText("6 more ways to scramble", { exact: true }).click()
-        await page.getByRole("button", { name: /^Repeat a keyword/ }).waitFor()
+        await page.getByRole("button", { name: /^Repeat a word as the key/ }).waitFor()
         await page.getByText("6 more ways to scramble", { exact: true }).click()
         const shift = page.getByRole("button", { name: /^Shift letters/ })
         await shift.press("Space")

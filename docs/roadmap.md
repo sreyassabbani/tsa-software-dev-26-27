@@ -189,6 +189,8 @@ Brilliant shows you its own representation and grades your answers. Here there's
 
 ## Status
 
+The [parallel work handoff](software-dev/parallel-work.md) lists the shared checkpoint, separates lab polish from website work and gives each track its release checks.
+
 **Judging priority.** Open with the meetup and an unlabeled recap decision to show the learning problem. Use Telegram to demonstrate how the engine tests a learner’s rule. Give Fair Elections one live rule change and the resulting counterexample. Give the remaining labs a credible working example and the option to show more if asked. The longer paper lectures are material for the learner experience. [Live presentation plan](software-dev/presentation.md)
 
 - **Proposed 2026-11-25, not yet recorded by the team.** Record the decision here.

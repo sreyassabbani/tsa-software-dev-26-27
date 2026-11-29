@@ -105,7 +105,7 @@ test.each([
     const subject = invention({ kind: "autokey", keyword })
     expect(arsenal.attack(subject, 1924)).toMatchObject({
         kind: "survived",
-        tried: arsenal.knownAt(1883),
+        tried: arsenal.knownAt(1924),
         nextThreat: { id: "autokey", year: 1925 }
     })
     expect(arsenal.attack(subject, 1925)).toMatchObject({

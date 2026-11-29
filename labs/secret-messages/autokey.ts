@@ -1,5 +1,6 @@
-import { alphabet, alphabetSize, letterIndex, runCipher, wrap } from "./cipher"
-import { letterLogFrequency, quadgramScorer } from "./english"
+import { alphabet, alphabetSize, runCipher } from "./cipher"
+import { codes, quadgramScorer } from "./english"
+import { type Lens, plainLens } from "./lens"
 
 export type AutokeyEvidence = {
     readonly kind: "autokey"
@@ -7,12 +8,7 @@ export type AutokeyEvidence = {
     readonly plaintext: string
 }
 
-function guessPrimerLetter(
-    ciphertext: readonly number[],
-    column: number,
-    lag: number,
-    weights: readonly number[]
-) {
+function guessPrimerLetter(ciphertext: Uint8Array, column: number, lag: number, lens: Lens) {
     let bestLetter = 0
     let bestScore = Number.NEGATIVE_INFINITY
     for (let guess = 0; guess < alphabetSize; guess++) {
@@ -20,8 +16,9 @@ function guessPrimerLetter(
         let score = 0
         // Each recovered letter becomes the key for the next row of this column.
         for (let i = column; i < ciphertext.length; i += lag) {
-            key = wrap((ciphertext[i] as number) - key)
-            score += weights[key] as number
+            key = (ciphertext[i] as number) - key
+            if (key < 0) key += alphabetSize
+            score += lens[i * alphabetSize + key] as number
         }
         if (score > bestScore) {
             bestScore = score
@@ -33,21 +30,21 @@ function guessPrimerLetter(
 
 /**
  * Readings for the `keep` starting-key lengths whose letters look most like the
- * expected ones. `weights` is as in `repeatingKeyReadings`.
+ * ones the lens expects.
  */
 export function autokeyReadings(
     ciphertext: string,
-    weights: readonly number[] = letterLogFrequency,
+    lens: Lens = plainLens(ciphertext.length),
     keep = Number.POSITIVE_INFINITY,
     longest = 48
 ): readonly AutokeyEvidence[] {
-    const letters = Array.from(ciphertext, letterIndex)
+    const letters = codes(ciphertext)
     // Givierge's recovery treats each column as independent. Leave enough
     // letters per column for the frequency estimate and bound the trial lengths.
     const maxLag = Math.min(longest, Math.floor(letters.length / 8))
     return Array.from({ length: maxLag }, (_, i) => {
         const columns = Array.from({ length: i + 1 }, (_, column) =>
-            guessPrimerLetter(letters, column, i + 1, weights)
+            guessPrimerLetter(letters, column, i + 1, lens)
         )
         return {
             primer: columns.map(({ letter }) => letter).join(""),

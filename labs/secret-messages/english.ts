@@ -1,4 +1,4 @@
-import { alphabetSize, letterIndex } from "./cipher"
+import { alphabetSize } from "./cipher"
 import stats from "./english-data.json"
 
 // Ten public-domain books, Project Gutenberg editions (GITenberg mirrors).
@@ -16,6 +16,9 @@ export const corpus = [
     "https://www.gutenberg.org/ebooks/1661", // The Adventures of Sherlock Holmes
     "https://www.gutenberg.org/ebooks/2701" // Moby-Dick
 ] as const
+
+const firstCode = "A".charCodeAt(0)
+const cube = alphabetSize ** 3
 
 const totalLetters = stats.letterCounts.reduce((sum, count) => sum + count, 0)
 export const letterLogFrequency = stats.letterCounts.map((count) => Math.log(count / totalLetters))
@@ -45,17 +48,51 @@ function quadgramWeights(): Uint8Array {
     return table
 }
 
-export function quadgramScorer(ciphertext: string): (mapping?: readonly number[]) => number {
+/** A–Z as 0–25. A plain loop, because every version of a rule is scored through here. */
+export function codes(text: string): Uint8Array {
+    const out = new Uint8Array(text.length)
+    for (let i = 0; i < text.length; i++) out[i] = text.charCodeAt(i) - firstCode
+    return out
+}
+
+/** The score of every run of four letters, added up. */
+function total(table: Uint8Array, letters: Uint8Array): number {
+    let score = 0
+    // The last four letters kept as one number, with the oldest dropped each time.
+    let gram = 0
+    for (let i = 0; i < letters.length; i++) {
+        gram = (gram % cube) * alphabetSize + (letters[i] as number)
+        if (i >= 3) score += table[gram] as number
+    }
+    return score
+}
+
+/**
+ * How English a text looks once each letter is mapped. `moved` is how far each
+ * place was moved after the mapping's letters were chosen, and is taken off again.
+ */
+export function quadgramScorer(
+    ciphertext: string,
+    moved?: readonly number[]
+): (mapping?: readonly number[]) => number {
     const table = quadgramWeights()
-    const input = Array.from(ciphertext, letterIndex)
+    const input = codes(ciphertext)
+    const back = moved
+        ? Uint8Array.from(moved, (by) => (alphabetSize - by) % alphabetSize)
+        : new Uint8Array(input.length)
+    const identity = Array.from({ length: alphabetSize }, (_, i) => i)
     return (mapping = identity) => {
         let score = 0
-        let a = mapping[input[0] as number] as number
-        let b = mapping[input[1] as number] as number
-        let c = mapping[input[2] as number] as number
-        for (let i = 3; i < input.length; i++) {
-            const d = mapping[input[i] as number] as number
-            score += table[((a * alphabetSize + b) * alphabetSize + c) * alphabetSize + d] as number
+        let a = 0
+        let b = 0
+        let c = 0
+        for (let i = 0; i < input.length; i++) {
+            let d = (mapping[input[i] as number] as number) + (back[i] as number)
+            if (d >= alphabetSize) d -= alphabetSize
+            if (i >= 3)
+                score += table[
+                    ((a * alphabetSize + b) * alphabetSize + c) * alphabetSize + d
+                ] as number
             a = b
             b = c
             c = d
@@ -64,4 +101,7 @@ export function quadgramScorer(ciphertext: string): (mapping?: readonly number[]
     }
 }
 
-const identity = letterLogFrequency.map((_, i) => i)
+/** An average, so a reading isn't preferred merely for keeping more letters. */
+export function englishness(text: string): number {
+    return total(quadgramWeights(), codes(text)) / Math.max(1, text.length - 3)
+}

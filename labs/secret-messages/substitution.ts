@@ -17,6 +17,9 @@ export type CountingEvidence = {
     readonly plaintext: string
 }
 
+const climbs = 32
+const agreement = 6
+
 function swap(mapping: readonly number[], random: Random): number[] {
     const a = random.int(alphabetSize)
     const b = (a + 1 + random.int(alphabetSize - 1)) % alphabetSize
@@ -29,7 +32,9 @@ function swap(mapping: readonly number[], random: Random): number[] {
 export function crackSubstitution(
     ciphertext: string,
     seed: number,
-    shiftOnly: boolean
+    shiftOnly: boolean,
+    /** Known moves by place, made before the letters were swapped. */
+    moved?: readonly number[]
 ): CountingEvidence {
     const counts = rankCounts(countOccurrences(ciphertext))
     const mostCommon = counts[0]
@@ -43,7 +48,7 @@ export function crackSubstitution(
         frequencyKey[letterIndex(letter)] = lettersByFrequency[rank] as number
     }
 
-    const score = quadgramScorer(ciphertext)
+    const score = quadgramScorer(ciphertext, moved)
     let key = frequencyKey
     if (shiftOnly) {
         // A rotation has only 26 possible keys. Rank all of them for a complete search.
@@ -57,27 +62,40 @@ export function crackSubstitution(
             }
         }
     } else {
-        let starts = 0
-        const result = hillClimb({
-            random: createRandom(seed),
-            start(random) {
-                if (starts++ === 0) {
-                    return frequencyKey
-                }
-                // Nearby seeds retain useful frequency matches while escaping local peaks.
-                let candidate = frequencyKey
-                for (let i = 0; i < 7; i++) {
-                    candidate = swap(candidate, random)
-                }
-                return candidate
-            },
-            tweak: swap,
-            score,
-            restarts: 32,
-            patience: 900
-        })
-        key = result.best
+        const random = createRandom(seed)
+        let best = Number.NEGATIVE_INFINITY
+        let reached = 0
+        // One climb at a time: once separate climbs keep arriving at the same best
+        // key, more of them are very unlikely to beat it.
+        for (let climb = 0; climb < climbs && reached < agreement; climb++) {
+            const result = hillClimb({
+                random,
+                start(random) {
+                    if (climb === 0) return frequencyKey
+                    // Nearby seeds keep useful frequency matches while escaping local peaks.
+                    let candidate = frequencyKey
+                    for (let i = 0; i < 7; i++) {
+                        candidate = swap(candidate, random)
+                    }
+                    return candidate
+                },
+                tweak: swap,
+                score,
+                restarts: 1,
+                patience: 900
+            })
+            if (result.score > best) {
+                best = result.score
+                key = result.best
+                reached = 1
+            } else if (result.score === best) reached++
+        }
     }
+
+    const read = Array.from(ciphertext, (letter, i) => {
+        const matched = key[letterIndex(letter)] as number
+        return alphabet[wrap(matched - (moved?.[i] ?? 0))]
+    }).join("")
 
     return {
         kind: "letter-counting",
@@ -87,10 +105,7 @@ export function crackSubstitution(
             firstGuess: alphabet[frequencyKey[letterIndex(mostCommon.item)] as number] as string,
             matchedTo: alphabet[key[letterIndex(mostCommon.item)] as number] as string
         },
-        plaintext: Array.from(
-            ciphertext,
-            (letter) => alphabet[key[letterIndex(letter)] as number]
-        ).join("")
+        plaintext: read
     }
 }
 

@@ -37,7 +37,18 @@ export const trithemius = {
 export const kerckhoffs = {
     by: "Auguste Kerckhoffs",
     year: 1883,
-    source: "https://www.petitcolas.net/kerckhoffs/"
+    source: "https://www.petitcolas.net/kerckhoffs/",
+    // Course notes crediting the 1883 paper with "symmetry of position": using known
+    // slides between a cipher's alphabets to count their letters together.
+    symmetry: "http://www.cryptogram.org/downloads/LANAKI%20Crypto%20Lessons/LESSON7.pdf"
+} as const
+
+// Riverbank Publication 22, "The Index of Coincidence and Its Applications in
+// Cryptography" (1922; some accounts date the writing to 1920, so the later year is used).
+export const friedman = {
+    by: "William F. Friedman",
+    year: 1922,
+    source: "https://www.nsa.gov/portals/75/documents/news-features/declassified-documents/friedman-documents/publications/folder_233/41761039080018.pdf"
 } as const
 
 export const bellaso = {

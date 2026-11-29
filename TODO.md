@@ -64,23 +64,15 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 
 ## Telegram: leftovers from the block menu
 
-- **What:** the screens send a `Rule`, but the engine still exports `blocks`, `createInvention` and `CipherStep`, now used only by tests and by the migration of old saved drafts (`ruleFromSteps`). The engine's `Lab` contract also still requires `blocks`.
-- **Done when:** `blocks` and `createInvention` are gone, and the old step type lives only beside the draft migration.
-
-## Telegram: names the learner can see too early
-
-- **What:** the full-screen crux beat (`labs/secret-messages/crux.ts`) shows "Spartan scytale", "Primer" and "decoys" before the reveal, and two technique names in `arsenal.ts` ("Removing decoys", "Guessing the starting key") appear in failure panels.
-- **Done when:** a test over every evidence kind finds no historical method name and no undefined term in the crux captions or technique names.
+- **What:** the screens send a `Rule`, but the engine still exports `createInvention` and `CipherStep`, now used only by tests and by the migration of old saved drafts (`ruleFromSteps`). The engine's `Lab` contract also still requires `blocks`.
+- **Done when:** `createInvention` is gone, and the old step type lives only beside the draft migration.
 
 ## Telegram: rules no attack can reach
 
-From 1883 the adversary undoes the known steps and aims an older attack at one bigger secret (`labs/secret-messages/stacked.ts`). These rules still survive every era although history could read them:
+From 1883 the adversary undoes known steps and attacks a remaining secret. Several formerly surviving examples now fall, but the following still need work:
 
-- a key that carries on with the scrambled letters (only the starting word is really unknown);
-- rows or extra letters done before a long repeating word (14 letters), and extra letters done before a key that carries on with the message after a short word (KEY);
-- letters moved by their place before a key that carries on with the message, or before an unpatterned table;
-- an unpatterned table followed by two steps that are rows or extra letters, when one of them is extra letters;
-- two repeating words whose joint cycle is long (KEY then LEMON), where counting gets a few letters wrong;
-- two different kinds of big secret together, such as a repeating word and then an unpatterned table.
+- Two large secrets of different kinds, such as a repeating word and an unpatterned table, remain open until a historically dated attack can honestly read them.
+- The attack still exceeds the 400 ms target on some stacked rules. Profile and prune candidates without weakening existing attacks.
+- A key that continues with scrambled letters remains open until a historical source dates an attack.
 
-- **Done when:** a test shows each rule broken in some era, and a random key used once still survives them all.
+- **Done when:** those cases are sourced or explicitly ruled out, the benchmark stays under 400 ms on this Mac, and tests prove the dated boundaries and fresh random-key invariant.

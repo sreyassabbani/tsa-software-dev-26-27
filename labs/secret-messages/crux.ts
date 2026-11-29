@@ -4,8 +4,15 @@ import type { Evidence } from "./arsenal"
 
 const ROW_WIDTH = 12
 
+const publications = {
+    "1883": "Kerckhoffs, 1883",
+    "1922": "Friedman, 1922",
+    "1925": "Givierge, 1925"
+} as const
+
 function glyphRows(text: string): readonly string[] {
-    const clean = text.replace(/[^A-Za-z]/g, "").toUpperCase()
+    // A question mark keeps the place of a letter the adversary couldn't read.
+    const clean = text.replace(/[^A-Za-z?]/g, "").toUpperCase()
     const first = clean.slice(0, ROW_WIDTH)
     const second = clean.slice(ROW_WIDTH, ROW_WIDTH * 2)
     return second ? [first, second] : [first]
@@ -56,7 +63,7 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
                 {
                     id: "read",
                     durationMs: 2600,
-                    caption: "Your cipher opens right up.",
+                    caption: "Your message comes into view.",
                     visual: {
                         kind: "glyphs",
                         rows: glyphRows(evidence.plaintext),
@@ -113,7 +120,7 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
                     caption: `Read the letters in ${evidence.columns} columns, and the message falls into order.`,
                     visual: {
                         kind: "title",
-                        kicker: "Spartan scytale, c. 404 BC",
+                        kicker: "Letters out of order",
                         text: `${evidence.columns} columns`
                     }
                 },
@@ -133,11 +140,11 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
                 {
                     id: "interval",
                     durationMs: 2600,
-                    caption: `Every ${evidence.every} letters, one is a decoy.`,
+                    caption: `Every ${evidence.every} letters, one is an extra letter.`,
                     visual: {
                         kind: "title",
                         kicker: "Phelippes, 1586",
-                        text: `${evidence.removed} decoys removed`
+                        text: `${evidence.removed} extra letters removed`
                     }
                 },
                 {
@@ -153,7 +160,7 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
                 {
                     id: "read",
                     durationMs: 2200,
-                    caption: "The decoys never carried a letter.",
+                    caption: "The extra letters did not belong to the message.",
                     visual: {
                         kind: "glyphs",
                         rows: glyphRows(evidence.plaintext)
@@ -169,7 +176,7 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
                     caption: "This time I have the instructions you gave your friend.",
                     visual: {
                         kind: "title",
-                        kicker: "Kerckhoffs, 1883",
+                        kicker: publications[evidence.era],
                         text: "Your instructions"
                     }
                 },
@@ -203,7 +210,7 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
                     visual: {
                         kind: "title",
                         kicker: "Givierge, 1925",
-                        text: `Primer: ${evidence.primer}`
+                        text: `Your starting word: ${evidence.primer}`
                     }
                 },
                 {

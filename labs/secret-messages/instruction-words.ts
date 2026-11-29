@@ -27,8 +27,14 @@ export function undid(step: RuleStep): string {
 export const finished = {
     repeats: (period: number) =>
         `Then the same chunks repeated, as if your key started over every ${period} letters. I counted letters at each of those ${period} places.`,
+    alike: (period: number) =>
+        `No chunks gave your key away, so I tried each key length and counted letters group by group. With ${period} groups the counts looked most like English, so your key starts over every ${period} letters.`,
+    scrambledKey: (length: number) =>
+        `After a starting word of ${length} letters, your key is the scrambled message itself, which I have. I subtracted it. The starting word still hides the places shown as question marks.`,
     counting:
         "Then I counted how often each letter or symbol appeared and matched them to common English letters.",
+    countingMoved:
+        "Then I counted letters, allowing for how far each place was moved, until they matched common English.",
     startingKey: (length: number) =>
         `Then I guessed the ${length} letters your key started with. Each letter I read gave me more of the key.`
 }

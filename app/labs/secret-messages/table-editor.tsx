@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import type { RuleStep } from "@/labs/secret-messages"
 import type { Change } from "./step-editor"
 
-const input = "field w-16 text-center font-mono uppercase"
+const input = "field text-center font-mono uppercase"
 
 export function TableEditor({
     step,
@@ -21,7 +21,7 @@ export function TableEditor({
         return change({ ...step, table: [...rest, { from: letter, to: becomes }] })
     }
     return (
-        <div className="flex flex-col gap-2">
+        <div className="letter-entry flex flex-col gap-2">
             <ul className="code-table pt-1">
                 {step.table.map((entry) => (
                     <li key={entry.from} className="flex items-center gap-2 py-1">

@@ -300,6 +300,10 @@
     }
 }
 
+.letter-entry .field {
+    width: 4.5rem;
+}
+
 .guess-board {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));

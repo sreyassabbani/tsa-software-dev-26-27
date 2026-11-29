@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test"
+import { blankDraft } from "@/app/labs/secret-messages/invent-state"
 import {
     clearAllDeviceProgress,
     hasDeviceProgress,
@@ -53,7 +54,7 @@ describe("device progress and Start fresh with Undo", () => {
                 stage: "inventing",
                 era: 1586,
                 attempts: 1,
-                steps: [{ kind: "shift", by: 5 }]
+                invent: { ...blankDraft, sentence: "a sentence" }
             },
             storage
         )
@@ -68,14 +69,17 @@ describe("device progress and Start fresh with Undo", () => {
         restoreDeviceProgress(backup, storage)
         expect(hasDeviceProgress(storage)).toBe(true)
         expect(loadProgress(storage).meetup?.notes).toEqual(["nova", ""])
-        expect(loadProgress(storage).telegram?.steps).toEqual([{ kind: "shift", by: 5 }])
+        expect(loadProgress(storage).telegram?.invent.sentence).toBe("a sentence")
         expect(storage.getItem(USED_PADS_KEY)).toBe(JSON.stringify(["SECRETKEY"]))
     })
 
     it("clears only the finished lab's draft when marking completion", () => {
         const storage = memoryStorage()
         saveMeetupDraft({ scene: "saturday", notes: ["nova", ""], key: [] }, storage)
-        saveTelegramDraft({ stage: "applying", era: 1586, attempts: 1, steps: [] }, storage)
+        saveTelegramDraft(
+            { stage: "applying", era: 1586, attempts: 1, invent: blankDraft },
+            storage
+        )
 
         markLabCompleted("telegram", storage)
         const afterTelegram = loadProgress(storage)

@@ -151,10 +151,11 @@ try {
         assert.equal(await page.getByRole("button", { name: "Pause", exact: true }).count(), 0)
         console.log("Offline meetup: unreadable → linked → revised → archive → story edit")
         const workbenches = [
-            ["/labs/telegram", "Build your cipher"],
+            ["/labs/telegram", "How will you scramble it?"],
             ["/labs/fair-elections", "Choose how to count the votes"],
             ["/labs/torn-qr", "Get 4 bits through a smudge"],
-            ["/labs/shorter-messages", "Give each letter its bits"]
+            ["/labs/shorter-messages", "Give each letter its bits"],
+            ["/versus", "How will you scramble it?"]
         ]
 
         for (const [width, height] of [
@@ -167,7 +168,7 @@ try {
             for (const [path, title] of workbenches) {
                 await page.goto(path)
                 // Telegram resumes the draft created on the first visit.
-                if (path !== "/labs/telegram" || width === 320) {
+                if (path !== "/versus" && (path !== "/labs/telegram" || width === 320)) {
                     await page.getByRole("button", { name: "Skip", exact: true }).click()
                 }
                 await page.getByRole("heading", { name: title }).waitFor()
@@ -182,26 +183,58 @@ try {
 
         await page.setViewportSize({ width: 390, height: 700 })
         await page.goto("/labs/telegram")
-        await page.getByRole("heading", { name: "Build your cipher" }).waitFor()
+        await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
         const send = page.getByRole("button", { name: "Send it", exact: true })
         assert.equal(await send.isEnabled(), false)
-        await page.getByText("6 more ways to scramble", { exact: true }).click()
-        await page.getByRole("button", { name: /^Repeat a keyword/ }).waitFor()
-        await page.getByText("6 more ways to scramble", { exact: true }).click()
-        const shift = page.getByRole("button", { name: /^Shift letters/ })
-        await shift.press("Space")
-        assert.equal(await shift.getAttribute("aria-pressed"), "true")
+
+        // No translator can be reached, so typing falls back to the by-hand way.
+        const sentence = "Move every letter three places along."
+        await page.getByLabel("Tell your friend what to do").fill(sentence)
+        await page.getByRole("button", { name: "Read it back" }).click()
+        await page.getByText(/Typing a rule needs the internet/).waitFor()
+        assert.equal(await page.locator("[data-given]").textContent(), "We intend to")
+        const version = page.getByLabel("Your scrambled version")
+        await version.fill("ZH LQWHQG WR")
+        await page.getByRole("button", { name: "Check my words" }).click()
+        const reading = page.getByRole("heading", { name: "Here’s what your friend will do" })
+        await reading.waitFor()
+        await page.getByText(/Move each letter 3 places forward/).waitFor()
         assert.equal(await send.isEnabled(), true)
         await send.click()
-        await page.getByRole("button", { name: "Repair it", exact: true }).waitFor()
-        await page.getByRole("button", { name: "Repair it", exact: true }).click()
-        assert.equal(await shift.getAttribute("aria-pressed"), "true")
+        const repair = page.getByRole("button", { name: "Repair it", exact: true })
+        await repair.waitFor()
+        await repair.click()
+        await reading.waitFor()
+        assert.equal(await version.inputValue(), "ZH LQWHQG WR")
+        await page.getByText("That works the same way as before.").waitFor()
+        assert.equal(await send.isEnabled(), false)
+        await page.getByRole("button", { name: "Or describe it in words" }).click()
+        assert.equal(await page.getByLabel("Tell your friend what to do").inputValue(), sentence)
+        await page.getByText("Change step 1").click()
+        await page.getByRole("button", { name: /one more$/ }).click()
+        assert.equal(await send.isEnabled(), true)
+
+        // One word backwards fits two rules, which wait side by side.
+        await page.getByRole("button", { name: "Remove this step" }).click()
+        await page.getByRole("button", { name: "Or scramble the first few words yourself" }).click()
+        await version.fill("EW DNETNI OT")
+        await page.getByRole("button", { name: "Check my words" }).click()
+        await reading.waitFor()
+        await page.getByText(/Write each word backwards/).waitFor()
+
+        // Two letters becoming the same mark can't be undone by the friend.
+        await version.fill("W* *NT*ND TO")
+        await page.getByRole("button", { name: "Check my words" }).click()
+        await page.getByText("✗ Your friend sees *. It could have been E or I.").waitFor()
+        assert.equal(await send.isEnabled(), false)
         await page.getByRole("link", { name: "Home", exact: true }).click()
         await page.getByRole("button", { name: "Start fresh" }).click()
         await page.getByRole("button", { name: "Undo" }).click()
-        await page.getByRole("link", { name: "Continue Telegram" }).waitFor()
+        await page.getByRole("link", { name: "Continue Telegram" }).click()
+        await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
+        assert.equal(await version.inputValue(), "W* *NT*ND TO")
         console.log(
-            "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram repair and reset/undo passed."
+            "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram by hand: send, break, repair, edit and reset/undo passed."
         )
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")

@@ -1,66 +1,59 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
+import { GuessBoard } from "@/app/labs/secret-messages/guess-board"
+import { Invent } from "@/app/labs/secret-messages/invent"
 import {
-    type DraftStep,
-    inLayout,
-    newStep,
-    type StepKind,
-    toCipherStep
-} from "@/app/labs/secret-messages/draft"
-import { StepEditor } from "@/app/labs/secret-messages/step-editor"
-import { BlockTray } from "@/components/stage/block-tray"
+    blankDraft,
+    chosenRule,
+    type InventDraft,
+    sendBlocker
+} from "@/app/labs/secret-messages/invent-state"
+import { formatScrambled } from "@/app/labs/secret-messages/rule-view"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Tally } from "@/components/stage/tally"
 import { Button } from "@/components/ui/button"
-import { blocks, telegram } from "@/labs/secret-messages"
+import { createMessage, telegram, telegramSource } from "@/labs/secret-messages"
 import {
     createDuelChallenge,
     type DuelChallenge,
     decodeShareCode,
     encodeShareCode,
     evaluateGuess,
-    type GuessStep
+    type Guesses
 } from "@/labs/versus/duel"
 
 export const Route = createFileRoute("/versus")({ component: Versus })
 
 type Phase = "build" | "handoff" | "attack" | "result"
 
+/** Judges always scramble the same real message, so their rules can be compared. */
+const parsed = createMessage(telegram.text)
+
 function Versus() {
     const [phase, setPhase] = useState<Phase>("build")
     const [makerName, setMakerName] = useState("Judge 1")
-    const [steps, setSteps] = useState<readonly DraftStep[]>([])
+    const [draft, setDraft] = useState<InventDraft>(blankDraft)
     const [challenge, setChallenge] = useState<DuelChallenge>()
     const [shareCode, setShareCode] = useState("")
     const [importOpen, setImportOpen] = useState(false)
     const [importText, setImportText] = useState("")
     const [error, setError] = useState<string>()
 
-    const [guessKind, setGuessKind] = useState<GuessStep["kind"]>("shift")
-    const [shiftGuess, setShiftGuess] = useState(3)
-    const [keywordGuess, setKeywordGuess] = useState("")
+    const [guesses, setGuesses] = useState<Guesses>({})
     const [verdict, setVerdict] = useState<"cracked-by-hand" | "adversary" | "held">()
+    const blocker = sendBlocker(draft, parsed)
 
-    const toggleBlock = (id: string) => {
-        const kind = id as StepKind
-        setSteps((prev) => {
-            if (prev.some((s) => s.kind === kind)) {
-                return prev.filter((s) => s.kind !== kind)
-            }
-            return [...prev, newStep(kind, telegram.letters.length)]
-        })
-    }
-
-    const lockCipher = () => {
-        const cipherSteps = steps.map(toCipherStep)
-        const res = createDuelChallenge(makerName, cipherSteps)
+    const lock = () => {
+        const rule = chosenRule(draft)
+        if (!rule) return
+        const res = createDuelChallenge(makerName, rule)
         if (res.kind === "invalid") {
             setError(res.reason)
             return
         }
         setError(undefined)
         setChallenge(res.challenge)
-        setShareCode(encodeShareCode(makerName, cipherSteps))
+        setShareCode(encodeShareCode(makerName, rule))
         setPhase("handoff")
     }
 
@@ -72,29 +65,23 @@ function Versus() {
         }
         setError(undefined)
         setVerdict(undefined)
-        setShiftGuess(3)
-        setKeywordGuess("")
+        setGuesses({})
         setShareCode("")
         setChallenge(res.challenge)
         setPhase("attack")
     }
 
-    const liveGuess = useMemo(() => {
-        if (!challenge) return undefined
-        const guess: GuessStep =
-            guessKind === "shift"
-                ? { kind: "shift", by: shiftGuess }
-                : { kind: guessKind, keyword: keywordGuess }
-        return evaluateGuess(challenge, guess)
-    }, [challenge, guessKind, shiftGuess, keywordGuess])
+    const liveGuess = useMemo(
+        () => challenge && evaluateGuess(challenge, guesses),
+        [challenge, guesses]
+    )
 
     const startNextRound = () => {
         setMakerName((prev) => (prev === "Judge 1" ? "Judge 2" : "Judge 1"))
-        setSteps([])
+        setDraft(blankDraft)
         setChallenge(undefined)
         setShareCode("")
-        setKeywordGuess("")
-        setShiftGuess(3)
+        setGuesses({})
         setVerdict(undefined)
         setError(undefined)
         setPhase("build")
@@ -113,7 +100,7 @@ function Versus() {
                 }
             >
                 <div className="paper-slip mt-8">
-                    <Kicker>Cipher locked</Kicker>
+                    <Kicker>Locked in</Kicker>
                     <h1 className="editorial-sub mt-2">Hand the phone to your opponent</h1>
                     <p className="mt-2.5 text-ink-soft text-[15px] leading-relaxed">
                         {challenge.makerName}’s steps are hidden now. Pass this phone over, or copy
@@ -163,77 +150,26 @@ function Versus() {
                 <section className="paper-tape mt-2">
                     <Kicker>{challenge.makerName}’s scrambled message</Kicker>
                     <p className="mt-2 break-words text-sm uppercase leading-relaxed">
-                        {inLayout(telegram.text, challenge.ciphertext).slice(0, 120)}…
+                        {formatScrambled(telegram.text, challenge.ciphertext).slice(0, 120)}…
                     </p>
                 </section>
 
                 <div className="mt-5">
                     <Tally
-                        entries={challenge.topCounts}
-                        highlight={challenge.topCounts[0]?.label}
+                        entries={challenge.counts.slice(0, 8)}
+                        highlight={challenge.counts[0]?.label}
                         caption="Most common symbols in the scrambled message. In English, E, T and A come first."
                     />
                 </div>
 
                 <section className="mt-6 border-rule border-t pt-4">
                     <Kicker>Crack it by hand</Kicker>
-                    <div className="mt-2 flex gap-2">
-                        {(
-                            [
-                                ["shift", "Shift"],
-                                ["repeating-key", "Keyword"],
-                                ["autokey", "Self-extending key"]
-                            ] as const
-                        ).map(([kind, label]) => (
-                            <button
-                                key={kind}
-                                type="button"
-                                onClick={() => setGuessKind(kind)}
-                                className={`min-h-11 rounded-tile border px-3 text-xs ${
-                                    guessKind === kind
-                                        ? "border-accent bg-accent-soft text-accent"
-                                        : "border-rule text-ink-soft"
-                                }`}
-                            >
-                                {label}
-                            </button>
-                        ))}
-                    </div>
-
-                    {guessKind === "shift" ? (
-                        <div className="mt-3 flex items-center gap-3 font-mono">
-                            <Button
-                                tone="quiet"
-                                aria-label="Decrease shift guess"
-                                onClick={() => setShiftGuess((s) => (s + 25) % 26)}
-                            >
-                                −
-                            </Button>
-                            <span>Shift {shiftGuess}</span>
-                            <Button
-                                tone="quiet"
-                                aria-label="Increase shift guess"
-                                onClick={() => setShiftGuess((s) => (s + 1) % 26)}
-                            >
-                                +
-                            </Button>
-                        </div>
-                    ) : (
-                        <input
-                            aria-label="Keyword guess"
-                            value={keywordGuess}
-                            onChange={(e) =>
-                                setKeywordGuess(
-                                    e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase()
-                                )
-                            }
-                            placeholder="KEYWORD"
-                            className="field mt-3 font-mono tracking-wider"
-                        />
-                    )}
-
+                    <p className="mt-1 mb-3 text-ink-soft text-sm">
+                        Under each symbol, type the letter you think it stands for.
+                    </p>
+                    <GuessBoard counts={challenge.counts} guesses={guesses} onChange={setGuesses} />
                     {liveGuess ? (
-                        <div className="mt-3">
+                        <div className="mt-4">
                             <p
                                 className={`font-mono text-xs ${
                                     liveGuess.exact ? "text-pass" : "text-ink-soft"
@@ -244,7 +180,7 @@ function Versus() {
                                     : `${liveGuess.matchPercent}% of letters right`}
                             </p>
                             <p className="mt-1 break-words font-mono text-ink-soft text-xs uppercase leading-relaxed">
-                                {inLayout(telegram.text, liveGuess.plaintext).slice(0, 96)}…
+                                {formatScrambled(telegram.text, liveGuess.plaintext).slice(0, 96)}…
                             </p>
                         </div>
                     ) : null}
@@ -269,7 +205,7 @@ function Versus() {
                         ? `Cracked ${challenge.makerName} by hand.`
                         : verdict === "adversary"
                           ? `Broken in ${challenge.eraBroken}.`
-                          : `Nobody read ${challenge.makerName}’s cipher.`}
+                          : `Nobody read ${challenge.makerName}’s message.`}
                 </h1>
                 <dl className="paper-slip mt-5 text-sm">
                     <div className="ledger-row">
@@ -289,34 +225,33 @@ function Versus() {
 
     return (
         <Screen
+            width="wide"
             top={topNav}
             dock={
-                <>
-                    <BlockTray
-                        blocks={blocks}
-                        chosen={steps.map((s) => s.kind)}
-                        onToggle={toggleBlock}
-                    />
-                    {error ? <p className="mt-2 text-fail text-sm">{error}</p> : null}
-                    <Button
-                        width="full"
-                        className="mt-3"
-                        disabled={steps.length === 0}
-                        onClick={lockCipher}
-                    >
-                        Lock it and pass the phone
-                    </Button>
-                </>
+                importOpen ? undefined : (
+                    <div className="workbench-actions">
+                        <output className="text-sm">
+                            {error ? <span className="text-fail">✗ {error}</span> : null}
+                            {blocker ? <span className="text-ink-soft">{blocker}</span> : null}
+                        </output>
+                        <Button width="full" disabled={blocker !== undefined} onClick={lock}>
+                            Lock it and pass the phone
+                        </Button>
+                    </div>
+                )
             }
         >
-            <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <Kicker>Two players, one phone</Kicker>
                 <button
                     type="button"
-                    onClick={() => setImportOpen((v) => !v)}
+                    onClick={() => {
+                        setError(undefined)
+                        setImportOpen((v) => !v)
+                    }}
                     className="min-h-11 text-ink-soft text-xs underline underline-offset-4 hover:text-ink"
                 >
-                    {importOpen ? "Build instead" : "Paste a code"}
+                    {importOpen ? "Make your own instead" : "Paste a code"}
                 </button>
             </div>
 
@@ -330,45 +265,60 @@ function Versus() {
                         placeholder="Paste code from another device…"
                         className="field font-mono"
                     />
+                    {error ? <p className="mt-2 text-fail text-sm">✗ {error}</p> : null}
                     <Button width="full" className="mt-3" onClick={loadCode}>
-                        Load opponent’s cipher
+                        Load your opponent’s message
                     </Button>
                 </div>
             ) : (
                 <>
-                    <label className="mt-3 block text-sm">
-                        <span className="text-ink-soft">Your name</span>
-                        <input
-                            value={makerName}
-                            onChange={(e) => setMakerName(e.target.value)}
-                            maxLength={24}
-                            className="field mt-1"
-                        />
-                    </label>
-                    {steps.length === 0 ? (
-                        <p className="mt-5 border-rule border-y border-dashed px-3 py-6 text-center text-ink-soft text-sm">
-                            Pick how to scramble the 1917 telegram below. Then your opponent tries
-                            to read it.
-                        </p>
-                    ) : (
-                        <ol className="index-list mt-4">
-                            {steps.map((step, index) => (
-                                <li key={step.kind} className="border-rule border-b py-3">
-                                    <p className="mb-2 font-medium text-sm">
-                                        {blocks.find((b) => b.id === step.kind)?.name}
-                                    </p>
-                                    <StepEditor
-                                        step={step}
-                                        onChange={(next) =>
-                                            setSteps((prev) =>
-                                                prev.map((s, i) => (i === index ? next : s))
-                                            )
-                                        }
+                    <h1 className="editorial-title">How will you scramble it?</h1>
+                    <p className="mt-3 text-[17px] text-ink-soft leading-snug">
+                        Your friend has to read this message. Your opponent will try to.
+                    </p>
+                    <Invent
+                        draft={draft}
+                        parsed={parsed}
+                        onChange={(next) => {
+                            setError(undefined)
+                            setDraft(next)
+                        }}
+                        lead={
+                            <>
+                                <label className="block text-sm">
+                                    <span className="text-ink-soft">Your name</span>
+                                    <input
+                                        value={makerName}
+                                        onChange={(e) => setMakerName(e.target.value)}
+                                        maxLength={24}
+                                        className="field mt-1"
                                     />
-                                </li>
-                            ))}
-                        </ol>
-                    )}
+                                </label>
+                                <section aria-labelledby="message">
+                                    <h2 id="message" className="section-label">
+                                        Your message
+                                    </h2>
+                                    <div className="paper-tape mt-2">
+                                        <p className="line-clamp-3 text-[15px] leading-relaxed">
+                                            {telegram.text}
+                                        </p>
+                                    </div>
+                                    <p className="mt-1 text-ink-soft text-xs">
+                                        The start of the{" "}
+                                        <a
+                                            href={telegramSource.url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="underline underline-offset-2"
+                                        >
+                                            Zimmermann telegram
+                                        </a>
+                                        , a secret German cable from 1917.
+                                    </p>
+                                </section>
+                            </>
+                        }
+                    />
                 </>
             )}
         </Screen>

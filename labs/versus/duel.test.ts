@@ -1,56 +1,58 @@
 import { describe, expect, it } from "bun:test"
-import { alphabet } from "../secret-messages/cipher"
+import { fixed, keyword, randomKey, replace, rule, symbols } from "../secret-messages/rule.fixtures"
 import { telegram } from "../secret-messages/telegram"
-import { createDuelChallenge, decodeShareCode, encodeShareCode, evaluateGuess } from "./duel"
+import {
+    createDuelChallenge,
+    type DuelChallenge,
+    decodeShareCode,
+    encodeShareCode,
+    evaluateGuess
+} from "./duel"
+
+function challenge(...steps: unknown[]): DuelChallenge {
+    const made = createDuelChallenge("Judge A", rule(...steps))
+    if (made.kind !== "valid") throw new Error(made.reason)
+    return made.challenge
+}
+
+/** The guesses of an opponent who has worked out every symbol. */
+const solved = ({ symbols: sent }: DuelChallenge) =>
+    Object.fromEntries(sent.map((symbol, i) => [symbol, telegram.letters[i] as string]))
 
 describe("Judge vs. Judge duel engine", () => {
-    it("rates cipher survival across eras and evaluates manual opponent guesses", () => {
-        const caesar = createDuelChallenge("Judge A", [{ kind: "shift", by: 7 }])
-        expect(caesar.kind).toBe("valid")
-        if (caesar.kind !== "valid") return
-        expect(caesar.challenge.eraBroken).toBe(1586)
-        expect(caesar.challenge.familyName).toBe("Caesar shift")
-
-        const wrong = evaluateGuess(caesar.challenge, { kind: "shift", by: 3 })
-        expect(wrong.exact).toBe(false)
-        const right = evaluateGuess(caesar.challenge, { kind: "shift", by: 7 })
-        expect(right.exact).toBe(true)
-        expect(right.matchPercent).toBe(100)
+    it("rates how long a rule survives across eras", () => {
+        expect(challenge(fixed(7))).toMatchObject({ eraBroken: 1586, familyName: "Caesar shift" })
+        expect(challenge(keyword("LEMON")).eraBroken).toBe(1863)
+        expect(challenge(randomKey).eraBroken).toBeNull()
     })
 
-    it("recognizes Bellaso survival past 1586 and one-time pad survival through all eras", () => {
-        const bellaso = createDuelChallenge("Judge B", [
-            { kind: "repeating-key", keyword: "LEMON" }
-        ])
-        expect(bellaso.kind).toBe("valid")
-        if (bellaso.kind === "valid") {
-            expect(bellaso.challenge.eraBroken).toBe(1863)
-            const crack = evaluateGuess(bellaso.challenge, {
-                kind: "repeating-key",
-                keyword: "LEMON"
-            })
-            expect(crack.exact).toBe(true)
-        }
-
-        const key = Array.from(
-            { length: telegram.letters.length },
-            (_, i) => alphabet[(i * 7 + 3) % 26]
-        ).join("")
-        const pad = createDuelChallenge("Judge C", [{ kind: "one-time-pad", key }])
-        expect(pad.kind).toBe("valid")
-        if (pad.kind === "valid") {
-            expect(pad.challenge.eraBroken).toBeNull()
-        }
+    it("reads the message from the opponent's letter guesses", () => {
+        const sent = challenge(fixed(7))
+        const nothing = evaluateGuess(sent, {})
+        expect(nothing).toMatchObject({ exact: false, matchPercent: 0 })
+        const e = evaluateGuess(sent, { L: "E" })
+        expect(e.matchPercent).toBeGreaterThan(0)
+        expect(e.plaintext).toContain("·")
+        expect(evaluateGuess(sent, solved(sent))).toMatchObject({
+            exact: true,
+            matchPercent: 100,
+            plaintext: telegram.letters
+        })
     })
 
-    it("round-trips offline share codes and rejects malformed strings", () => {
-        const code = encodeShareCode("Judge A", [{ kind: "repeating-key", keyword: "KEY" }])
-        const decoded = decodeShareCode(code)
-        expect(decoded.kind).toBe("valid")
-        if (decoded.kind === "valid") {
-            expect(decoded.challenge.makerName).toBe("Judge A")
-            expect(decoded.challenge.eraBroken).toBe(1863)
+    it("treats a number as one symbol to guess", () => {
+        const sent = challenge(symbols)
+        expect(sent.symbols).toHaveLength(telegram.letters.length)
+        expect(sent.counts.every(({ label }) => /^[0-9]{2}$/.test(label))).toBe(true)
+        expect(evaluateGuess(sent, solved(sent)).exact).toBe(true)
+    })
+
+    it("round-trips share codes, including marks, and rejects anything else", () => {
+        for (const made of [rule(keyword("KEY")), rule(replace({ E: "★" }))]) {
+            const decoded = decodeShareCode(encodeShareCode("Judge A", made))
+            expect(decoded).toEqual(createDuelChallenge("Judge A", made))
         }
         expect(decodeShareCode("not-valid!!!").kind).toBe("invalid")
+        expect(decodeShareCode(btoa('{"m":"x","r":{"steps":[]}}')).kind).toBe("invalid")
     })
 })

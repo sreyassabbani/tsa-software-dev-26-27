@@ -1,4 +1,4 @@
-import type { DraftStep } from "@/app/labs/secret-messages/draft"
+import type { InventDraft, Sent } from "@/app/labs/secret-messages/invent-state"
 import type { Judgement } from "@/app/labs/secret-messages/judge"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
 
@@ -18,7 +18,9 @@ export type TelegramDraft = {
     readonly stage: "inventing" | "judged" | "revealing" | "applying"
     readonly era: number
     readonly attempts: number
-    readonly steps: readonly DraftStep[]
+    /** Read back through `restoreInvent`; drafts from the old workbench hold `steps` instead. */
+    readonly invent: InventDraft
+    readonly last?: Sent
     readonly messageText?: string
     readonly judged?: Extract<Judgement, { kind: "judged" }>
     readonly revealPlayed?: boolean

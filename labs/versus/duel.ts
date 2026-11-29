@@ -1,39 +1,39 @@
 /**
- * Pure engine for Judge vs. Judge cipher duels.
- * Reuses the Secret Messages cipher engine and era-locked arsenal so two people
- * can challenge each other on one phone (pass-and-play) or across two devices
- * using a short offline share code.
+ * Pure engine for Judge vs. Judge duels. One player's rule is attacked by the
+ * Secret Messages arsenal and by the other player, on one phone (pass-and-play)
+ * or across two devices using an offline share code.
  */
-import { countOccurrences, indexOfCoincidence, rankCounts } from "../../engine/counting"
+import { countOccurrences, rankCounts } from "../../engine/counting"
 import { recognize } from "../../engine/recognition"
-import { arsenal, type CipherStep, createInvention, families, telegram } from "../secret-messages"
-import { runCipher } from "../secret-messages/cipher"
+import {
+    arsenal,
+    createInventionFromRule,
+    createRule,
+    families,
+    telegram
+} from "../secret-messages"
+import type { Rule } from "../secret-messages/rule"
 
-const ERAS = [1586, 1863, 1925] as const
+const ERAS = [1586, 1863, 1883, 1925] as const
 
 export type DuelChallenge = {
     readonly makerName: string
     readonly ciphertext: string
+    /** What was sent, one entry for each letter, number or mark. */
+    readonly symbols: readonly string[]
     readonly familyName: string
     readonly eraBroken: number | null
     readonly brokenBy: string | null
-    readonly topCounts: readonly { readonly label: string; readonly count: number }[]
-    readonly ic: number
-    readonly steps: readonly CipherStep[]
+    /** Every symbol that was sent, most common first. */
+    readonly counts: readonly { readonly label: string; readonly count: number }[]
 }
 
 export type CreateChallengeResult =
     | { readonly kind: "valid"; readonly challenge: DuelChallenge }
     | { readonly kind: "invalid"; readonly reason: string }
 
-export function createDuelChallenge(
-    makerName: string,
-    steps: readonly CipherStep[]
-): CreateChallengeResult {
-    if (steps.length === 0) {
-        return { kind: "invalid", reason: "Pick a way to scramble it first." }
-    }
-    const made = createInvention(telegram, steps, { seed: 0 })
+export function createDuelChallenge(makerName: string, rule: Rule): CreateChallengeResult {
+    const made = createInventionFromRule(telegram, rule, { seed: 0 })
     if (made.kind !== "valid") return { kind: "invalid", reason: made.reason }
 
     const found = recognize(made.invention, families)
@@ -48,84 +48,75 @@ export function createDuelChallenge(
         }
     }
 
-    const counts = countOccurrences(made.invention.ciphertext)
-    const topCounts = rankCounts(counts)
-        .slice(0, 8)
-        .map(({ item, count }) => ({ label: item, count }))
+    const { ciphertext } = made.invention
+    const symbols = ciphertext.includes(" ") ? ciphertext.split(" ") : [...ciphertext]
 
     return {
         kind: "valid",
         challenge: {
             makerName: makerName.trim() || "Player 1",
-            ciphertext: made.invention.ciphertext,
-            familyName: found.kind === "recognized" ? found.family.name : "Custom cipher",
+            ciphertext,
+            symbols,
+            familyName: found.kind === "recognized" ? found.family.name : "Their own way",
             eraBroken,
             brokenBy,
-            topCounts,
-            ic: Math.round(indexOfCoincidence(counts) * 1000) / 1000,
-            steps
+            counts: rankCounts(countOccurrences(symbols)).map(({ item, count }) => ({
+                label: item,
+                count
+            }))
         }
     }
 }
 
-export type GuessStep =
-    | { readonly kind: "shift"; readonly by: number }
-    | { readonly kind: "repeating-key"; readonly keyword: string }
-    | { readonly kind: "autokey"; readonly keyword: string }
+/** The opponent's guesses: what each symbol stands for. */
+export type Guesses = Readonly<Record<string, string>>
 
 export type GuessResult = {
     readonly exact: boolean
     readonly matchPercent: number
+    /** The message as guessed, with a dot wherever there is no guess. */
     readonly plaintext: string
 }
 
-/** Tests a challenger's manual guess against the locked ciphertext. */
-export function evaluateGuess(challenge: DuelChallenge, guess: GuessStep): GuessResult {
-    const cleanKeyword =
-        guess.kind === "shift" ? "" : guess.keyword.replace(/[^A-Za-z]/g, "").toUpperCase()
-    const step: CipherStep =
-        guess.kind === "shift"
-            ? { kind: "shift", by: ((Math.trunc(guess.by) % 26) + 26) % 26 }
-            : { kind: guess.kind, keyword: cleanKeyword || "A" }
-
-    const plaintext = runCipher(challenge.ciphertext, [step], "decrypt")
+/** Tests a challenger's letter-by-letter guesses against the sent message. */
+export function evaluateGuess({ symbols }: DuelChallenge, guesses: Guesses): GuessResult {
+    const guessed = symbols.map((symbol) => guesses[symbol] || "·")
+    const { letters } = telegram
     let matches = 0
-    for (let i = 0; i < telegram.letters.length; i++) {
-        if (plaintext[i] === telegram.letters[i]) matches++
+    for (let i = 0; i < letters.length; i++) {
+        if (guessed[i] === letters[i]) matches++
     }
-    const matchPercent = Math.round((matches / telegram.letters.length) * 100)
     return {
-        exact: plaintext === telegram.letters,
-        matchPercent,
-        plaintext
+        exact: guessed.length === letters.length && matches === letters.length,
+        matchPercent: Math.round((matches / letters.length) * 100),
+        plaintext: guessed.join("")
     }
 }
 
-type SharePayload = {
-    readonly m: string
-    readonly s: readonly CipherStep[]
-}
+type SharePayload = { readonly m: string; readonly r: unknown }
 
 /** Encodes a challenge as an offline ASCII share code for two-device play. */
-export function encodeShareCode(makerName: string, steps: readonly CipherStep[]): string {
+export function encodeShareCode(makerName: string, rule: Rule): string {
     const json = JSON.stringify({
         m: makerName.trim() || "Player 1",
-        s: steps
+        r: rule
     } satisfies SharePayload)
-    return btoa(json).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+    // A rule may write marks beyond Latin-1, which btoa alone can't take.
+    const bytes = String.fromCharCode(...new TextEncoder().encode(json))
+    return btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
 }
 
 export function decodeShareCode(code: string): CreateChallengeResult {
+    const invalid = { kind: "invalid", reason: "That doesn’t look like a challenge code." } as const
     try {
-        const trimmed = code.trim()
-        const padded = trimmed.replace(/-/g, "+").replace(/_/g, "/")
+        const padded = code.trim().replace(/-/g, "+").replace(/_/g, "/")
         const padLen = (4 - (padded.length % 4)) % 4
-        const parsed = JSON.parse(atob(padded + "=".repeat(padLen))) as Partial<SharePayload>
-        if (typeof parsed.m !== "string" || !Array.isArray(parsed.s)) {
-            return { kind: "invalid", reason: "That doesn’t look like a valid challenge code." }
-        }
-        return createDuelChallenge(parsed.m, parsed.s as readonly CipherStep[])
+        const bytes = Uint8Array.from(atob(padded + "=".repeat(padLen)), (c) => c.charCodeAt(0))
+        const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Partial<SharePayload>
+        if (typeof parsed.m !== "string") return invalid
+        const made = createRule(parsed.r, { letters: telegram.letters.length })
+        return made.kind === "valid" ? createDuelChallenge(parsed.m, made.rule) : invalid
     } catch {
-        return { kind: "invalid", reason: "Couldn’t read that challenge code." }
+        return invalid
     }
 }

@@ -2,7 +2,6 @@ import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import type { FlowEvent, FlowState } from "@/engine/flow"
 import { AttackShow } from "./attack-show"
-import type { DraftStep } from "./draft"
 import { type Found, type Judgement, type Outcome, yearText } from "./judge"
 import { Predecessor, WhatBroke } from "./result"
 
@@ -13,14 +12,16 @@ import { Predecessor, WhatBroke } from "./result"
 export function Judged({
     text,
     state,
-    steps,
+    yours,
+    instructions,
     judged,
     knows,
     dispatch
 }: {
     text: string
     state: Extract<FlowState<Outcome, Found>, { stage: "judged" }>
-    steps: readonly DraftStep[]
+    yours: readonly string[]
+    instructions: readonly string[]
     judged: Extract<Judgement, { kind: "judged" }> | undefined
     knows: string
     dispatch: (event: FlowEvent<Outcome, Found>) => void
@@ -40,7 +41,7 @@ export function Judged({
     if (outcome.kind === "broken") {
         return (
             <Screen
-                top={<LabTopBar title="Telegram cipher" detail={yearText(era)} />}
+                top={<LabTopBar title="Telegram" detail={yearText(era)} />}
                 dock={
                     <div className="flex flex-col gap-2">
                         <Button width="full" onClick={() => dispatch({ type: "repair" })}>
@@ -58,7 +59,7 @@ export function Judged({
             >
                 <div className="flex flex-col gap-5">
                     {show}
-                    <WhatBroke outcome={outcome} />
+                    <WhatBroke outcome={outcome} instructions={instructions} />
                 </div>
             </Screen>
         )
@@ -67,7 +68,7 @@ export function Judged({
     const next = outcome.nextThreat
     return (
         <Screen
-            top={<LabTopBar title="Telegram cipher" detail={yearText(era)} />}
+            top={<LabTopBar title="Telegram" detail={yearText(era)} />}
             dock={
                 <div className="flex flex-col gap-2">
                     {next ? (
@@ -102,7 +103,7 @@ export function Judged({
                 ✓ It held in {yearText(era)}
             </p>
             <div className="mt-4">
-                <Predecessor found={found} steps={steps} />
+                <Predecessor found={found} yours={yours} />
             </div>
             {next?.id === "captured-instructions" ? (
                 <p className="mt-6 text-[15px] text-ink-soft leading-snug">

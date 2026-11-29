@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { Tally } from "@/components/stage/tally"
 import { countOccurrences, rankCounts } from "@/engine/counting"
-import { inLayout } from "./draft"
+import { formatCipherPreview, inLayout } from "./draft"
 import type { Outcome } from "./judge"
 
 /** count → find → read. Each phase is a step of the real attack, not decoration. */
@@ -69,8 +69,17 @@ export function AttackShow({
     const [grown, setGrown] = useState(settled)
     const broken = outcome.kind === "broken" ? outcome : undefined
     const plain = broken ? inLayout(text, broken.evidence.plaintext).slice(0, SHOWN) : ""
-    const scrambled = inLayout(text, ciphertext).slice(0, SHOWN)
+    const scrambled = formatCipherPreview(text, ciphertext).slice(0, SHOWN)
+    const scrambledWords = scrambled.split(" ")
     const words = plain.split(" ")
+    const wordSlots = Array.from(
+        { length: Math.max(scrambledWords.length, words.length) },
+        (_, at) => ({
+            at,
+            plain: words[at] ?? "",
+            scrambled: scrambledWords[at] ?? ""
+        })
+    )
 
     useEffect(() => {
         const timer = setTimeout(() => setGrown(true), 60)
@@ -109,7 +118,9 @@ export function AttackShow({
         }
     }, [phase, onDone])
 
-    const counts = rankCounts(countOccurrences(ciphertext))
+    const counts = rankCounts(
+        countOccurrences(ciphertext.includes(" ") ? ciphertext.split(" ") : ciphertext)
+    )
         .slice(0, 8)
         .map(({ item, count }) => ({ label: item, count: grown ? count : 0 }))
     const evidence = broken?.evidence
@@ -120,11 +131,17 @@ export function AttackShow({
         ? "Counting your letters."
         : evidence?.kind === "letter-counting"
           ? `Your most common symbol is ${evidence.frequency.symbol}. Probably ${evidence.frequency.firstGuess}.`
-          : chunk && evidence?.kind === "kasiski"
-            ? `${chunk.chunk} shows up again ${chunk.spacing} letters later. Your key is ${evidence.period} letters long.`
-            : evidence?.kind === "autokey"
-              ? `Your message is its own key. I guessed the start, ${evidence.primer}, and the rest followed.`
-              : "Nothing I know how to do reads this."
+          : evidence?.kind === "transposition"
+            ? `Letter counts look just like English. Wrapped across ${evidence.columns} columns, the words line up.`
+            : evidence?.kind === "decoys"
+              ? `Every ${evidence.every + 1}th letter is filler (${evidence.sampleDecoys}). Strip them out and it reads.`
+              : chunk && evidence?.kind === "kasiski"
+                ? `${chunk.chunk} shows up again ${chunk.spacing} letters later. Your key is ${evidence.period} letters long.`
+                : evidence?.kind === "autokey"
+                  ? `Your message is its own key. I guessed the start, ${evidence.primer}, and the rest followed.`
+                  : ciphertext.includes(" ")
+                    ? "The symbol counts look flat—no single symbol gives E away."
+                    : "Nothing I know how to do reads this."
 
     return (
         <div className="flex flex-col gap-5">
@@ -156,10 +173,12 @@ export function AttackShow({
                     aria-live="polite"
                     className="break-words font-mono text-[15px] uppercase leading-relaxed"
                 >
-                    {scrambled.split(" ").map((word, i) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: a word's position is its identity
-                        <span key={i} className={i < wordsRead ? "text-accent" : "text-ink-soft"}>
-                            {i < wordsRead ? words[i] : word}{" "}
+                    {wordSlots.map((slot) => (
+                        <span
+                            key={slot.at}
+                            className={slot.at < wordsRead ? "text-accent" : "text-ink-soft"}
+                        >
+                            {slot.at < wordsRead ? slot.plain : slot.scrambled}{" "}
                         </span>
                     ))}
                 </p>

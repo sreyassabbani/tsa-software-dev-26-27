@@ -11,7 +11,13 @@ import {
     measure,
     minimumLetters
 } from "@/labs/secret-messages"
-import { type DraftStep, inLayout, newStep, type StepKind, toCipherStep } from "./draft"
+import {
+    type DraftStep,
+    formatCipherPreview,
+    newStep,
+    type StepKind,
+    toCipherStep
+} from "./draft"
 import { nextUnusedPad } from "./pad-history"
 import { StepEditor } from "./step-editor"
 
@@ -60,24 +66,49 @@ export function Workbench({
     )
     const preview =
         result?.kind === "valid" && activeMessage
-            ? inLayout(activeMessage.text, result.invention.ciphertext)
+            ? formatCipherPreview(activeMessage.text, result.invention.ciphertext)
             : messageText
     const measurements = result?.kind === "valid" ? measure(result.invention) : []
+
+    const syncPadLengths = (candidateSteps: readonly DraftStep[]): readonly DraftStep[] => {
+        let len = letterCount
+        return candidateSteps.map((step) => {
+            if (step.kind === "one-time-pad" && step.key.length !== len) {
+                return { kind: "one-time-pad", key: nextUnusedPad(len, usedPadKeys) }
+            }
+            if (step.kind === "decoys") {
+                len += Math.floor(len / step.every)
+            }
+            return step
+        })
+    }
 
     const toggle = (id: string) => {
         const kind = id as StepKind
         if (steps.some((step) => step.kind === kind)) {
-            onChange(steps.filter((step) => step.kind !== kind))
+            onChange(syncPadLengths(steps.filter((step) => step.kind !== kind)))
             return
         }
+        const padBaseLength = steps.reduce(
+            (len, step) => (step.kind === "decoys" ? len + Math.floor(len / step.every) : len),
+            letterCount
+        )
         const created =
             kind === "one-time-pad"
-                ? ({ kind, key: nextUnusedPad(letterCount, usedPadKeys) } satisfies DraftStep)
-                : newStep(kind, letterCount)
-        onChange([...steps, created])
+                ? ({
+                      kind,
+                      key: nextUnusedPad(padBaseLength, usedPadKeys)
+                  } satisfies DraftStep)
+                : newStep(kind, padBaseLength)
+        const homophonicIndex = steps.findIndex((step) => step.kind === "homophonic")
+        const nextSteps =
+            kind !== "homophonic" && homophonicIndex !== -1
+                ? [...steps.slice(0, homophonicIndex), created, ...steps.slice(homophonicIndex)]
+                : [...steps, created]
+        onChange(syncPadLengths(nextSteps))
     }
     const update = (index: number, next: DraftStep) =>
-        onChange(steps.map((step, i) => (i === index ? next : step)))
+        onChange(syncPadLengths(steps.map((step, i) => (i === index ? next : step))))
 
     const blocker =
         parsed.kind === "too-short"
@@ -170,9 +201,13 @@ export function Workbench({
                     {preview.slice(0, PREVIEW_CHARS)}
                     <span className="text-ink-soft">
                         …{" "}
-                        {parsed.kind === "valid"
-                            ? `${parsed.message.letters.length} letters in all`
-                            : `${parsed.count} letters`}
+                        {result?.kind === "valid"
+                            ? result.invention.ciphertext.includes(" ")
+                                ? `${result.invention.ciphertext.split(" ").length} symbols in all`
+                                : `${result.invention.ciphertext.length} letters in all`
+                            : parsed.kind === "valid"
+                              ? `${parsed.message.letters.length} letters in all`
+                              : `${parsed.count} letters`}
                     </span>
                 </p>
                 {measurements.length > 0 ? (

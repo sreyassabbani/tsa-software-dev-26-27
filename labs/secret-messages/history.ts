@@ -61,6 +61,31 @@ export const openingEra = {
     source: "https://www.nationalarchives.gov.uk/education/teaching-resources/elizabeth-i-monarchy-part-two/"
 } as const
 
+// Plutarch, Life of Lysander 19.5–7: Spartan officials wrapped a leather strip
+// around a scytale cylinder of matching width; Battle of Aegospotami / Lysander dates to c. 404 BC.
+export const scytale = {
+    by: "Spartan ephors",
+    year: -404,
+    when: "c. 404 BC",
+    source: "https://www.perseus.tufts.edu/hopper/text?doc=Perseus%3Atext%3A2008.01.0047%3Achapter%3D19%3Asection%3D5"
+} as const
+
+// Thomas Phelippes stripped Mary Queen of Scots' nulls in 1586 (TNA SP 53/18, Babington Plot).
+export const phelippes = {
+    by: "Thomas Phelippes",
+    year: 1586,
+    when: "1586",
+    source: "https://www.nationalarchives.gov.uk/education/resources/baffled-cipher/"
+} as const
+
+// Antoine Rossignol (with son Bonaventure) designed the Great Cipher for Louis XIII & XIV.
+export const rossignol = {
+    by: "Antoine & Bonaventure Rossignol",
+    year: 1626,
+    when: "1600s",
+    source: "https://commons.wikimedia.org/wiki/File:Great_Cipher.png"
+} as const
+
 // Standards cited in the closing "Where it runs today" screen.
 export const modernTls = {
     tls13: {

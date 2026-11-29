@@ -26,11 +26,12 @@ import { describeSteps, Predecessor } from "./result"
 import { Workbench } from "./workbench"
 
 type State = FlowState<Outcome, Found>
-const knowsAt = (era: number) =>
-    arsenal
-        .knownAt(era)
-        .map((technique) => technique.name.toLowerCase())
-        .join(" and ")
+const knowsAt = (era: number) => {
+    const names = arsenal.knownAt(era).map((technique) => technique.name.toLowerCase())
+    if (names.length <= 1) return names.join("")
+    if (names.length === 2) return `${names[0]} and ${names[1]}`
+    return `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`
+}
 
 function letterCountOf(text: string): number {
     const parsed = createMessage(text)

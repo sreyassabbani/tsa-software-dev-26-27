@@ -34,6 +34,6 @@ export const serveTranslate = createHandler({
         ask,
         cache: createReplyCache(fileStore(".translator-cache/replies.json", version))
     }),
-    // A judging table shares one address when it comes through a proxy.
+    // A judging table may share one address behind a proxy. Use the direct peer address.
     allow: createRateLimit(Number(process.env.TRANSLATOR_PER_MINUTE) || 30, Date.now)
 })

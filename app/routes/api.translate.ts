@@ -8,7 +8,7 @@ export const Route = createFileRoute("/api/translate")({
             POST: async ({ request }) => {
                 // Loaded here so none of it reaches the browser's bundle.
                 const { serveTranslate } = await import("../translator/server")
-                return serveTranslate(request, getRequestIP({ xForwardedFor: true }) ?? "unknown")
+                return serveTranslate(request, getRequestIP() ?? "unknown")
             }
         }
     }

@@ -33,7 +33,9 @@ This keeps the five moves from the original concept: the problem is the *Encount
 
 ## A lab from start to finish: Secret Messages
 
-This is the first lab we build, and the demo.
+**Current first session.** Make a private key and send two meetup notes. See what the friend reads and what the interceptor can infer. Revise the notes, compare the key with Mary’s chart, then choose among phone challenges. In *Dinner for one* the learner edits a story for publication. The app leaves it to them to decide whether anything in the earlier public card matters.
+
+**Deeper telegram exercise.** The longer historical progression follows below.
 
 1. **The problem:** "1586. Mary, Queen of Scots, is writing to the men planning to free her, in a cipher she trusts with her life."
 2. **Invent:** make a cipher. Swap letters, shift them, use a keyword, scramble the order, add decoys. The app encrypts a real 300-letter message with it (the 1917 Zimmermann telegram, in English).

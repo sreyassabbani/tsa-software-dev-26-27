@@ -10,12 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChallengesRouteImport } from './routes/challenges'
 import { Route as DevRouteImport } from './routes/dev'
+import { Route as GigRouteImport } from './routes/gig'
+import { Route as LoopRouteImport } from './routes/loop'
+import { Route as StoryRouteImport } from './routes/story'
 import { Route as LabsSecretMessagesRouteImport } from './routes/labs.secret-messages'
+import { Route as LabsTelegramRouteImport } from './routes/labs.telegram'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengesRoute = ChallengesRouteImport.update({
+  id: '/challenges',
+  path: '/challenges',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevRoute = DevRouteImport.update({
@@ -23,40 +33,105 @@ const DevRoute = DevRouteImport.update({
   path: '/dev',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GigRoute = GigRouteImport.update({
+  id: '/gig',
+  path: '/gig',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoopRoute = LoopRouteImport.update({
+  id: '/loop',
+  path: '/loop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoryRoute = StoryRouteImport.update({
+  id: '/story',
+  path: '/story',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsSecretMessagesRoute = LabsSecretMessagesRouteImport.update({
   id: '/labs/secret-messages',
   path: '/labs/secret-messages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabsTelegramRoute = LabsTelegramRouteImport.update({
+  id: '/labs/telegram',
+  path: '/labs/telegram',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/challenges': typeof ChallengesRoute
   '/dev': typeof DevRoute
+  '/gig': typeof GigRoute
+  '/loop': typeof LoopRoute
+  '/story': typeof StoryRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/telegram': typeof LabsTelegramRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/challenges': typeof ChallengesRoute
   '/dev': typeof DevRoute
+  '/gig': typeof GigRoute
+  '/loop': typeof LoopRoute
+  '/story': typeof StoryRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/telegram': typeof LabsTelegramRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/challenges': typeof ChallengesRoute
   '/dev': typeof DevRoute
+  '/gig': typeof GigRoute
+  '/loop': typeof LoopRoute
+  '/story': typeof StoryRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/telegram': typeof LabsTelegramRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dev' | '/labs/secret-messages'
+  fullPaths:
+    | '/'
+    | '/challenges'
+    | '/dev'
+    | '/gig'
+    | '/loop'
+    | '/story'
+    | '/labs/secret-messages'
+    | '/labs/telegram'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev' | '/labs/secret-messages'
-  id: '__root__' | '/' | '/dev' | '/labs/secret-messages'
+  to:
+    | '/'
+    | '/challenges'
+    | '/dev'
+    | '/gig'
+    | '/loop'
+    | '/story'
+    | '/labs/secret-messages'
+    | '/labs/telegram'
+  id:
+    | '__root__'
+    | '/'
+    | '/challenges'
+    | '/dev'
+    | '/gig'
+    | '/loop'
+    | '/story'
+    | '/labs/secret-messages'
+    | '/labs/telegram'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChallengesRoute: typeof ChallengesRoute
   DevRoute: typeof DevRoute
+  GigRoute: typeof GigRoute
+  LoopRoute: typeof LoopRoute
+  StoryRoute: typeof StoryRoute
   LabsSecretMessagesRoute: typeof LabsSecretMessagesRoute
+  LabsTelegramRoute: typeof LabsTelegramRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,11 +143,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/challenges': {
+      id: '/challenges'
+      path: '/challenges'
+      fullPath: '/challenges'
+      preLoaderRoute: typeof ChallengesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev': {
       id: '/dev'
       path: '/dev'
       fullPath: '/dev'
       preLoaderRoute: typeof DevRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gig': {
+      id: '/gig'
+      path: '/gig'
+      fullPath: '/gig'
+      preLoaderRoute: typeof GigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loop': {
+      id: '/loop'
+      path: '/loop'
+      fullPath: '/loop'
+      preLoaderRoute: typeof LoopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/story': {
+      id: '/story'
+      path: '/story'
+      fullPath: '/story'
+      preLoaderRoute: typeof StoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/labs/secret-messages': {
@@ -82,13 +185,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabsSecretMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/labs/telegram': {
+      id: '/labs/telegram'
+      path: '/labs/telegram'
+      fullPath: '/labs/telegram'
+      preLoaderRoute: typeof LabsTelegramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChallengesRoute: ChallengesRoute,
   DevRoute: DevRoute,
+  GigRoute: GigRoute,
+  LoopRoute: LoopRoute,
+  StoryRoute: StoryRoute,
   LabsSecretMessagesRoute: LabsSecretMessagesRoute,
+  LabsTelegramRoute: LabsTelegramRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

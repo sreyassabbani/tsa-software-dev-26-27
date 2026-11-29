@@ -37,7 +37,6 @@ export function AdversaryLine({
 }) {
     return (
         <div className="flex items-start gap-3">
-            <AdversaryMark size={32} className="mt-0.5 shrink-0" />
             <div>
                 <p className="font-mono text-ink-soft text-xs uppercase tracking-wider">
                     {era}

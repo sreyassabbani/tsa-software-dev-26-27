@@ -1,0 +1,59 @@
+import { Link } from "@tanstack/react-router"
+import { Kicker, Screen } from "@/components/stage/screen"
+import { buttonVariants } from "@/components/ui/button"
+import { type NotePair, readSignal, type Spot } from "@/labs/secret-messages/meetup"
+import { openSources } from "@/labs/secret-messages/open"
+import { Ink } from "./stamp"
+
+export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) {
+    const repeated = readSignal(notes[0]) === readSignal(notes[1])
+    return (
+        <Screen
+            dock={
+                <Link to="/challenges" className={buttonVariants({ width: "full" })}>
+                    Pick a challenge
+                </Link>
+            }
+        >
+            <Kicker>The archive · 1586</Kicker>
+            <h1 className="my-3 text-3xl font-semibold">A key on paper.</h1>
+            <p>
+                You gave{" "}
+                {repeated ? (
+                    <b>
+                        <Ink signal={notes[0]} />
+                    </b>
+                ) : (
+                    <>
+                        <b>
+                            <Ink signal={notes[0]} />
+                        </b>{" "}
+                        and{" "}
+                        <b>
+                            <Ink signal={notes[1]} />
+                        </b>
+                    </>
+                )}{" "}
+                a private meaning: {spot}.
+            </p>
+            <figure className="my-5">
+                <img
+                    width={897}
+                    height={1200}
+                    src="/images/secret-messages/mary-key.jpg"
+                    alt="Mary’s handwritten cipher chart, with signs arranged beside their meanings."
+                />
+                <figcaption className="pt-2 text-sm">
+                    Mary, Queen of Scots used a key that assigned signs to letters and names. Your
+                    key assigns signals to meeting places.{" "}
+                    <a className="underline" href={`${openSources[0]}#teaching-resource-source-6`}>
+                        The National Archives · SP 53/22 f.1
+                    </a>
+                </figcaption>
+            </figure>
+            <Link className="py-3 underline" to="/labs/telegram">
+                Explore the telegram cipher lab
+            </Link>
+        </Screen>
+    )
+}

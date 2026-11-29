@@ -31,6 +31,10 @@ The adversary tries every technique known in the current era, oldest first. It r
 
 ### Secret Messages (first build, and the demo)
 
+The first screen is the two-note meetup. The friend decodes both signals using the learner’s private key. The interceptor compares the outgoing notes. The learner can revise and resend, compare their key with Mary’s chart, and pick an unlabeled phone challenge. Dinner for one uses an editable story and a previously published card.
+
+#### Optional telegram workbench
+
 - **Blocks:** substitute letters, shift by n, shift by a repeating keyword, use the previous letter as the key (autokey), scramble positions, insert decoys, several symbols for common letters.
 - **Real text:** the 1917 Zimmermann telegram in English, about 300 letters. It's always the starting message; the lab never opens on a short sample. Learners can also type their own message, but the adversary refuses one too short to count and says why, so a cipher can never "survive" just by being short.
 - **Attacks, picked by the cipher's measured behavior:**
@@ -77,7 +81,7 @@ The adversary tries every technique known in the current era, oldest first. It r
 
 ## Screens (phone, vertical)
 
-1. **Home:** the lab cards, the Toolkit and Challenges, plus **Continue** when a lab is in progress and **Start fresh**, which clears this device's progress for the next person (with Undo). The first tap opens Secret Messages' problem clip. There are no welcome slides or sign-up: the open beat is the onboarding. At the judging table the phone is already on the open beat, so home matters for playtests and real learners, not the judge's first ten seconds.
+1. **Home:** the lab cards, the Toolkit and Challenges, plus **Continue** when a lab is in progress and **Start fresh**, which clears this device's progress for the next person (with Undo). The first tap opens the meetup workbench. At the judging table the phone starts at the meetup workbench.
 2. **Open beat:** full screen, up to 10 seconds, captions on, tap to skip.
 3. **Workbench:** your invention at the top, blocks in a tray at the bottom, a live preview in the middle (your encrypted message, your code, your rule's winner).
 4. **Attack:** the adversary's line and the attack working on screen: letters being counted, bits flipping, ballots tallying. When it breaks you, the **crux beat** (up to 8 seconds) plays full screen, then holds on the smallest failure.

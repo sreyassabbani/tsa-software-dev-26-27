@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./weekend.css";
+@import "./parcel.css";
 
 /*
  * Design tokens. One accent, used only on what the learner is touching or what

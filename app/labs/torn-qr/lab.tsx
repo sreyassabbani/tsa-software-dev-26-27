@@ -200,9 +200,12 @@ export function TornQrLab() {
                         predecessor={predecessorOf(state.found)}
                         yours={<Yours lines={lines} />}
                         theirs={
-                            <p className="text-ink-soft text-[length:var(--text-mono-data)]">
-                                Checked against all 16 possible 4-bit messages.
-                            </p>
+                            invention ? (
+                                <p className="text-ink-soft text-[length:var(--text-mono-data)]">
+                                    Same shape as yours: {invention.codewordLength} bits sent for
+                                    every 4.
+                                </p>
+                            ) : undefined
                         }
                     />
                 </Screen>

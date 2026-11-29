@@ -117,8 +117,9 @@ export function QrInvent({
                 What will you send so a smudge can’t fool your friend?
             </h1>
             <p className="mt-3 max-w-prose text-[length:var(--text-body)] text-ink-soft leading-relaxed">
-                Your message is 4 bits. A bit is a 1 or a 0. A smudge can change a bit on the way.
-                Your friend knows your rule and picks the message that best matches what arrives.
+                Your message is 4 bits. A bit is a 1 or a 0. A smudge can flip a bit on the way,
+                turning a 1 into a 0 or a 0 into a 1. Your friend knows your rule and picks the
+                message that best matches what arrives.
             </p>
             <div className="workbench">
                 <div>

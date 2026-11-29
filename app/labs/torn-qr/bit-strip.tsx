@@ -21,7 +21,7 @@ export function BitFlipView({ evidence, rule }: { evidence: FlipEvidence; rule: 
             </div>
             <div className="flex flex-col gap-1">
                 <p className="font-mono text-fail text-[length:var(--text-label)] uppercase tracking-wider">
-                    ✗ Arrived with bit{" "}
+                    ✗ Arrived with {evidence.flippedIndices.length === 1 ? "bit" : "bits"}{" "}
                     {evidence.flippedIndices.map((i) => `${i + 1}`).join(" and ")} flipped
                 </p>
                 <GlyphRow

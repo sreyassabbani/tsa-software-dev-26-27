@@ -45,7 +45,8 @@ export function Broken({
     onReveal: () => void
 }) {
     const ev = outcome.evidence
-    const spots = ev.flippedIndices.map((i) => `#${i + 1}`).join(" and ")
+    const numbers = ev.flippedIndices.map((i) => i + 1).join(" and ")
+    const spots = `${ev.flippedIndices.length === 1 ? "bit" : "bits"} ${numbers}`
     return (
         <Screen
             top={<LabTopBar title="Torn QR Codes" detail={String(era)} />}
@@ -71,7 +72,7 @@ export function Broken({
                     rows={[
                         { label: "Your message", value: ev.input },
                         { label: "What you sent", value: ev.sent },
-                        { label: `After bit ${spots} flipped`, value: ev.corrupted },
+                        { label: `After ${spots} flipped`, value: ev.corrupted },
                         {
                             label: "Your friend read",
                             value:
@@ -83,7 +84,7 @@ export function Broken({
                     explanation={
                         ev.result === "ambiguous"
                             ? `Found on try ${ev.checked}. Your friend could see something changed, but two of your messages matched what arrived equally well.`
-                            : `Found on try ${ev.checked}. After bit ${spots} flipped, what arrived looked more like ${ev.decodedAs} than ${ev.input}, so your friend read the wrong message.`
+                            : `Found on try ${ev.checked}. After ${spots} flipped, what arrived looked more like ${ev.decodedAs} than ${ev.input}, so your friend read the wrong message.`
                     }
                 />
             </div>

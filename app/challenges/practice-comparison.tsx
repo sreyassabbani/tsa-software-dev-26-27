@@ -132,6 +132,12 @@ export function PracticeComparison({ attempts }: { attempts: readonly PracticeAt
                 </section>
             ))}
             <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/follow-up" className={buttonVariants()}>
+                    Try one more situation
+                </Link>
+                <Link to="/review" className={buttonVariants({ tone: "quiet" })}>
+                    See your learning record
+                </Link>
                 <Link to="/" className={buttonVariants({ tone: "quiet" })}>
                     Back to Reframe
                 </Link>

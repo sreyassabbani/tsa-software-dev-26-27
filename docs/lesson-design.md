@@ -142,7 +142,7 @@ Cutting the sentence for space produces accurate copy in both editions. A studen
 
 ## Mixed challenges, on paper
 
-Deal a task on its own, without its lab name. Give the student the records needed to make a first decision. Ask them to commit to an action and say what in the records made them choose it. Keep that first answer before showing the consequence. The website now asks for an action and reason in Crew Checkout, Pick a Replacement Trip, and the ordinary pickup schedule case. It compares the paired records after all decisions are captured.
+Deal a task on its own, without its lab name. Give the student the records needed to make a first decision. Ask them to commit to an action and say what in the records made them choose it. Keep that first answer before showing the consequence. The website now asks for an action and reason in Crew Checkout, Pick a Replacement Trip, and the ordinary pickup schedule case. It compares the paired records after all decisions are captured. The festival shortlist is available as a separate follow-up, with editable codes and private delivery choices. Its comparison appears after the first submission.
 
 | What the student sees | What happens after the first decision |
 |---|---|

@@ -38,12 +38,7 @@ function Home() {
 
     const recapComplete = progress.recapPractice?.length === 2
     const attempts = progress.practiceAttempts?.length ?? 0
-    const nextPracticeLabel =
-        attempts === challenges.length
-            ? "Review your practice"
-            : attempts > 0
-              ? "Continue your practice"
-              : "Try more situations"
+    const nextPracticeLabel = attempts > 0 ? "Continue your practice" : "Try more situations"
 
     const handleStartFresh = () => {
         const backup = clearAllDeviceProgress()
@@ -90,7 +85,27 @@ function Home() {
                         Practice noticing when it applies. Start by hiding a meetup location in two
                         notes.
                     </p>
-                    {recapComplete ? (
+                    {attempts === challenges.length ? (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            {progress.festival ? (
+                                <Link to="/review" className={buttonVariants()}>
+                                    See your learning record
+                                </Link>
+                            ) : (
+                                <Link to="/follow-up" className={buttonVariants()}>
+                                    Try one more situation
+                                </Link>
+                            )}
+                            <Link to="/mix" className="nav-link">
+                                Review your practice
+                            </Link>
+                            {recapComplete && (
+                                <Link to="/recap-practice" className="nav-link">
+                                    {practiceLabel}
+                                </Link>
+                            )}
+                        </div>
+                    ) : recapComplete ? (
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                             <Link to="/mix" className={buttonVariants()}>
                                 {nextPracticeLabel}
@@ -162,6 +177,9 @@ function Home() {
                     More to try
                 </h2>
                 <div className="flex flex-wrap gap-x-5 gap-y-1">
+                    <Link className="nav-link" to="/review">
+                        Learning record <span aria-hidden="true">→</span>
+                    </Link>
                     <Link className="nav-link" to="/challenges">
                         Weekend challenges <span aria-hidden="true">→</span>
                     </Link>
@@ -211,8 +229,7 @@ const labs = [
         id: "fair-elections",
         to: "/labs/fair-elections",
         title: "Fair Elections",
-        description:
-            "Burlington’s 2009 race for mayor had three possible winners, depending on how you counted."
+        description: "See how changing the count changes who wins the same ranked ballots."
     },
     {
         id: "torn-qr",

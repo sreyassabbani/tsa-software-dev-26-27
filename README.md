@@ -2,7 +2,7 @@
 
 Our entry for the TSA High School Software Development event ([prompt](SOFTWARE_DEV_PROMPT.md)).
 
-**Where it stands:** Reframe gives learners practice using what they know in unfamiliar situations. The homepage leads from a secret meetup to two recap decisions, with a comparison after both answers. Mixed practice uses open-ended decisions about school and club situations, and [How Reframe teaches](docs/roadmap.md#how-well-know-it-works) explains how the work answers the TSA theme. The deeper labs let learners invent a rule for a cipher, an error-correcting code or a vote. The app tests that rule and connects recognizable ideas to their history.
+**Where it stands:** Reframe gives learners practice using what they know in unfamiliar situations. The homepage leads from a secret meetup to two recap decisions, with a comparison after both answers. Mixed practice uses open-ended decisions about school and club situations. A separate festival task and a printable learning record support follow-up in class. [How Reframe teaches](docs/roadmap.md#how-well-know-it-works) explains how the work answers the TSA theme. The deeper labs let learners invent a rule for a cipher, an error-correcting code or a vote. The app tests that rule and connects recognizable ideas to their history.
 
 - How it's judged, and where the 160 points are: [docs/software-dev/README.md](docs/software-dev/README.md)
 - The concept, the labs and the release plan: [docs/roadmap.md](docs/roadmap.md)

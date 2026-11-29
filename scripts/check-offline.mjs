@@ -1,15 +1,24 @@
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { preview } from "vite"
 import { checkMixedPractice } from "./check-mixed-practice.mjs"
+import { previewBuilt } from "./preview-built.mjs"
 
-const server = await preview({
-    preview: { host: "127.0.0.1", port: 0, open: false }
-})
+const server = await previewBuilt({ host: "127.0.0.1", port: 0 })
 
 try {
     const baseUrl = server.resolvedUrls.local[0]
     assert.ok(baseUrl, "Vite preview must provide a local URL")
+    const translate = (text) =>
+        fetch(new URL("/api/translate", baseUrl), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lab: "secret-messages", text })
+        })
+    const rehearsed = await translate("move every letter one forward")
+    assert.equal(rehearsed.status, 200)
+    assert.equal(rehearsed.headers.get("cache-control"), "no-store")
+    assert.equal((await rehearsed.json()).kind, "readings")
+    console.log("Production translator serves a checked, built-in reading")
     const browser = await chromium.launch()
 
     try {
@@ -406,6 +415,8 @@ try {
         await page.getByLabel("Your way to count, in your own words").fill("first choices win")
         await page.getByRole("button", { name: "Read my words" }).click()
         await page.getByText(/it can’t be reached/).waitFor()
+        await page.getByRole("button", { name: "Points for places" }).waitFor()
+        assert.equal(await page.getByRole("button", { name: "Count last places" }).count(), 0)
         await page.getByRole("button", { name: "Points for places" }).click()
         await page.getByRole("spinbutton", { name: "1st" }).fill("1")
         await page.getByLabel("If candidates come out even").selectOption("alphabetical")

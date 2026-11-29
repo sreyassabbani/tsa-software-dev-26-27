@@ -3,7 +3,7 @@
 // context, and a plain LAN address like http://192.168.x.x isn't one.
 // `tailscale serve` runs in the foreground, so Ctrl-C removes it again.
 import { execFileSync, spawn } from "node:child_process"
-import { preview } from "vite"
+import { previewBuilt } from "./preview-built.mjs"
 
 const httpsPort = 8443
 const previewPort = 4173
@@ -27,15 +27,11 @@ if (!name) {
     process.exit(1)
 }
 
-const server = await preview({
-    preview: {
-        host: "127.0.0.1",
-        port: previewPort,
-        strictPort: true,
-        open: false,
-        // Vite rejects unknown Host headers; allow only our tailnet name.
-        allowedHosts: [name]
-    }
+const server = await previewBuilt({
+    host: "127.0.0.1",
+    port: previewPort,
+    // Vite rejects unknown Host headers; allow only our tailnet name.
+    allowedHosts: [name]
 })
 const serve = spawn(
     "tailscale",

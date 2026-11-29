@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { checkFollowUp } from "./check-follow-up.mjs"
 
 export async function checkMixedPractice(page) {
     await page.getByRole("link", { name: "Try more situations", exact: true }).click()
@@ -67,6 +68,7 @@ export async function checkMixedPractice(page) {
     assert.equal(await marks.count(), 5)
     await page.getByText("Slip on the case", { exact: true }).first().waitFor()
     for (const [, , reason] of answers) await page.getByText(reason, { exact: true }).waitFor()
+    await checkFollowUp(page)
     await page.getByRole("link", { name: "How Reframe teaches", exact: true }).click()
     await page.waitForURL("/about")
     await page.getByRole("heading", { name: "The TSA challenge" }).waitFor()

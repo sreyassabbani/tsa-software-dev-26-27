@@ -25,6 +25,9 @@ function Status({ draft }: { draft: Draft }) {
     )
 }
 
+// Keep complete last-place counts readable in older drafts, but only offer incomplete pieces.
+const authoringOptions = draftOptions.filter(({ kind }) => kind !== "last-places")
+
 /** The learner's own procedure, built from raw pieces. It works with no network. */
 export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Draft) => void }) {
     const [first] = draft.parts
@@ -51,7 +54,7 @@ export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
                         {fallback ? "If nobody wins them all, use:" : "Start with one part:"}
                     </p>
                     <div className="choice-grid">
-                        {draftOptions.map((option) => (
+                        {authoringOptions.map((option) => (
                             <Button
                                 key={option.kind}
                                 tone="quiet"

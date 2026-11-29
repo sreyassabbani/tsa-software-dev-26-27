@@ -9,6 +9,7 @@ import {
     type PracticeAttempt,
     readPracticeAttempts
 } from "@/labs/mixed-challenges/attempts"
+import { type FestivalDecision, readFestivalDecision } from "@/labs/mixed-challenges/festival"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
 import {
     type RecapDecision,
@@ -71,6 +72,7 @@ export type DeviceProgress = {
     readonly fairElections?: FairElectionsDraft
     readonly recapPractice?: RecapPractice
     readonly practiceAttempts?: readonly PracticeAttempt[]
+    readonly festival?: FestivalDecision
     readonly completedLabs: readonly string[]
     readonly toolkit?: readonly ToolkitEntry[]
 }
@@ -232,6 +234,7 @@ export function loadProgress(storage?: Storage): DeviceProgress {
             fairElections: readFairElectionsDraft(parsed.fairElections),
             recapPractice: readRecapPractice(parsed.recapPractice),
             practiceAttempts: readPracticeAttempts(parsed.practiceAttempts),
+            festival: readFestivalDecision(parsed.festival),
             completedLabs,
             toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
         }
@@ -314,6 +317,19 @@ export function savePracticeAttempt(
     return next
 }
 
+export function saveFestivalDecision(
+    decision: FestivalDecision,
+    storage?: Storage
+): FestivalDecision | undefined {
+    const checked = readFestivalDecision(decision)
+    const store = getStorage(storage)
+    if (!store) return checked
+    const current = loadProgress(store)
+    if (current.festival) return current.festival
+    if (checked) writeProgress({ ...current, festival: checked }, store)
+    return checked
+}
+
 export function markLabCompleted(labId: string, storage?: Storage): void {
     const store = getStorage(storage)
     if (!store) return
@@ -345,6 +361,7 @@ export function hasDeviceProgress(storage?: Storage): boolean {
         progress.fairElections ||
         progress.recapPractice ||
         (progress.practiceAttempts?.length ?? 0) > 0 ||
+        progress.festival ||
         progress.completedLabs.length > 0 ||
         (progress.toolkit?.length ?? 0) > 0
     ) {

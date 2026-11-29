@@ -61,9 +61,18 @@ function AboutReframe() {
                 <p className="mt-3">
                     Ask students to complete the meetup and recap on their own. When the comparison
                     opens, ask them which detail changed and whether their original reasons
-                    accounted for it. Those answers show what students noticed on that attempt. A
-                    later unfamiliar task would help show whether they can do it again.
+                    accounted for it. On a later day, ask them to try the festival shortlist before
+                    discussing the connection. Use the learning record to review their first
+                    decisions together.
                 </p>
+                <div className="mt-2 flex flex-wrap gap-x-4">
+                    <Link to="/follow-up" className="nav-link">
+                        Open the festival task
+                    </Link>
+                    <Link to="/review" className="nav-link">
+                        Open the learning record
+                    </Link>
+                </div>
             </section>
             <Link to="/labs/secret-messages" className={buttonVariants({ className: "mt-6" })}>
                 Try the meetup <ArrowRight aria-hidden="true" className="size-4" />

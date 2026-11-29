@@ -12,6 +12,7 @@ import {
     restoreDeviceProgress,
     saveFairElectionsDraft,
     saveMeetupDraft,
+    saveRecapDecision,
     saveShorterMessagesDraft,
     saveTelegramDraft,
     saveTornQrDraft,
@@ -50,6 +51,23 @@ function memoryStorage(): Storage {
 }
 
 describe("device progress and Start fresh with Undo", () => {
+    it("keeps recap decisions across reload, lab completion, reset and undo", () => {
+        const storage = memoryStorage()
+        const first = { kind: "leave-out", reason: "The public post shared a symbol." } as const
+        const second = { kind: "share", badges: ["✿", "☄"], reason: "The symbols differ." } as const
+        const saved = saveRecapDecision(0, first, undefined, storage)
+        expect(hasDeviceProgress(storage)).toBe(true)
+        expect(loadProgress(storage).recapPractice).toEqual([first])
+        expect(saveRecapDecision(0, second, undefined, storage)).toEqual(saved)
+        expect(saveRecapDecision(1, second, undefined, storage)).toEqual([first, second])
+        markLabCompleted("secret-messages", storage)
+        expect(loadProgress(storage).recapPractice).toEqual([first, second])
+        const backup = clearAllDeviceProgress(storage)
+        expect(loadProgress(storage).recapPractice).toBeUndefined()
+        restoreDeviceProgress(backup, storage)
+        expect(loadProgress(storage).recapPractice).toEqual([first, second])
+    })
+
     it("rejects a meetup result with no stored verdict", () => {
         const storage = memoryStorage()
         storage.setItem(

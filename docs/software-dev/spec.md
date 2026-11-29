@@ -31,7 +31,7 @@ The adversary tries every technique known in the current era, oldest first. It r
 
 ### Secret Messages (first build, and the demo)
 
-The meetup comes first: the friend decodes both signals using the learner’s private key, the interceptor compares the outgoing notes, and the learner revises, compares their key with Mary’s chart, and picks an unlabeled phone challenge.
+The meetup comes first. The friend decodes both signals using the learner’s private key, and the interceptor compares the outgoing notes. The learner revises, compares their key with Mary’s chart, then makes two decisions in an unlabeled recap challenge. The comparison stays hidden until both decisions and reasons are recorded.
 
 #### Telegram (the lead demo)
 

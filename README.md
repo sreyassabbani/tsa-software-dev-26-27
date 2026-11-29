@@ -2,7 +2,7 @@
 
 Our entry for the TSA High School Software Development event ([prompt](SOFTWARE_DEV_PROMPT.md)).
 
-**Where it stands:** the project uses **REFRAME** as its working name. Learners invent the idea behind something they use every day, such as a cipher, a QR code's error correction or a voting rule. An adversary attacks the invention with real data, using only the attacks known in its era. The app then tells learners who in history invented the same thing and shows where it runs now.
+**Where it stands:** Reframe gives learners practice using what they know in unfamiliar situations. The homepage leads from a secret meetup to two recap decisions, with a comparison after both answers. The deeper labs let learners invent a rule for a cipher, an error-correcting code or a vote. The app tests that rule and connects recognizable ideas to their history.
 
 - How it's judged, and where the 160 points are: [docs/software-dev/README.md](docs/software-dev/README.md)
 - The concept, the labs and the release plan: [docs/roadmap.md](docs/roadmap.md)

@@ -3,4 +3,4 @@ export const PRODUCT_NAME = "Reframe"
 export const THEME_COLOR = "#faf8f3"
 
 export const PRODUCT_DESCRIPTION =
-    "Invent your own way to hide a message, survive a smudge, shorten a message or count votes. The computer tests it with methods from history, then shows you who thought of it first."
+    "Invent and test your own rule, then see if you can use what you learned in an unfamiliar problem."

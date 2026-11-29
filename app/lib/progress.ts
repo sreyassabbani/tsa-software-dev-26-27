@@ -5,6 +5,12 @@ import type { TelegramDraft } from "@/app/labs/secret-messages/saved-draft"
 import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
 import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
+import {
+    type RecapDecision,
+    type RecapPractice,
+    readRecapPractice,
+    recordRecapDecision
+} from "@/labs/secret-messages/recap-practice"
 import type { CodeTable } from "@/labs/shorter-messages"
 
 export const PROGRESS_KEY = "reframe:progress:v1"
@@ -58,6 +64,7 @@ export type DeviceProgress = {
     readonly tornQr?: TornQrDraft
     readonly shorterMessages?: ShorterMessagesDraft
     readonly fairElections?: FairElectionsDraft
+    readonly recapPractice?: RecapPractice
     readonly completedLabs: readonly string[]
     readonly toolkit?: readonly ToolkitEntry[]
 }
@@ -69,7 +76,11 @@ export type DeviceBackup = {
 
 function getStorage(storage?: Storage): Storage | undefined {
     if (storage) return storage
-    return typeof window === "undefined" ? undefined : window.localStorage
+    try {
+        return typeof window === "undefined" ? undefined : window.localStorage
+    } catch {
+        return undefined
+    }
 }
 
 function writeProgress(next: DeviceProgress, store: Storage): void {
@@ -213,6 +224,7 @@ export function loadProgress(storage?: Storage): DeviceProgress {
                 ? parsed.shorterMessages
                 : undefined,
             fairElections: readFairElectionsDraft(parsed.fairElections),
+            recapPractice: readRecapPractice(parsed.recapPractice),
             completedLabs,
             toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
         }
@@ -262,6 +274,24 @@ export function saveFairElectionsDraft(draft: FairElectionsDraft, storage?: Stor
     writeProgress({ ...loadProgress(store), fairElections: draft }, store)
 }
 
+export function saveRecapDecision(
+    edition: 0 | 1,
+    decision: RecapDecision,
+    fallback: RecapPractice | undefined,
+    storage?: Storage
+): RecapPractice | undefined {
+    const store = getStorage(storage)
+    if (!store) return recordRecapDecision(fallback, edition, decision)
+    const current = loadProgress(store)
+    const saved =
+        (current.recapPractice?.length ?? 0) >= (fallback?.length ?? 0)
+            ? current.recapPractice
+            : fallback
+    const next = recordRecapDecision(saved, edition, decision)
+    if (next !== saved) writeProgress({ ...current, recapPractice: next }, store)
+    return next
+}
+
 export function markLabCompleted(labId: string, storage?: Storage): void {
     const store = getStorage(storage)
     if (!store) return
@@ -270,13 +300,13 @@ export function markLabCompleted(labId: string, storage?: Storage): void {
         ? current.completedLabs
         : [...current.completedLabs, labId]
     const next: DeviceProgress = {
+        ...current,
         completedLabs,
         meetup: labId === "secret-messages" ? undefined : current.meetup,
         telegram: labId === "telegram" ? undefined : current.telegram,
         tornQr: labId === "torn-qr" ? undefined : current.tornQr,
         shorterMessages: labId === "shorter-messages" ? undefined : current.shorterMessages,
-        fairElections: labId === "fair-elections" ? undefined : current.fairElections,
-        toolkit: current.toolkit
+        fairElections: labId === "fair-elections" ? undefined : current.fairElections
     }
     writeProgress(next, store)
 }
@@ -291,6 +321,7 @@ export function hasDeviceProgress(storage?: Storage): boolean {
         progress.tornQr ||
         progress.shorterMessages ||
         progress.fairElections ||
+        progress.recapPractice ||
         progress.completedLabs.length > 0 ||
         (progress.toolkit?.length ?? 0) > 0
     ) {

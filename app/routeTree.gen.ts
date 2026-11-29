@@ -15,6 +15,7 @@ import { Route as DevRouteImport } from './routes/dev'
 import { Route as GigRouteImport } from './routes/gig'
 import { Route as LoopRouteImport } from './routes/loop'
 import { Route as MixRouteImport } from './routes/mix'
+import { Route as RecapPracticeRouteImport } from './routes/recap-practice'
 import { Route as StoryRouteImport } from './routes/story'
 import { Route as ToolkitRouteImport } from './routes/toolkit'
 import { Route as VersusRouteImport } from './routes/versus'
@@ -53,6 +54,11 @@ const LoopRoute = LoopRouteImport.update({
 const MixRoute = MixRouteImport.update({
   id: '/mix',
   path: '/mix',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecapPracticeRoute = RecapPracticeRouteImport.update({
+  id: '/recap-practice',
+  path: '/recap-practice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StoryRoute = StoryRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/mix': typeof MixRoute
+  '/recap-practice': typeof RecapPracticeRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
   '/versus': typeof VersusRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/mix': typeof MixRoute
+  '/recap-practice': typeof RecapPracticeRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
   '/versus': typeof VersusRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/mix': typeof MixRoute
+  '/recap-practice': typeof RecapPracticeRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
   '/versus': typeof VersusRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/mix'
+    | '/recap-practice'
     | '/story'
     | '/toolkit'
     | '/versus'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/mix'
+    | '/recap-practice'
     | '/story'
     | '/toolkit'
     | '/versus'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/mix'
+    | '/recap-practice'
     | '/story'
     | '/toolkit'
     | '/versus'
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   GigRoute: typeof GigRoute
   LoopRoute: typeof LoopRoute
   MixRoute: typeof MixRoute
+  RecapPracticeRoute: typeof RecapPracticeRoute
   StoryRoute: typeof StoryRoute
   ToolkitRoute: typeof ToolkitRoute
   VersusRoute: typeof VersusRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/mix'
       fullPath: '/mix'
       preLoaderRoute: typeof MixRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recap-practice': {
+      id: '/recap-practice'
+      path: '/recap-practice'
+      fullPath: '/recap-practice'
+      preLoaderRoute: typeof RecapPracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/story': {
@@ -342,6 +362,7 @@ const rootRouteChildren: RootRouteChildren = {
   GigRoute: GigRoute,
   LoopRoute: LoopRoute,
   MixRoute: MixRoute,
+  RecapPracticeRoute: RecapPracticeRoute,
   StoryRoute: StoryRoute,
   ToolkitRoute: ToolkitRoute,
   VersusRoute: VersusRoute,

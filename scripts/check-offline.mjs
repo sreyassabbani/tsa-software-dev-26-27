@@ -40,7 +40,7 @@ try {
 
         page = await context.newPage()
         for (const [path, text] of [
-            ["/", "Could you keep a secret?"],
+            ["/", "Can you use what you learned?"],
             ["/dev", "Component gallery · sample data"],
             ["/offline-check/missing", "Nothing here."]
         ]) {
@@ -82,7 +82,7 @@ try {
                 "Every lab illustration must load offline"
             )
         }
-        await page.getByRole("link", { name: "Build your secret message" }).click()
+        await page.getByRole("link", { name: "Start with the meetup" }).click()
         await page.getByRole("button", { name: /Hide this location/ }).click()
         await page.getByText("Waiting for your mark", { exact: true }).waitFor()
         await page.getByRole("button", { name: "Row 1, column 1" }).click()
@@ -129,7 +129,57 @@ try {
                 return img.naturalWidth > 0
             })
         )
-        await page.getByRole("link", { name: "Pick a challenge" }).click()
+        await page.getByRole("link", { name: "Try the recap challenge" }).click()
+        await page.waitForURL("/recap-practice")
+        await page.getByText("Edition 1 of 2", { exact: true }).waitFor()
+        const reason = page.getByRole("textbox", { name: "What made you decide?" })
+        const advance = page.getByRole("button", { name: "Save decision and continue" })
+        assert.equal(await advance.isEnabled(), false)
+        await page.getByRole("radio", { name: "Share the chat", exact: true }).check()
+        await page.getByLabel("Speaker 2").selectOption("☂")
+        assert.equal(await advance.isEnabled(), false)
+        await reason.fill("I changed the comet because Jules uses it in the public post.")
+        await advance.press("Enter")
+        await page.getByText("Edition 2 of 2", { exact: true }).waitFor()
+        assert.equal(await page.getByText("What happened with your draft").count(), 0)
+        assert.equal(
+            await page.getByRole("radio", { name: "Share the chat", exact: true }).isChecked(),
+            false
+        )
+        await page.reload()
+        await page.getByText("Edition 2 of 2", { exact: true }).waitFor()
+        await page.setViewportSize({ width: 320, height: 700 })
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+        await page.getByRole("radio", { name: "Share the chat", exact: true }).check()
+        assert.equal(await page.getByLabel("Speaker 2").inputValue(), "☄")
+        await reason.fill("I could keep the drawings this time. Jules’s sign is different.")
+        await page.getByRole("button", { name: "Compare both decisions" }).click()
+        await page.getByRole("heading", { name: "What could viewers work out?" }).waitFor()
+        await page.getByText("You shared the chat with Flower and Umbrella.").waitFor()
+        await page.getByText("You shared the chat with Flower and Comet.").waitFor()
+        await page
+            .getByText("The original chat gave viewers a symbol they could connect to Jules.")
+            .waitFor()
+        await page
+            .getByText("The original chat had no symbol that viewers could connect to Jules.")
+            .waitFor()
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+        await page.setViewportSize({ width: 1440, height: 900 })
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1440)
+        await page.reload()
+        await page
+            .getByText("I changed the comet because Jules uses it in the public post.")
+            .waitFor()
+        await page
+            .getByText("I could keep the drawings this time. Jules’s sign is different.")
+            .waitFor()
+        await page.getByRole("link", { name: "Back to Reframe" }).click()
+        await page.getByRole("link", { name: "Review your decisions" }).waitFor()
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.getByRole("link", { name: /Weekend challenges/ }).click()
+        console.log(
+            "Offline transfer: meetup → two decisions before feedback → comparison → reload"
+        )
         await page.getByRole("button", { name: /Open weekend drafts/ }).click()
         await page.getByRole("button", { name: /Dinner for one/ }).click()
         assert.equal(await page.getByText(/Same ☄ as the earlier post/).count(), 0)

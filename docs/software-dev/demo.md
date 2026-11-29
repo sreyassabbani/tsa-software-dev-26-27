@@ -39,11 +39,11 @@ Reinstall after every change we want in the demo. An update reaches an installed
 
 ## Between judges and between rounds
 
-- Clear Telegram back to a blank sentence at the first era before the next panel. Confirm the printed decision and second lab are ready.
+- Use **Start fresh** on the judging device between panels. Prepare the meetup notes and supporting labs again. Confirm both printed recap editions are ready.
 
 ## The path a judge takes
 
-The run of show is in the [presentation plan](presentation.md#live-judging-rehearsal-target-615). The judge's own sentence opens it. If a judge won't play, one presenter says a rule out loud and another types it. Rehearse that version as often as the main one.
+The run of show is in the [presentation plan](presentation.md#live-judging-rehearsal-target-615). Start with the meetup evidence, then let the judge decide what they would share in the two recaps. If a judge declines, a presenter makes the decisions live.
 
 ## If something goes wrong
 

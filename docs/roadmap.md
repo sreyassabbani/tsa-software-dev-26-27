@@ -44,7 +44,7 @@ This keeps the five moves from the original concept: the problem is the *Encount
 
 ## A lab from start to finish: Secret Messages
 
-**Current first session.** Make a private key and send two meetup notes. See what the friend reads and what the interceptor can infer. Revise the notes, compare the key with Mary’s chart, then choose among phone challenges. In *Dinner for one* the learner edits a story for publication. The app leaves it to them to decide whether anything in the earlier public card matters.
+**Current first session.** Start at the homepage, make a private key, and send two meetup notes. See what the friend reads and what the interceptor can infer. Revise the notes and compare the key with Mary’s chart. The archive leads into recap practice, where the learner makes and explains two publishing decisions before seeing either outcome. Both drafts are identical. Only the symbol on an earlier public post changes. The final comparison shows what a viewer could work out in each edition and connects that evidence back to the meetup. Decisions stay on the device and can be reviewed from home.
 
 **Deeper telegram exercise.** The longer historical progression follows below.
 
@@ -170,7 +170,7 @@ Brilliant shows you its own representation and grades your answers. Here there's
 
 - **Inside a lab:** a repeatable test can show what the engine finds, whether a repair addresses it, and where that repair stops working.
 - **Outside the lab:** the learner's first decision and reason on an unlabeled case can show whether they used the relevant clue on that occasion. A companion case can expose a lucky answer or a rule applied everywhere.
-- **Current claim:** REFRAME provides practice in both moves. A live judge's answer illustrates the interaction. Durable learning and the benefit of one teaching order over another remain open.
+- **Current claim:** The meetup and recap pair provides practice in both moves. The first decisions and reasons show what the learner noticed on that occasion. Durable learning and the benefit of one teaching order over another remain open.
 
 ## Release plan
 
@@ -180,13 +180,14 @@ Brilliant shows you its own representation and grades your answers. Here there's
   - The interface primitives, and a component gallery at `/dev`.
   - Details in the [spec](software-dev/spec.md#architecture).
 - **Done (2026-11-29): the four State labs on screen,** offline install, the Toolkit, mixed challenges and judge vs. judge, then a responsive redesign and a copy pass.
-- **Next: inventing in your own words,** in the order in [the design](invent-in-your-words.md#build-order).
+- **First transfer milestone:** the homepage leads from the meetup to the recap pair. Learners submit both decisions before seeing feedback, can resume after the first decision, and can review their reasons beside the evidence. The production offline check exercises the whole path.
+- **Next: continue inventing in your own words,** in the order in [the design](invent-in-your-words.md#build-order).
 - **Georgia State (freeze Feb 12, verify locally):** Telegram invented in the learner's own words (translator, by-hand path, friend check, 1883 era), and the presets removed from every lab. Polish Telegram and one Fair Elections counterexample for the live run. Prepare one unlabeled challenge. Keep Torn QR Codes and Shorter Messages ready for a short worked example if asked. Treat further lecture production, the Toolkit, and judge vs. judge as secondary to rehearsing the main path.
 - **Nationals (mid-May):** Secrets in Public, Who Gets Which School, Ranking the Web, the Deep End, class mode and a teacher view.
 
 ## Status
 
-**Judging priority.** Develop the Telegram lab into the lead live demonstration. Give Fair Elections one live rule change and the resulting counterexample. Put an unlabeled challenge between them. Give the remaining labs a credible working example and the option to show more if asked. The longer paper lectures are material for the learner experience. [Live presentation plan](software-dev/presentation.md)
+**Judging priority.** Open with the meetup and an unlabeled recap decision to show the learning problem. Use Telegram to demonstrate how the engine tests a learner’s rule. Give Fair Elections one live rule change and the resulting counterexample. Give the remaining labs a credible working example and the option to show more if asked. The longer paper lectures are material for the learner experience. [Live presentation plan](software-dev/presentation.md)
 
 - **Proposed 2026-11-25, not yet recorded by the team.** Record the decision here.
 - **Open:** the name.

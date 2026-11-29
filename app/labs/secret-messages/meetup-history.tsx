@@ -11,8 +11,8 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
         <Screen
             top={<LabTopBar title="Secret Messages" detail="Archive" />}
             dock={
-                <Link to="/challenges" className={buttonVariants({ width: "full" })}>
-                    Pick a challenge
+                <Link to="/recap-practice" className={buttonVariants({ width: "full" })}>
+                    Try the recap challenge
                 </Link>
             }
         >
@@ -52,9 +52,14 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
                     </a>
                 </figcaption>
             </figure>
-            <Link className="py-3 underline" to="/labs/telegram">
-                Next: scramble a whole telegram
-            </Link>
+            <div className="flex flex-wrap gap-x-5">
+                <Link className="py-3 underline" to="/challenges">
+                    Weekend challenges
+                </Link>
+                <Link className="py-3 underline" to="/labs/telegram">
+                    Scramble a whole telegram
+                </Link>
+            </div>
         </Screen>
     )
 }

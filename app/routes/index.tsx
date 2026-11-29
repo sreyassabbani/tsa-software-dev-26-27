@@ -26,6 +26,14 @@ function Home() {
     }, [])
 
     const toolkitCount = progress.toolkit?.length ?? 0
+    const readyForRecap =
+        progress.recapPractice || progress.completedLabs.includes("secret-messages")
+    const practiceLabel =
+        progress.recapPractice?.length === 2
+            ? "Review your decisions"
+            : progress.recapPractice
+              ? "Continue recap practice"
+              : "Try the recap challenge"
 
     const handleStartFresh = () => {
         const backup = clearAllDeviceProgress()
@@ -64,19 +72,22 @@ function Home() {
         >
             <section className="home-lead" aria-labelledby="home-title">
                 <div>
-                    <p className="home-eyebrow">Invent a rule. See what happens.</p>
                     <h1 id="home-title" className="home-title">
-                        Could you keep a secret?
+                        Can you use what you learned?
                     </h1>
                     <p className="home-intro">
-                        Invent a code. Let someone try to break it. Pass two notes to a friend while
-                        someone else reads them too.
+                        Solve a problem, then try what you learned somewhere new. Start by hiding a
+                        meetup location in two notes.
                     </p>
-                    <Link to="/labs/secret-messages" className={buttonVariants()}>
-                        {progress.meetup
-                            ? "Continue your secret message"
-                            : "Build your secret message"}
-                    </Link>
+                    {readyForRecap ? (
+                        <Link to="/recap-practice" className={buttonVariants()}>
+                            {practiceLabel}
+                        </Link>
+                    ) : (
+                        <Link to="/labs/secret-messages" className={buttonVariants()}>
+                            {progress.meetup ? "Continue the meetup" : "Start with the meetup"}
+                        </Link>
+                    )}
                 </div>
                 <MeetupSample />
             </section>

@@ -295,32 +295,30 @@ export function ShorterMessagesLab() {
                         uniquelyDecodable={lastInvention?.uniquelyDecodable === true}
                     />
                     {lastInvention?.uniquelyDecodable ? (
-                        <>
-                            <PredecessorCard
-                                predecessor={
-                                    found.kind === "recognized"
-                                        ? {
-                                              kind: "recognized",
-                                              name: found.family.name,
-                                              by: found.family.by,
-                                              year: String(found.family.year)
-                                          }
-                                        : { kind: "unknown" }
-                                }
-                                yours={
-                                    <ul className="flex flex-col gap-1 font-mono text-sm">
-                                        {yoursLines.slice(0, 4).map((line) => (
-                                            <li key={line}>{line}</li>
-                                        ))}
-                                    </ul>
-                                }
-                                theirs={
-                                    found.kind === "recognized" ? (
-                                        <Theirs family={found.family.id as CompressionFamilyId} />
-                                    ) : undefined
-                                }
-                            />
-                        </>
+                        <PredecessorCard
+                            predecessor={
+                                found.kind === "recognized"
+                                    ? {
+                                          kind: "recognized",
+                                          name: found.family.name,
+                                          by: found.family.by,
+                                          year: String(found.family.year)
+                                      }
+                                    : { kind: "unknown" }
+                            }
+                            yours={
+                                <ul className="flex flex-col gap-1 font-mono text-sm">
+                                    {yoursLines.slice(0, 4).map((line) => (
+                                        <li key={line}>{line}</li>
+                                    ))}
+                                </ul>
+                            }
+                            theirs={
+                                found.kind === "recognized" ? (
+                                    <Theirs family={found.family.id as CompressionFamilyId} />
+                                ) : undefined
+                            }
+                        />
                     ) : null}
                     <p className="mt-6 text-sm">
                         Your code sends the test passage in {lastInvention?.totalBits} bits.

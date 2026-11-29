@@ -153,7 +153,7 @@ try {
         const workbenches = [
             ["/labs/telegram", "Build your cipher"],
             ["/labs/fair-elections", "Choose how to count the votes"],
-            ["/labs/torn-qr", "Get 4 bits through a smudge"],
+            ["/labs/torn-qr", "What will you send so a smudge can’t fool your friend?"],
             ["/labs/shorter-messages", "Give each letter its bits"]
         ]
 
@@ -203,6 +203,31 @@ try {
         console.log(
             "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram repair and reset/undo passed."
         )
+        await page.goto("/labs/torn-qr")
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        const sendBits = page.getByRole("button", { name: "Send it", exact: true })
+        assert.equal(await sendBits.isEnabled(), false)
+        const words = page.getByLabel("Tell your friend what you’ll send")
+        await words.fill("say every bit three times")
+        await page.getByRole("button", { name: "Read it back" }).click()
+        await page.getByText(/Typing a rule needs the internet/).waitFor()
+        for (const [message, sent] of [
+            ["1011", "111000111111"],
+            ["0110", "000111111000"]
+        ]) {
+            await page.getByLabel(`Write what you’d send for the message ${message}`).fill(sent)
+            await page.getByRole("button", { name: "Check it" }).click()
+        }
+        await page.getByRole("heading", { name: "Here’s what you’ll send" }).waitFor()
+        await page.getByRole("button", { name: "Or describe it in words" }).click()
+        assert.equal(await words.inputValue(), "say every bit three times")
+        await sendBits.click()
+        await page.getByRole("button", { name: "Now flip two at once" }).click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByRole("button", { name: "Repair it", exact: true }).click()
+        await page.getByText("That works the same way as before.").waitFor()
+        console.log("Offline Torn QR: words kept, rule worked out by hand, attacked twice")
+
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {

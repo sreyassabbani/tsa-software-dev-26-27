@@ -48,6 +48,7 @@ export const SAMPLE_COUNTS: Readonly<Record<SymbolKey, number>> = (() => {
     }
 })()
 
+/** Test fixtures only. Never offered on screen: learners type their own codes (AGENTS.md rule 10). */
 export const PRESET_TABLES: Readonly<Record<"fixed" | "short-common" | "huffman", CodeTable>> = {
     fixed: {
         E: "000",
@@ -71,24 +72,6 @@ export const PRESET_TABLES: Readonly<Record<"fixed" | "short-common" | "huffman"
     },
     huffman: buildHuffmanCodes(SAMPLE_COUNTS)
 }
-
-export const blocks = [
-    {
-        id: "fixed",
-        name: "Fixed 3-bit codes",
-        summary: "Every letter gets 3 bits, from 000 to 111."
-    },
-    {
-        id: "short-common",
-        name: "Short codes for common letters",
-        summary: "E and T get 1 bit. A, O, I and N get 2. S and R get 3."
-    },
-    {
-        id: "huffman",
-        name: "Join the rarest letters",
-        summary: "Pair the two rarest letters, then the next two, until everything is joined."
-    }
-] as const satisfies readonly BlockSpec[]
 
 export type CompressionResult =
     | { readonly kind: "valid"; readonly invention: CompressionInvention }

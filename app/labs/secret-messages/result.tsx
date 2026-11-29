@@ -85,7 +85,7 @@ export function WhatBroke({ outcome }: { outcome: Extract<Outcome, { kind: "brok
             { label: "Then read", value: `${read}…` }
         ]
         explanation =
-            "Every letter always became the same symbol, so your most common symbol gave away E, and the rest followed. To survive, the same letter has to come out differently each time."
+            "Every letter always became the same symbol, so your most common symbol gave away E, and the rest followed."
     } else if (evidence.kind === "autokey") {
         rows = [
             { label: "Your starting key", value: evidence.primer },

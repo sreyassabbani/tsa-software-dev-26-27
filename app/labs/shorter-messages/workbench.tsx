@@ -2,13 +2,10 @@ import { useMemo } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
-import { ChoiceButton } from "@/components/ui/choice-button"
 import {
-    blocks,
     type CodeTable,
     createInvention,
     measure,
-    PRESET_TABLES,
     SAMPLE_COUNTS,
     SAMPLE_LETTERS,
     SYMBOLS
@@ -44,25 +41,6 @@ export function CompressionWorkbench({
 
     const blocker = result.kind === "invalid" ? result.reason : undefined
 
-    const controls = (
-        <div className="choice-grid">
-            {blocks.map((block) => (
-                <ChoiceButton
-                    key={block.id}
-                    type="button"
-                    onClick={() =>
-                        onChange({
-                            ...PRESET_TABLES[block.id as keyof typeof PRESET_TABLES]
-                        })
-                    }
-                    description={block.summary}
-                >
-                    {block.name}
-                </ChoiceButton>
-            ))}
-        </div>
-    )
-
     const dock = (
         <div className="workbench-actions">
             {blocker ? <output className="text-ink-soft text-sm">{blocker}</output> : null}
@@ -78,7 +56,6 @@ export function CompressionWorkbench({
             <div className="workbench">
                 <section aria-labelledby="code-table">
                     <Kicker id="code-table">Letters, most used first</Kicker>
-                    <div className="mt-3">{controls}</div>
                     <div className="code-table mt-4">
                         {SYMBOLS.map((sym) => (
                             <label

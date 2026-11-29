@@ -20,7 +20,6 @@ import {
     families,
     firstEra,
     open,
-    PRESET_TABLES,
     revealFor,
     SYMBOLS
 } from "@/labs/shorter-messages"
@@ -45,7 +44,7 @@ function summarizeTable(table: CodeTable): readonly string[] {
 export function ShorterMessagesLab() {
     const navigate = useNavigate()
     const [state, setState] = useState<State>(() => startFlow(firstEra))
-    const [table, setTable] = useState<CodeTable>(() => ({ ...PRESET_TABLES["short-common"] }))
+    const [table, setTable] = useState<CodeTable>(() => ({}))
     const [lastInvention, setLastInvention] = useState<CompressionInvention>()
     const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
     const [revealPlayed, setRevealPlayed] = useState(false)
@@ -163,7 +162,7 @@ export function ShorterMessagesLab() {
                                         { label: "Could be", value: ev.firstMessage },
                                         { label: "Or", value: ev.secondMessage }
                                     ]}
-                                    explanation={`“${ev.firstMessage}” and “${ev.secondMessage}” both come out as ${ev.bits}. One letter’s code is the start of another’s, so the receiver can’t tell where a letter ends.`}
+                                    explanation={`“${ev.firstMessage}” and “${ev.secondMessage}” both come out as ${ev.bits}.`}
                                 />
                             ) : (
                                 <FailurePanel
@@ -181,7 +180,7 @@ export function ShorterMessagesLab() {
                                         },
                                         { label: "Extra", value: `+${ev.wastedBits} bits` }
                                     ]}
-                                    explanation={`Every message reads one way, but the passage still uses ${ev.wastedBits} more bits than it has to. Look at which letters come up most.`}
+                                    explanation={`Every message reads one way, but the passage still uses ${ev.wastedBits} more bits than it has to.`}
                                 />
                             )}
                         </div>

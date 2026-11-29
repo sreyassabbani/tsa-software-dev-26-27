@@ -41,6 +41,7 @@ devenv shell -- bun run phone   # build, then serve it over HTTPS on our tailnet
 7. **Small modules.** Aim for under about 150 lines. Comments say why, not what.
 8. **Design follows the docs:** [principles](docs/principles.md) and [visual directions](docs/software-dev/visual.md). Sample data is always labeled as sample.
 9. **Debt goes in [TODO.md](TODO.md)** with an acceptance test, never as a silent TODO in code.
+10. **Never hand the learner the answer.** No control, label, block description, preset or button may name a historical method or perform one in a single tap ("Use a fresh pad", "Join the rarest letters", "Head-to-head matchups"). Learners get raw moves (change a letter, add a bit, give a code) and build the method themselves; the method's name appears only in the reveal, after they've made it. Failure screens show the evidence, not the fix. Check every lab's first screen against this before shipping.
 
 ## Commits
 

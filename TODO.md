@@ -23,8 +23,8 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 - **Telegram:** fixed. The first screen is a blank page (words, or a few words scrambled by hand). What is left is under "Telegram: names the learner can see too early".
 - **Torn QR:** fixed. The first screen is a blank page.
 - **Shorter Messages:** fixed. The preset buttons are gone.
-- **Fair Elections:** a menu of the five named rules (plurality, Borda, runoff, head-to-head, approval).
-- **Pick the tool (`/mix`):** a menu of named tools, scored.
+- **Fair Elections:** the named menu is gone. The by-hand editor still offers a whole counting method through “Count last places” plus a tie break. [Follow-up #21](https://github.com/sreyassabbani/tsa-sd-26-27/issues/21).
+- **Pick the tool (`/mix`):** a menu of named tools, scored. [Prototype an unlabeled decision in #13](https://github.com/sreyassabbani/tsa-sd-26-27/issues/13).
 
 - **Plan:** [Invent in your own words](docs/invent-in-your-words.md) replaces the menus with a blank page: the learner's own words or a worked example, read back by the engine.
 - **Done when:** for each lab, a first-time learner's first screen offers only raw moves (edit a letter's mapping, choose which bits a new bit checks, type a code per letter, write their own counting rule), no visible label names a method or a family, the method's name first appears in the reveal, and failure screens show evidence without the repair. A reviewer who has not seen the lab can't finish it by picking the most sophisticated-sounding option.
@@ -56,11 +56,8 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 
 ## Translator service
 
-- **What:** `app/translator/client.ts` fixes the contract and always answers `unavailable: no-model`. Build the server route and adapters in [invent in your own words](docs/invent-in-your-words.md#the-translator-service).
-- **Done when:**
-  - `translate` returns only readings that the lab's `createRule` accepts, merged by behavior, and never any model-written text;
-  - `bun run eval:translator` passes on at least one adapter;
-  - with no key or no network, the by-hand way in works and the screen says why.
+- **What:** the server route and checked readings are in place for Telegram, Torn QR, and Fair Elections. The existing LAN command serves static files. [Translator design and eval results](docs/invent-in-your-words.md#the-translator-service).
+- **Done when:** the production LAN command serves the route and a phone can translate a rehearsed sentence. Disconnect and use the by-hand path. Repeat the model eval under the final adapter settings before reporting those settings' accuracy or latency. [Production LAN setup #20](https://github.com/sreyassabbani/tsa-sd-26-27/issues/20).
 
 ## Telegram: leftovers from the block menu
 

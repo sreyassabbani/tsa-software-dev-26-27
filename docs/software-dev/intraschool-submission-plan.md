@@ -34,6 +34,12 @@ Problem solving before instruction is the basis for the lab order. In two math s
 
 For Challenges, we draw on two distinct precedents. Mixed math practice can force students to make a choice that a chapter heading would otherwise make for them. Comparing similar examples can help students notice the fact that changes the decision. These findings motivate the design. The effect of this particular app remains unmeasured. [Rohrer and Taylor, mixed practice](https://link.springer.com/article/10.1007/s11251-007-9015-8) · [Schwartz and Bransford, contrasting cases](https://aaalab.stanford.edu/assets/papers/earlier/A_time_for_telling.pdf)
 
+### A possible next step for the practice path
+
+A learner tests a rule on two examples and gets the same result both times. The next problem can offer two records that appear to agree until the learner checks where they came from. On the whiteboard, show the same three receipts, **3, 3, 8**. In one version the second **3** is a copy. In the other it comes from an independent witness. Ask where to return the equipment, and give the learner room to notice the difference. This gives a concrete reason to change the next problem based on what the learner just did.
+
+We could use the confirmed rule and recorded actions to suggest that next problem. An optional translator observation would need a traceable piece of evidence and corroboration across attempts before it could affect the path. A single response could never write a learner label to storage. Learners can pick another problem or reset the device's history. Present this as a planned design and a question we can test. Does the next case help the learner notice when a familiar move applies?
+
 ## What the learner actually does
 
 **Invent and revise.** In Telegram, a learner writes a cipher rule in their own words, or scrambles a few words by hand, and sees the encrypted message. The engine runs an attack and returns the evidence it found. The learner can change the rule and see the effect on the next run. The historical comparison shows what an earlier method did and where the learner's version differs. One short sequence can show the initial idea, the failure, and the repair.

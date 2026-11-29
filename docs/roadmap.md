@@ -139,6 +139,14 @@ This replaces the "quiet mascot" rule in [principles](principles.md) for this en
 
 **Our view (revised 2026-11-29):** the block menus handed learners the answer, so inventing from a blank page comes first, not last. The translator, the by-hand path and the friend check are the core of every lab.
 
+## What could change after an attempt
+
+A learner who checks the same rule against three examples gives us a reason to offer a problem where those examples agree and a new one changes the answer. A learner who already tests the boundary could get a different-looking problem and decide whether the same check applies. Both can choose any lab. A suggested problem should leave the decision open and keep its connection to the previous lab out of the prompt.
+
+This is a proposal for sequencing practice. Each observation describes one attempt, such as “checked two cases” or “revised the rule after a counterexample.” The app makes no claim about a learner's personality or preferred way of learning. A diagram can make evidence legible to anyone who needs it.
+
+The translator could optionally return a small set of evidence suggestions alongside its proposed rules. Suggestions stay temporary. The app checks them against the attempt record and confirmed reading, discards unsupported ones, and looks for the same behavior on distinct attempts before using it to suggest another problem. The engine stays deterministic. When there is too little evidence, the learner gets the ordinary path. The first version can keep progress on the device, with a visible reset and no sign-in screen.
+
 ## Is this just Brilliant?
 
 What we found (checked 2026-11-25):

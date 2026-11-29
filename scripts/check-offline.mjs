@@ -152,7 +152,10 @@ try {
         console.log("Offline meetup: unreadable → linked → revised → archive → story edit")
         const workbenches = [
             ["/labs/telegram", "Build your cipher"],
-            ["/labs/fair-elections", "Choose how to count the votes"],
+            [
+                "/labs/fair-elections",
+                "How should the group pick one winner from these ranked ballots?"
+            ],
             ["/labs/torn-qr", "Get 4 bits through a smudge"],
             ["/labs/shorter-messages", "Give each letter its bits"]
         ]
@@ -203,6 +206,27 @@ try {
         console.log(
             "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram repair and reset/undo passed."
         )
+        await page.goto("/labs/fair-elections")
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        const count = page.getByRole("button", { name: "Send it", exact: true })
+        assert.equal(await count.isEnabled(), false)
+        await page.getByLabel("Your way to count, in your own words").fill("first choices win")
+        await page.getByRole("button", { name: "Read my words" }).click()
+        await page.getByText(/it can’t be reached/).waitFor()
+        await page.getByRole("button", { name: "Points for places" }).click()
+        await page.getByRole("spinbutton", { name: "1st" }).fill("1")
+        await page.getByLabel("If candidates come out even").selectOption("alphabetical")
+        await page.getByText("Your rule picks Kurt Wright").waitFor()
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth)
+        assert.equal(overflow, 390, "Fair Elections step editor overflowed")
+        await count.click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByRole("region", { name: "What broke" }).waitFor()
+        await page.getByRole("button", { name: "Change your rule" }).click()
+        await page.getByText("first choices win").waitFor()
+        assert.equal(await count.isEnabled(), true)
+        console.log("Offline Fair Elections: words → step editor → broken → rule kept")
+
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {

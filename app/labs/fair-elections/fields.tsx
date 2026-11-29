@@ -1,0 +1,84 @@
+import { useId } from "react"
+import { Button } from "@/components/ui/button"
+import { placeName } from "@/labs/fair-elections"
+
+/** A drop-down that starts empty, so nothing is chosen for the learner. */
+export function Select<Value extends string>({
+    label,
+    value,
+    options,
+    onChange
+}: {
+    label: string
+    value: Value | ""
+    options: readonly (readonly [Value, string])[]
+    onChange: (value: Value | "") => void
+}) {
+    const id = useId()
+    return (
+        <div className="flex flex-col gap-1">
+            <label htmlFor={id} className="font-semibold text-sm">
+                {label}
+            </label>
+            <select
+                id={id}
+                className="field"
+                value={value}
+                onChange={(event) => onChange(event.target.value as Value | "")}
+            >
+                <option value="">Choose…</option>
+                {options.map(([option, text]) => (
+                    <option key={option} value={option}>
+                        {text}
+                    </option>
+                ))}
+            </select>
+        </div>
+    )
+}
+
+export function Places({
+    points,
+    onChange
+}: {
+    points: readonly string[]
+    onChange: (points: readonly string[]) => void
+}) {
+    return (
+        <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 font-semibold text-sm">Points for each place</legend>
+            <div className="flex flex-wrap gap-2">
+                {points.map((value, index) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a box is its place on the ballot
+                    <label key={index} className="flex w-20 flex-col gap-1 text-sm">
+                        {placeName(index)}
+                        <input
+                            className="field font-mono"
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            value={value}
+                            onChange={(event) => onChange(points.with(index, event.target.value))}
+                        />
+                    </label>
+                ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+                <Button
+                    tone="quiet"
+                    disabled={points.length >= 8}
+                    onClick={() => onChange([...points, ""])}
+                >
+                    Add a place
+                </Button>
+                <Button
+                    tone="bare"
+                    disabled={points.length <= 1}
+                    onClick={() => onChange(points.slice(0, -1))}
+                >
+                    Drop the last place
+                </Button>
+            </div>
+        </fieldset>
+    )
+}

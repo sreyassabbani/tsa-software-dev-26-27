@@ -6,7 +6,7 @@ import {
     type BallotGroup,
     type Election,
     evaluateRule,
-    type VotingRule
+    knownRules
 } from "@/labs/fair-elections"
 
 const CHOICES = ["Pizza", "Tacos", "Ramen"] as const
@@ -16,11 +16,12 @@ const RANKINGS: readonly (readonly string[])[] = [
     ["Ramen", "Tacos", "Pizza"]
 ]
 
-const RULES: readonly { readonly label: string; readonly rule: VotingRule }[] = [
-    { label: "Most 1st choices", rule: { kind: "plurality" } },
-    { label: "Points (2, 1, 0)", rule: { kind: "borda", weights: [2, 1, 0] } },
-    { label: "Drop last place, recount", rule: { kind: "irv" } },
-    { label: "Head-to-head", rule: { kind: "condorcet" } }
+// Shown only after the reveal, so the historical ways of counting can be compared.
+const RULES = [
+    { label: "Most 1st choices", rule: knownRules.plurality },
+    { label: "Points (2, 1, 0)", rule: knownRules.borda },
+    { label: "Drop last place, recount", rule: knownRules.irv },
+    { label: "Head-to-head", rule: knownRules.condorcet }
 ]
 
 export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry: () => void }) {

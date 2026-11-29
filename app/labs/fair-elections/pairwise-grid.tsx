@@ -1,10 +1,7 @@
 import { type Election, pairwiseMatrix } from "@/labs/fair-elections"
+import { shortName } from "./ballots"
 
-function shortName(name: string): string {
-    return name.includes(" ") ? (name.split(" ").at(-1) ?? name) : name
-}
-
-/** Shows every 1-on-1 head-to-head matchup so judges see Condorcet dominance immediately. */
+/** Every one-on-one matchup, so anyone can check by eye who beats whom. */
 export function PairwiseGrid({ election, title }: { election: Election; title?: string }) {
     const matrix = pairwiseMatrix(election)
     const pairs: {
@@ -46,11 +43,11 @@ export function PairwiseGrid({ election, title }: { election: Election; title?: 
 
     return (
         <div className="paper-slip">
-            {title ? (
-                <p className="mb-2 font-mono text-ink-soft text-xs uppercase tracking-wider">
-                    {title}
-                </p>
-            ) : null}
+            {title ? <p className="font-semibold text-sm">{title}</p> : null}
+            <p className="mt-1 mb-2 text-ink-soft text-xs">
+                One-on-one means comparing two candidates: the numbers are how many ballots rank
+                each one higher.
+            </p>
             <ul className="font-mono text-xs">
                 {pairs.map((p) => (
                     <li key={p.key} className="ledger-row">

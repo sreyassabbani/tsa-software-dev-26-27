@@ -12,6 +12,7 @@
  * The service isn't built yet, so every call reports that there is no model.
  */
 import type { LabId, Translation } from "@/engine/translation"
+import type { DetailKey as VotingDetailKey, VotingRule } from "@/labs/fair-elections"
 import type { DetailKey, Rule } from "@/labs/secret-messages"
 import type { QrDetailKey, QrRule } from "@/labs/torn-qr"
 
@@ -19,7 +20,7 @@ import type { QrDetailKey, QrRule } from "@/labs/torn-qr"
 export type LabReadings = {
     readonly "secret-messages": { readonly reading: Rule; readonly detail: DetailKey }
     readonly "torn-qr": { readonly reading: QrRule; readonly detail: QrDetailKey }
-    readonly "fair-elections": { readonly reading: unknown; readonly detail: string }
+    readonly "fair-elections": { readonly reading: VotingRule; readonly detail: VotingDetailKey }
 }
 
 export type Unavailable = {

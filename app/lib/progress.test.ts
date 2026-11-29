@@ -18,6 +18,13 @@ import {
     USED_PADS_KEY
 } from "./progress"
 
+const pointsInvent = {
+    way: "steps",
+    text: "give points for places",
+    draft: { parts: [{ kind: "points", points: ["3", "1"] }], tieBreak: "draw" },
+    readings: []
+} as const
+
 function memoryStorage(): Storage {
     const map = new Map<string, string>()
     return {
@@ -188,7 +195,7 @@ describe("device progress and Start fresh with Undo", () => {
                 stage: "revealing",
                 era: 1951,
                 attempts: 3,
-                rule: { kind: "borda", weights: [3, 1, 0] },
+                invent: pointsInvent,
                 revealPlayed: false
             },
             storage
@@ -203,7 +210,7 @@ describe("device progress and Start fresh with Undo", () => {
                 revealPlayed: true
             },
             shorterMessages: { stage: "inventing", table: { E: "0", T: "10", A: "11" } },
-            fairElections: { stage: "revealing", rule: { kind: "borda", weights: [3, 1, 0] } }
+            fairElections: { stage: "revealing", invent: pointsInvent }
         })
         expect(hasDeviceProgress(storage)).toBe(true)
         markLabCompleted("torn-qr", storage)

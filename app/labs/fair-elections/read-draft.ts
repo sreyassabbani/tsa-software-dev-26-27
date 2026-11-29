@@ -1,0 +1,100 @@
+/**
+ * Reads a saved draft back from untrusted storage. Every rule goes through the
+ * engine's constructor again. Anything unreadable, including drafts saved by the
+ * old menu of named rules, drops the whole draft.
+ */
+import {
+    createVotingRule,
+    type Draft,
+    type DraftPart,
+    mergeVotingReadings,
+    tieBreaks
+} from "@/labs/fair-elections"
+import type { Invent } from "./invent"
+import { type FairElectionsDraft, isEra, type SavedStage } from "./saved-draft"
+
+type Data = Record<string, unknown>
+
+const record = (value: unknown): value is Data =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+
+const among = (value: unknown, allowed: readonly string[]) =>
+    typeof value === "string" && allowed.includes(value)
+
+const boxes = (value: unknown) =>
+    Array.isArray(value) && value.length <= 8 && value.every((box) => typeof box === "string")
+
+const removals = ["", "fewest-first", "most-last", "fewest-points", "loses-one-on-one"]
+
+function validPart(part: unknown): part is DraftPart {
+    if (!record(part)) return false
+    if (part.kind === "points") return boxes(part.points)
+    if (part.kind === "last-places") return true
+    if (part.kind === "one-on-one") return among(part.need, ["", "most", "all"])
+    return (
+        part.kind === "rounds" &&
+        among(part.remove, removals) &&
+        boxes(part.points) &&
+        among(part.until, ["", "majority", "one-left"])
+    )
+}
+
+const validDraft = (draft: unknown): draft is Draft =>
+    record(draft) &&
+    among(draft.tieBreak, ["", ...tieBreaks]) &&
+    Array.isArray(draft.parts) &&
+    draft.parts.length <= 2 &&
+    draft.parts.every(validPart)
+
+function restoreInvent(value: unknown): Invent | undefined {
+    if (!record(value)) return
+    const { way, text, draft, readings, picked } = value
+    if (way !== "words" && way !== "steps") return
+    if (typeof text !== "string" || !validDraft(draft)) return
+    if (!Array.isArray(readings) || readings.length > 6) return
+    const rules = readings.flatMap((reading) => {
+        const made = createVotingRule(reading)
+        return made.kind === "valid" ? [made.rule] : []
+    })
+    if (rules.length !== readings.length) return
+    if (rules.length === 0) return { way, text, draft, words: { kind: "blank" } }
+    const merged = mergeVotingReadings(rules)
+    const chosen =
+        typeof picked === "number" && Number.isInteger(picked) && merged[picked]
+            ? picked
+            : undefined
+    return {
+        way,
+        text,
+        draft,
+        words: { kind: "readings", readings: merged, picked: chosen }
+    }
+}
+
+const stages: readonly SavedStage[] = [
+    "opening",
+    "inventing",
+    "attacking",
+    "judged",
+    "revealing",
+    "applying"
+]
+
+export type ReadDraft = {
+    readonly saved: FairElectionsDraft
+    /** The saved invent screen, rebuilt with validated rules. */
+    readonly invent: Invent
+}
+
+export function readDraft(value: unknown): ReadDraft | undefined {
+    if (!record(value)) return
+    const { stage, era, attempts, revealPlayed } = value
+    const invent = restoreInvent(value.invent)
+    if (!invent || !stages.includes(stage as SavedStage) || !isEra(era)) return
+    if (!Number.isSafeInteger(attempts) || (attempts as number) < 0) return
+    if (revealPlayed !== undefined && typeof revealPlayed !== "boolean") return
+    return { saved: value as FairElectionsDraft, invent }
+}
+
+export const readFairElectionsDraft = (value: unknown): FairElectionsDraft | undefined =>
+    readDraft(value)?.saved

@@ -6,7 +6,7 @@ import {
     type BallotGroup,
     type Election,
     evaluateRule,
-    type VotingRule
+    knownRules
 } from "@/labs/fair-elections"
 
 const CHOICES = ["Pizza", "Tacos", "Ramen"] as const
@@ -16,11 +16,12 @@ const RANKINGS: readonly (readonly string[])[] = [
     ["Ramen", "Tacos", "Pizza"]
 ]
 
-const RULES: readonly { readonly label: string; readonly rule: VotingRule }[] = [
-    { label: "Most 1st choices", rule: { kind: "plurality" } },
-    { label: "Points (2, 1, 0)", rule: { kind: "borda", weights: [2, 1, 0] } },
-    { label: "Drop last place, recount", rule: { kind: "irv" } },
-    { label: "Head-to-head", rule: { kind: "condorcet" } }
+// Shown only after the reveal, so the historical ways of counting can be compared.
+const RULES = [
+    { label: "Most 1st choices", rule: knownRules.plurality },
+    { label: "Points (2, 1, 0)", rule: knownRules.borda },
+    { label: "Drop last place, recount", rule: knownRules.irv },
+    { label: "Head-to-head", rule: knownRules.condorcet }
 ]
 
 export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry: () => void }) {
@@ -56,7 +57,7 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
         >
             <Kicker>Your turn</Kicker>
             <h2 className="editorial-sub mt-2">Where should the group eat?</h2>
-            <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
+            <p className="mt-3 text-(length:--text-body) text-ink-soft leading-(--leading-body)">
                 Each line is one way of ranking three restaurants. Change how many friends voted
                 each way, and watch four ways of counting disagree about the same ballots.
             </p>
@@ -69,7 +70,9 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
                             key={ranking.join(">")}
                             className="flex items-center justify-between gap-2 border-rule border-b py-2"
                         >
-                            <span className="font-mono text-sm">{ranking.join(" > ")}</span>
+                            <span className="font-mono text-(length:--text-mono-data)">
+                                {ranking.join(" > ")}
+                            </span>
                             <div className="flex items-center gap-2 font-mono">
                                 <button
                                     type="button"
@@ -97,15 +100,17 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
             <dl className="paper-slip mt-4">
                 {RULES.map(({ label, rule }) => (
                     <div key={label} className="ledger-row">
-                        <dt className="text-ink-soft text-xs">{label}</dt>
-                        <dd className="font-mono font-semibold text-sm">
+                        <dt className="text-ink-soft text-(length:--text-label)">{label}</dt>
+                        <dd className="font-mono font-semibold text-(length:--text-mono-data)">
                             {evaluateRule(election, rule).winner}
                         </dd>
                     </div>
                 ))}
             </dl>
 
-            <p className="mt-4 font-mono text-ink-soft text-xs">Source: {arrow.label}</p>
+            <p className="mt-4 font-mono text-ink-soft text-(length:--text-label)">
+                Source: {arrow.label}
+            </p>
         </Screen>
     )
 }

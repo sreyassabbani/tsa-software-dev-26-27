@@ -1,14 +1,10 @@
 import { createArsenal, type Technique } from "../../engine/adversary"
 import { firstFailing } from "../../engine/search"
-import { BURLINGTON_FINALISTS } from "./burlington"
+import { condorcetWinner, type Election, withoutCandidate } from "./ballots"
+import { searchElections } from "./elections"
+import { evaluateRule } from "./evaluate"
 import { arrow, condorcet } from "./history"
-import {
-    condorcetWinner,
-    type Election,
-    evaluateRule,
-    type VotingRule,
-    withoutCandidate
-} from "./rules"
+import type { VotingRule } from "./rule"
 
 export type ElectionInvention = {
     readonly rule: VotingRule
@@ -34,165 +30,69 @@ export type ParadoxEvidence =
           readonly checked: number
       }
 
-const PERMS_3: readonly (readonly [string, string, string])[] = [
-    ["A", "B", "C"],
-    ["A", "C", "B"],
-    ["B", "A", "C"],
-    ["B", "C", "A"],
-    ["C", "A", "B"],
-    ["C", "B", "A"]
-]
-
-/** Generates small 3-candidate elections (5 to 11 ballots) smallest-first for paradox search. */
-function* smallElections(): Generator<{ readonly name: string; readonly election: Election }> {
-    // 1. Classic 5-ballot majority vs Borda case
-    yield {
-        name: "election with 5 voters",
-        election: {
-            candidates: ["A", "B", "C"],
-            groups: [
-                { ranking: ["A", "B", "C"], count: 3 },
-                { ranking: ["B", "C", "A"], count: 2 }
-            ]
-        }
-    }
-    // 2. Classic 7-ballot Condorcet vs plurality / approval case
-    yield {
-        name: "election with 7 voters",
-        election: {
-            candidates: ["A", "B", "C"],
-            groups: [
-                { ranking: ["A", "B", "C"], count: 3 },
-                { ranking: ["B", "C", "A"], count: 2 },
-                { ranking: ["C", "B", "A"], count: 2 }
-            ]
-        }
-    }
-    // 3. The 9-ballot school-paper case from docs/lesson-design.md
-    yield {
-        name: "election with 9 voters",
-        election: {
-            candidates: ["Mara", "Jo", "Kit"],
-            groups: [
-                { ranking: ["Mara", "Jo", "Kit"], count: 4 },
-                { ranking: ["Jo", "Kit", "Mara"], count: 3 },
-                { ranking: ["Kit", "Jo", "Mara"], count: 2 }
-            ]
-        }
-    }
-    // 4. 9-voter center-squeeze election (breaks IRV, Plurality, Approval)
-    yield {
-        name: "election with 9 voters",
-        election: {
-            candidates: ["A", "B", "C"],
-            groups: [
-                { ranking: ["A", "B", "C"], count: 4 },
-                { ranking: ["C", "B", "A"], count: 3 },
-                { ranking: ["B", "C", "A"], count: 2 }
-            ]
-        }
-    }
-    // 5. 11-voter Condorcet cycle + spoiler (breaks Condorcet/Copeland under IIA!)
-    yield {
-        name: "election with 11 voters",
-        election: {
-            candidates: ["A", "B", "C"],
-            groups: [
-                { ranking: ["A", "B", "C"], count: 4 },
-                { ranking: ["B", "C", "A"], count: 4 },
-                { ranking: ["C", "A", "B"], count: 3 }
-            ]
-        }
-    }
-    // 6. Real Burlington 2009 finalists
-    yield { name: "Burlington 2009 race", election: BURLINGTON_FINALISTS }
-    // 7. Systematic small 3-group elections over PERMS_3
-    for (let i = 0; i < PERMS_3.length; i++) {
-        for (let j = i + 1; j < PERMS_3.length; j++) {
-            for (let k = j + 1; k < PERMS_3.length; k++) {
-                yield {
-                    name: "election with 9 voters",
-                    election: {
-                        candidates: ["A", "B", "C"],
-                        groups: [
-                            { ranking: PERMS_3[i] as readonly string[], count: 4 },
-                            { ranking: PERMS_3[j] as readonly string[], count: 3 },
-                            { ranking: PERMS_3[k] as readonly string[], count: 2 }
-                        ]
-                    }
-                }
-            }
-        }
-    }
-}
-
+// Shown before the reveal, so the attacker is described without naming a method.
 const condorcetTechnique = {
     ...condorcet,
+    by: "a French mathematician",
     id: "condorcet-paradox",
-    name: "Someone beats everyone but loses",
+    name: "a one-on-one check",
     attempt(invention) {
-        const found = firstFailing(smallElections(), ({ election }) => {
+        const found = firstFailing(searchElections, ({ election }) => {
             const cw = condorcetWinner(election)
-            if (!cw) return false
-            return evaluateRule(election, invention.rule).winner !== cw
+            return cw !== undefined && evaluateRule(election, invention.rule).winner !== cw
         })
         if (found.kind === "none") return { kind: "held" }
         const { name, election } = found.failing
-        const cw = condorcetWinner(election) as string
-        const rw = evaluateRule(election, invention.rule).winner
         return {
             kind: "broke",
             evidence: {
                 kind: "condorcet-failure",
                 electionName: name,
                 election,
-                condorcetWinner: cw,
-                ruleWinner: rw,
+                condorcetWinner: condorcetWinner(election) as string,
+                ruleWinner: evaluateRule(election, invention.rule).winner,
                 checked: found.checked
             }
         }
     }
-} satisfies Technique<ElectionInvention, ParadoxEvidence> & typeof condorcet
+} satisfies Technique<ElectionInvention, ParadoxEvidence>
+
+/** The first losing candidate whose removal changes who wins. */
+function spoilerIn(election: Election, rule: VotingRule) {
+    const originalWinner = evaluateRule(election, rule).winner
+    for (const droppedLoser of election.candidates) {
+        if (droppedLoser === originalWinner) continue
+        const newWinner = evaluateRule(withoutCandidate(election, droppedLoser), rule).winner
+        if (newWinner !== originalWinner) return { originalWinner, droppedLoser, newWinner }
+    }
+}
 
 const arrowSpoilerTechnique = {
     ...arrow,
     id: "arrow-spoiler",
-    name: "A losing candidate changes the winner",
+    name: "a drop-a-loser check",
     attempt(invention) {
-        const found = firstFailing(smallElections(), ({ election }) => {
-            const original = evaluateRule(election, invention.rule).winner
-            for (const cand of election.candidates) {
-                if (cand === original) continue
-                const reduced = withoutCandidate(election, cand)
-                const afterDrop = evaluateRule(reduced, invention.rule).winner
-                if (afterDrop !== original) return true
-            }
-            return false
-        })
+        const found = firstFailing(
+            searchElections,
+            ({ election }) => spoilerIn(election, invention.rule) !== undefined
+        )
         if (found.kind === "none") return { kind: "held" }
         const { name, election } = found.failing
-        const original = evaluateRule(election, invention.rule).winner
-        for (const cand of election.candidates) {
-            if (cand === original) continue
-            const afterDrop = evaluateRule(withoutCandidate(election, cand), invention.rule).winner
-            if (afterDrop !== original) {
-                return {
-                    kind: "broke",
-                    evidence: {
-                        kind: "spoiler",
-                        electionName: name,
-                        election,
-                        originalWinner: original,
-                        droppedLoser: cand,
-                        newWinner: afterDrop,
-                        checked: found.checked
-                    }
-                }
+        const spoiler = spoilerIn(election, invention.rule) as NonNullable<
+            ReturnType<typeof spoilerIn>
+        >
+        return {
+            kind: "broke",
+            evidence: {
+                kind: "spoiler",
+                electionName: name,
+                election,
+                ...spoiler,
+                checked: found.checked
             }
         }
-        return { kind: "held" }
     }
-} satisfies Technique<ElectionInvention, ParadoxEvidence> & typeof arrow
+} satisfies Technique<ElectionInvention, ParadoxEvidence>
 
 export const arsenal = createArsenal<ElectionInvention, ParadoxEvidence>([
     condorcetTechnique,

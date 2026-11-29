@@ -1,0 +1,237 @@
+{
+    "secret-messages": {
+        "move every letter one forward": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "steps": [
+                        {
+                            "kind": "move",
+                            "amount": {
+                                "kind": "fixed",
+                                "by": 1
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "use the backwards alphabet, so a turns into z and b turns into y and so on": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "steps": [
+                        {
+                            "kind": "replace",
+                            "table": [
+                                {
+                                    "from": "A",
+                                    "to": "Z"
+                                },
+                                {
+                                    "from": "B",
+                                    "to": "Y"
+                                },
+                                {
+                                    "from": "C",
+                                    "to": "X"
+                                },
+                                {
+                                    "from": "D",
+                                    "to": "W"
+                                },
+                                {
+                                    "from": "E",
+                                    "to": "V"
+                                },
+                                {
+                                    "from": "F",
+                                    "to": "U"
+                                },
+                                {
+                                    "from": "G",
+                                    "to": "T"
+                                },
+                                {
+                                    "from": "H",
+                                    "to": "S"
+                                },
+                                {
+                                    "from": "I",
+                                    "to": "R"
+                                },
+                                {
+                                    "from": "J",
+                                    "to": "Q"
+                                },
+                                {
+                                    "from": "K",
+                                    "to": "P"
+                                },
+                                {
+                                    "from": "L",
+                                    "to": "O"
+                                },
+                                {
+                                    "from": "M",
+                                    "to": "N"
+                                },
+                                {
+                                    "from": "N",
+                                    "to": "M"
+                                },
+                                {
+                                    "from": "O",
+                                    "to": "L"
+                                },
+                                {
+                                    "from": "P",
+                                    "to": "K"
+                                },
+                                {
+                                    "from": "Q",
+                                    "to": "J"
+                                },
+                                {
+                                    "from": "R",
+                                    "to": "I"
+                                },
+                                {
+                                    "from": "S",
+                                    "to": "H"
+                                },
+                                {
+                                    "from": "T",
+                                    "to": "G"
+                                },
+                                {
+                                    "from": "U",
+                                    "to": "F"
+                                },
+                                {
+                                    "from": "V",
+                                    "to": "E"
+                                },
+                                {
+                                    "from": "W",
+                                    "to": "D"
+                                },
+                                {
+                                    "from": "X",
+                                    "to": "C"
+                                },
+                                {
+                                    "from": "Y",
+                                    "to": "B"
+                                },
+                                {
+                                    "from": "Z",
+                                    "to": "A"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "write the whole message backwards": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "steps": [
+                        {
+                            "kind": "reverse",
+                            "unit": "message"
+                        }
+                    ]
+                }
+            ]
+        },
+        "use the word lemon. each of its letters says how far to shift (a=0), and repeat the word": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "steps": [
+                        {
+                            "kind": "move",
+                            "amount": {
+                                "kind": "keyword",
+                                "keyword": "LEMON",
+                                "after": "repeat"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "shift each letter by its place": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "steps": [
+                        {
+                            "kind": "move",
+                            "amount": {
+                                "kind": "position",
+                                "from": "message",
+                                "start": 1,
+                                "step": 1
+                            }
+                        }
+                    ]
+                },
+                {
+                    "steps": [
+                        {
+                            "kind": "move",
+                            "amount": {
+                                "kind": "position",
+                                "from": "word",
+                                "start": 1,
+                                "step": 1
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "shift each letter by a different amount": {
+            "kind": "needs-detail",
+            "detail": "each-amount"
+        },
+        "change every vowel into *": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "steps": [
+                        {
+                            "kind": "replace",
+                            "table": [
+                                {
+                                    "from": "A",
+                                    "to": "*"
+                                },
+                                {
+                                    "from": "E",
+                                    "to": "*"
+                                },
+                                {
+                                    "from": "I",
+                                    "to": "*"
+                                },
+                                {
+                                    "from": "O",
+                                    "to": "*"
+                                },
+                                {
+                                    "from": "U",
+                                    "to": "*"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

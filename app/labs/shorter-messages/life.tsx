@@ -3,7 +3,7 @@ import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { compressText, deflate } from "@/labs/shorter-messages"
 
-const DEFAULT_TEXT = "Every ZIP file, PNG image, and web page uses Huffman coding under the hood."
+const DEFAULT_TEXT = "Type anything here to see how many bits it takes."
 
 export function CompressionLife({ onDone, onRetry }: { onDone: () => void; onRetry: () => void }) {
     const [text, setText] = useState(DEFAULT_TEXT)
@@ -22,16 +22,17 @@ export function CompressionLife({ onDone, onRetry }: { onDone: () => void; onRet
                         Done
                     </Button>
                     <Button tone="bare" width="full" onClick={onRetry}>
-                        Edit your code table again
+                        Change your codes
                     </Button>
                 </div>
             }
         >
             <Kicker>Where it runs today</Kicker>
-            <h2 className="editorial-sub mt-2">ZIP files, PNG images, and gzip.</h2>
+            <h2 className="editorial-sub mt-2">Inside every ZIP file and PNG image</h2>
             <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
-                Paste or type anything below. This builds David Huffman’s exact 1952 tree on your
-                characters and compares the total bits against fixed 8-bit ASCII.
+                ZIP and PNG files shrink their data with Huffman’s 1952 method. Type below. It
+                counts your letters, builds Huffman’s codes for them, and compares that with storing
+                every character in 8 bits, the way plain text usually is.
             </p>
 
             <div className="paper-slip mt-4">
@@ -44,12 +45,12 @@ export function CompressionLife({ onDone, onRetry }: { onDone: () => void; onRet
                 />
                 <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs">
                     <div>
-                        <span className="block text-ink-soft">8-bit ASCII</span>
-                        <strong className="mt-0.5 block text-base">{stats.rawBits} b</strong>
+                        <span className="block text-ink-soft">8 bits each</span>
+                        <strong className="mt-0.5 block text-base">{stats.rawBits} bits</strong>
                     </div>
                     <div>
                         <span className="block text-ink-soft">Huffman</span>
-                        <strong className="mt-0.5 block text-base">{stats.huffmanBits} b</strong>
+                        <strong className="mt-0.5 block text-base">{stats.huffmanBits} bits</strong>
                     </div>
                     <div>
                         <span className="block text-ink-soft">Saved</span>

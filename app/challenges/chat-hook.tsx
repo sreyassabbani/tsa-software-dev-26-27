@@ -28,7 +28,7 @@ export function ChatHook({ onOpen }: { onOpen: () => void }) {
     return (
         <>
             <p className="slug">Saturday night · sample chat</p>
-            <h1 className="scene-title">Dinner for one.</h1>
+            <h1 className="scene-title">The breadstick chat</h1>
             <div className="chat-stage">
                 <strong>Weekend group</strong>
                 {conversation.slice(0, visible).map((turn) => (

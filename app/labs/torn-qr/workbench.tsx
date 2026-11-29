@@ -24,8 +24,8 @@ const DEFAULT_COVERS: readonly (readonly number[])[] = [
 
 function stepLabel(step: CodeStep): string {
     if (step.kind === "repeat") return `Repeat every bit ${step.times}×`
-    if (step.kind === "grid-parity") return "2×2 row & column parity"
-    return `Check bit over d${step.covers.map((i) => i + 1).join(", d")}`
+    if (step.kind === "grid-parity") return "Check rows and columns"
+    return `Check bit for bits ${step.covers.map((i) => i + 1).join(", ")}`
 }
 
 export function QrWorkbench({
@@ -84,7 +84,7 @@ export function QrWorkbench({
 
     const blocker =
         steps.length === 0
-            ? "Add a protection block to test your code."
+            ? "Pick a way to protect the bits first."
             : result?.kind === "invalid"
               ? result.reason
               : undefined
@@ -113,21 +113,22 @@ export function QrWorkbench({
         <div className="workbench-actions">
             {blocker ? <output className="text-ink-soft text-sm">{blocker}</output> : null}
             <Button width="full" disabled={blocker !== undefined} onClick={onTest}>
-                Flip bits and test
+                Test it
             </Button>
         </div>
     )
 
     return (
         <Screen width="wide" top={<LabTopBar title="Torn QR Codes" detail={era} />} dock={dock}>
-            <h1 className="editorial-title">Protect four bits</h1>
+            <h1 className="editorial-title">Get 4 bits through a smudge</h1>
             <div className="workbench">
                 <section aria-labelledby="qr-scheme">
-                    <Kicker id="qr-scheme">Your protection rule</Kicker>
+                    <Kicker id="qr-scheme">How you’ll protect them</Kicker>
                     <div className="mt-3">{controls}</div>
                     {steps.length === 0 ? (
                         <p className="mt-3 border-rule border-y border-dashed px-3 py-5 text-center text-ink-soft text-sm">
-                            Nothing yet. One flipped bit turns your data into a different message.
+                            No protection yet. If one bit flips, the receiver gets a different
+                            message and has no idea.
                         </p>
                     ) : (
                         <ol className="index-list mt-3">
@@ -196,15 +197,14 @@ export function QrWorkbench({
                                                                 : "border-rule text-ink-soft"
                                                         }`}
                                                     >
-                                                        d{bitIndex + 1}
+                                                        bit {bitIndex + 1}
                                                     </button>
                                                 )
                                             })}
                                         </div>
                                     ) : (
                                         <p className="mt-1 text-ink-soft text-xs">
-                                            Adds 2 row parity bits and 2 column parity bits around
-                                            the 2×2 block.
+                                            Adds 4 check bits: one per row, one per column.
                                         </p>
                                     )}
                                 </li>
@@ -215,7 +215,7 @@ export function QrWorkbench({
 
                 <div className="workbench-evidence">
                     <section aria-labelledby="qr-preview" className="paper-slip mt-6">
-                        <Kicker id="qr-preview">Punch card · tap any data bit</Kicker>
+                        <Kicker id="qr-preview">Tap a bit to change your message</Kicker>
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                             {sample.map((bit, index) => (
                                 <button
@@ -227,21 +227,24 @@ export function QrWorkbench({
                                     className="flex min-h-11 min-w-11 flex-col items-center justify-center rounded-tile border border-rule font-mono text-base hover:bg-paper-deep"
                                 >
                                     <span>{bit}</span>
-                                    <span className="text-[10px] text-ink-soft">d{index + 1}</span>
+                                    <span className="text-[10px] text-ink-soft">{index + 1}</span>
                                 </button>
                             ))}
                             <span className="px-1 font-mono text-ink-soft">→</span>
                             <GlyphRow
                                 text={formatBits(encoded)}
                                 size="sm"
-                                label="Encoded bits"
+                                label="What gets sent"
                                 stateAt={(_, index) => (index < 4 ? "idle" : "active")}
                             />
                         </div>
                         {measurements.length > 0 ? (
                             <p className="mt-2 font-mono text-ink-soft text-xs">
                                 {measurements
-                                    .map((m) => `${m.label}: ${m.value} ${m.unit}`)
+                                    .map(
+                                        (m) =>
+                                            `${m.label}: ${m.value}${m.unit.startsWith("×") ? "" : " "}${m.unit}`
+                                    )
                                     .join(" · ")}
                             </p>
                         ) : null}
@@ -250,7 +253,7 @@ export function QrWorkbench({
                     <div className="mt-6 mb-2">
                         <AdversaryLine
                             era={era}
-                            line="Send it. I’ll flip every bit I can."
+                            line="I’ll flip each bit, one at a time, in every message."
                             knows={knows}
                         />
                     </div>

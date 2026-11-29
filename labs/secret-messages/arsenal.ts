@@ -65,7 +65,7 @@ const transpositionTechnique = {
 const decoyTechnique = {
     ...phelippes,
     id: "decoys",
-    name: "Stripping decoys",
+    name: "Removing decoys",
     attempt({ behavior, ciphertext, message, pad, seed }) {
         if (pad.kind === "fresh" || behavior.kind !== "decoys" || !behavior.singleAlphabet) {
             return { kind: "held" }
@@ -80,7 +80,7 @@ const decoyTechnique = {
 const autokeyTechnique = {
     ...givierge,
     id: "autokey",
-    name: "Recovering the autokey primer",
+    name: "Guessing the starting key",
     attempt({ behavior, ciphertext, message, pad }) {
         if (
             pad.kind === "fresh" ||

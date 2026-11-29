@@ -29,17 +29,19 @@ export const blocks = [
     {
         id: "repeat",
         name: "Repeat every bit",
-        summary: "Send each bit 2×, 3×, or 5× and let majority vote decide."
+        summary:
+            "Send each bit 2, 3 or 5 times. The receiver goes with whichever value shows up most."
     },
     {
         id: "check-bit",
         name: "Add a check bit",
-        summary: "Add 1 bit that makes a chosen subset of data bits have an even sum."
+        summary:
+            "Pick some bits. Add one more that’s 1 if they hold an odd number of 1s. The receiver recounts to spot a flip."
     },
     {
         id: "grid-parity",
-        name: "Row & column parity",
-        summary: "Put the 4 bits in a 2×2 grid and check every row and column."
+        name: "Check rows and columns",
+        summary: "Lay the 4 bits in a 2×2 square and add a check bit for each row and each column."
     }
 ] as const satisfies readonly (BlockSpec & { id: CodeStep["kind"] })[]
 
@@ -49,29 +51,29 @@ export type QrInventionResult =
 
 export function createInvention(steps: readonly CodeStep[]): QrInventionResult {
     if (steps.length === 0) {
-        return { kind: "invalid", reason: "Add at least one protection block below." }
+        return { kind: "invalid", reason: "Pick a way to protect the bits." }
     }
     for (const step of steps) {
         if (
             step.kind === "repeat" &&
             (!Number.isInteger(step.times) || step.times < 2 || step.times > 5)
         ) {
-            return { kind: "invalid", reason: "Repeat count must be between 2 and 5." }
+            return { kind: "invalid", reason: "Send each bit 2 to 5 times." }
         }
         if (step.kind === "check-bit" && step.covers.length === 0) {
-            return { kind: "invalid", reason: "Pick at least one data bit for every check bit." }
+            return { kind: "invalid", reason: "Each check bit needs at least one bit to check." }
         }
         if (
             step.kind === "check-bit" &&
             step.covers.some((c) => !Number.isInteger(c) || c < 0 || c > 3)
         ) {
-            return { kind: "invalid", reason: "Check-bit covers must name data bits 0–3." }
+            return { kind: "invalid", reason: "A check bit can only check bits 1 to 4." }
         }
     }
     const codebook = buildCodebook(steps)
     const codewordLength = codebook[0]?.codeword.length ?? 4
     if (codewordLength > 24) {
-        return { kind: "invalid", reason: "Keep the encoded block to 24 bits or fewer." }
+        return { kind: "invalid", reason: "Keep what you send to 24 bits or fewer." }
     }
     const minDistance = minimumDistance(codebook)
     return {
@@ -138,23 +140,23 @@ export function measure(invention: QrInvention): readonly Measurement[] {
     return [
         {
             id: "codeword-bits",
-            label: "Encoded block",
+            label: "Sends",
             value: invention.codewordLength,
-            unit: "bits for 4 data bits",
+            unit: "bits for 4",
             better: "lower"
         },
         {
             id: "overhead",
             label: "Cost",
             value: ratio,
-            unit: "bits/bit",
+            unit: "× as long",
             better: "lower"
         },
         {
             id: "distance",
-            label: "Min distance",
+            label: "Any two messages differ in",
             value: invention.minDistance,
-            unit: "flips apart",
+            unit: "bits or more",
             better: "higher"
         }
     ]

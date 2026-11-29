@@ -20,28 +20,28 @@ export type ToolOption = {
 export const TOOL_OPTIONS: readonly ToolOption[] = [
     {
         id: "secret-messages",
-        label: "Cipher / one-time pad",
-        hint: "Hide text from an eavesdropper"
+        label: "A cipher",
+        hint: "Keep a message unreadable to outsiders"
     },
     {
         id: "torn-qr",
-        label: "Overlapping check bits",
-        hint: "Spot and fix a flipped bit"
+        label: "Check bits",
+        hint: "Find and fix a flipped bit"
     },
     {
         id: "shorter-messages",
-        label: "Prefix-free binary tree",
-        hint: "Shrink frequent symbols with no pauses"
+        label: "Shorter codes for common letters",
+        hint: "Send fewer bits, with no gaps between letters"
     },
     {
         id: "fair-elections",
-        label: "Head-to-head voting rule",
+        label: "A way to count votes",
         hint: "Pick one winner from ranked ballots"
     },
     {
         id: "none",
         label: "None of these fit",
-        hint: "This problem needs a different idea"
+        hint: "This needs a different idea"
     }
 ]
 
@@ -59,67 +59,62 @@ export const MIXED_CHALLENGES: readonly MixedChallenge[] = [
         id: "weather-buoy",
         title: "Noisy ocean buoy",
         scenario:
-            "A weather buoy sends 4-bit temperature readings over radio. Static occasionally flips one bit in a packet, and the buoy cannot retransmit.",
+            "A weather buoy radios temperatures as 4 bits at a time. Static sometimes flips one of them, and the buoy can’t send again.",
         correct: "torn-qr",
         whyRight:
-            "Three overlapping check bits (Hamming(7,4)) locate and repair any single flipped bit on the receiver side with only 3 extra bits.",
-        whyOtherFails:
-            "Encryption, compression, and voting rules cannot locate a flipped bit in a noisy packet."
+            "Hamming’s 3 check bits let the receiver find any one flipped bit and flip it back, for just 3 extra bits.",
+        whyOtherFails: "Ciphers, shorter codes and vote counting can’t tell you which bit flipped."
     },
     {
         id: "slow-beacon",
-        title: "Tiny telemetry link",
+        title: "Weather balloon on a battery",
         scenario:
-            "A balloon sends thousands of status letters (mostly E, T, and A) over a tiny link with no pauses between letters. Battery life depends on sending fewer bits.",
+            "A balloon radios thousands of letters home, mostly E, T and A, with no gaps between them. Every bit sent drains the battery.",
         correct: "shorter-messages",
         whyRight:
-            "A prefix-free Huffman tree gives short codes to E, T, and A while guaranteeing no two words collide without pauses.",
+            "Huffman’s method gives E, T and A the shortest codes, and no code starts another, so the receiver never mixes up where a letter ends.",
         whyOtherFails:
-            "Fixed-width codes waste battery on common letters, and adding check bits or encryption does not shrink the stream."
+            "Check bits and ciphers make the message longer or the same length, never shorter."
     },
     {
         id: "club-trip",
         title: "Three-way club vote",
         scenario:
-            "25 students rank three trip cities. City A has 10 first-place votes, while the other 15 students all rank City B ahead of City A.",
+            "25 students rank three cities for a trip. City A is 10 students’ 1st choice. The other 15 all put City B above City A.",
         correct: "fair-elections",
         whyRight:
-            "A pairwise Condorcet check notices that 15 of 25 students prefer City B over City A — catching the failure that 1st-place plurality hides.",
+            "Comparing cities one-on-one shows 15 of 25 students prefer B to A, which counting only 1st choices hides.",
         whyOtherFails:
-            "This is a preference-aggregation problem, not a bit-noise, compression, or secrecy problem."
+            "Nothing here is secret, noisy or too long. It’s about turning many rankings into one choice."
     },
     {
         id: "intercepted-dispatch",
         title: "Repeated keyword leak",
         scenario:
-            "A team encrypts long status notes by shifting letters with a 5-letter keyword. An outsider has intercepted 400 letters of ciphertext.",
+            "A team scrambles its notes by shifting letters with a repeating 5-letter keyword. An outsider has copied 400 scrambled letters.",
         correct: "secret-messages",
         whyRight:
-            "Kasiski’s repeated chunks break a 5-letter repeating shift on 400 letters. Only removing repetition (a fresh pad or modern stream cipher) stops letter counting.",
-        whyOtherFails:
-            "Check bits and Huffman trees don’t hide letter statistics from a codebreaker."
+            "In 400 letters, the repeating keyword leaves repeated chunks, and Kasiski’s method uses them to read it. A random key that never repeats stops that.",
+        whyOtherFails: "Check bits and shorter codes don’t hide anything from a codebreaker."
     },
     {
         id: "order-sorting",
         title: "Sorting clinic appointments",
-        scenario:
-            "A clinic has 10,000 appointment records in random order and needs them sorted by timestamp in milliseconds.",
+        scenario: "A clinic has 10,000 appointments in random order and needs them sorted by time.",
         correct: "none",
         whyRight:
-            "None of the four lab tools solves sorting. Knowing when a tool does not apply keeps you from forcing the wrong method onto a problem.",
+            "None of the four labs is about sorting. Spotting that keeps you from forcing the wrong tool onto a problem.",
         whyOtherFails:
-            "Ciphers, check bits, prefix codes, and voting rules are built for secrecy, noise, size, and rankings — not ordering records."
+            "Ciphers hide, check bits repair, short codes shrink and vote counts choose. None of them puts things in order."
     },
     {
         id: "scratched-burst",
-        title: "Deep scratch across 4 bits",
-        scenario:
-            "A barcode gets a single deep scratch that wipes out 4 adjacent bits inside one 7-bit block at the exact same time.",
+        title: "A deep scratch on a barcode",
+        scenario: "One deep scratch wipes out 4 bits in a row, all inside the same 7-bit group.",
         correct: "none",
         whyRight:
-            "Single-bit Hamming(7,4) only repairs 1 flip per 7-bit block — flipping 2 or more bits causes a misread. Real QR codes need byte-level Reed–Solomon codes instead.",
-        whyOtherFails:
-            "Even overlapping bit-level check bits fail on multi-bit bursts inside one block."
+            "Hamming’s code fixes one flip per 7 bits. Four flips in one group get misread. Real QR codes use Reed and Solomon’s stronger code for exactly this.",
+        whyOtherFails: "No tool from these labs survives that many flips in one group."
     }
 ]
 

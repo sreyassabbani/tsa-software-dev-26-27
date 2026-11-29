@@ -67,17 +67,17 @@ export function CompressionWorkbench({
         <div className="workbench-actions">
             {blocker ? <output className="text-ink-soft text-sm">{blocker}</output> : null}
             <Button width="full" disabled={blocker !== undefined} onClick={onTest}>
-                Send over the wire
+                Send it
             </Button>
         </div>
     )
 
     return (
         <Screen width="wide" top={<LabTopBar title="Shorter Messages" detail={era} />} dock={dock}>
-            <h1 className="editorial-title">Build a shorter code</h1>
+            <h1 className="editorial-title">Give each letter its bits</h1>
             <div className="workbench">
                 <section aria-labelledby="code-table">
-                    <Kicker id="code-table">Typesetter’s tray (common letters first)</Kicker>
+                    <Kicker id="code-table">Letters, most used first</Kicker>
                     <div className="mt-3">{controls}</div>
                     <div className="code-table mt-4">
                         {SYMBOLS.map((sym) => (
@@ -88,7 +88,7 @@ export function CompressionWorkbench({
                                 <span className="font-mono text-sm">
                                     <strong>{sym}</strong>{" "}
                                     <span className="text-ink-soft text-xs">
-                                        ({SAMPLE_COUNTS[sym]})
+                                        used {SAMPLE_COUNTS[sym]}×
                                     </span>
                                 </span>
                                 <input
@@ -107,12 +107,12 @@ export function CompressionWorkbench({
 
                 <div className="workbench-evidence">
                     <section aria-labelledby="wire-preview" className="paper-tape">
-                        <Kicker id="wire-preview">Telegraph tape (no pauses)</Kicker>
+                        <Kicker id="wire-preview">What the receiver gets</Kicker>
                         <p className="mt-2 break-all font-mono text-sm leading-relaxed">
-                            {previewBits || "Enter 0s and 1s for every letter above."}
+                            {previewBits || "Type 0s and 1s for each letter."}
                             {previewBits ? (
                                 <span className="text-ink-soft">
-                                    … ({SAMPLE_LETTERS.length} letters from the 1917 telegram)
+                                    … and so on, for {SAMPLE_LETTERS.length} letters
                                 </span>
                             ) : null}
                         </p>
@@ -128,7 +128,7 @@ export function CompressionWorkbench({
                     <div className="mt-6 mb-2">
                         <AdversaryLine
                             era={era}
-                            line="Send it. I’ll try to find two words that sound identical."
+                            line="I’ll look for two messages that come out as the same bits."
                             knows={knows}
                         />
                     </div>

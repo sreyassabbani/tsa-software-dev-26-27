@@ -10,7 +10,7 @@ export function Gig({
 }) {
     return (
         <>
-            <h1 className="scene-title">Back room sessions.</h1>
+            <h1 className="scene-title">Tonight’s gig flyer</h1>
             <p className="scene-line">“Running late. Which door?”</p>
             <div className="chat-stage">
                 <strong>Venue update</strong>
@@ -55,7 +55,7 @@ export function SkateClip({ end, setEnd }: { end: number; setEnd: (v: number) =>
     const [x, y, roll] = poses[Math.min(frame, end)] ?? poses[0]
     return (
         <>
-            <h1 className="scene-title">One clean flip.</h1>
+            <h1 className="scene-title">Jules’s skate clip</h1>
             <p className="scene-line">
                 Jules landed it. The camera kept rolling into the pavement. Where would you cut?
             </p>

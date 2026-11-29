@@ -6,18 +6,18 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
         id: "telegraph",
         durationMs: 4200,
         caption:
-            "1844. Every dot and dash costs time on the telegraph wire. Why spend the same length on E and R?",
+            "On a telegraph, every letter is sent as a pattern of short and long pulses, and every pulse takes time. E comes up far more often than R. Should they take just as long?",
         visual: {
             kind: "title",
-            kicker: "Telegraph wire · 1844",
-            text: "Short codes for common letters."
+            kicker: "Telegraph · 1844",
+            text: "Every pulse takes time."
         }
     },
     {
         id: "catch",
         durationMs: 4600,
         caption:
-            "No pauses between letters. Can you make the message shorter without two different words colliding?",
+            "Write a short pulse as 0 and a long one as 1. Each 0 or 1 is a bit. Give every letter its own bits. The catch: the receiver gets one long run of bits with no gaps, so it has to work out where each letter ends.",
         visual: {
             kind: "glyphs",
             rows: ["01001101", "E T A O I N S R"],
@@ -32,17 +32,17 @@ export function cruxFor(evidence: CompressionEvidence): Timeline<StandardVisual>
             {
                 id: "signal",
                 durationMs: 2400,
-                caption: `Your receiver hears ${evidence.bits} on the wire.`,
+                caption: `The receiver gets ${evidence.bits}.`,
                 visual: {
                     kind: "title",
-                    kicker: "Sardinas–Patterson",
+                    kicker: "What arrives",
                     text: evidence.bits
                 }
             },
             {
                 id: "collision",
                 durationMs: 2600,
-                caption: `Both “${evidence.firstMessage}” and “${evidence.secondMessage}” produce ${evidence.bits}.`,
+                caption: `“${evidence.firstMessage}” and “${evidence.secondMessage}” both come out as ${evidence.bits}.`,
                 visual: {
                     kind: "compare",
                     left: { label: "Reading 1", rows: [evidence.firstMessage, evidence.bits] },
@@ -52,10 +52,11 @@ export function cruxFor(evidence: CompressionEvidence): Timeline<StandardVisual>
             {
                 id: "verdict",
                 durationMs: 2400,
-                caption: "Without pauses, no receiver can tell which word you sent.",
+                caption:
+                    "With no gaps between letters, the receiver can’t tell which one you sent.",
                 visual: {
                     kind: "title",
-                    kicker: "Ambiguous code",
+                    kicker: "Two readings",
                     text: `${evidence.firstMessage} = ${evidence.secondMessage}`
                 }
             }
@@ -66,30 +67,30 @@ export function cruxFor(evidence: CompressionEvidence): Timeline<StandardVisual>
         {
             id: "yours",
             durationMs: 2400,
-            caption: `Your code decodes cleanly, using ${evidence.yourBits} bits on the real passage.`,
+            caption: `Every message reads only one way. The test passage takes ${evidence.yourBits} bits.`,
             visual: {
                 kind: "title",
-                kicker: "David Huffman · 1952",
+                kicker: "Your code",
                 text: `${evidence.yourBits} bits`
             }
         },
         {
             id: "gap",
             durationMs: 2600,
-            caption: `Huffman’s bottom-up tree encodes the exact same text in ${evidence.optimalBits} bits.`,
+            caption: `The shortest code possible sends the same passage in ${evidence.optimalBits} bits.`,
             visual: {
                 kind: "compare",
                 left: { label: "Yours", rows: [`${evidence.yourBits} bits`] },
-                right: { label: "Huffman", rows: [`${evidence.optimalBits} bits`] }
+                right: { label: "Shortest", rows: [`${evidence.optimalBits} bits`] }
             }
         },
         {
             id: "save",
             durationMs: 2400,
-            caption: `You can shave off ${evidence.wastedBits} bits without losing unique decodability.`,
+            caption: `You could save ${evidence.wastedBits} more bits and every message would still read only one way.`,
             visual: {
                 kind: "title",
-                kicker: "Room to tighten",
+                kicker: "Still to save",
                 text: `−${evidence.wastedBits} bits`
             }
         }
@@ -113,40 +114,40 @@ const reveals: Record<
         title: "Huffman coding",
         story: "In 1952, MIT student David Huffman wrote a term paper to skip his professor’s final exam — and solved a problem his professor couldn’t.",
         theirs: [
-            "Merge the two rarest symbols first",
-            "Build the tree bottom-up",
-            "Proved minimum average bits"
+            "Join the two rarest letters",
+            "Repeat until everything is joined",
+            "Proved nothing shorter exists"
         ],
-        lesson: "By building the prefix tree from the bottom up instead of top down, no symbol-by-symbol code can beat its average length."
+        lesson: "Joining the rarest letters first pushes them deep and leaves common letters with the shortest codes. No letter-by-letter code can send the same text in fewer bits."
     },
     "fixed-length": {
         kicker: "Fixed-width code (like ASCII)",
         title: "Fixed-length binary code",
-        story: "Give every letter the exact same number of bits (3 bits for 8 letters). Decoding is effortless: chop every 3 bits.",
-        theirs: ["3 bits per letter", "Never ambiguous", "Treats rare and common letters equally"],
-        lesson: "Simple and fast, which is why ASCII uses fixed-width bytes — until you want smaller files."
+        story: "Give every letter the same number of bits. 3 bits is enough for 8 letters. The receiver just cuts the message every 3 bits.",
+        theirs: ["3 bits per letter", "Always reads one way", "E costs as much as R"],
+        lesson: "Simple and fast, so computers store plain text this way. The price: common letters cost as much as rare ones."
     },
     "prefix-free": {
         kicker: "Prefix-free code",
-        title: "Instantaneous prefix code",
-        story: "No codeword starts with another codeword, so a receiver finishes each letter the moment its last bit arrives — no pauses needed.",
+        title: "Prefix-free code",
+        story: "No letter’s code is the start of another letter’s code. So the moment a code ends, the receiver knows the letter is done. No gaps needed.",
         theirs: [
-            "No codeword is a prefix of another",
-            "Decodes bit by bit",
-            "Variable lengths allowed"
+            "No code starts another code",
+            "Reads one bit at a time",
+            "Codes can be different lengths"
         ],
-        lesson: "Every prefix-free code forms the leaves of a binary tree. Placing common letters near the root shrinks the message."
+        lesson: "Draw it as a tree: 0 goes left, 1 goes right, and each letter sits at a tip. Put common letters near the top and the message gets shorter."
     },
     "frequency-ordered": {
         kicker: "Morse & Vail · 1844",
         title: "Frequency-ordered code",
-        story: "Alfred Vail visited a Morristown print shop and counted the metal type in the case. E had the most blocks, so E got one dot.",
+        story: "Alfred Vail went to a print shop and counted the metal letters in its type case. E had the most, so E got the shortest code: one dot.",
         theirs: [
             "Short codes for E, T, A",
             "Longer codes for rare letters",
-            "Needs pauses between letters"
+            "Needs a gap after each letter"
         ],
-        lesson: "Morse works because human operators leave pauses between letters. Remove the pauses and short codes collide."
+        lesson: "Morse works because operators leave a gap after every letter. Take the gaps away and the short codes run together."
     }
 }
 
@@ -165,7 +166,7 @@ export function revealFor(
         {
             id: "compare",
             durationMs: 4600,
-            caption: "Your code table beside the historical idea.",
+            caption: "Your codes next to theirs.",
             visual: {
                 kind: "compare",
                 left: { label: "Yours", rows: yours.slice(0, 4) },
@@ -176,7 +177,7 @@ export function revealFor(
             id: "takeaway",
             durationMs: 4400,
             caption: info.lesson,
-            visual: { kind: "title", kicker: "The rule", text: info.title }
+            visual: { kind: "title", kicker: "The idea", text: info.title }
         }
     ])
 }

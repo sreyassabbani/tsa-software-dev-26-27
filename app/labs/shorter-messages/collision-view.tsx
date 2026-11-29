@@ -52,12 +52,8 @@ export function CompressionVisual({
                 <p className="font-mono text-fail text-xs uppercase tracking-wider">
                     ✗ Same wire signal: {evidence.bits}
                 </p>
-                <SegmentedReading label="Reading 1" message={evidence.firstMessage} table={table} />
-                <SegmentedReading
-                    label="Reading 2"
-                    message={evidence.secondMessage}
-                    table={table}
-                />
+                <SegmentedReading label="Could be" message={evidence.firstMessage} table={table} />
+                <SegmentedReading label="Or" message={evidence.secondMessage} table={table} />
             </div>
         )
     }
@@ -67,7 +63,7 @@ export function CompressionVisual({
     const optPct = Math.round((evidence.optimalBits / max) * 100)
     return (
         <div className="paper-slip flex flex-col gap-3 font-mono text-xs">
-            <p className="text-ink-soft uppercase tracking-wider">Passage bit count comparison</p>
+            <p className="text-ink-soft uppercase tracking-wider">Bits for the whole passage</p>
             <div>
                 <div className="flex justify-between">
                     <span>Your code</span>
@@ -79,7 +75,7 @@ export function CompressionVisual({
             </div>
             <div>
                 <div className="flex justify-between text-pass">
-                    <span>✓ Huffman minimum</span>
+                    <span>✓ Shortest possible</span>
                     <span>{evidence.optimalBits} bits</span>
                 </div>
                 <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-paper-deep">

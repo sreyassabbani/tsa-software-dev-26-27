@@ -117,8 +117,8 @@ export function Meetup() {
                         {scene === "ticket"
                             ? "Don’t let Sam find the party."
                             : friday
-                              ? "Make your mark."
-                              : "One more delivery."}
+                              ? "Draw a mark that means “arcade”"
+                              : "Now send the cake there too"}
                     </h1>
                     <p className="parcel-lede">
                         {scene === "ticket"

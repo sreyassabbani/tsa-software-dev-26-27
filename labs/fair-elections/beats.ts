@@ -6,26 +6,26 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
         id: "burlington",
         durationMs: 4400,
         caption:
-            "March 3, 2009. Burlington, Vermont counts 8,980 ranked ballots for mayor — and three reasonable rules pick three different winners.",
+            "In 2009, Burlington, Vermont elected its mayor with ranked ballots: each voter listed candidates 1st, 2nd, 3rd. 8,980 people voted. Count those same ballots three different ways and you get three different winners.",
         visual: {
             kind: "title",
-            kicker: "Burlington, VT · 2009",
-            text: "8,980 ballots. 3 winners."
+            kicker: "Burlington, Vermont · 2009",
+            text: "One election, three possible mayors."
         }
     },
     {
         id: "question",
         durationMs: 4400,
         caption:
-            "Design a rule that picks one fair winner from ranked ballots — and see if the adversary can break it.",
+            "Wright had the most 1st choices. Kiss won the actual count. Montroll beat each of them one-on-one. You’ll pick a way to count, then the computer hunts for an election where your way gives an unfair result.",
         visual: {
             kind: "tally",
             entries: [
-                { label: "Wright (1st)", count: 2951 },
-                { label: "Kiss (IRV)", count: 4313 },
-                { label: "Montroll (1v1)", count: 4597 }
+                { label: "Wright: most 1st choices", count: 2951 },
+                { label: "Kiss: won the count", count: 4313 },
+                { label: "Montroll: beat Wright", count: 4597 }
             ],
-            highlight: "Montroll (1v1)"
+            highlight: "Montroll: beat Wright"
         }
     }
 ])
@@ -39,7 +39,7 @@ export function cruxFor(evidence: ParadoxEvidence): Timeline<StandardVisual> {
             {
                 id: "ballots",
                 durationMs: 2500,
-                caption: `Look at this ${evidence.electionName}.`,
+                caption: `Take this ${evidence.electionName}.`,
                 visual: {
                     kind: "glyphs",
                     rows: ballotRows.slice(0, 3)
@@ -48,20 +48,20 @@ export function cruxFor(evidence: ParadoxEvidence): Timeline<StandardVisual> {
             {
                 id: "beats-all",
                 durationMs: 2600,
-                caption: `${evidence.condorcetWinner} beats every opponent one-on-one.`,
+                caption: `Put ${evidence.condorcetWinner} against any one rival, and more voters prefer ${evidence.condorcetWinner}.`,
                 visual: {
                     kind: "title",
                     kicker: "Condorcet · 1785",
-                    text: `${evidence.condorcetWinner} beats all`
+                    text: `${evidence.condorcetWinner} beats everyone`
                 }
             },
             {
                 id: "picks-other",
                 durationMs: 2600,
-                caption: `Yet your rule declares ${evidence.ruleWinner} the winner.`,
+                caption: `Your rule picks ${evidence.ruleWinner} anyway.`,
                 visual: {
                     kind: "compare",
-                    left: { label: "Head-to-head", rows: [evidence.condorcetWinner] },
+                    left: { label: "Beats everyone", rows: [evidence.condorcetWinner] },
                     right: { label: "Your rule", rows: [evidence.ruleWinner] }
                 }
             }
@@ -82,21 +82,21 @@ export function cruxFor(evidence: ParadoxEvidence): Timeline<StandardVisual> {
         {
             id: "drop",
             durationMs: 2600,
-            caption: `Now remove ${evidence.droppedLoser} — a candidate who lost anyway.`,
+            caption: `Now take ${evidence.droppedLoser} off the ballot. ${evidence.droppedLoser} was losing anyway.`,
             visual: {
                 kind: "title",
-                kicker: "Spoiler test",
-                text: `Drop ${evidence.droppedLoser}`
+                kicker: "Remove a loser",
+                text: `Without ${evidence.droppedLoser}`
             }
         },
         {
             id: "flip",
             durationMs: 2600,
-            caption: `Suddenly your rule flips to ${evidence.newWinner}. Arrow proved in 1951 that no ranked rule escapes every paradox.`,
+            caption: `Now your rule picks ${evidence.newWinner}. Someone who couldn’t win still decided who did.`,
             visual: {
                 kind: "compare",
-                left: { label: "With loser", rows: [evidence.originalWinner] },
-                right: { label: "Without loser", rows: [evidence.newWinner] }
+                left: { label: `With ${evidence.droppedLoser}`, rows: [evidence.originalWinner] },
+                right: { label: `Without ${evidence.droppedLoser}`, rows: [evidence.newWinner] }
             }
         }
     ])
@@ -117,49 +117,53 @@ const reveals: Record<
     plurality: {
         kicker: "First-past-the-post",
         title: "Plurality voting",
-        story: "Count only each voter’s first choice. Fast and familiar — and it ignores every ranking below #1.",
-        theirs: ["1 point for #1", "0 points for #2 and #3", "Vulnerable to vote-splitting"],
-        lesson: "In Burlington 2009, Kurt Wright led Round 1 with 2,951 votes, yet a majority preferred both Montroll and Kiss over him."
+        story: "Count only each voter’s 1st choice. Most US elections work this way. Everything below 1st is ignored.",
+        theirs: ["1st choice counts", "2nd and 3rd ignored", "Similar candidates split the vote"],
+        lesson: "In Burlington, Kurt Wright had the most 1st choices: 2,951. But more voters preferred Montroll to Wright, and more preferred Kiss to Wright."
     },
     borda: {
         kicker: "Jean-Charles de Borda · 1770",
         title: "Borda count",
-        story: "In 1770, French naval officer Jean-Charles de Borda proposed giving points for every rank so broad compromise candidates aren’t ignored.",
-        theirs: ["Points for every rank", "Rewards broad consensus", "Sensitive to added spoilers"],
-        lesson: "Borda picked Andy Montroll in Burlington, but a losing candidate can still tilt point totals and flip the winner."
+        story: "In 1770, French naval officer Jean-Charles de Borda suggested points for every place, so a candidate who’s everyone’s 2nd choice still counts for something.",
+        theirs: [
+            "Points for every place",
+            "Rewards being widely liked",
+            "A losing candidate can shift the totals"
+        ],
+        lesson: "Borda’s count picks Andy Montroll in Burlington. But adding or removing a candidate who can’t win can still change who does."
     },
     irv: {
         kicker: "Instant-runoff voting (RCV)",
         title: "Instant-runoff voting",
-        story: "Drop last place and recount until someone holds a majority. Used in Maine, Alaska, Australia, and Burlington in 2009.",
+        story: "Drop whoever has the fewest 1st choices, move those ballots to each voter’s next choice, and recount until someone has a majority. Burlington used it in 2009. Maine, Alaska and Australia use it too.",
         theirs: [
-            "Drop fewest 1st choices",
-            "Transfer their ballots",
-            "Can squeeze out a beats-all center"
+            "Drop the fewest 1st choices",
+            "Move those ballots on",
+            "Can knock out a widely liked candidate early"
         ],
-        lesson: "In Burlington 2009, Montroll was eliminated in Round 2 even though he beat both Kiss and Wright head-to-head."
+        lesson: "Montroll was knocked out in round 2, even though more voters preferred him to Kiss and to Wright."
     },
     condorcet: {
         kicker: "Marquis de Condorcet · 1785",
-        title: "Condorcet / Copeland",
-        story: "In 1785, Condorcet argued that anyone who beats every rival head-to-head should win — and discovered that rock-paper-scissors cycles make that impossible in every election.",
+        title: "Head-to-head voting",
+        story: "In 1785, the Marquis de Condorcet argued that a candidate who beats every rival one-on-one should win. He also found the catch: A can beat B, B can beat C, and C can beat A, like rock-paper-scissors. Then nobody beats everyone.",
         theirs: [
-            "Compare every pair 1-on-1",
-            "Beats-all candidate always wins",
-            "Cycles break spoiler immunity"
+            "Compare every pair one-on-one",
+            "Whoever beats everyone wins",
+            "Sometimes nobody does"
         ],
-        lesson: "Condorcet beats 1785, then runs into Arrow’s 1951 impossibility theorem: no ranked rule satisfies every fairness rule at once."
+        lesson: "In 1951 Kenneth Arrow proved that no way of counting ranked ballots meets every fairness test at once. Each one gives something up."
     },
     approval: {
-        kicker: "Top-k Approval",
+        kicker: "Brams & Fishburn · 1978",
         title: "Approval voting",
-        story: "Count every candidate a voter approves of (here, their top choices), rather than forcing a single pick.",
+        story: "Each voter backs every candidate they’d be happy with. Here that means their top two. Whoever is backed most wins.",
         theirs: [
-            "1 vote per approved choice",
-            "Reduces spoiler splits",
-            "Depends on where voters draw the cutoff"
+            "A vote for each candidate you back",
+            "Fewer split votes",
+            "Depends on where voters stop"
         ],
-        lesson: "Approval escapes Arrow’s ranked-ballot theorem by changing the ballot itself, trading away strict preference ordering."
+        lesson: "Approval gets around Arrow’s proof by changing the ballot. Voters don’t rank, so it can’t tell a favorite from a second choice."
     }
 }
 
@@ -178,7 +182,7 @@ export function revealFor(
         {
             id: "compare",
             durationMs: 4600,
-            caption: "Your rule beside the historical method.",
+            caption: "Your rule next to theirs.",
             visual: {
                 kind: "compare",
                 left: { label: "Yours", rows: yours },
@@ -192,7 +196,7 @@ export function revealFor(
             visual: {
                 kind: "title",
                 kicker: "Kenneth Arrow · 1951",
-                text: "Every rule has a tradeoff."
+                text: "Every way of counting gives something up."
             }
         }
     ])

@@ -37,7 +37,8 @@ export const blocks = [
     {
         id: "repeating-key",
         name: "Repeat a keyword",
-        summary: "Use each key letter as a shift, then repeat the key."
+        summary:
+            "Pick a word. Each of its letters sets how far to shift one message letter, and the word repeats."
     },
     {
         id: "autokey",
@@ -57,12 +58,12 @@ export const blocks = [
     {
         id: "homophonic",
         name: "Use multiple symbols",
-        summary: "Give common letters like E several codes so counts flatten out."
+        summary: "Give common letters like E several symbols, so no one symbol shows up too often."
     },
     {
         id: "one-time-pad",
         name: "Use a fresh pad",
-        summary: "Use one random key letter for each message letter."
+        summary: "Shift every letter by its own random amount, from a key you never reuse."
     }
 ] as const satisfies readonly (BlockSpec & { id: import("./cipher").CipherStep["kind"] })[]
 
@@ -124,7 +125,7 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
     const measurements: Measurement[] = [
         {
             id: "message-length",
-            label: "Message length",
+            label: "Message",
             value: message.letters.length,
             unit: "letters",
             better: "lower"
@@ -133,7 +134,7 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
     if (pad.kind === "fresh") {
         measurements.push({
             id: "key-length",
-            label: "Pad length",
+            label: "Random key",
             value: pad.letters,
             unit: "letters",
             better: "lower"
@@ -141,7 +142,7 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
     } else if (behavior.kind === "homophonic") {
         measurements.push({
             id: "symbols",
-            label: "Distinct symbols",
+            label: "Symbols used",
             value: behavior.symbolCount,
             unit: "symbols",
             better: "higher"
@@ -157,7 +158,7 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
     } else if (behavior.kind === "periodic") {
         measurements.push({
             id: "period",
-            label: "Repeating period",
+            label: "Keyword repeats every",
             value: behavior.period,
             unit: "letters",
             better: "higher"
@@ -165,7 +166,7 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
     } else if (behavior.kind === "aperiodic" && behavior.primerLength !== undefined) {
         measurements.push({
             id: "key-length",
-            label: "Primer length",
+            label: "Starting key",
             value: behavior.primerLength,
             unit: "letters",
             better: "lower"
@@ -173,9 +174,9 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
     } else if (behavior.kind === "single-alphabet" || behavior.kind === "transposition") {
         measurements.push({
             id: "alphabets",
-            label: "Alphabets",
+            label: "Ways to write each letter",
             value: 1,
-            unit: "alphabet",
+            unit: "",
             better: "higher"
         })
     }

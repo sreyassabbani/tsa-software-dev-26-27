@@ -38,7 +38,7 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
                 ) : page === "drafts" ? (
                     <>
                         <p className="slug">Sunday · sample story</p>
-                        <h1 className="scene-title">The weekend recap.</h1>
+                        <h1 className="scene-title">Post the weekend recap</h1>
                         <p className="scene-line">
                             Jules: “I drew these for the recap. Keep the originals wherever you can.
                             Just keep my name out of the dinner joke.”
@@ -80,9 +80,9 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
                 ) : page === "decision" ? (
                     <>
                         <p className="slug">Before you share</p>
-                        <h1 className="scene-title">Your call.</h1>
+                        <h1 className="scene-title">Why did you choose that?</h1>
                         <label className="mt-6 block">
-                            What guided your choice about the chat?
+                            What made you decide about the chat?
                             <textarea
                                 className="field mt-2 block"
                                 value={reason}
@@ -110,7 +110,7 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
                 ) : page === "shared" ? (
                     <>
                         <p className="slug">Viewer replies · simulation</p>
-                        <h1 className="scene-title">Once it’s out.</h1>
+                        <h1 className="scene-title">What your friends saw</h1>
                         <div className="chat-stage">
                             {included.dinner && (
                                 <p className="bubble">

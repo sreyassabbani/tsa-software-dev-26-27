@@ -62,17 +62,18 @@ export function QrLife({ onDone, onRetry }: { onDone: () => void; onRetry: () =>
                         Done
                     </Button>
                     <Button tone="bare" width="full" onClick={onRetry}>
-                        Try another protection rule
+                        Try another rule
                     </Button>
                 </div>
             }
         >
             <Kicker>Where it runs today</Kicker>
-            <h2 className="editorial-sub mt-2">Every QR code you’ve ever scanned.</h2>
+            <h2 className="editorial-sub mt-2">Scribble on it</h2>
             <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
-                Tap squares below to scribble on this Hamming(7,4) grid. One flipped square per row
-                heals on its own. Two in the same row break it, which is why real QR codes use
-                Reed–Solomon codes (1960) to survive up to 30% smudged area.
+                Each row is a 4-bit message sent with Hamming’s 3 check bits. Tap squares to flip
+                them. One flip in a row gets fixed. Two in the same row don’t. Real QR codes use a
+                stronger code by Reed and Solomon (1960), and can still scan with up to 30% of the
+                code damaged.
             </p>
 
             <div className="paper-slip mt-5 flex flex-col gap-2">
@@ -102,7 +103,7 @@ export function QrLife({ onDone, onRetry }: { onDone: () => void; onRetry: () =>
                             })}
                         </div>
                         <span className={`font-mono text-xs ${exact ? "text-pass" : "text-fail"}`}>
-                            {exact ? "✓ healed" : "✗ misread"}
+                            {exact ? "✓ reads right" : "✗ misread"}
                         </span>
                     </div>
                 ))}
@@ -110,8 +111,8 @@ export function QrLife({ onDone, onRetry }: { onDone: () => void; onRetry: () =>
 
             <p className={`mt-4 font-mono text-sm ${allIntact ? "text-pass" : "text-fail"}`}>
                 {allIntact
-                    ? `✓ All ${ROWS.length} rows scanned cleanly (${damaged.size} scribbled).`
-                    : "✗ Two scribbles in one row broke Hamming(7,4). Real QR codes survive bursts with Reed–Solomon."}
+                    ? `✓ All ${ROWS.length} rows read right, with ${damaged.size} squares flipped.`
+                    : "✗ Two flips in one row is more than Hamming’s code can fix."}
             </p>
 
             <p className="mt-4 font-mono text-ink-soft text-xs">Source: {qrCode.label}</p>

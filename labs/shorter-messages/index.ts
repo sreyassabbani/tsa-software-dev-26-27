@@ -76,17 +76,17 @@ export const blocks = [
     {
         id: "fixed",
         name: "Fixed 3-bit codes",
-        summary: "Give every letter 3 bits (000 to 111)."
+        summary: "Every letter gets 3 bits, from 000 to 111."
     },
     {
         id: "short-common",
         name: "Short codes for common letters",
-        summary: "Give E and T 1 bit, A/O/I/N 2 bits, S/R 3 bits."
+        summary: "E and T get 1 bit. A, O, I and N get 2. S and R get 3."
     },
     {
         id: "huffman",
-        name: "Build bottom-up tree",
-        summary: "Merge the two rarest letters first until one tree remains."
+        name: "Join the rarest letters",
+        summary: "Pair the two rarest letters, then the next two, until everything is joined."
     }
 ] as const satisfies readonly BlockSpec[]
 
@@ -98,7 +98,7 @@ export function createInvention(table: CodeTable): CompressionResult {
     for (const sym of SYMBOLS) {
         const code = table[sym]
         if (!code || !/^[01]+$/.test(code)) {
-            return { kind: "invalid", reason: `Letter ${sym} needs a code of 0s and 1s.` }
+            return { kind: "invalid", reason: `Give ${sym} a code made of 0s and 1s.` }
         }
         if (code.length > 8) {
             return { kind: "invalid", reason: `Keep ${sym} to 8 bits or fewer.` }
@@ -106,7 +106,7 @@ export function createInvention(table: CodeTable): CompressionResult {
     }
     for (const key of Object.keys(table)) {
         if (!(SYMBOLS as readonly string[]).includes(key)) {
-            return { kind: "invalid", reason: `Unknown symbol ${key}.` }
+            return { kind: "invalid", reason: `${key} isn’t one of the letters in this message.` }
         }
     }
     return {
@@ -134,7 +134,7 @@ type CompressionFamily = Family<CompressionInvention> & {
 export const families = [
     {
         id: "huffman",
-        name: "Huffman’s optimal code",
+        name: "Huffman code",
         by: huffman.by,
         year: huffman.year,
         source: huffman.source,
@@ -142,16 +142,16 @@ export const families = [
     },
     {
         id: "fixed-length",
-        name: "Fixed-length code (ASCII-style)",
-        by: "Fixed-width binary encoding",
+        name: "Fixed-length code",
+        by: "ASCII text code",
         year: 1963,
         source: deflate.source,
         matches: (inv) => inv.uniquelyDecodable && isFixedLength(inv.table)
     },
     {
         id: "prefix-free",
-        name: "Prefix-free variable code",
-        by: "Prefix-free binary tree",
+        name: "Prefix-free code",
+        by: "Shannon and Fano",
         year: 1949,
         source: huffman.source,
         matches: (inv) => inv.prefixFree
@@ -171,7 +171,7 @@ export function measure(invention: CompressionInvention): readonly Measurement[]
     return [
         {
             id: "total-bits",
-            label: "Passage size",
+            label: "Passage",
             value: invention.totalBits,
             unit: "bits",
             better: "lower"
@@ -180,12 +180,12 @@ export function measure(invention: CompressionInvention): readonly Measurement[]
             id: "avg-bits",
             label: "Average",
             value: avg,
-            unit: "bits/letter",
+            unit: "bits per letter",
             better: "lower"
         },
         {
             id: "huffman-bound",
-            label: "Huffman floor",
+            label: "Shortest possible",
             value: invention.optimalBits,
             unit: "bits",
             better: "lower"

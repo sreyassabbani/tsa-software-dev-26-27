@@ -34,7 +34,7 @@ export const openCitations: Readonly<Record<"year" | "letters" | "stakes", OpenC
     }
 }
 
-export const question = "Make a cipher nobody can read."
+export const question = "Make a cipher only your ally can read."
 
 export const open = createTimeline<StandardVisual>("open", [
     {
@@ -50,7 +50,8 @@ export const open = createTimeline<StandardVisual>("open", [
     {
         id: "letters",
         durationMs: 2600,
-        caption: "She writes in cipher to the men planning to free her.",
+        caption:
+            "She writes to the men planning to free her in cipher: every letter is swapped by a rule only they know.",
         visual: { kind: "title", kicker: "Her letters", text: "She writes to them in cipher." }
     },
     {

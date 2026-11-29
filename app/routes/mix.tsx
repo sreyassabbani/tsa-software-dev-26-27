@@ -77,8 +77,8 @@ function MixedChallenges() {
                     {score.correct} of {score.total} matched.
                 </h1>
                 <p className="mt-2 text-ink-soft text-[16px] leading-snug">
-                    No lab name was given. Spotting when a tool does not apply matters as much as
-                    knowing how it works.
+                    The cases didn’t say which lab they came from. Knowing when none of your tools
+                    fit counts as much as knowing how they work.
                 </p>
 
                 <ul className="index-list mt-6">

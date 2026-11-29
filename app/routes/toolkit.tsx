@@ -43,10 +43,10 @@ function Toolkit() {
     return (
         <Screen top={<LabTopBar title="Toolkit" />}>
             <section className="mt-4">
-                <Kicker>Field notebook</Kicker>
-                <h1 className="editorial-title mt-2">What you built.</h1>
+                <Kicker>Notebook</Kicker>
+                <h1 className="editorial-title mt-2">Everything you’ve built</h1>
                 <p className="mt-2 text-ink-soft text-[16px] leading-snug">
-                    Your rules, who beat you to them in history, and where they cracked.
+                    Each rule you made, who invented it first, and what broke it.
                 </p>
             </section>
 

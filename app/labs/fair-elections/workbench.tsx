@@ -63,31 +63,33 @@ export function ElectionWorkbench({
     const dock = (
         <div className="workbench-actions">
             <Button width="full" onClick={onTest}>
-                Search for paradoxes
+                Test it
             </Button>
         </div>
     )
 
     return (
         <Screen width="wide" top={<LabTopBar title="Fair Elections" detail={era} />} dock={dock}>
-            <h1 className="editorial-title">Pick a voting rule</h1>
+            <h1 className="editorial-title">Choose how to count the votes</h1>
             <div className="workbench">
                 <section aria-labelledby="rule-head">
-                    <Kicker id="rule-head">Available rules</Kicker>
+                    <Kicker id="rule-head">Ways to count</Kicker>
                     <div className="mt-3">{controls}</div>
                     {rule.kind === "borda" ? (
                         <div className="mt-4 border-rule border-t pt-3">
-                            <p className="font-semibold text-sm">Points by rank</p>
+                            <p className="font-semibold text-sm">Points for each place</p>
                             <div className="mt-3 flex flex-wrap gap-3">
                                 {([0, 1, 2] as const).map((rank) => (
                                     <div
                                         key={rank}
                                         className="flex items-center gap-1.5 font-mono text-sm"
                                     >
-                                        <span className="text-ink-soft">#{rank + 1}:</span>
+                                        <span className="text-ink-soft">
+                                            {["1st", "2nd", "3rd"][rank]}
+                                        </span>
                                         <button
                                             type="button"
-                                            aria-label={`Decrease rank ${rank + 1} points`}
+                                            aria-label={`Fewer points for place ${rank + 1}`}
                                             onClick={() => updateWeight(rank, -1)}
                                             className="min-h-11 min-w-11 rounded-tile border border-rule"
                                         >
@@ -98,7 +100,7 @@ export function ElectionWorkbench({
                                         </span>
                                         <button
                                             type="button"
-                                            aria-label={`Increase rank ${rank + 1} points`}
+                                            aria-label={`More points for place ${rank + 1}`}
                                             onClick={() => updateWeight(rank, 1)}
                                             className="min-h-11 min-w-11 rounded-tile border border-rule"
                                         >
@@ -114,7 +116,7 @@ export function ElectionWorkbench({
                 <div className="workbench-evidence">
                     <section aria-labelledby="burlington-preview">
                         <Kicker id="burlington-preview">
-                            Burlington 2009 · reconstructed finalist profile
+                            Burlington’s 2009 ballots, rebuilt from the official counts
                         </Kicker>
                         <p className="mt-2 font-semibold text-lg">
                             Your rule picks <span className="text-accent">{result.winner}</span>
@@ -130,7 +132,7 @@ export function ElectionWorkbench({
                             />
                             <PairwiseGrid
                                 election={BURLINGTON_FINALISTS}
-                                title="Head-to-head matchups (same ballots)"
+                                title="Who beats whom, one-on-one"
                             />
                         </div>
                     </section>
@@ -138,7 +140,7 @@ export function ElectionWorkbench({
                     <div className="mt-6 mb-2">
                         <AdversaryLine
                             era={era}
-                            line="Pick your rule. I’ll search for an election where it breaks."
+                            line="I’ll search for a small election where your rule picks someone unfair."
                             knows={knows}
                         />
                     </div>

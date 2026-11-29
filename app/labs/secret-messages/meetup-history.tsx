@@ -17,7 +17,7 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
             }
         >
             <Kicker>The archive · 1586</Kicker>
-            <h1 className="my-3 text-3xl font-semibold">A key on paper.</h1>
+            <h1 className="my-3 text-3xl font-semibold">Mary’s key worked like yours</h1>
             <p>
                 You gave{" "}
                 {repeated ? (
@@ -53,7 +53,7 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
                 </figcaption>
             </figure>
             <Link className="py-3 underline" to="/labs/telegram">
-                Explore the telegram cipher lab
+                Next: scramble a whole telegram
             </Link>
         </Screen>
     )

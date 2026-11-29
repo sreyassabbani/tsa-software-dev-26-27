@@ -159,11 +159,11 @@ export function ShorterMessagesLab() {
                                             outcome.technique.when ?? String(outcome.technique.year)
                                     }}
                                     rows={[
-                                        { label: "Wire bits", value: ev.bits },
-                                        { label: "Reading 1", value: ev.firstMessage },
-                                        { label: "Reading 2", value: ev.secondMessage }
+                                        { label: "Bits received", value: ev.bits },
+                                        { label: "Could be", value: ev.firstMessage },
+                                        { label: "Or", value: ev.secondMessage }
                                     ]}
-                                    explanation={`Both “${ev.firstMessage}” and “${ev.secondMessage}” encode to ${ev.bits}. Make sure no letter’s code is the start of another letter’s code.`}
+                                    explanation={`“${ev.firstMessage}” and “${ev.secondMessage}” both come out as ${ev.bits}. One letter’s code is the start of another’s, so the receiver can’t tell where a letter ends.`}
                                 />
                             ) : (
                                 <FailurePanel
@@ -175,10 +175,13 @@ export function ShorterMessagesLab() {
                                     }}
                                     rows={[
                                         { label: "Your code", value: `${ev.yourBits} bits` },
-                                        { label: "Huffman tree", value: `${ev.optimalBits} bits` },
-                                        { label: "Extra bits", value: `+${ev.wastedBits} bits` }
+                                        {
+                                            label: "Shortest possible",
+                                            value: `${ev.optimalBits} bits`
+                                        },
+                                        { label: "Extra", value: `+${ev.wastedBits} bits` }
                                     ]}
-                                    explanation={`Your code is uniquely decodable, but shorter codes for E and T save ${ev.wastedBits} bits on the real passage.`}
+                                    explanation={`Every message reads one way, but the passage still uses ${ev.wastedBits} more bits than it has to. Look at which letters come up most.`}
                                 />
                             )}
                         </div>
@@ -202,7 +205,7 @@ export function ShorterMessagesLab() {
                                         })
                                     }
                                 >
-                                    Face {next.when} ({next.name.toLowerCase()})
+                                    Now make it as short as possible
                                 </Button>
                             ) : null}
                             <Button
@@ -216,7 +219,7 @@ export function ShorterMessagesLab() {
                     }
                 >
                     <p className="font-mono text-pass text-xs uppercase tracking-wider">
-                        ✓ Survived {era}
+                        ✓ Every message reads one way
                     </p>
                     <div className="mt-4">
                         <PredecessorCard
@@ -239,8 +242,8 @@ export function ShorterMessagesLab() {
                             }
                             theirs={
                                 <p className="text-ink-soft text-sm">
-                                    {lastInvention?.totalBits} bits on the passage (Huffman floor:{" "}
-                                    {lastInvention?.optimalBits} bits).
+                                    Yours: {lastInvention?.totalBits} bits for the passage. Shortest
+                                    possible: {lastInvention?.optimalBits}.
                                 </p>
                             }
                         />

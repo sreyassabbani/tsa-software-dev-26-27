@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { playheadAt, type StandardVisual, sceneStartMs, type Timeline } from "@/engine/timeline"
 import { SceneVisual } from "./scene-visual"
 
-const beatLabel = { open: "The problem", crux: "The break", reveal: "Who invented it" } as const
+const beatLabel = { open: "The problem", crux: "What broke it", reveal: "Who invented it" } as const
 
 /**
  * Plays one cinematic beat full screen, the way a phone plays a story: progress

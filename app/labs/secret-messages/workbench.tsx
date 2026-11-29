@@ -106,9 +106,9 @@ export function Workbench({
 
     const blocker =
         parsed.kind === "too-short"
-            ? `Counting needs at least ${parsed.minimum} letters to mean anything. This has ${parsed.count}.`
+            ? `Write at least ${parsed.minimum} letters, enough for a codebreaker to count. This has ${parsed.count}.`
             : steps.length === 0
-              ? "Choose a cipher block to send your message."
+              ? "Pick a way to scramble it first."
               : result?.kind === "invalid"
                 ? result.reason
                 : undefined
@@ -120,12 +120,12 @@ export function Workbench({
         <>
             <BlockTray blocks={starterBlocks} chosen={chosen} onToggle={toggle} />
             <details className="mt-2">
-                <summary className="disclosure">{extraBlocks.length} more cipher blocks</summary>
+                <summary className="disclosure">{extraBlocks.length} more ways to scramble</summary>
                 <BlockTray
                     blocks={extraBlocks}
                     chosen={chosen}
                     onToggle={toggle}
-                    label="More cipher blocks"
+                    label="More ways to scramble"
                 />
             </details>
         </>
@@ -145,7 +145,7 @@ export function Workbench({
             <h1 className="editorial-title">Build your cipher</h1>
             <div className="workbench">
                 <section aria-labelledby="cipher">
-                    <Kicker id="cipher">Cipher blocks</Kicker>
+                    <Kicker id="cipher">Ways to scramble it</Kicker>
                     <div className="mt-3">{controls}</div>
                     {steps.length === 0 ? (
                         <p className="mt-4 border-rule border-t border-dashed pt-4 text-ink-soft text-sm">
@@ -192,7 +192,7 @@ export function Workbench({
                                 }}
                                 className="min-h-11 px-1 text-ink-soft text-xs underline underline-offset-4 hover:text-ink"
                             >
-                                {editingMessage ? "Use 1917 telegram" : "Write your own"}
+                                {editingMessage ? "Use the 1917 telegram" : "Write your own"}
                             </button>
                         </div>
                         {editingMessage ? (
@@ -211,7 +211,12 @@ export function Workbench({
                                         : `${parsed.count} of ${parsed.minimum} letters needed`}
                                 </p>
                             </div>
-                        ) : null}
+                        ) : (
+                            <p className="mt-1 text-ink-soft text-xs">
+                                The message is the start of the Zimmermann telegram, a secret German
+                                cable from 1917.
+                            </p>
+                        )}
                         <p className="paper-tape mt-2 break-words font-mono text-[15px] uppercase leading-relaxed">
                             {preview.slice(0, PREVIEW_CHARS)}
                             <span className="text-ink-soft">
@@ -228,7 +233,7 @@ export function Workbench({
                         {measurements.length > 0 ? (
                             <p className="mt-2 font-mono text-ink-soft text-xs">
                                 {measurements
-                                    .map((m) => `${m.label}: ${m.value} ${m.unit}`)
+                                    .map((m) => `${m.label}: ${m.value} ${m.unit}`.trim())
                                     .join(" · ")}
                             </p>
                         ) : null}

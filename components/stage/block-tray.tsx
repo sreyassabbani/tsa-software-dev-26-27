@@ -5,7 +5,7 @@ export function BlockTray({
     blocks,
     chosen,
     onToggle,
-    label = "Cipher blocks"
+    label = "Ways to scramble"
 }: {
     blocks: readonly BlockSpec[]
     chosen: readonly string[]

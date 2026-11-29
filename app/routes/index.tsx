@@ -68,7 +68,9 @@ function Home() {
                         Can you keep a telegram secret?
                     </h1>
                     <p className="home-intro">
-                        Make a cipher. Send a message. See what a codebreaker can still read.
+                        Invent your own way to scramble a real 1917 telegram. Then a codebreaker
+                        tries the tricks people actually used, starting with letter counting from
+                        the 800s, and shows you where your cipher gave itself away.
                     </p>
                     <Link to="/labs/telegram" className={buttonVariants()}>
                         {progress.telegram ? "Continue Telegram" : "Open Telegram"}
@@ -90,7 +92,7 @@ function Home() {
                         <span aria-hidden="true">↓</span> Shift every letter by 3
                     </div>
                     <div className="sample-message sample-message-cipher">
-                        <span>On the wire</span>
+                        <span>What gets sent</span>
                         <samp>PHHW DW GXVN</samp>
                     </div>
                 </figure>
@@ -136,7 +138,7 @@ function Home() {
 
             <section className="home-section home-more" aria-labelledby="practice-heading">
                 <h2 id="practice-heading" className="editorial-sub">
-                    More ways to play
+                    More to try
                 </h2>
                 <div className="flex flex-wrap gap-x-5 gap-y-1">
                     <Link className="nav-link" to="/challenges">
@@ -176,24 +178,26 @@ const labs = [
         id: "secret-messages",
         to: "/labs/secret-messages",
         title: "Secret Messages",
-        description: "Get two notes to a friend without giving away the meetup."
+        description: "Tell a friend where to meet in two notes, while someone else reads them too."
     },
     {
         id: "fair-elections",
         to: "/labs/fair-elections",
         title: "Fair Elections",
-        description: "Count the same ballots two ways. See who wins."
+        description:
+            "Burlington’s 2009 race for mayor had three possible winners, depending on how you counted."
     },
     {
         id: "torn-qr",
         to: "/labs/torn-qr",
         title: "Torn QR Codes",
-        description: "Keep a message readable after one of its bits flips."
+        description: "A QR code still scans with a smudge on it. Work out how."
     },
     {
         id: "shorter-messages",
         to: "/labs/shorter-messages",
         title: "Shorter Messages",
-        description: "Send fewer bits without making two words sound alike."
+        description:
+            "Give common letters shorter codes, without the receiver losing track of where each letter ends."
     }
 ] as const

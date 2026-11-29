@@ -10,11 +10,11 @@ People often know enough to solve a problem and still can't solve it, because th
 - A strong math student can't use the math on a messy real situation.
 - An employee finishes training and freezes when something unexpected happens.
 
-Educational psychology calls this **inert knowledge**: what you learned stays tied to the form you learned it in. These learners don't need more information. They need practice noticing when what they already know applies.
+Educational psychology calls this **inert knowledge**. A learner may be able to use a method when it is named and still miss when it applies. Practice grouped by topic can make this distinction hard to see. The heading already does some of the choosing for the learner. [Rohrer and Taylor, mixed practice experiments](https://link.springer.com/article/10.1007/s11251-007-9015-8)
 
-**Why it happens:** school hands students every tool as **the answer to a question they never got to ask.** The quadratic formula, the periodic table, the cipher in AP Computer Science Principles: each was invented by someone stuck on a real problem. Students receive the answer and skip the problem. So when the problem comes back in a different form, nothing connects.
+**Learning the method.** In a lab, the learner proposes an answer to a problem and sees a concrete case their answer cannot handle. A short explanation names what happened and helps them revise. Kapur's math studies give us a reason to put a problem before instruction. Our design hypothesis is that a counterexample generated from the learner's own attempt gives that explanation a clear job. [Kapur, problem solving before instruction](https://onlinelibrary.wiley.com/doi/full/10.1111/cogs.12107)
 
-Research on inventing before being taught ("productive failure") finds that students who first try a problem they haven't been taught understand the method they're later taught better, and carry it further (Kapur and others, *verify*). The same research warns that, left alone, students rarely invent working methods. **They need something that pushes back.**
+**Recognizing when it applies.** In Challenges, the learner sees a new decision before seeing any tool names. A similar-looking case can call for a different decision. Comparing those cases gives the learner a reason to explain which fact mattered. A working lab, a correct menu pick, and a good explanation on an unfamiliar case are different kinds of evidence. We have yet to establish that REFRAME improves independent use. [Schwartz and Bransford, contrasting cases](https://aaalab.stanford.edu/assets/papers/earlier/A_time_for_telling.pdf)
 
 ## The idea
 
@@ -23,11 +23,22 @@ Research on inventing before being taught ("productive failure") finds that stud
 Every lab takes about six minutes on a phone:
 
 1. **The problem.** A 10-second vertical clip shows a real problem with real stakes, and gives no solution.
-2. **Invent.** Build your own method from a few blocks. There's no single right answer.
+2. **Invent.** Describe your method in your own words, or work a few letters by hand. Nothing on screen offers or names a method. The app shows how a friend following your instructions literally would carry them out, and if they could be read two ways it shows both, so you make them precise. There's no single right answer.
 3. **Attack.** The adversary tries to break your method, live, and shows exactly how it broke.
 4. **Repair.** Improve it, and the attack runs again.
 5. **Meet your predecessor.** The app recognizes your method *by what it does* and tells you who invented the same thing and when. A short reveal puts your version next to theirs.
 6. **Find it in your life.** The version that won is running in something you use. Try it for real.
+
+### Inventing from a blank page is the product
+
+The premise above says knowledge goes inert when the heading does the choosing. A menu of methods is a list of headings. The first build offered "Use a fresh pad" and "Join the rarest letters" as buttons, and a learner could reach every "You just invented…" screen without having an idea. So the lab starts from a blank page:
+
+- **Your words are the program.** A cipher is instructions a friend follows with a pencil. Writing them precisely is programming in English, and an ambiguity is the first bug.
+- **The friend reads literally.** A fast language model lists every reasonable reading of your sentence. The engine runs each one, and if they disagree you see both results and choose.
+- **A fast reader, a careful checker.** The model only turns words into a small program in the engine's grammar. The engine runs it, checks the friend can undo it, attacks it and recognizes it. The model never writes what you read, never names a method and never grades.
+- **No network, no problem.** Scramble a few words by hand and the engine works out your rule from the example.
+
+The design, its edge cases and the build order are in [Invent in your own words](invent-in-your-words.md).
 
 This keeps the five moves from the original concept: the problem is the *Encounter*, inventing is *Represent*, a working method is *Exploit*, the attack is *Break* and repairing is *Generalize*. Nothing is staged. The break is whatever the engine actually finds in *your* method.
 
@@ -38,9 +49,9 @@ This keeps the five moves from the original concept: the problem is the *Encount
 **Deeper telegram exercise.** The longer historical progression follows below.
 
 1. **The problem:** "1586. Mary, Queen of Scots, is writing to the men planning to free her, in a cipher she trusts with her life."
-2. **Invent:** make a cipher. Swap letters, shift them, use a keyword, scramble the order, add decoys. The app encrypts a real 300-letter message with it (the 1917 Zimmermann telegram, in English).
+2. **Invent:** describe a cipher in your own words, such as "move every letter one forward," or scramble the first words by hand. The app encrypts a real 300-letter message with it (the 1917 Zimmermann telegram, in English).
 3. **Attack:** the app cracks it in about a second by counting letters, because your most common symbol is probably E. Al-Kindi described this method in Baghdad in the 800s. Walsingham's codebreaker used it to read Mary's letters, and she was executed in 1587.
-4. **Repair:** to survive, the same letter has to come out differently each time. Most people now invent "shift each letter by a repeating pattern."
+4. **Repair:** the evidence shows E became the same symbol every time. The learner rewrites their rule. Many people then describe some version of "shift each letter by a different amount, following a word," but the app never suggests it.
 5. **Meet your predecessor:** *"You just invented the cipher Giovan Battista Bellaso published in 1553. History credits it to Blaise de Vigenère by mistake."* People called it "the indecipherable cipher." Then the app breaks that one too, the way Friedrich Kasiski published in 1863: repeated chunks give away the length of the key.
 6. **Keep going:**
    - Make the key as long as the message and never reuse it, and the app gives up. Claude Shannon proved in 1949 that this cipher, the one-time pad, can't be broken.
@@ -55,13 +66,13 @@ A judge who has never thought about cryptography reinvents three centuries of it
 | **Secret Messages** | keep a message unreadable | swapped letters; then a repeating shift | counting letters (Al-Kindi, 800s); repeated chunks (Kasiski, 1863) | Bellaso 1553; Shannon 1949 | every https page, your chats | State |
 | **Torn QR Codes** | a scribbled-on QR code still scans. How? | "send it three times"; then check bits | flips bits until your scheme misses one | Hamming, Bell Labs, 1950; Reed and Solomon, 1960 | every QR code (Denso Wave, 1994), phone storage | State |
 | **Shorter Messages** | send text with fewer signals | short codes for common letters | finds two messages your code can't tell apart | Morse and Vail, 1840s; Huffman's term paper (written instead of a final exam), 1952 | zip files, images | State |
-| **Fair Elections** | pick one winner from ranked ballots | points per rank; drop last place and recount | runs your rule on the real 8,980 ballots from Burlington, Vermont's 2009 mayoral race, then searches for elections where your rule picks the wrong winner | Borda 1770, Condorcet 1785, Arrow 1951 | ranked-choice elections | State |
+| **Fair Elections** | pick one winner from ranked ballots | points per rank; drop last place and recount | compares rules on a reconstructed three-finalist profile from Burlington, then searches small elections for a rule that conflicts with a stated criterion | Borda 1770, Condorcet 1785, Arrow 1951 | ranked-choice elections | State |
 | **Secrets in Public** | agree on a key while everyone listens | | | Diffie and Hellman, 1976 (and GCHQ, kept secret until 1997) | every chat app | Nationals |
 | **Who Gets Which School** | match students to schools | first come; best score first | finds a student and a school who'd both rather switch | Gale and Shapley 1962; NYC high school admissions since 2003; Nobel Prize 2012 | admissions | Nationals |
 | **Ranking the Web** | decide which pages matter | count the links to each page | spam pages that all link to each other | Page and Brin, 1998 | search | Nationals |
 | **The Deep End** | Mendeleev's table, Planck's and Bose's counting, Born's matrices | | | | | Nationals and later |
 
-**Fair Elections uses real data.** In Burlington, the instant-runoff winner was neither the candidate with the most first choices nor the one a majority preferred over each rival (*verify against the raw ballots*). Your rule runs on those exact ballots.
+**Fair Elections uses a reconstructed profile.** The implementation stores grouped rankings for three Burlington finalists. The 8,980 figure describes the original race. A live search can demonstrate a voting rule's tradeoff on a generated election while we verify the reconstruction and its provenance. [Profile source](https://github.com/sreyassabbani/tsa-sd-26-27/blob/9989b61f34b33428a9415520c999f89a91863c60/labs/fair-elections/burlington.ts)
 
 ## The adversary
 
@@ -77,6 +88,7 @@ The attacker is a character: **the adversary**, the one who breaks things. It ti
   - It says one short line about what it found: "Your most common symbol is Q. Probably E."
   - It never cheers, taunts or guilt-trips.
 - **It can be beaten.** With a one-time pad, it says it can't break it, and nobody can. That's the climax of the lab.
+- **From 1883 it has your instructions.** Kerckhoffs's principle: a cipher has to survive the enemy knowing how it works. From that era the adversary holds your friend's instruction card and only the key stays secret, so a rule whose only secret is the rule falls at once.
 - **The same character plays a different role in each lab:**
   - the codebreaker in Secret Messages;
   - the noise that flips bits in Torn QR Codes;
@@ -88,7 +100,7 @@ This replaces the "quiet mascot" rule in [principles](principles.md) for this en
 
 ## Around the labs
 
-- **Challenges:** mixed problems with no lab named. Which of your inventions fits: a check bit, a keyword shift, a points rule, or none? This is practice in *choosing*, the skill the physics student in the opening never got.
+- **Challenges:** mixed problems that ask for a decision and a reason before naming a lab or method. The current tool menu serves as prompted practice. The first decision on an unlabeled task is the experience the opening argues for. [Paper challenge designs](lesson-design.md#mixed-challenges-on-paper)
 - **Toolkit:** everything you've invented, who invented it first, and how it breaks.
 - **Cinematic beats:** three short full-screen moments per lab, all starring the adversary (see [where video goes](#who-its-for-and-why-a-phone)).
 - **Judge vs. judge:** two people at the table attack each other's ciphers.
@@ -117,16 +129,15 @@ This replaces the "quiet mascot" rule in [principles](principles.md) for this en
 ## AI in the product
 
 - **The attacker never uses AI** (see [the adversary](#the-adversary)).
-- **One optional online feature might:** a learner types an invention in their own words, such as "replace each letter with the one to its right on the keyboard."
-  - A language model translates it into the same building blocks the workbench uses.
-  - The engine checks that it really works (encrypt, then decrypt, gets the message back), and the learner confirms it before the adversary attacks it.
+- **The translator is the main way in when online.** A learner types an invention in their own words, such as "replace each letter with the one to its right on the keyboard."
+  - A fast model (Haiku-class) returns every reasonable reading as a program in the engine's grammar. It never writes text the learner sees, never names a method and never grades.
+  - The engine runs each reading, merges the ones that behave the same, checks the friend can undo it (encrypt, then decrypt, gets the message back), and the learner confirms it before the adversary attacks.
   - The model proposes, the engine verifies, and the person confirms.
-- **Model and cost:** Claude Opus 5.5, at $4 per million tokens in and $20 out. A translation is roughly 2,000 tokens in and 1,000 out, so about 3 cents (*an estimate*). A whole demo costs well under a dollar, so there's no need to save credits by using a weaker model.
-- **Judging is always live with us at the table** (see the [judging overview](software-dev/README.md)), so we choose when this runs.
-- **The demo can't depend on it.** The venue has no Wi-Fi. We bring our own network, but the rules require a backup plan for when it drops, so the block workbench is the default and works offline.
-- **The submitted code should run without our key.** Judges won't run it (they check that it's complete and quiz us on it), but without a key the feature switches off and says why.
+- **Why a small model:** the job is reading one sentence, and speed matters at a table. Target: under 2 seconds. Measured 2026-11-29: about 3 seconds through the Claude CLI with a JSON schema. An eval set of learner phrasings decides which model and whether a larger one is needed.
+- **Offline, out of quota or no key:** the learner scrambles a few words by hand and the engine infers the rule. Rehearsed demo sentences are cached in the build. The submitted code runs without our key.
+- **Live judging:** a judge's own sentence opens the demo. [Invent in your own words](invent-in-your-words.md#in-judging)
 
-**Our view:** the AI translator is worth adding only after the four State labs work. It makes the invention truly free-form, but the blocks already deliver the "I invented it" moment.
+**Our view (revised 2026-11-29):** the block menus handed learners the answer, so inventing from a blank page comes first, not last. The translator, the by-hand path and the friend check are the core of every lab.
 
 ## Is this just Brilliant?
 
@@ -149,10 +160,9 @@ Brilliant shows you its own representation and grades your answers. Here there's
 
 ## How we'll know it works
 
-This can only be tested once the first lab exists:
-- **The engine scores every invention,** so every playtest produces data automatically: how many attacks before a method survives, and whether the learner reuses an earlier invention in a Challenge.
-- **The comparison that matters:** invent first, versus watch the reveal first, then solve the same new problem.
-- **What we'll claim:** a better understanding of each idea, and better choosing among ideas the learner has practiced. Not "better at every problem."
+- **Inside a lab:** a repeatable test can show what the engine finds, whether a repair addresses it, and where that repair stops working.
+- **Outside the lab:** the learner's first decision and reason on an unlabeled case can show whether they used the relevant clue on that occasion. A companion case can expose a lucky answer or a rule applied everywhere.
+- **Current claim:** REFRAME provides practice in both moves. A live judge's answer illustrates the interaction. Durable learning and the benefit of one teaching order over another remain open.
 
 ## Release plan
 
@@ -161,11 +171,14 @@ This can only be tested once the first lab exists:
   - The engine primitives every lab shares: seeded randomness, counting, search, recognition, the era-locked adversary, timelines with enforced time limits, and the lab flow.
   - The interface primitives, and a component gallery at `/dev`.
   - Details in the [spec](software-dev/spec.md#architecture).
-- **Next:** Secret Messages, the first lab, built on that foundation: the engine half first, then offline install, then the lab on screen, and the home screen last (order and reasons in the [spec](software-dev/spec.md#next-build-secret-messages-in-this-order)).
-- **Georgia State (freeze Feb 12):** four labs (Secret Messages, Torn QR Codes, Shorter Messages, Fair Elections) with their cinematic beats, the Toolkit, Challenges, and judge vs. judge.
+- **Done (2026-11-29): the four State labs on screen,** offline install, the Toolkit, mixed challenges and judge vs. judge, then a responsive redesign and a copy pass.
+- **Next: inventing in your own words,** in the order in [the design](invent-in-your-words.md#build-order).
+- **Georgia State (freeze Feb 12, verify locally):** Telegram invented in the learner's own words (translator, by-hand path, friend check, 1883 era), and the presets removed from every lab. Polish Telegram and one Fair Elections counterexample for the live run. Prepare one unlabeled challenge. Keep Torn QR Codes and Shorter Messages ready for a short worked example if asked. Treat further lecture production, the Toolkit, and judge vs. judge as secondary to rehearsing the main path.
 - **Nationals (mid-May):** Secrets in Public, Who Gets Which School, Ranking the Web, the Deep End, class mode and a teacher view.
 
 ## Status
+
+**Judging priority.** Develop the Telegram lab into the lead live demonstration. Give Fair Elections one live rule change and the resulting counterexample. Put an unlabeled challenge between them. Give the remaining labs a credible working example and the option to show more if asked. The longer paper lectures are material for the learner experience. [Live presentation plan](software-dev/presentation.md)
 
 - **Proposed 2026-11-25, not yet recorded by the team.** Record the decision here.
 - **Open:** the name.

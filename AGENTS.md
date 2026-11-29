@@ -35,7 +35,7 @@ devenv shell -- bun run phone   # build, then serve it over HTTPS on our tailnet
    - Randomness comes in through `createRandom(seed)`.
    - Nothing reads the clock or the network.
    - The same invention always breaks the same way.
-4. **AI never goes in the engine.** It may sit at an edge, such as the optional online translator, and the engine verifies whatever it produces.
+4. **AI never goes in the engine.** It may sit at an edge, such as the translator that turns a learner's sentence into the engine's grammar, and the engine verifies whatever it produces.
 5. **Tests prove invariants.** Every engine module has a `*.test.ts`. A bug fix adds a regression test.
 6. **Every fact on screen has a source.** Dates, names and numbers in lab content cite a primary source in that lab's data.
 7. **Small modules.** Aim for under about 150 lines. Comments say why, not what.

@@ -13,7 +13,7 @@ Each lab implements one contract, `Lab` in [`engine/lab.ts`](../../engine/lab.ts
 | Part | What it does | Example (Secret Messages) |
 | --- | --- | --- |
 | `question` | what the learner answers by inventing | "Make a cipher nobody can read." |
-| `blocks` | the pieces a learner invents with | swap letters, shift, keyword shift, scramble order, decoys, several symbols for one letter |
+| `grammar` | what an invention can be, as data the engine validates and runs. Never shown as a menu: learners reach it through their own words or a worked example ([design](../invent-in-your-words.md)) | replace each letter (from a table, or shifted by an amount), reorder, add decoys, several symbols for one letter |
 | `arsenal` | the adversary's attacks, each dated to its first publication | letter counting (800s), Kasiski (1863) |
 | `firstEra` | the year the adversary starts in | 1586 |
 | `measure` | what the invention costs or achieves, on real data | key length; message length |
@@ -23,7 +23,7 @@ Each lab implements one contract, `Lab` in [`engine/lab.ts`](../../engine/lab.ts
 
 The adversary tries every technique known in the current era, oldest first. It returns the **smallest concrete failure**, or "survived" along with the next threat history produced ([`engine/adversary.ts`](../../engine/adversary.ts)).
 
-**Recognition is by behavior, not by which blocks were used.** A learner who stacks a swap on top of a shift still built a single-alphabet cipher, because each letter always maps to the same symbol. The engine measures that, so creative combinations are judged by what they do. When the behavior matches no method in the library, the app says so honestly: "We don't know of anyone who used exactly this. Here's how it holds up."
+**Recognition is by behavior, not by how the invention was described.** A learner who describes a swap on top of a shift still built a single-alphabet cipher, because each letter always maps to the same symbol. The engine measures that, so creative combinations are judged by what they do. When the behavior matches no method in the library, the app says so honestly: "We don't know of anyone who used exactly this. Here's how it holds up."
 
 **The attack is the scaffold.** Research on learning by inventing finds students rarely invent working methods without support. Here the support is the specific failure the adversary found: "your most common symbol is probably E," or "your code can't tell `EE` from `I`." It points at what to fix without giving the answer.
 
@@ -31,11 +31,11 @@ The adversary tries every technique known in the current era, oldest first. It r
 
 ### Secret Messages (first build, and the demo)
 
-The first screen is the two-note meetup. The friend decodes both signals using the learner’s private key. The interceptor compares the outgoing notes. The learner can revise and resend, compare their key with Mary’s chart, and pick an unlabeled phone challenge. Dinner for one uses an editable story and a previously published card.
+The meetup comes first: the friend decodes both signals using the learner’s private key, the interceptor compares the outgoing notes, and the learner revises, compares their key with Mary’s chart, and picks an unlabeled phone challenge.
 
-#### Optional telegram workbench
+#### Telegram (the lead demo)
 
-- **Blocks:** substitute letters, shift by n, shift by a repeating keyword, use the previous letter as the key (autokey), scramble positions, insert decoys, several symbols for common letters.
+- **Invent:** in the learner's own words, or by scrambling the first words by hand. The engine reads it back, shows both readings if there are two, and checks the friend can undo it. No method is offered or named before the reveal.
 - **Real text:** the 1917 Zimmermann telegram in English, about 300 letters. It's always the starting message; the lab never opens on a short sample. Learners can also type their own message, but the adversary refuses one too short to count and says why, so a cipher can never "survive" just by being short.
 - **Attacks, picked by the cipher's measured behavior:**
   - single-alphabet ciphers: letter frequency, then hill-climbing on four-letter-sequence statistics;
@@ -53,7 +53,7 @@ The first screen is the two-note meetup. The friend decodes both signals using t
 
 ### Torn QR Codes
 
-- **Blocks:** repeat bits, add a check bit over bits you choose, add a checksum.
+- **Invent:** describe what gets sent for a 4-bit message, or write it out for a few messages. Extra bits can copy a bit, check a group of bits, or follow any rule over the four.
 - **Attack:** flip every single bit, then every pair of bits, and show the first error the scheme misses or "fixes" wrong.
 - **Recognizes:** repetition code, single parity (detects but can't fix), row-and-column parity (CS Unplugged's card trick), Hamming(7,4).
 - **Measure:** bits sent per bit of message.
@@ -61,7 +61,7 @@ The first screen is the two-note meetup. The friend decodes both signals using t
 
 ### Shorter Messages
 
-- **Blocks:** assign a dot-dash (or 0/1) code to each letter.
+- **Invent:** type a 0/1 code for each letter. No preset tables.
 - **Attack:**
   - the Sardinas–Patterson test, which finds the shortest message that two different texts would both produce;
   - length measured on real English text.
@@ -70,8 +70,8 @@ The first screen is the two-note meetup. The friend decodes both signals using t
 
 ### Fair Elections
 
-- **Blocks:** points per rank, eliminate the last place and recount, head-to-head comparisons, approval.
-- **Real data:** Burlington, Vermont, 2009, with 8,980 ranked ballots. Download the raw file and verify the totals.
+- **Invent:** describe a counting rule in words: points for places, rounds that remove someone, one-on-one comparisons, tie-breaks.
+- **Real data:** a reconstructed three-finalist profile from the published Burlington, Vermont, 2009 round counts (8,980 ballots in the original race). Say "reconstructed" whenever it's shown.
 - **Attack:** search small sets of ballots for the classic failures:
   - a candidate who beats everyone head-to-head still loses;
   - ranking a candidate *higher* makes them lose;
@@ -83,7 +83,7 @@ The first screen is the two-note meetup. The friend decodes both signals using t
 
 1. **Home:** the lab cards, the Toolkit and Challenges, plus **Continue** when a lab is in progress and **Start fresh**, which clears this device's progress for the next person (with Undo). The first tap opens the meetup workbench. At the judging table the phone starts at the meetup workbench.
 2. **Open beat:** full screen, up to 10 seconds, captions on, tap to skip.
-3. **Workbench:** your invention at the top, blocks in a tray at the bottom, a live preview in the middle (your encrypted message, your code, your rule's winner).
+3. **Workbench:** a blank way in (your words, or an example worked by hand), the engine's reading of it, and a live preview (your encrypted message, your code, your rule's winner).
 4. **Attack:** the adversary's line and the attack working on screen: letters being counted, bits flipping, ballots tallying. When it breaks you, the **crux beat** (up to 8 seconds) plays full screen, then holds on the smallest failure.
 5. **Predecessor card:** "You just invented ___ (year, person)," with your invention beside theirs.
 6. **Reveal beat:** full screen and vertical, up to 75 seconds, built from the learner's own invention. Tap to pause, captions always on.
@@ -98,6 +98,7 @@ The first screen is the two-note meetup. The friend decodes both signals using t
 | Attack engines: frequency analysis with hill-climbing, Kasiski and index of coincidence, every-bit-flip search, Sardinas–Patterson, paradox search over ballots | Complexity, Coding Explanation |
 | The era-locked adversary: history sets the difficulty | Creativity, Complexity |
 | Recognizer that matches behavior on a test suite | Complexity, Creativity |
+| Rule grammar, interpreter, undo check and inference from a worked example; a translator whose output the engine verifies, with an eval set | Complexity, Coding Explanation, Resources and AI Reflection |
 | Huffman builder (priority queue), Hamming syndrome decoder, voting-rule interpreter | Complexity, Coding Explanation |
 | Cinematic beats generated from the learner's invention, with time limits enforced in code | Creativity, Technical Skill |
 | The lab flow as an explicit state machine, and the Toolkit | Technical Skill (flow) |
@@ -119,7 +120,9 @@ Each module stays small, pure and commented, and is listed in the root README's 
 - `engine/flow.ts`: the lab state machine.
 - `engine/random.ts`: seeded randomness.
 
-**Planned with the labs:** the substitution and periodic crackers, Sardinas–Patterson, the Huffman builder, the Hamming decoder, the voting rules and the paradox search.
+**Built with the labs:** the substitution and periodic crackers, Sardinas–Patterson, the Huffman builder, the Hamming decoder, the voting rules and the paradox search.
+
+**Planned:** the rule grammar and interpreter, inference from a worked example, and the translator adapters ([build order](../invent-in-your-words.md#build-order)).
 
 ## Architecture
 
@@ -138,8 +141,8 @@ Each module stays small, pure and commented, and is listed in the root README's 
 | Engine | `engine/` | pure TypeScript with no React, DOM, clock or network: seeded randomness, counting, search, recognition, the adversary, timelines, the lab flow, the lab contract | built, with tests |
 | Interface primitives | `components/ui/` | Button | built |
 | Product primitives | `components/stage/` | screen, glyphs, tally, adversary mark and line, block tray, failure panel, predecessor card, scene player | built |
-| Labs | `labs/` | one folder per lab: its invention, attacks, families and beats, built on the contract | Secret Messages engine built |
-| App | `app/` | routes: home, a lab route, and the component gallery at `/dev`; lab screens in `app/labs/` | home, gallery and Secret Messages built |
+| Labs | `labs/` | one folder per lab: its invention, attacks, families and beats, built on the contract | the four State labs built |
+| App | `app/` | routes: home, the labs, Toolkit, challenges, judge vs. judge, and the component gallery at `/dev`; lab screens in `app/labs/` | built |
 
 **Run it:**
 ```sh
@@ -149,27 +152,9 @@ devenv shell -- bun run phone  # the production build over HTTPS on our tailnet,
 devenv shell -- bun run ci     # lint, type check, engine tests, production build
 ```
 
-## Next build: Secret Messages, in this order
+## Next build
 
-The test for what comes next: does it make the first 2:20 of the [presentation](presentation.md) work better? A landing page, a sign-up flow or a component catalog doesn't.
-
-1. **The engine half of the lab** (`labs/secret-messages/`, pure TypeScript):
-   - the cipher invention as data, and the blocks;
-   - a message constructor that refuses text too short to count;
-   - behavior measurement: single-alphabet, periodic or aperiodic;
-   - crackers, each dated to when it was published: letter counting with hill-climbing (Al-Kindi, the 800s) and Kasiski's repeated chunks (1863); the index of coincidence is Friedman's (1922), so the 1863 adversary doesn't get it;
-   - recognition: families for Caesar, substitution, Bellaso, autokey and the one-time pad;
-   - the Zimmermann telegram and English letter statistics, with their sources;
-   - tests: round trips, cracking the telegram under known keys for every family, the right technique wins in the right era, and short messages are refused.
-
-   This is where the Complexity and Coding Explanation points are, so it comes first.
-2. **Offline install, early.** How the app caches itself shapes how routes render, so find out now, not in February. Prove it in a headless browser first, then on an iPhone (see [TODO](../../TODO.md#offline-install)).
-3. **The lab on screen,** built from the existing stage primitives: open beat → workbench → attack and crux beat → repair → predecessor card → reveal beat → life. A new component comes in only when this flow needs it.
-4. **Home last,** and small: lab cards, Continue and Start fresh (see [Screens](#screens-phone-vertical)). Polish it after the first playtests show where strangers get stuck.
-
-## AI translator (online, optional)
-
-Superseded on 2026-11-29 by [Invent in your own words](../invent-in-your-words.md). The translator is now the main way in when online, it returns every reasonable reading rather than one, a by-hand path covers offline use, and there are no blocks to fall back on.
+Inventing in your own words, in the order in [the design](../invent-in-your-words.md#build-order).
 
 ## Not in the product
 
@@ -180,7 +165,8 @@ Superseded on 2026-11-29 by [Invent in your own words](../invent-in-your-words.m
 
 ## Risks
 
-- **Nobody invents anything:** if the blocks are too open, learners stall; if they're too narrow, they're just picking options. Every lab's first invention has to be natural ("send it three times," "swap letters"), and the attack drives the next one.
+- **A blank page stalls people:** a hint may move a learner one step from where they are, never to the destination, and the by-hand path gives a concrete start. Every lab's first invention has to be natural ("send it three times," "swap letters"), and the attack drives the next one.
+- **The translator misreads:** the learner sees what the engine will do and confirms it, two readings are shown side by side, and an eval set of learner phrasings checks each model.
 - **Short messages break the cracker:** keep the real text to at least 300 letters. The message constructor refuses anything too short to count, so the attack can't quietly fail on one.
 - **Recognition is wrong:** fix the test suites, and allow "not in our library."
 - **Politics in Fair Elections:** Burlington 2009 is local and old. Show the rules, not the parties.

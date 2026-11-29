@@ -1,9 +1,11 @@
 # Docs
 
 - [roadmap.md](roadmap.md): the concept, the labs, who it's for, prior art and the release plan.
+- [invent-in-your-words.md](invent-in-your-words.md): how learners invent without a menu: the ideas behind it, the translator, edge cases and the build order.
 - [software-dev/README.md](software-dev/README.md): how the event is judged, line by line against the rating form. Start here.
+- [software-dev/intraschool-submission-plan.md](software-dev/intraschool-submission-plan.md): the Google Docs outline, whiteboard drawings, and demo video plan.
+- [lesson-design.md](lesson-design.md): the longer paper lectures and unlabeled challenge drafts.
 - [software-dev/spec.md](software-dev/spec.md): the lab contract, the Georgia State labs, screens, features and the first build.
-- [software-dev/playtest.md](software-dev/playtest.md): first playtests and the learning check.
 - [software-dev/presentation.md](software-dev/presentation.md): the seven minutes, code questions, the table, and rehearsal.
 - [software-dev/demo.md](software-dev/demo.md): demo day checklist: the network, devices, installing on a phone, settings, the judge's path, and what to do when something breaks.
 - [software-dev/visual.md](software-dev/visual.md): specific interface details.

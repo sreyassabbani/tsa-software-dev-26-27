@@ -12,6 +12,7 @@ import {
     restoreDeviceProgress,
     saveFairElectionsDraft,
     saveMeetupDraft,
+    savePracticeAttempt,
     saveRecapDecision,
     saveShorterMessagesDraft,
     saveTelegramDraft,
@@ -51,6 +52,26 @@ function memoryStorage(): Storage {
 }
 
 describe("device progress and Start fresh with Undo", () => {
+    it("keeps mixed decisions alongside the recap and restores them on Undo", () => {
+        const storage = memoryStorage()
+        const first = {
+            id: "checkout-copy",
+            action: "Hold it",
+            reason: "One slip is a copy."
+        } as const
+        const recap = { kind: "leave-out", reason: "The public symbol matches." } as const
+        saveRecapDecision(0, recap, undefined, storage)
+        expect(savePracticeAttempt(first, [], storage)).toEqual([first])
+        expect(savePracticeAttempt({ ...first, action: "Bin 3" }, [], storage)).toEqual([first])
+        markLabCompleted("fair-elections", storage)
+        expect(loadProgress(storage).practiceAttempts).toEqual([first])
+        expect(loadProgress(storage).recapPractice).toEqual([recap])
+        const backup = clearAllDeviceProgress(storage)
+        expect(loadProgress(storage).practiceAttempts).toBeUndefined()
+        restoreDeviceProgress(backup, storage)
+        expect(loadProgress(storage).practiceAttempts).toEqual([first])
+    })
+
     it("keeps recap decisions across reload, lab completion, reset and undo", () => {
         const storage = memoryStorage()
         const first = { kind: "leave-out", reason: "The public post shared a symbol." } as const

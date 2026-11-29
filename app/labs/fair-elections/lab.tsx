@@ -178,10 +178,10 @@ export function FairElectionsLab() {
         case "applying":
             return (
                 <ElectionLife
-                    onDone={() => {
+                    onDone={(next) => {
                         markLabCompleted("fair-elections")
                         dispatch({ type: "finish" })
-                        void navigate({ to: "/" })
+                        void navigate({ to: next })
                     }}
                     onRetry={() => setState({ stage: "inventing", era: firstEra, attempts: 0 })}
                 />

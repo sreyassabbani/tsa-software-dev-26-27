@@ -4,6 +4,11 @@ import { readTelegramDraft } from "@/app/labs/secret-messages/read-draft"
 import type { TelegramDraft } from "@/app/labs/secret-messages/saved-draft"
 import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
 import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
+import {
+    appendPracticeAttempt,
+    type PracticeAttempt,
+    readPracticeAttempts
+} from "@/labs/mixed-challenges/attempts"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
 import {
     type RecapDecision,
@@ -65,6 +70,7 @@ export type DeviceProgress = {
     readonly shorterMessages?: ShorterMessagesDraft
     readonly fairElections?: FairElectionsDraft
     readonly recapPractice?: RecapPractice
+    readonly practiceAttempts?: readonly PracticeAttempt[]
     readonly completedLabs: readonly string[]
     readonly toolkit?: readonly ToolkitEntry[]
 }
@@ -225,6 +231,7 @@ export function loadProgress(storage?: Storage): DeviceProgress {
                 : undefined,
             fairElections: readFairElectionsDraft(parsed.fairElections),
             recapPractice: readRecapPractice(parsed.recapPractice),
+            practiceAttempts: readPracticeAttempts(parsed.practiceAttempts),
             completedLabs,
             toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
         }
@@ -292,6 +299,21 @@ export function saveRecapDecision(
     return next
 }
 
+export function savePracticeAttempt(
+    attempt: PracticeAttempt,
+    fallback: readonly PracticeAttempt[],
+    storage?: Storage
+): readonly PracticeAttempt[] {
+    const store = getStorage(storage)
+    if (!store) return appendPracticeAttempt(fallback, attempt)
+    const current = loadProgress(store)
+    const saved = current.practiceAttempts ?? []
+    const attempts = saved.length >= fallback.length ? saved : fallback
+    const next = appendPracticeAttempt(attempts, attempt)
+    if (next !== attempts) writeProgress({ ...current, practiceAttempts: next }, store)
+    return next
+}
+
 export function markLabCompleted(labId: string, storage?: Storage): void {
     const store = getStorage(storage)
     if (!store) return
@@ -322,6 +344,7 @@ export function hasDeviceProgress(storage?: Storage): boolean {
         progress.shorterMessages ||
         progress.fairElections ||
         progress.recapPractice ||
+        (progress.practiceAttempts?.length ?? 0) > 0 ||
         progress.completedLabs.length > 0 ||
         (progress.toolkit?.length ?? 0) > 0
     ) {

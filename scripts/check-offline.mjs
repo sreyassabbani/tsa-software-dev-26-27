@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
 import { preview } from "vite"
+import { checkMixedPractice } from "./check-mixed-practice.mjs"
 
 const server = await preview({
     preview: { host: "127.0.0.1", port: 0, open: false }
@@ -173,7 +174,7 @@ try {
         await page
             .getByText("I could keep the drawings this time. Jules’s sign is different.")
             .waitFor()
-        await page.getByRole("link", { name: "Back to Reframe" }).click()
+        await checkMixedPractice(page)
         await page.getByRole("link", { name: "Review your decisions" }).waitFor()
         await page.setViewportSize({ width: 390, height: 844 })
         await page.getByRole("link", { name: /Weekend challenges/ }).click()

@@ -11,6 +11,7 @@ import {
 import { MeetupSample } from "@/components/stage/meetup-sample"
 import { Screen } from "@/components/stage/screen"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { challenges } from "@/labs/mixed-challenges/challenges"
 import { PRODUCT_NAME } from "@/lib/site"
 
 export const Route = createFileRoute("/")({ component: Home })
@@ -34,6 +35,15 @@ function Home() {
             : progress.recapPractice
               ? "Continue recap practice"
               : "Try the recap challenge"
+
+    const recapComplete = progress.recapPractice?.length === 2
+    const attempts = progress.practiceAttempts?.length ?? 0
+    const nextPracticeLabel =
+        attempts === challenges.length
+            ? "Review your practice"
+            : attempts > 0
+              ? "Continue your practice"
+              : "Try more situations"
 
     const handleStartFresh = () => {
         const backup = clearAllDeviceProgress()
@@ -61,7 +71,7 @@ function Home() {
                             Labs
                         </a>
                         <Link className="nav-link" to="/mix">
-                            Pick the tool
+                            Practice
                         </Link>
                         <Link className="nav-link" to="/toolkit">
                             Toolkit{toolkitCount > 0 ? ` (${toolkitCount})` : ""}
@@ -76,10 +86,20 @@ function Home() {
                         Can you use what you learned?
                     </h1>
                     <p className="home-intro">
-                        Solve a problem, then try what you learned somewhere new. Start by hiding a
-                        meetup location in two notes.
+                        An idea can make sense in a lesson and be hard to spot somewhere else.
+                        Practice noticing when it applies. Start by hiding a meetup location in two
+                        notes.
                     </p>
-                    {readyForRecap ? (
+                    {recapComplete ? (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <Link to="/mix" className={buttonVariants()}>
+                                {nextPracticeLabel}
+                            </Link>
+                            <Link to="/recap-practice" className="nav-link">
+                                {practiceLabel}
+                            </Link>
+                        </div>
+                    ) : readyForRecap ? (
                         <Link to="/recap-practice" className={buttonVariants()}>
                             {practiceLabel}
                         </Link>
@@ -139,6 +159,9 @@ function Home() {
                     More to try
                 </h2>
                 <div className="flex flex-wrap gap-x-5 gap-y-1">
+                    <Link className="nav-link" to="/about">
+                        How Reframe teaches <span aria-hidden="true">→</span>
+                    </Link>
                     <Link className="nav-link" to="/challenges">
                         Weekend challenges <span aria-hidden="true">→</span>
                     </Link>

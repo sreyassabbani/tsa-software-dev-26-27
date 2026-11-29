@@ -104,9 +104,14 @@ export function RecapReview({ decisions }: { decisions: readonly [RecapDecision,
                     together.
                 </p>
             </section>
-            <Link to="/" className={buttonVariants({ tone: "quiet", className: "mt-6" })}>
-                Back to Reframe
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/mix" className={buttonVariants()}>
+                    Try more situations
+                </Link>
+                <Link to="/" className={buttonVariants({ tone: "quiet" })}>
+                    Back to Reframe
+                </Link>
+            </div>
         </>
     )
 }

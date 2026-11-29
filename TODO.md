@@ -24,7 +24,7 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 - **Torn QR:** fixed. The first screen is a blank page.
 - **Shorter Messages:** fixed. The preset buttons are gone.
 - **Fair Elections:** the named menu is gone. The by-hand editor still offers a whole counting method through “Count last places” plus a tie break. [Follow-up #21](https://github.com/sreyassabbani/tsa-sd-26-27/issues/21).
-- **Pick the tool (`/mix`):** a menu of named tools, scored. [Prototype an unlabeled decision in #13](https://github.com/sreyassabbani/tsa-sd-26-27/issues/13).
+- **Mixed practice (`/mix`):** the named-tool quiz has been replaced with open-ended cases. The learner commits to both editions before seeing feedback. What remains is trying the cases with students and checking whether they can recognize the same reasoning on a later unfamiliar problem. [Original design issue #13](https://github.com/sreyassabbani/tsa-sd-26-27/issues/13).
 
 - **Plan:** [Invent in your own words](docs/invent-in-your-words.md) replaces the menus with a blank page: the learner's own words or a worked example, read back by the engine.
 - **Done when:** for each lab, a first-time learner's first screen offers only raw moves (edit a letter's mapping, choose which bits a new bit checks, type a code per letter, write their own counting rule), no visible label names a method or a family, the method's name first appears in the reveal, and failure screens show evidence without the repair. A reviewer who has not seen the lab can't finish it by picking the most sophisticated-sounding option.

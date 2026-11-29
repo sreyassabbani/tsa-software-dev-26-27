@@ -142,7 +142,7 @@ Cutting the sentence for space produces accurate copy in both editions. A studen
 
 ## Mixed challenges, on paper
 
-Deal a task on its own, without its lab name. Give the student the records needed to make a first decision. Ask them to commit to an action and say what in the records made them choose it. Keep that first answer before showing the consequence. A hint or the current `/mix` tool menu can help on a retry.
+Deal a task on its own, without its lab name. Give the student the records needed to make a first decision. Ask them to commit to an action and say what in the records made them choose it. Keep that first answer before showing the consequence. The website now asks for an action and reason in Crew Checkout, Pick a Replacement Trip, and the ordinary pickup schedule case. It compares the paired records after all decisions are captured.
 
 | What the student sees | What happens after the first decision |
 |---|---|
@@ -164,4 +164,4 @@ The first answer and the student's reason tell us different things. A student mi
 
 During a paper walkthrough, listen for the specific observation the student makes before feedback. The sign matches a public clue. The locker read has two possible originals. Two different stage instructions fit one strip. Kit's voters still ranked Mara and Jo. A student can make any of these observations and still need help designing a better answer. Likewise, a workable answer can come from guessing or from a habit that works in every edition.
 
-The Fair Elections example received an independent editorial review. The other State exercises and mixed tasks are paper drafts. Teen interest and later independent use remain open questions.
+The Fair Elections example received an independent editorial review. The mixed cases identified above are implemented, and the other exercises in this document are paper drafts. Teen interest and later independent use remain open questions.

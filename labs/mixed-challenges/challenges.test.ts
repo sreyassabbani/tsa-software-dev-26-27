@@ -1,30 +1,36 @@
-import { describe, expect, it } from "bun:test"
-import { MIXED_CHALLENGES, scoreMixedRun, TOOL_OPTIONS, type ToolChoice } from "./challenges"
+import { expect, test } from "bun:test"
+import { challenges } from "./challenges"
+import { countRemaining, possibleBins } from "./records"
 
-describe("cross-lab mixed challenges", () => {
-    it("covers all four labs plus honest 'none fits' cases", () => {
-        const represented = new Set(MIXED_CHALLENGES.map((c) => c.correct))
-        expect(represented.has("secret-messages")).toBe(true)
-        expect(represented.has("torn-qr")).toBe(true)
-        expect(represented.has("shorter-messages")).toBe(true)
-        expect(represented.has("fair-elections")).toBe(true)
-        expect(represented.has("none")).toBe(true)
-        expect(TOOL_OPTIONS.length).toBe(5)
-    })
+test("keeps the visible bin numbers and changes only the case slip's provenance", () => {
+    const first = challenges[0].records
+    const second = challenges[3].records
+    expect(first.map(({ bin }) => bin)).toEqual(second.map(({ bin }) => bin))
+    expect(first[0]).toEqual(second[0])
+    expect(first[2]).toEqual(second[2])
+    expect(possibleBins(first)).toEqual([3, 8])
+    expect(possibleBins(second)).toEqual([3])
+})
 
-    it("scores partial and full runs with honest raw counts", () => {
-        expect(scoreMixedRun({})).toEqual({
-            correct: 0,
-            answered: 0,
-            total: MIXED_CHALLENGES.length
-        })
+test("keeps first-choice counts and changes which destination is supported", () => {
+    const first = challenges[1].ballots
+    const second = challenges[4].ballots
+    const favorites = (ballots: typeof first) =>
+        ballots.map(({ count, ranking }) => [ranking[0], count])
+    expect(favorites(first)).toEqual(favorites(second))
+    expect(first.slice(1)).toEqual(second.slice(1))
+    expect(countRemaining(first)).toEqual({ Park: 4, Pier: 8 })
+    expect(countRemaining(second)).toEqual({ Park: 9, Pier: 3 })
+})
 
-        const allRight: Record<string, ToolChoice> = {}
-        for (const item of MIXED_CHALLENGES) allRight[item.id] = item.correct
-        expect(scoreMixedRun(allRight)).toEqual({
-            correct: MIXED_CHALLENGES.length,
-            answered: MIXED_CHALLENGES.length,
-            total: MIXED_CHALLENGES.length
-        })
-    })
+test("separates both pairs with unrelated problems", () => {
+    expect(challenges.map(({ kind }) => kind)).toEqual([
+        "checkout",
+        "trip",
+        "pickup",
+        "checkout",
+        "trip"
+    ])
+    expect(challenges[0].prompt).toBe(challenges[3].prompt)
+    expect(challenges[1].prompt).toBe(challenges[4].prompt)
 })

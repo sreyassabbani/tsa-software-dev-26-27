@@ -2,7 +2,7 @@
 
 Our entry for the TSA High School Software Development event ([prompt](SOFTWARE_DEV_PROMPT.md)).
 
-**Where it stands:** Reframe gives learners practice using what they know in unfamiliar situations. The homepage leads from a secret meetup to two recap decisions, with a comparison after both answers. The deeper labs let learners invent a rule for a cipher, an error-correcting code or a vote. The app tests that rule and connects recognizable ideas to their history.
+**Where it stands:** Reframe gives learners practice using what they know in unfamiliar situations. The homepage leads from a secret meetup to two recap decisions, with a comparison after both answers. Mixed practice uses open-ended decisions about school and club situations, and [How Reframe teaches](docs/roadmap.md#how-well-know-it-works) explains how the work answers the TSA theme. The deeper labs let learners invent a rule for a cipher, an error-correcting code or a vote. The app tests that rule and connects recognizable ideas to their history.
 
 - How it's judged, and where the 160 points are: [docs/software-dev/README.md](docs/software-dev/README.md)
 - The concept, the labs and the release plan: [docs/roadmap.md](docs/roadmap.md)
@@ -46,4 +46,4 @@ Start in [`engine/`](engine), then open any lab folder in [`labs/`](labs). Every
 | [`labs/shorter-messages/`](labs/shorter-messages) | `/labs/shorter-messages` | Sardinas–Patterson unique decodability test + shortest-collision BFS witness finder, bottom-up Huffman tree builder (1952) |
 | [`labs/fair-elections/`](labs/fair-elections) | `/labs/fair-elections` | Ranked-ballot interpreter (Plurality, weighted Borda, IRV, Condorcet/Copeland, Approval), Burlington 2009 8,980-ballot race, smallest-first Condorcet & Arrow spoiler paradox search |
 | [`labs/versus/`](labs/versus) | `/versus` | Judge vs. Judge pass-and-play & offline share-code cipher duel |
-| [`labs/mixed-challenges/`](labs/mixed-challenges) | `/mix` | Unlabeled cross-lab tool-choosing challenges (including "none fits" traps) |
+| [`labs/mixed-challenges/`](labs/mixed-challenges) | `/mix` | Open-ended decisions, paired records, and calculated evidence for each comparison |

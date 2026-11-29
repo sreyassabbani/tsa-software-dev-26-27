@@ -24,7 +24,13 @@ const RULES = [
     { label: "Head-to-head", rule: knownRules.condorcet }
 ]
 
-export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry: () => void }) {
+export function ElectionLife({
+    onDone,
+    onRetry
+}: {
+    onDone: (next: "/" | "/mix") => void
+    onRetry: () => void
+}) {
     const [counts, setCounts] = useState<[number, number, number]>([4, 3, 2])
 
     const election: Election = useMemo(() => {
@@ -46,8 +52,11 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
             top={<LabTopBar title="Fair Elections" detail="Your vote" />}
             dock={
                 <div className="flex flex-col gap-2">
-                    <Button width="full" onClick={onDone}>
-                        Done
+                    <Button width="full" onClick={() => onDone("/mix")}>
+                        Try a new situation
+                    </Button>
+                    <Button tone="quiet" width="full" onClick={() => onDone("/")}>
+                        Back to the labs
                     </Button>
                     <Button tone="bare" width="full" onClick={onRetry}>
                         Test another rule

@@ -14,6 +14,7 @@ import { Route as ChallengesRouteImport } from './routes/challenges'
 import { Route as DevRouteImport } from './routes/dev'
 import { Route as GigRouteImport } from './routes/gig'
 import { Route as LoopRouteImport } from './routes/loop'
+import { Route as MixRouteImport } from './routes/mix'
 import { Route as StoryRouteImport } from './routes/story'
 import { Route as ToolkitRouteImport } from './routes/toolkit'
 import { Route as VersusRouteImport } from './routes/versus'
@@ -46,6 +47,11 @@ const GigRoute = GigRouteImport.update({
 const LoopRoute = LoopRouteImport.update({
   id: '/loop',
   path: '/loop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MixRoute = MixRouteImport.update({
+  id: '/mix',
+  path: '/mix',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StoryRoute = StoryRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/dev': typeof DevRoute
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
+  '/mix': typeof MixRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
   '/versus': typeof VersusRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/dev': typeof DevRoute
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
+  '/mix': typeof MixRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
   '/versus': typeof VersusRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/dev': typeof DevRoute
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
+  '/mix': typeof MixRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
   '/versus': typeof VersusRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/dev'
     | '/gig'
     | '/loop'
+    | '/mix'
     | '/story'
     | '/toolkit'
     | '/versus'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/dev'
     | '/gig'
     | '/loop'
+    | '/mix'
     | '/story'
     | '/toolkit'
     | '/versus'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/dev'
     | '/gig'
     | '/loop'
+    | '/mix'
     | '/story'
     | '/toolkit'
     | '/versus'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   DevRoute: typeof DevRoute
   GigRoute: typeof GigRoute
   LoopRoute: typeof LoopRoute
+  MixRoute: typeof MixRoute
   StoryRoute: typeof StoryRoute
   ToolkitRoute: typeof ToolkitRoute
   VersusRoute: typeof VersusRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/loop'
       fullPath: '/loop'
       preLoaderRoute: typeof LoopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mix': {
+      id: '/mix'
+      path: '/mix'
+      fullPath: '/mix'
+      preLoaderRoute: typeof MixRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/story': {
@@ -301,6 +321,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevRoute: DevRoute,
   GigRoute: GigRoute,
   LoopRoute: LoopRoute,
+  MixRoute: MixRoute,
   StoryRoute: StoryRoute,
   ToolkitRoute: ToolkitRoute,
   VersusRoute: VersusRoute,

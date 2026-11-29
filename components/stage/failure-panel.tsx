@@ -25,7 +25,7 @@ export function FailurePanel({
                 {rows.map((row) => (
                     <Fragment key={row.label}>
                         <dt className="text-ink-soft text-sm">{row.label}</dt>
-                        <dd className="break-all font-mono text-sm">{row.value}</dd>
+                        <dd className="font-mono text-sm [overflow-wrap:anywhere]">{row.value}</dd>
                     </Fragment>
                 ))}
             </dl>

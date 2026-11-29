@@ -186,13 +186,14 @@ try {
         assert.equal(await page.getByRole("button", { name: "Pause", exact: true }).count(), 0)
         console.log("Offline meetup: unreadable → linked → revised → archive → story edit")
         const workbenches = [
-            ["/labs/telegram", "Build your cipher"],
+            ["/labs/telegram", "How will you scramble it?"],
             [
                 "/labs/fair-elections",
                 "How should the group pick one winner from these ranked ballots?"
             ],
             ["/labs/torn-qr", "What will you send so a smudge can’t fool your friend?"],
-            ["/labs/shorter-messages", "Give each letter its bits"]
+            ["/labs/shorter-messages", "Give each letter its bits"],
+            ["/versus", "How will you scramble it?"]
         ]
 
         for (const [width, height] of [
@@ -204,8 +205,8 @@ try {
             await page.setViewportSize({ width, height })
             for (const [path, title] of workbenches) {
                 await page.goto(path)
-                // Every lab now resumes the draft created on the first visit.
-                if (width === 320) {
+                // Every lab resumes the draft created on the first visit; Judge vs. Judge has none.
+                if (path !== "/versus" && width === 320) {
                     await page.getByRole("button", { name: "Skip", exact: true }).click()
                 }
                 await page.getByRole("heading", { name: title }).waitFor()
@@ -220,41 +221,82 @@ try {
 
         await page.setViewportSize({ width: 390, height: 700 })
         await page.goto("/labs/telegram")
-        await page.getByRole("heading", { name: "Build your cipher" }).waitFor()
+        await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
         const send = page.getByRole("button", { name: "Send it", exact: true })
         assert.equal(await send.isEnabled(), false)
-        await page.getByText("Show your idea by hand", { exact: true }).click()
-        const originalExample = await page
-            .locator("#hand-example")
-            .evaluate((input) => input.closest("details").querySelector(".font-mono").textContent)
-        const shiftedExample = [...originalExample]
-            .map((letter) => String.fromCharCode(65 + ((letter.charCodeAt(0) - 65 + 3) % 26)))
-            .join("")
-        await page.getByLabel("Your scrambled letters", { exact: true }).fill(shiftedExample)
-        await page.getByRole("button", { name: "That is my rule — use it" }).click()
-        assert.equal(await send.isEnabled(), true)
-        await page.getByRole("button", { name: /^Shift letters/ }).click()
-        assert.equal(await send.isEnabled(), false)
-        await page.getByText("6 more ways to scramble", { exact: true }).click()
-        await page.getByRole("button", { name: /^Repeat a word as the key/ }).waitFor()
-        await page.getByText("6 more ways to scramble", { exact: true }).click()
-        const shift = page.getByRole("button", { name: /^Shift letters/ })
-        await shift.press("Space")
-        assert.equal(await shift.getAttribute("aria-pressed"), "true")
+
+        // No translator can be reached, so typing falls back to the by-hand way.
+        const sentence = "Move every letter three places along."
+        await page.getByLabel("Tell your friend what to do").fill(sentence)
+        await page.getByRole("button", { name: "Read it back" }).click()
+        await page.getByText(/Typing a rule needs the internet/).waitFor()
+        assert.equal(await page.locator("[data-given]").textContent(), "We intend to")
+        const version = page.getByLabel("Your scrambled version")
+        await version.fill("ZH LQWHQG WR")
+        await page.getByRole("button", { name: "Check my words" }).click()
+        const reading = page.getByRole("heading", { name: "Here’s what your friend will do" })
+        await reading.waitFor()
+        await page.getByText(/Move each letter 3 places forward/).waitFor()
         assert.equal(await send.isEnabled(), true)
         await send.click()
-        await page.getByRole("button", { name: "Repair it", exact: true }).waitFor()
-        await page.getByRole("button", { name: "Repair it", exact: true }).click()
-        assert.equal(await shift.getAttribute("aria-pressed"), "true")
+        const repair = page.getByRole("button", { name: "Repair it", exact: true })
+        await repair.waitFor()
+        await repair.click()
+        await reading.waitFor()
+        assert.equal(await version.inputValue(), "ZH LQWHQG WR")
+        await page.getByText("That works the same way as before.").waitFor()
+        assert.equal(await send.isEnabled(), false)
+        await page.getByRole("button", { name: "Or describe it in words" }).click()
+        assert.equal(await page.getByLabel("Tell your friend what to do").inputValue(), sentence)
+        await page.getByText("Change step 1").click()
+        await page.getByRole("button", { name: /one more$/ }).click()
+        assert.equal(await send.isEnabled(), true)
+
+        // One word backwards fits two rules, which wait side by side.
+        await page.getByRole("button", { name: "Remove this step" }).click()
+        await page.getByRole("button", { name: "Or scramble the first few words yourself" }).click()
+        await version.fill("EW DNETNI OT")
+        await page.getByRole("button", { name: "Check my words" }).click()
+        await reading.waitFor()
+        await page.getByText(/Write each word backwards/).waitFor()
+
+        // Two letters becoming the same mark can't be undone by the friend.
+        await version.fill("W* *NT*ND TO")
+        await page.getByRole("button", { name: "Check my words" }).click()
+        await page.getByText("✗ Your friend sees *. It could have been E or I.").waitFor()
+        assert.equal(await send.isEnabled(), false)
         await page.getByRole("link", { name: "Home", exact: true }).click()
         await page.getByRole("button", { name: "Start fresh" }).click()
         await page.getByRole("button", { name: "Undo" }).click()
-        await page
-            .getByRole("link", { name: /Telegram cipher/ })
-            .getByText("Continue", { exact: true })
-            .waitFor()
+        await page.getByRole("link", { name: /Telegram cipher/ }).click()
+        await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
+        assert.equal(await version.inputValue(), "W* *NT*ND TO")
+
+        // A long repeating word needs more words than first shown; each answer is kept.
+        const secret = "QUARTZBLIMP"
+        const scrambled = [..."WEINTENDTOBEGIN"].map((letter, i) =>
+            String.fromCharCode(
+                65 + ((letter.charCodeAt(0) + secret.charCodeAt(i % secret.length) - 130) % 26)
+            )
+        )
+        for (const letters of [10, 15]) {
+            await version.fill(scrambled.slice(0, letters).join(""))
+            await page.getByRole("button", { name: "Check my words" }).click()
+            if (letters === 15) break
+            await page.getByText("Scramble one more word, so the pattern is clear.").waitFor()
+            const given = await page.locator("[data-given]").textContent()
+            await page.reload()
+            assert.equal(await page.locator("[data-given]").textContent(), given)
+            assert.equal(await version.inputValue(), scrambled.slice(0, letters).join(""))
+        }
+        await reading.waitFor()
+        await page.getByText(/matching letter of QUARTZBLIMP/).waitFor()
+        await page.reload()
+        await reading.waitFor()
+        assert.equal(await send.isEnabled(), true)
+        console.log("Offline by hand: examples survive reload until one settles the rule")
         console.log(
-            "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram repair and reset/undo passed."
+            "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram by hand: send, break, repair, edit and reset/undo passed."
         )
         await page.goto("/labs/torn-qr")
         // The layout pass above left an empty draft, so the lab resumes without its opening.
@@ -291,13 +333,13 @@ try {
         // Leaving during the attack shows no verdict on return.
         await page.reload()
         await readBack.waitFor()
-        const repair = page.getByRole("button", { name: "Repair it", exact: true })
-        assert.equal(await repair.count(), 0)
+        const repairBits = page.getByRole("button", { name: "Repair it", exact: true })
+        assert.equal(await repairBits.count(), 0)
         await sendBits.click()
         await skip.click()
-        await repair.waitFor()
+        await repairBits.waitFor()
         await page.reload()
-        await repair.click()
+        await repairBits.click()
         await page.getByText("That works the same way as before.").waitFor()
         console.log(
             "Offline Torn QR: words and examples survive reload, attacked twice, no verdict replayed"

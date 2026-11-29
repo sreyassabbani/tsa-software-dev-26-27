@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test"
+import { blankDraft as blankTelegram } from "@/app/labs/secret-messages/invent-state"
 import { blankDraft } from "@/app/labs/torn-qr/invent-state"
 import { deliver } from "@/labs/secret-messages/meetup"
 import {
@@ -6,6 +7,7 @@ import {
     hasDeviceProgress,
     loadProgress,
     markLabCompleted,
+    PROGRESS_KEY,
     recordToolkitEntry,
     restoreDeviceProgress,
     saveFairElectionsDraft,
@@ -94,7 +96,7 @@ describe("device progress and Start fresh with Undo", () => {
                 stage: "inventing",
                 era: 1586,
                 attempts: 1,
-                steps: [{ kind: "shift", by: 5 }]
+                invent: { ...blankTelegram, sentence: "a sentence" }
             },
             storage
         )
@@ -109,14 +111,17 @@ describe("device progress and Start fresh with Undo", () => {
         restoreDeviceProgress(backup, storage)
         expect(hasDeviceProgress(storage)).toBe(true)
         expect(loadProgress(storage).meetup?.notes).toEqual(["nova", ""])
-        expect(loadProgress(storage).telegram?.steps).toEqual([{ kind: "shift", by: 5 }])
+        expect(loadProgress(storage).telegram?.invent.sentence).toBe("a sentence")
         expect(storage.getItem(USED_PADS_KEY)).toBe(JSON.stringify(["SECRETKEY"]))
     })
 
     it("clears only the finished lab's draft when marking completion", () => {
         const storage = memoryStorage()
         saveMeetupDraft({ scene: "saturday", notes: ["nova", ""], key: [] }, storage)
-        saveTelegramDraft({ stage: "applying", era: 1586, attempts: 1, steps: [] }, storage)
+        saveTelegramDraft(
+            { stage: "applying", era: 1586, attempts: 1, invent: blankTelegram },
+            storage
+        )
 
         markLabCompleted("telegram", storage)
         const afterTelegram = loadProgress(storage)
@@ -256,5 +261,46 @@ describe("device progress and Start fresh with Undo", () => {
             sent: undefined,
             revealPlayed: undefined
         })
+    })
+
+    it("never invents a Telegram verdict, and keeps the learner's work", () => {
+        const storage = memoryStorage()
+        const invent = { ...blankTelegram, sentence: "kept", example: "ZH" }
+        for (const stage of ["judged", "revealing"] as const) {
+            for (const judged of [undefined, { kind: "judged", ciphertext: "A" }]) {
+                storage.setItem(
+                    PROGRESS_KEY,
+                    JSON.stringify({ telegram: { stage, era: 1586, attempts: 1, invent, judged } })
+                )
+                expect(loadProgress(storage).telegram).toMatchObject({
+                    stage: "inventing",
+                    invent
+                })
+                expect(loadProgress(storage).telegram?.judged).toBeUndefined()
+            }
+        }
+    })
+
+    it("keeps drafts from the old block workbench and drops malformed ones", () => {
+        const storage = memoryStorage()
+        const save = (telegram: unknown) =>
+            storage.setItem(PROGRESS_KEY, JSON.stringify({ telegram }))
+        const old = { stage: "inventing", era: 1586, attempts: 0 }
+        save({ ...old, steps: [{ kind: "shift", by: 5 }] })
+        expect(loadProgress(storage).telegram).toMatchObject({
+            ...old,
+            invent: { shown: { kind: "chosen", via: { kind: "edited" } } }
+        })
+        save({ ...old, steps: [{ kind: "unheard-of" }] })
+        expect(loadProgress(storage).telegram?.invent).toEqual(blankTelegram)
+        for (const broken of [
+            "text",
+            { stage: "attacking-elsewhere", era: 1586, attempts: 0, invent: blankTelegram },
+            { stage: "inventing", era: "soon", attempts: 0, invent: blankTelegram },
+            { stage: "inventing", era: 1586, attempts: 0 }
+        ]) {
+            save(broken)
+            expect(loadProgress(storage).telegram).toBeUndefined()
+        }
     })
 })

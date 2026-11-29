@@ -104,6 +104,18 @@ describe("createRule", () => {
         if (made.kind === "invalid") expect(made.reason.length).toBeGreaterThan(10)
     })
 
+    test("a rule is a frozen copy that later changes to its input can't reach", () => {
+        const step = { kind: "move", amount: { kind: "fixed", by: 3 } }
+        const input = { steps: [step] }
+        const made = createRule(input, { letters: 10 })
+        step.amount.by = 9
+        input.steps.push(step)
+        if (made.kind !== "valid") throw new Error(made.reason)
+        expect(made.rule.steps).toEqual([{ kind: "move", amount: { kind: "fixed", by: 3 } }])
+        expect(Object.isFrozen(made.rule.steps)).toBe(true)
+        expect(Object.isFrozen(made.rule.steps[0])).toBe(true)
+    })
+
     test("names the step that was refused", () => {
         expect(make(backwards, columns(40))).toMatchObject({ stepIndex: 1 })
     })

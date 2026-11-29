@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { AdversaryLine, AdversaryMark } from "@/components/stage/adversary"
-import { BlockTray } from "@/components/stage/block-tray"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { GlyphRow, type GlyphState } from "@/components/stage/glyph"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
@@ -11,7 +10,6 @@ import { Tally } from "@/components/stage/tally"
 import { Button } from "@/components/ui/button"
 import { countOccurrences, rankCounts } from "@/engine/counting"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
-import type { BlockSpec } from "@/engine/lab"
 import { type Beat, createTimeline, type StandardVisual, type Timeline } from "@/engine/timeline"
 
 /**
@@ -25,13 +23,6 @@ const SAMPLE_TEXT = "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG"
 const sampleTally = rankCounts(countOccurrences(SAMPLE_TEXT.replaceAll(" ", "")))
     .slice(0, 6)
     .map((entry) => ({ label: entry.item, count: entry.count }))
-
-const sampleBlocks: BlockSpec[] = [
-    { id: "a", name: "Sample block A", summary: "A piece the learner invents with." },
-    { id: "b", name: "Sample block B", summary: "Blocks are toggles in one row." },
-    { id: "c", name: "Sample block C", summary: "The tray scrolls under the thumb." },
-    { id: "d", name: "Sample block D", summary: "Chosen blocks use the accent." }
-]
 
 const sampleBeats: Record<Beat, Timeline<StandardVisual>> = {
     open: createTimeline("open", [
@@ -117,15 +108,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Gallery() {
-    const [chosen, setChosen] = useState<string[]>(["b"])
     const [playing, setPlaying] = useState<Beat | undefined>(undefined)
     const [flow, setFlow] = useState<SampleState>(() => startFlow(1500))
     const [refusal, setRefusal] = useState<string | undefined>(undefined)
-
-    const toggle = (id: string) =>
-        setChosen((current) =>
-            current.includes(id) ? current.filter((value) => value !== id) : [...current, id]
-        )
 
     const send = (event: SampleEvent) => {
         const result = transition(flow, event)
@@ -174,6 +159,7 @@ function Gallery() {
                 <GlyphRow text="SAMPLE" />
                 <GlyphRow text="STATES" stateAt={(_, index) => glyphStates[index % 5] ?? "idle"} />
                 <GlyphRow text="0110 1001" size="sm" label="Sample bits" />
+                <GlyphRow tokens={["11", "24", "★"]} size="sm" label="Sample symbols" />
             </Section>
 
             <Section title="Tally">
@@ -191,13 +177,6 @@ function Gallery() {
                     knows="one technique"
                     line="One short line. Never a cheer."
                 />
-            </Section>
-
-            <Section title="Block tray">
-                <BlockTray blocks={sampleBlocks} chosen={chosen} onToggle={toggle} />
-                <p className="font-mono text-ink-soft text-xs">
-                    chosen: {chosen.join(", ") || "none"}
-                </p>
             </Section>
 
             <Section title="Failure panel">

@@ -8,11 +8,11 @@
 import { recognize } from "@/engine/recognition"
 import {
     arsenal,
-    type CipherStep,
-    createInvention,
+    createInventionFromRule,
     createMessage,
     type Evidence,
-    families
+    families,
+    type Rule
 } from "@/labs/secret-messages"
 
 export type Dated = {
@@ -42,7 +42,7 @@ export type Found =
 
 export type JudgeRequest = {
     readonly text: string
-    readonly steps: readonly CipherStep[]
+    readonly rule: Rule
     readonly era: number
     readonly seed: number
     readonly usedPadKeys?: readonly string[]
@@ -67,7 +67,7 @@ function dated(item: { id: string; name: string; by: string; year: number; when?
     return { id: item.id, name: item.name, by: item.by, when: item.when ?? yearText(item.year) }
 }
 
-export function judge({ text, steps, era, seed, usedPadKeys }: JudgeRequest): Judgement {
+export function judge({ text, rule, era, seed, usedPadKeys }: JudgeRequest): Judgement {
     const message = createMessage(text)
     if (message.kind === "too-short") {
         return {
@@ -75,7 +75,7 @@ export function judge({ text, steps, era, seed, usedPadKeys }: JudgeRequest): Ju
             reason: `Counting needs at least ${message.minimum} letters to mean anything. This has ${message.count}.`
         }
     }
-    const made = createInvention(message.message, steps, { seed, usedPadKeys })
+    const made = createInventionFromRule(message.message, rule, { seed, usedPadKeys })
     if (made.kind === "invalid") {
         return { kind: "invalid", reason: made.reason }
     }

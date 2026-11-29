@@ -42,3 +42,5 @@ The network translator, full Telegram screen replacement, captured-instructions 
 - Luna delivered save/reload recovery for meetup editor state and the three other lab drafts, safe hydration, constructor-checked verdict reconstruction, and reset/undo compatibility. Parent review fixed JSON-null decoding and preservation of empty check-bit coverage, with regression tests.
 - Beam's partial typography work was completed by the user-authorized Big Pickle agent after Beam hit its free limit. Shared type/control tokens now cover the existing surfaces. Parent phone review corrected the clipped sample selector and wrapped eyebrow.
 - The production offline journey verifies authored by-hand application, draft reloads, unknown meetup outcomes, sharing-choice recovery, QR/compression/election recovery, responsive layouts and reset/undo. It makes no external network requests.
+
+**Later, 2026-11-29:** the Telegram rules above were folded into the engine in `labs/secret-messages/rule*.ts`, which has one grammar, interpreter and inference. The by-hand panel was replaced by the blank invent screen.

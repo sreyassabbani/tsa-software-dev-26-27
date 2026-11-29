@@ -1,7 +1,7 @@
 import { readFairElectionsDraft } from "@/app/labs/fair-elections/read-draft"
 import type { FairElectionsDraft } from "@/app/labs/fair-elections/saved-draft"
-import type { DraftStep } from "@/app/labs/secret-messages/draft"
-import type { Judgement } from "@/app/labs/secret-messages/judge"
+import { readTelegramDraft } from "@/app/labs/secret-messages/read-draft"
+import type { TelegramDraft } from "@/app/labs/secret-messages/saved-draft"
 import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
 import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
@@ -33,23 +33,13 @@ export type LabDraftStage =
     | "applying"
 type ResumableStage = LabDraftStage
 
-export type { TornQrDraft }
+export type { FairElectionsDraft, TelegramDraft, TornQrDraft }
 
 export type ShorterMessagesDraft = {
     readonly stage: ResumableStage
     readonly era: number
     readonly attempts: number
     readonly table: CodeTable
-    readonly revealPlayed?: boolean
-}
-
-export type TelegramDraft = {
-    readonly stage: "inventing" | "judged" | "revealing" | "applying"
-    readonly era: number
-    readonly attempts: number
-    readonly steps: readonly DraftStep[]
-    readonly messageText?: string
-    readonly judged?: Extract<Judgement, { kind: "judged" }>
     readonly revealPlayed?: boolean
 }
 
@@ -217,9 +207,7 @@ export function loadProgress(storage?: Storage): DeviceProgress {
                       }
                   }
                 : meetup,
-            telegram: record(parsed.telegram)
-                ? (parsed.telegram as unknown as TelegramDraft)
-                : undefined,
+            telegram: readTelegramDraft(parsed.telegram),
             tornQr: readTornQrDraft(parsed.tornQr),
             shorterMessages: validShorterMessages(parsed.shorterMessages)
                 ? parsed.shorterMessages

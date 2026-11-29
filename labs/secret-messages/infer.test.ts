@@ -124,6 +124,40 @@ describe("inferring a rule from a hand-scrambled example", () => {
         expect(inferFromExample(telegram, given, noise).kind).toBe("no-pattern")
     })
 
+    // Whatever is offered has to do exactly what the learner showed.
+    test("no reading ever contradicts the example", () => {
+        const made = [
+            rule(fixed(3)),
+            rule(climb("message")),
+            rule(climb("word", 2, 5)),
+            rule(keyword("LEMON")),
+            rule(keyword("KEY", "message")),
+            rule(backwards),
+            rule(wordsBackwards),
+            rule(columns(3)),
+            rule(reversedAlphabet)
+        ]
+        for (const secret of made) {
+            for (let words = 1; words <= 10; words++) {
+                const result = infer(secret, words)
+                if (result.kind !== "readings") continue
+                for (const reading of result.readings) {
+                    expect(byHand(reading, opening(words))).toBe(byHand(secret, opening(words)))
+                }
+            }
+        }
+    })
+
+    test("a longer example settles two readings and keeps only what still fits", () => {
+        const given = opening(2)
+        const short = inferFromExample(telegram, "we", byHand(rule(backwards), "we"))
+        expect(short.kind).toBe("needs-more")
+        const one = inferFromExample(telegram, "intend", "dnetni")
+        const two = inferFromExample(telegram, given, byHand(rule(wordsBackwards), given))
+        expect(one).toMatchObject({ readings: [rule(backwards), rule(wordsBackwards)] })
+        expect(two).toMatchObject({ readings: [rule(wordsBackwards)] })
+    })
+
     test("is deterministic", () => {
         expect(infer(rule(keyword("LEMON")), 4)).toEqual(infer(rule(keyword("LEMON")), 4))
     })

@@ -1,8 +1,23 @@
 import { USED_PADS_KEY } from "@/app/lib/progress"
-import { type DraftStep, freshPad } from "./draft"
+import { alphabet, type Rule } from "@/labs/secret-messages"
 
 const STORAGE_KEY = USED_PADS_KEY
 const MAX_STORED_PADS = 50
+
+/** Uniformly random letters from the platform's cryptographic source. */
+export function freshPad(length: number): string {
+    const letters: string[] = []
+    const bytes = new Uint8Array(1)
+    while (letters.length < length) {
+        crypto.getRandomValues(bytes)
+        const byte = bytes[0] as number
+        // 234 is the largest multiple of 26 below 256; rejecting the rest keeps every letter equally likely.
+        if (byte < 234) {
+            letters.push(alphabet[byte % 26] as string)
+        }
+    }
+    return letters.join("")
+}
 
 export function loadUsedPads(): readonly string[] {
     if (typeof window === "undefined") return []
@@ -54,31 +69,21 @@ export function nextUnusedPad(length: number, usedPads: readonly string[]): stri
     return candidate
 }
 
-/** Replaces any already-sent one-time pad step so a second message gets a fresh pad. */
-export function refreshUsedPadSteps(
-    steps: readonly DraftStep[],
-    usedPads: readonly string[],
-    messageLetters: number
-): readonly DraftStep[] {
-    const used = new Set(usedPads)
-    return steps.map((step) =>
-        step.kind === "one-time-pad" && used.has(step.key)
-            ? { kind: "one-time-pad", key: nextUnusedPad(messageLetters, usedPads) }
-            : step
-    )
-}
-
 /**
- * The pads that count as already used for this attack. Sending the same
- * ciphertext on to a later era is still one message, not a second use of its
- * pad, so that attack leaves the invention's own pad out of the history.
+ * The random letters that count as already used for this attack. Sending the same
+ * scrambled message on to a later era is still one message, not a second use of
+ * them, so that attack leaves the rule's own letters out of the history.
  */
 export function padsUsedBefore(
     history: readonly string[],
-    steps: readonly DraftStep[],
+    rule: Rule,
     sameMessage: boolean
 ): readonly string[] {
     if (!sameMessage) return history
-    const own = new Set(steps.flatMap((step) => (step.kind === "one-time-pad" ? [step.key] : [])))
+    const own = new Set(
+        rule.steps.flatMap((step) =>
+            step.kind === "move" && step.amount.kind === "pad" ? [step.amount.key] : []
+        )
+    )
     return history.filter((key) => !own.has(key))
 }

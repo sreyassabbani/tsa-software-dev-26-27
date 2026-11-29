@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { Tally } from "@/components/stage/tally"
 import { countOccurrences, rankCounts } from "@/engine/counting"
-import { formatCipherPreview, inLayout } from "./draft"
 import type { Outcome } from "./judge"
+import { formatScrambled, inLayout } from "./rule-view"
 
 /** count → find → read. Each phase is a step of the real attack, not decoration. */
 type Phase = "count" | "find" | "read" | "done"
@@ -69,7 +69,7 @@ export function AttackShow({
     const [grown, setGrown] = useState(settled)
     const broken = outcome.kind === "broken" ? outcome : undefined
     const plain = broken ? inLayout(text, broken.evidence.plaintext).slice(0, SHOWN) : ""
-    const scrambled = formatCipherPreview(text, ciphertext).slice(0, SHOWN)
+    const scrambled = formatScrambled(text, ciphertext).slice(0, SHOWN)
     const scrambledWords = scrambled.split(" ")
     const words = plain.split(" ")
     const wordSlots = Array.from(
@@ -150,7 +150,7 @@ export function AttackShow({
             <AdversaryLine era={era} knows={knows} line={line} />
             {evidence?.kind === "kasiski" ? (
                 <p className="font-mono text-[15px] leading-relaxed">
-                    <span className="sr-only">Your ciphertext: </span>
+                    <span className="sr-only">Your scrambled message: </span>
                     {groups(ciphertext, showFound ? chunk?.chunk : undefined, chunk?.chunk).map(
                         (g) => (
                             <span

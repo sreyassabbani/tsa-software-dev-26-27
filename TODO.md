@@ -13,15 +13,16 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 
 ## The workbenches give away the answer
 
-**Implementation status, 2026-11-29:** Shorter Messages presets have been removed. Torn QR now starts from a blank page (the learner’s words or messages worked by hand), with no blocks. Telegram block labels have been revised. A bounded offline Telegram rule grammar, interpreter, inverse check and example inference now exist in `labs/secret-messages/rules/`. The first by-hand panel can preview its supported readings and apply fixed shifts to the existing attack flow. The block menu has not yet been replaced. These changes do not finish the blank-page invention design below; see [the current batch](docs/software-dev/implementation-batch.md).
+**Status, 2026-11-29:** Shorter Messages presets have been removed. Torn QR now starts from a blank page (the learner’s words or messages worked by hand), with no blocks. Telegram's block menu has been replaced by a blank page: a sentence, or the first words scrambled by hand, read back by the engine in `labs/secret-messages/rule*.ts`.
 
-- **Finish the by-hand screen.** Preserve unfinished worked examples across reload, accept additional examples to resolve ambiguity, and bridge the remaining supported grammar into the attack/reveal pipeline. The initial panel previews reversal, progressive shifts and partial tables without claiming the full telegram can be attacked through them.
-  - **Done when:** a learner can enter several examples, resolve distinct readings, reload without losing them, and test every supported reversible rule end to end. Unsupported cases remain explicit.
+- **Finish the by-hand screen.** Done for several examples (each check can ask for one more word, and the words and answer survive a reload) and for sending every rule the engine infers. What is left: a learner can't enter separate examples side by side (up to four were planned), and a letter table assumes unseen letters stay as they are, which the screen says, instead of asking what they become.
+  - **Done when:** the team decides whether growing one example is enough, and whether unseen letters must be filled in before sending; the screen and a test match the decision.
 
 Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then left in place: the fix built a new meetup route and kept the telegram workbench "as a deeper exercise", and the other three labs copied its pattern. Every workbench still offers the historical methods as buttons:
 
-- **Telegram:** "Repeat a keyword", "Extend the key", "Use multiple symbols", "Use a fresh pad", "Insert decoys", "Scramble positions". The repeating-key failure text explains the repair.
-- **Shorter Messages:** "Fixed 3-bit codes", "Short codes for common letters" and "Join the rarest letters", which is Huffman's algorithm on a button.
+- **Telegram:** fixed. The first screen is a blank page (words, or a few words scrambled by hand). What is left is under "Telegram: names the learner can see too early".
+- **Torn QR:** fixed. The first screen is a blank page.
+- **Shorter Messages:** fixed. The preset buttons are gone.
 - **Fair Elections:** a menu of the five named rules (plurality, Borda, runoff, head-to-head, approval).
 - **Pick the tool (`/mix`):** a menu of named tools, scored.
 
@@ -61,10 +62,15 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
   - `bun run eval:translator` passes on at least one adapter;
   - with no key or no network, the by-hand way in works and the screen says why.
 
-## Telegram: the screens still use blocks
+## Telegram: leftovers from the block menu
 
-- **What:** the engine accepts rules from words or a hand-scrambled example (`createRule`, `inferFromExample`, `createInventionFromRule`), but the workbench still builds `CipherStep` blocks.
-- **Done when:** the workbench sends a `Rule`, and `CipherStep`, `createInvention`, `blocks` and `app/labs/secret-messages/draft.ts` are gone.
+- **What:** the screens send a `Rule`, but the engine still exports `blocks`, `createInvention` and `CipherStep`, now used only by tests and by the migration of old saved drafts (`ruleFromSteps`). The engine's `Lab` contract also still requires `blocks`.
+- **Done when:** `blocks` and `createInvention` are gone, and the old step type lives only beside the draft migration.
+
+## Telegram: names the learner can see too early
+
+- **What:** the full-screen crux beat (`labs/secret-messages/crux.ts`) shows "Spartan scytale", "Primer" and "decoys" before the reveal, and two technique names in `arsenal.ts` ("Removing decoys", "Guessing the starting key") appear in failure panels.
+- **Done when:** a test over every evidence kind finds no historical method name and no undefined term in the crux captions or technique names.
 
 ## Telegram: rules no attack can reach
 

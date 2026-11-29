@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { mkdtemp, rm, writeFile } from "node:fs/promises"
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { anthropicApi } from "./anthropic-api"
@@ -175,12 +175,18 @@ test("reads the server's address, and gives up on a start that fails or hangs", 
         await writeFile(path, `#!/bin/sh\n${body}\n`, { mode: 0o755 })
         return path
     }
+    const oldConfig = process.env.OPENCODE_CONFIG
+    process.env.OPENCODE_CONFIG = "/ambient/config"
     try {
-        const ready = await script("ready", `echo '{"url":"http://127.0.0.1:1234"}'; cat`)
+        const ready = await script(
+            "ready",
+            `printf '%s\\n' "$XDG_CONFIG_HOME" "$OPENCODE_CONFIG" > "${folder}/env"; echo '{"url":"http://127.0.0.1:1234"}'; cat`
+        )
         const host = opencodeHost(ready)
         const server = await host.start()
         expect(server.url).toBe("http://127.0.0.1:1234")
         expect(server.authorization).toStartWith("Basic ")
+        expect(await readFile(join(folder, "env"), "utf8")).toBe(`${server.directory}\n\n`)
         expect(await host.start()).toBe(server)
         host.stop()
 
@@ -189,6 +195,8 @@ test("reads the server's address, and gives up on a start that fails or hangs", 
         const hung = opencodeHost(await script("hung", "exec sleep 30"), 50)
         await expect(hung.start()).rejects.toThrow("did not start")
     } finally {
+        if (oldConfig === undefined) delete process.env.OPENCODE_CONFIG
+        else process.env.OPENCODE_CONFIG = oldConfig
         await rm(folder, { recursive: true, force: true })
     }
 })

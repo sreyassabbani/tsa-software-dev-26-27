@@ -4,7 +4,7 @@
  */
 import { spawn } from "node:child_process"
 import { randomBytes } from "node:crypto"
-import { mkdir } from "node:fs/promises"
+import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -25,8 +25,10 @@ export function opencodeHost(command = "opencode", startMs = 20_000): OpencodeHo
     let end = () => {}
 
     async function launch(): Promise<OpencodeServer> {
-        const directory = join(tmpdir(), "translator-opencode")
-        await mkdir(directory, { recursive: true })
+        const directory = await mkdtemp(join(tmpdir(), "translator-opencode-"))
+        const env = Object.fromEntries(
+            Object.entries(process.env).filter(([name]) => !name.startsWith("OPENCODE_"))
+        )
         const password = randomBytes(24).toString("hex")
         const child = spawn(
             command,
@@ -34,7 +36,8 @@ export function opencodeHost(command = "opencode", startMs = 20_000): OpencodeHo
             {
                 cwd: directory,
                 env: {
-                    ...process.env,
+                    ...env,
+                    XDG_CONFIG_HOME: directory,
                     OPENCODE_SERVER_PASSWORD: password,
                     OPENCODE_DISABLE_CLAUDE_CODE: "1",
                     OPENCODE_DISABLE_PROJECT_CONFIG: "1"
@@ -52,6 +55,7 @@ export function opencodeHost(command = "opencode", startMs = 20_000): OpencodeHo
             const gone = (error: Error) => {
                 clearTimeout(timer)
                 running = undefined
+                void rm(directory, { recursive: true, force: true })
                 reject(error)
             }
             // A start that hangs would otherwise be waited on until the app restarts.

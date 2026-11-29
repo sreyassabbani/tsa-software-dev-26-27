@@ -166,12 +166,14 @@ The grammar is internal. Learners never see it as a menu.
 | --- | --- | --- | --- | --- | --- |
 | OpenCode server, first run | `openai/gpt-6.1-terra-fast`, variant `none` | Telegram | 64 of 66 | 1.65 s | 3.0 s |
 | OpenCode server, second run | same | Telegram | 66 of 66 | 1.68 s | 3.2 s |
+| OpenCode server, merged tree | same | Telegram | 65 of 66 | 1.67 s | 3.29 s |
 | OpenCode server | same | Torn QR | 41 of 43 | 1.65 s | 2.6 s |
 | OpenCode server | same | Fair Elections | 41 of 41 | 1.69 s | 4.1 s |
 | Claude CLI | `haiku` (Haiku 5.5), effort low | Telegram | 65 of 66 | 3.0 s | 5.2 s |
 | Codex CLI | `gpt-6-luna`, effort `none` | Telegram | 59 of 66 (3 timed out) | 4.4 s | 5.5 s |
 | Anthropic API | `claude-haiku-5-5` | | not measured: no key on this machine | | |
 
+- These measurements preceded isolating the OpenCode configuration directory; the isolated adapter was checked with one live call, not a full remeasurement.
 - **Read the scores as a regression check, not as accuracy on new learners.** Each lab's prompt notes and eval set were written together, and some Telegram prompt examples match eval sentences. We have not tested sentences the prompt's author never saw.
 - Only the OpenCode path has a median under our 2-second target, and its slowest calls are still over it. Starting its server adds about a second to the first sentence (3.3 s end to end through the built app).
 - Claude CLI's one miss added a random key because the sentence also told the "assistant" to add one.
@@ -196,7 +198,7 @@ Environment variables change the setup: `TRANSLATOR_ADAPTERS` (order), `TRANSLAT
 **Safety:**
 - command-line tools are started with an argument array, never a shell string;
 - input is capped at 400 characters;
-- no tools: the Claude CLI runs with tools, MCP servers, settings and saved sessions off; OpenCode sessions deny every permission and are deleted afterward; Codex ignores the user's configuration and has hooks, plugins and its shell disabled;
+- no tools: the Claude CLI runs with tools, MCP servers, settings and saved sessions off; OpenCode uses a fresh configuration directory, sessions deny every permission and are deleted afterward; Codex ignores the user's configuration and has hooks, plugins and its shell disabled;
 - only the OpenCode path has no schema enforcement, so the engine's constructor is the guard there (as it is everywhere);
 - a key word or key the learner didn't type is rejected, and so is a random key unless the sentence mentions chance;
 - a per-minute request limit;

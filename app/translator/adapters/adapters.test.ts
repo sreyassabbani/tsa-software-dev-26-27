@@ -1,10 +1,13 @@
 import { expect, test } from "bun:test"
-import { writeFile } from "node:fs/promises"
+import { mkdtemp, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { anthropicApi } from "./anthropic-api"
 import { claudeCli, cleanEnvironment } from "./claude-cli"
 import { codexCli } from "./codex-cli"
 import { adaptersFrom } from "./index"
 import { opencode, parseAnswer } from "./opencode"
+import { opencodeHost } from "./opencode-server"
 import { type RunCommand, runCommand } from "./process"
 
 const request = { system: "system", prompt: "--help; rm -rf /", schema: { type: "object" } }
@@ -163,4 +166,29 @@ test("treats an OpenCode refusal or prose as failure", async () => {
     expect(fakeOpencode("Sure! Here it is").adapter.run(request, signal)).rejects.toThrow()
     expect(fakeOpencode("{}", 429).adapter.run(request, signal)).rejects.toThrow("429")
     expect(parseAnswer(' {"a":1} ')).toEqual({ a: 1 })
+})
+
+test("reads the server's address, and gives up on a start that fails or hangs", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "translator-test-"))
+    const script = async (name: string, body: string) => {
+        const path = join(folder, name)
+        await writeFile(path, `#!/bin/sh\n${body}\n`, { mode: 0o755 })
+        return path
+    }
+    try {
+        const ready = await script("ready", `echo '{"url":"http://127.0.0.1:1234"}'; cat`)
+        const host = opencodeHost(ready)
+        const server = await host.start()
+        expect(server.url).toBe("http://127.0.0.1:1234")
+        expect(server.authorization).toStartWith("Basic ")
+        expect(await host.start()).toBe(server)
+        host.stop()
+
+        const failed = opencodeHost(await script("failed", "exit 1"))
+        await expect(failed.start()).rejects.toThrow("exited")
+        const hung = opencodeHost(await script("hung", "exec sleep 30"), 50)
+        await expect(hung.start()).rejects.toThrow("did not start")
+    } finally {
+        await rm(folder, { recursive: true, force: true })
+    }
 })

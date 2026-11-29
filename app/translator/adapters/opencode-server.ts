@@ -20,7 +20,7 @@ export type OpencodeHost = {
     readonly stop: () => void
 }
 
-export function opencodeHost(command = "opencode"): OpencodeHost {
+export function opencodeHost(command = "opencode", startMs = 20_000): OpencodeHost {
     let running: Promise<OpencodeServer> | undefined
     let end = () => {}
 
@@ -50,9 +50,15 @@ export function opencodeHost(command = "opencode"): OpencodeHost {
         return new Promise((resolve, reject) => {
             let output = ""
             const gone = (error: Error) => {
+                clearTimeout(timer)
                 running = undefined
                 reject(error)
             }
+            // A start that hangs would otherwise be waited on until the app restarts.
+            const timer = setTimeout(() => {
+                end()
+                gone(new Error("opencode serve did not start in time"))
+            }, startMs)
             child.on("error", gone)
             child.on("exit", (code) => gone(new Error(`opencode serve exited with ${code}`)))
             child.stdin.on("error", () => {})
@@ -60,6 +66,7 @@ export function opencodeHost(command = "opencode"): OpencodeHost {
                 output += data
                 const url = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0]
                 if (!url) return
+                clearTimeout(timer)
                 const basic = Buffer.from(`opencode:${password}`).toString("base64")
                 resolve({ url, directory, authorization: `Basic ${basic}` })
                 output = ""

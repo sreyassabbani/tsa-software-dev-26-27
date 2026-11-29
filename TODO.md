@@ -13,7 +13,7 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 
 ## The workbenches give away the answer
 
-**Status, 2026-11-29:** Shorter Messages presets have been removed. Torn QR starts each added check bit with nothing selected, and its row-and-column preset was removed. Telegram's block menu has been replaced by a blank page: a sentence, or the first words scrambled by hand, read back by the engine in `labs/secret-messages/rule*.ts`.
+**Status, 2026-11-29:** Shorter Messages presets have been removed. Torn QR now starts from a blank page (the learner’s words or messages worked by hand), with no blocks. Telegram's block menu has been replaced by a blank page: a sentence, or the first words scrambled by hand, read back by the engine in `labs/secret-messages/rule*.ts`.
 
 - **Finish the by-hand screen.** Done for several examples (each check can ask for one more word, and the words and answer survive a reload) and for sending every rule the engine infers. What is left: a learner can't enter separate examples side by side (up to four were planned), and a letter table assumes unseen letters stay as they are, which the screen says, instead of asking what they become.
   - **Done when:** the team decides whether growing one example is enough, and whether unseen letters must be filled in before sending; the screen and a test match the decision.
@@ -21,8 +21,8 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then left in place: the fix built a new meetup route and kept the telegram workbench "as a deeper exercise", and the other three labs copied its pattern. Every workbench still offers the historical methods as buttons:
 
 - **Telegram:** fixed. The first screen is a blank page (words, or a few words scrambled by hand). What is left is under "Telegram: names the learner can see too early".
-- **Torn QR:** "Repeat every bit", "Check rows and columns" and preset check-bit coverage that builds Hamming(7,4) in three taps.
-- **Shorter Messages:** "Fixed 3-bit codes", "Short codes for common letters" and "Join the rarest letters", which is Huffman's algorithm on a button.
+- **Torn QR:** fixed. The first screen is a blank page.
+- **Shorter Messages:** fixed. The preset buttons are gone.
 - **Fair Elections:** a menu of the five named rules (plurality, Borda, runoff, head-to-head, approval).
 - **Pick the tool (`/mix`):** a menu of named tools, scored.
 

@@ -9,7 +9,9 @@ import {
     rule
 } from "@/labs/secret-messages/rule.fixtures"
 import { blankDraft, type InventDraft } from "./invent-state"
-import { restoreInvent, restoreSent } from "./saved-draft"
+import { judge } from "./judge"
+import { readTelegramDraft, restoreInvent, restoreSent } from "./read-draft"
+import { resume } from "./saved-draft"
 
 const letters = telegram.letters.length
 const stored = (value: unknown) => JSON.parse(JSON.stringify(value)) as unknown
@@ -91,5 +93,39 @@ describe("saved drafts", () => {
         const sent = { rule: rule(backwards), messageText: "m", attack: "Counting letters" }
         expect(restoreSent(stored(sent), letters)).toEqual(sent)
         expect(restoreSent({ messageText: "m" }, letters)).toBeUndefined()
+    })
+})
+
+describe("resuming a visit", () => {
+    const made = rule(fixed(3))
+    const invent: InventDraft = {
+        ...blankDraft,
+        shown: { kind: "chosen", via: { kind: "hand" }, rule: made, unseen: [] }
+    }
+    const verdict = judge({ text: telegram.text, rule: made, era: 1586, seed: 0 })
+    const saved = { stage: "judged", era: 1586, attempts: 1, invent, judged: verdict }
+    const read = (change: object = {}) => {
+        const draft = readTelegramDraft(stored({ ...saved, ...change }))
+        if (!draft) throw new Error("The draft should be readable.")
+        return resume(draft)
+    }
+
+    test("a result comes back beside the verdict stored for it", () => {
+        expect(read()).toMatchObject({ stage: "judged", era: 1586 })
+        expect(read({ stage: "revealing" }).stage).toBe("revealing")
+    })
+
+    test("a verdict reached on another rule or message is not shown", () => {
+        const other = { ...invent, shown: { ...invent.shown, rule: rule(fixed(4)) } }
+        expect(read({ invent: other }).stage).toBe("inventing")
+        expect(read({ messageText: "e".repeat(400) }).stage).toBe("inventing")
+    })
+
+    test("an interrupted attack resumes before it", () => {
+        expect(read({ stage: "attacking", judged: undefined }).stage).toBe("inventing")
+    })
+
+    test("a year the adversary was never in drops the draft", () => {
+        expect(readTelegramDraft(stored({ ...saved, era: 3000 }))).toBeUndefined()
     })
 })

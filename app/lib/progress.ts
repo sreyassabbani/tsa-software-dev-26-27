@@ -1,9 +1,10 @@
-import type { InventDraft, Sent } from "@/app/labs/secret-messages/invent-state"
-import type { Judgement } from "@/app/labs/secret-messages/judge"
+import { readTelegramDraft } from "@/app/labs/secret-messages/read-draft"
+import type { TelegramDraft } from "@/app/labs/secret-messages/saved-draft"
+import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
+import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
 import type { VotingRule } from "@/labs/fair-elections"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
 import type { CodeTable } from "@/labs/shorter-messages"
-import type { CodeStep } from "@/labs/torn-qr"
 
 export const PROGRESS_KEY = "reframe:progress:v1"
 export const USED_PADS_KEY = "reframe:secret-messages:used-pads"
@@ -31,13 +32,7 @@ export type LabDraftStage =
     | "applying"
 type ResumableStage = LabDraftStage
 
-export type TornQrDraft = {
-    readonly stage: ResumableStage
-    readonly era: number
-    readonly attempts: number
-    readonly steps: readonly CodeStep[]
-    readonly revealPlayed?: boolean
-}
+export type { TelegramDraft, TornQrDraft }
 
 export type ShorterMessagesDraft = {
     readonly stage: ResumableStage
@@ -52,18 +47,6 @@ export type FairElectionsDraft = {
     readonly era: number
     readonly attempts: number
     readonly rule: VotingRule
-    readonly revealPlayed?: boolean
-}
-
-export type TelegramDraft = {
-    readonly stage: "inventing" | "judged" | "revealing" | "applying"
-    readonly era: number
-    readonly attempts: number
-    /** Read back through `restoreInvent`; drafts from the old workbench hold `steps` instead. */
-    readonly invent: InventDraft
-    readonly last?: Sent
-    readonly messageText?: string
-    readonly judged?: Extract<Judgement, { kind: "judged" }>
     readonly revealPlayed?: boolean
 }
 
@@ -110,19 +93,6 @@ function record(value: unknown): value is Record<string, unknown> {
 
 function finiteInteger(value: unknown, minimum: number): value is number {
     return Number.isSafeInteger(value) && (value as number) >= minimum
-}
-
-function validCodeStep(value: unknown): value is CodeStep {
-    if (!record(value)) return false
-    if (value.kind === "repeat") return finiteInteger(value.times, 2) && value.times <= 5
-    if (value.kind === "grid-parity") return true
-    if (value.kind === "check-bit")
-        return (
-            Array.isArray(value.covers) &&
-            value.covers.length <= 4 &&
-            value.covers.every((bit) => finiteInteger(bit, 0) && bit <= 3)
-        )
-    return false
 }
 
 function validRule(value: unknown): value is VotingRule {
@@ -214,17 +184,6 @@ function validDelivery(value: unknown): value is Delivery {
     )
 }
 
-function validTornQr(value: unknown): value is TornQrDraft {
-    if (!record(value)) return false
-    const draft = value
-    return (
-        validLabBase(draft) &&
-        Array.isArray(draft.steps) &&
-        draft.steps.length <= 64 &&
-        draft.steps.every(validCodeStep)
-    )
-}
-
 function validShorterMessages(value: unknown): value is ShorterMessagesDraft {
     if (!record(value)) return false
     const draft = value
@@ -242,33 +201,6 @@ function validFairElections(value: unknown): value is FairElectionsDraft {
     if (!record(value)) return false
     const draft = value
     return validLabBase(draft) && validRule(draft.rule)
-}
-
-function validVerdict(value: unknown): boolean {
-    return (
-        record(value) &&
-        value.kind === "judged" &&
-        typeof value.ciphertext === "string" &&
-        record(value.outcome) &&
-        (value.outcome.kind === "broken" || value.outcome.kind === "survived") &&
-        record(value.found) &&
-        (value.found.kind === "recognized" || value.found.kind === "unknown")
-    )
-}
-
-/**
- * The invention itself is checked by `restoreInvent`, which runs every rule through
- * the engine. A result with no stored verdict goes back to inventing with the
- * learner's work, rather than showing a verdict nothing reached.
- */
-function readTelegram(value: unknown): TelegramDraft | undefined {
-    if (!record(value) || !validLabBase(value)) return
-    if (!record(value.invent) && !Array.isArray(value.steps)) return
-    const draft = value as unknown as TelegramDraft
-    const judged = validVerdict(value.judged) ? draft.judged : undefined
-    const needsVerdict = value.stage === "judged" || value.stage === "revealing"
-    const stage = needsVerdict && !judged ? "inventing" : draft.stage
-    return { ...draft, stage, judged }
 }
 
 export function loadProgress(storage?: Storage): DeviceProgress {
@@ -300,8 +232,8 @@ export function loadProgress(storage?: Storage): DeviceProgress {
                       }
                   }
                 : meetup,
-            telegram: readTelegram(parsed.telegram),
-            tornQr: validTornQr(parsed.tornQr) ? parsed.tornQr : undefined,
+            telegram: readTelegramDraft(parsed.telegram),
+            tornQr: readTornQrDraft(parsed.tornQr),
             shorterMessages: validShorterMessages(parsed.shorterMessages)
                 ? parsed.shorterMessages
                 : undefined,

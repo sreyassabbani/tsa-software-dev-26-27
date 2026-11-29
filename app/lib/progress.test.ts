@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test"
-import { blankDraft } from "@/app/labs/secret-messages/invent-state"
+import { blankDraft as blankTelegram } from "@/app/labs/secret-messages/invent-state"
+import { blankDraft } from "@/app/labs/torn-qr/invent-state"
 import { deliver } from "@/labs/secret-messages/meetup"
 import {
     clearAllDeviceProgress,
@@ -53,7 +54,7 @@ describe("device progress and Start fresh with Undo", () => {
         )
         expect(loadProgress(storage).meetup).toBeUndefined()
     })
-    it("preserves unreadable meetup outcomes through JSON and an unfinished QR check bit", () => {
+    it("preserves unreadable meetup outcomes through JSON and an unfinished QR message", () => {
         const storage = memoryStorage()
         const current = deliver([{ signal: "moon", spot: "arcade" }], ["moon", "nova"], "arcade")
         saveMeetupDraft(
@@ -66,16 +67,9 @@ describe("device progress and Start fresh with Undo", () => {
             storage
         )
         expect(loadProgress(storage).meetup?.attempt?.current).toEqual(current)
-        saveTornQrDraft(
-            {
-                stage: "inventing",
-                era: 1947,
-                attempts: 0,
-                steps: [{ kind: "check-bit", covers: [] }]
-            },
-            storage
-        )
-        expect(loadProgress(storage).tornQr?.steps).toEqual([{ kind: "check-bit", covers: [] }])
+        const unfinished = { ...blankDraft, way: "hand" as const, entry: "101" }
+        saveTornQrDraft({ stage: "inventing", era: 1947, attempts: 0, invent: unfinished }, storage)
+        expect(loadProgress(storage).tornQr?.invent).toEqual(unfinished)
         expect(loadProgress(storage).meetup?.attempt?.current).toEqual(current)
     })
     it("clears meetup progress, telegram progress, and used pads, and restores all on Undo", () => {
@@ -95,7 +89,7 @@ describe("device progress and Start fresh with Undo", () => {
                 stage: "inventing",
                 era: 1586,
                 attempts: 1,
-                invent: { ...blankDraft, sentence: "a sentence" }
+                invent: { ...blankTelegram, sentence: "a sentence" }
             },
             storage
         )
@@ -118,7 +112,7 @@ describe("device progress and Start fresh with Undo", () => {
         const storage = memoryStorage()
         saveMeetupDraft({ scene: "saturday", notes: ["nova", ""], key: [] }, storage)
         saveTelegramDraft(
-            { stage: "applying", era: 1586, attempts: 1, invent: blankDraft },
+            { stage: "applying", era: 1586, attempts: 1, invent: blankTelegram },
             storage
         )
 
@@ -175,10 +169,7 @@ describe("device progress and Start fresh with Undo", () => {
                 stage: "judged",
                 era: 1947,
                 attempts: 2,
-                steps: [
-                    { kind: "check-bit", covers: [0, 2] },
-                    { kind: "repeat", times: 3 }
-                ],
+                invent: blankDraft,
                 revealPlayed: true
             },
             storage
@@ -208,10 +199,7 @@ describe("device progress and Start fresh with Undo", () => {
                 stage: "judged",
                 era: 1947,
                 attempts: 2,
-                steps: [
-                    { kind: "check-bit", covers: [0, 2] },
-                    { kind: "repeat", times: 3 }
-                ],
+                invent: blankDraft,
                 revealPlayed: true
             },
             shorterMessages: { stage: "inventing", table: { E: "0", T: "10", A: "11" } },
@@ -257,30 +245,20 @@ describe("device progress and Start fresh with Undo", () => {
 
     it("loads an interrupted attack as resumable input without storing a verdict", () => {
         const storage = memoryStorage()
-        storage.setItem(
-            "reframe:progress:v1",
-            JSON.stringify({
-                tornQr: {
-                    stage: "attacking",
-                    era: 1947,
-                    attempts: 2,
-                    steps: [{ kind: "repeat", times: 3 }]
-                },
-                completedLabs: []
-            })
-        )
+        const saved = { stage: "attacking", era: 1947, attempts: 2, invent: blankDraft }
+        storage.setItem("reframe:progress:v1", JSON.stringify({ tornQr: saved, completedLabs: [] }))
 
         expect(loadProgress(storage).tornQr).toEqual({
+            ...saved,
             stage: "attacking",
-            era: 1947,
-            attempts: 2,
-            steps: [{ kind: "repeat", times: 3 }]
+            sent: undefined,
+            revealPlayed: undefined
         })
     })
 
     it("never invents a Telegram verdict, and keeps the learner's work", () => {
         const storage = memoryStorage()
-        const invent = { ...blankDraft, sentence: "kept", example: "ZH" }
+        const invent = { ...blankTelegram, sentence: "kept", example: "ZH" }
         for (const stage of ["judged", "revealing"] as const) {
             for (const judged of [undefined, { kind: "judged", ciphertext: "A" }]) {
                 storage.setItem(
@@ -300,13 +278,18 @@ describe("device progress and Start fresh with Undo", () => {
         const storage = memoryStorage()
         const save = (telegram: unknown) =>
             storage.setItem(PROGRESS_KEY, JSON.stringify({ telegram }))
-        const old = { stage: "inventing", era: 1586, attempts: 0, steps: [] }
-        save(old)
-        expect(loadProgress(storage).telegram).toMatchObject(old)
+        const old = { stage: "inventing", era: 1586, attempts: 0 }
+        save({ ...old, steps: [{ kind: "shift", by: 5 }] })
+        expect(loadProgress(storage).telegram).toMatchObject({
+            ...old,
+            invent: { shown: { kind: "chosen", via: { kind: "edited" } } }
+        })
+        save({ ...old, steps: [{ kind: "unheard-of" }] })
+        expect(loadProgress(storage).telegram?.invent).toEqual(blankTelegram)
         for (const broken of [
             "text",
-            { stage: "attacking-elsewhere", era: 1586, attempts: 0, invent: blankDraft },
-            { stage: "inventing", era: "soon", attempts: 0, invent: blankDraft },
+            { stage: "attacking-elsewhere", era: 1586, attempts: 0, invent: blankTelegram },
+            { stage: "inventing", era: "soon", attempts: 0, invent: blankTelegram },
             { stage: "inventing", era: 1586, attempts: 0 }
         ]) {
             save(broken)

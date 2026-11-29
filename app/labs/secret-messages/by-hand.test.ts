@@ -22,7 +22,7 @@ import {
     sendBlocker
 } from "./invent-state"
 import { judge } from "./judge"
-import { restoreInvent } from "./saved-draft"
+import { restoreInvent } from "./read-draft"
 
 /** A learner who scrambles each set of words shown, saving and reloading in between. */
 function work(secret: ReturnType<typeof rule>): InventDraft {

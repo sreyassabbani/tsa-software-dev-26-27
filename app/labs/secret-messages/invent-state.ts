@@ -3,7 +3,6 @@
  * Every transition is a pure function, so the screen only draws the result.
  */
 import type { TranslateResult } from "@/app/translator/client"
-import type { NotACipher } from "@/engine/translation"
 import {
     createInventionFromRule,
     type DetailKey,
@@ -15,59 +14,9 @@ import {
     mergeReadings,
     type Rule
 } from "@/labs/secret-messages"
+import type { InventDraft, Notice, Sent, Shown, Via } from "./draft"
 
-/** How the learner got to a rule. The reveal shows their own words when they typed them. */
-export type Via =
-    | { readonly kind: "words"; readonly said: string }
-    | { readonly kind: "hand" }
-    | { readonly kind: "edited" }
-
-export type Notice =
-    | { readonly kind: "needs-detail"; readonly detail: DetailKey }
-    | { readonly kind: "named-method" }
-    | { readonly kind: "not-a-cipher"; readonly what: NotACipher }
-    | { readonly kind: "unsupported" }
-    | { readonly kind: "unavailable" }
-    /** The example worked by hand doesn't yet settle on a rule. */
-    | { readonly kind: "example"; readonly reason: string }
-
-export type Shown =
-    | { readonly kind: "asking"; readonly notice?: Notice }
-    | { readonly kind: "choosing"; readonly via: Via; readonly rules: readonly Rule[] }
-    | {
-          readonly kind: "chosen"
-          readonly via: Via
-          readonly rule: Rule
-          /** Letters a hand-worked example never showed. */
-          readonly unseen: readonly string[]
-      }
-
-export type Answer = { readonly detail: DetailKey; readonly text: string }
-
-export type InventDraft = {
-    readonly way: "words" | "hand"
-    readonly sentence: string
-    readonly answers: readonly Answer[]
-    /** How many opening words the learner is asked to scramble, and their version. */
-    readonly words: number
-    readonly example: string
-    readonly shown: Shown
-}
-
-export const sentenceLimit = 400
-const firstWords = 3
-
-export const blankDraft: InventDraft = {
-    way: "words",
-    sentence: "",
-    answers: [],
-    words: firstWords,
-    example: "",
-    shown: { kind: "asking" }
-}
-
-export const chosenRule = ({ shown }: InventDraft): Rule | undefined =>
-    shown.kind === "chosen" ? shown.rule : undefined
+export * from "./draft"
 
 /** The opening words of the message, which the learner scrambles by hand. */
 export function openingWords(message: Message, count: number): string {
@@ -165,9 +114,6 @@ export function yourRows(draft: InventDraft): readonly string[] {
     const answers = draft.answers.map(({ text }) => text)
     return [`“${via.said.trim()}”`, ...answers.map((text) => `Added: ${text}`)]
 }
-
-/** The last rule that was broken, kept so a repair that changes nothing is noticed. */
-export type Sent = { readonly rule: Rule; readonly messageText: string; readonly attack: string }
 
 export function sameAsBefore(rule: Rule, message: Message, last: Sent | undefined): boolean {
     return (

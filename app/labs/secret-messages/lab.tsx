@@ -30,7 +30,7 @@ import {
 } from "./pad-history"
 import { Predecessor } from "./result"
 import { refreshRule } from "./rule-edit"
-import { restoreInvent, restoreSent } from "./saved-draft"
+import { resume } from "./saved-draft"
 import { Workbench } from "./workbench"
 
 type State = FlowState<Outcome, Found>
@@ -82,36 +82,12 @@ export function SecretMessagesLab() {
         setUsedPads(loadUsedPads())
         const saved = loadProgress().telegram
         if (saved) {
-            const letters = letterCountOf(saved.messageText ?? telegram.text)
-            const restored = restoreInvent(saved, letters)
-            // Results are only worth showing beside the rule that earned them.
-            const judged = chosenRule(restored) ? saved.judged : undefined
-            setDraft(restored)
-            setLast(restoreSent(saved.last, letters))
+            setDraft(saved.invent)
+            setLast(saved.last)
             if (saved.messageText) setMessageText(saved.messageText)
-            if (judged) setJudged(judged)
+            if (saved.judged) setJudged(saved.judged)
             if (saved.revealPlayed !== undefined) setRevealPlayed(saved.revealPlayed)
-            if (saved.stage === "judged" && judged) {
-                setState({
-                    stage: "judged",
-                    era: saved.era,
-                    attempts: saved.attempts,
-                    outcome: judged.outcome,
-                    found: judged.found
-                })
-            } else if (saved.stage === "revealing" && judged) {
-                setState({
-                    stage: "revealing",
-                    era: saved.era,
-                    attempts: saved.attempts,
-                    outcome: judged.outcome,
-                    found: judged.found
-                })
-            } else if (saved.stage === "applying") {
-                setState({ stage: "applying", attempts: saved.attempts })
-            } else {
-                setState({ stage: "inventing", era: saved.era, attempts: saved.attempts })
-            }
+            setState(resume(saved))
         }
         setReady(true)
     }, [])

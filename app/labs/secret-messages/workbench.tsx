@@ -11,13 +11,7 @@ import {
     measure,
     minimumLetters
 } from "@/labs/secret-messages"
-import {
-    type DraftStep,
-    formatCipherPreview,
-    newStep,
-    type StepKind,
-    toCipherStep
-} from "./draft"
+import { type DraftStep, formatCipherPreview, newStep, type StepKind, toCipherStep } from "./draft"
 import { nextUnusedPad } from "./pad-history"
 import { StepEditor } from "./step-editor"
 

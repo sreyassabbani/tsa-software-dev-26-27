@@ -28,8 +28,8 @@ export function describeSteps(steps: readonly DraftStep[]): readonly string[] {
 export function YourCipher({ steps }: { steps: readonly DraftStep[] }) {
     return (
         <ol className="flex flex-col gap-1 font-mono text-sm">
-            {steps.map((step) => (
-                <li key={step.kind}>{describe(step)}</li>
+            {steps.map((step, i) => (
+                <li key={`${step.kind}-${i}`}>{describe(step)}</li>
             ))}
         </ol>
     )
@@ -52,8 +52,9 @@ export function Predecessor({ found, steps }: { found: Found; steps: readonly Dr
             theirs={
                 found.kind === "recognized" ? (
                     <ul className="flex flex-col gap-1 font-mono text-sm">
-                        {theirsRows(found.family.id as FamilyId).map((row) => (
-                            <li key={row}>{row}</li>
+                        {theirsRows(found.family.id as FamilyId).map((row, i) => (
+                            // biome-ignore lint/suspicious/noArrayIndexKey: rows may repeat
+                            <li key={`${row}-${i}`}>{row}</li>
                         ))}
                     </ul>
                 ) : undefined

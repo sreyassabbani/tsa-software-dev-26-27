@@ -63,6 +63,9 @@ export function createTimeline<Visual = StandardVisual>(
     beat: Beat,
     scenes: readonly Scene<Visual>[]
 ): Timeline<Visual> {
+    if (!(beat in BEAT_BUDGET_MS)) {
+        throw new RangeError(`unknown beat: ${String(beat)}`)
+    }
     if (scenes.length === 0) {
         throw new RangeError(`a ${beat} timeline needs at least one scene`)
     }
@@ -104,6 +107,9 @@ export function playheadAt<Visual>(
     timeline: Timeline<Visual>,
     elapsedMs: number
 ): Playhead<Visual> {
+    if (!Number.isFinite(elapsedMs)) {
+        throw new RangeError(`elapsedMs must be finite, got ${elapsedMs}`)
+    }
     const clamped = Math.min(Math.max(elapsedMs, 0), timeline.totalMs)
     let sceneStart = 0
     for (const [index, scene] of timeline.scenes.entries()) {

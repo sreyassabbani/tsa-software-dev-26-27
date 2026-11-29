@@ -88,8 +88,8 @@ export function ElectionWorkbench({
         <Screen top={<LabTopBar title="Fair Elections" detail={era} />} dock={dock}>
             <section aria-labelledby="rule-head" className="mt-2">
                 <Kicker id="rule-head">Your voting rule</Kicker>
-                <div className="mt-3 rounded-tile border border-rule p-3">
-                    <p className="font-medium text-[15px]">{describeRule(rule)}</p>
+                <div className="mt-2 border-rule border-y py-3">
+                    <p className="font-serif text-xl">{describeRule(rule)}</p>
                     {rule.kind === "borda" ? (
                         <div className="mt-3 flex flex-wrap gap-3">
                             {([0, 1, 2] as const).map((rank) => (

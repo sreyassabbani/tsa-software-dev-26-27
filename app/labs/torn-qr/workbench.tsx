@@ -123,16 +123,13 @@ export function QrWorkbench({
             <section aria-labelledby="qr-scheme" className="mt-2">
                 <Kicker id="qr-scheme">Your protection rule</Kicker>
                 {steps.length === 0 ? (
-                    <p className="mt-3 rounded-tile border border-rule border-dashed px-4 py-5 text-center text-ink-soft">
+                    <p className="mt-3 border-rule border-y border-dashed px-3 py-5 text-center text-ink-soft text-sm">
                         Nothing yet. One flipped bit turns your data into a different message.
                     </p>
                 ) : (
-                    <ol className="mt-3 flex flex-col gap-3">
+                    <ol className="index-list mt-3">
                         {steps.map((step, index) => (
-                            <li
-                                key={`${step.kind}-${index}`}
-                                className="rounded-tile border border-rule p-3"
-                            >
+                            <li key={`${step.kind}-${index}`} className="border-rule border-b py-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <p className="font-medium text-[15px]">
                                         <span className="mr-2 font-mono text-ink-soft text-xs">
@@ -210,9 +207,9 @@ export function QrWorkbench({
                 )}
             </section>
 
-            <section aria-labelledby="qr-preview" className="mt-6">
-                <Kicker id="qr-preview">Sample 4-bit block (tap to toggle)</Kicker>
-                <div className="mt-2 flex items-center gap-2">
+            <section aria-labelledby="qr-preview" className="paper-slip mt-6">
+                <Kicker id="qr-preview">Punch card · tap any data bit</Kicker>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                     {sample.map((bit, index) => (
                         <button
                             // biome-ignore lint/suspicious/noArrayIndexKey: fixed 4-bit data positions

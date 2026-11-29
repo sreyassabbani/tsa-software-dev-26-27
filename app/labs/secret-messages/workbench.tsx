@@ -109,7 +109,10 @@ export function Workbench({
                 ) : (
                     <ol className="mt-3 flex flex-col gap-3">
                         {steps.map((step, index) => (
-                            <li key={step.kind} className="rounded-tile border border-rule p-3">
+                            <li
+                                key={`${step.kind}-${index}`}
+                                className="rounded-tile border border-rule p-3"
+                            >
                                 <p className="mb-2 font-medium text-[15px]">
                                     <span className="mr-2 font-mono text-ink-soft text-xs">
                                         {index + 1}

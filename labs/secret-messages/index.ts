@@ -51,8 +51,7 @@ export const families = [
         id: "one-time-pad",
         name: "One-time pad",
         // A ciphertext probe cannot establish randomness or rule out reuse across messages.
-        matches: ({ behavior, pad }) =>
-            behavior.kind !== "period-unmeasured" && pad.kind === "fresh"
+        matches: ({ behavior, pad }) => behavior.kind === "aperiodic" && pad.kind === "fresh"
     },
     {
         ...vigenere,

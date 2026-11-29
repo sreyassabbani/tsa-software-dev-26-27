@@ -75,7 +75,7 @@ describe("Sardinas–Patterson and Huffman engine", () => {
                     invention: import("./index").CompressionInvention
                 }
             ).invention,
-            1844
+            1953
         )
         if (broken.kind !== "broken") throw new Error("Expected ambiguity break")
         expect(cruxFor(broken.evidence).totalMs).toBeLessThanOrEqual(BEAT_BUDGET_MS.crux)

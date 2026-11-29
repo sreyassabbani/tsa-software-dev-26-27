@@ -1,0 +1,141 @@
+/*
+ * Shared tactile print and editorial styles across labs, matching the warm
+ * paper/ink craft of parcel.css and weekend.css without generic card clutter.
+ */
+
+.editorial-title {
+    font:
+        500 clamp(2rem, 7.6vw, 2.75rem) / 1.04 Georgia,
+        serif;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+}
+
+.editorial-sub {
+    font:
+        500 clamp(1.45rem, 5.4vw, 1.85rem) / 1.12 Georgia,
+        serif;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+/* Open hairline index rows instead of stacked SaaS boxes. */
+.index-list {
+    border-top: 1px solid var(--color-rule);
+}
+
+.index-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.95rem 0.25rem;
+    border-bottom: 1px solid var(--color-rule);
+    transition: background-color 140ms ease;
+}
+
+.index-row:hover {
+    background-color: color-mix(in oklab, var(--color-paper-deep) 65%, transparent);
+}
+
+.index-stamp {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 44px;
+    border-radius: 3px;
+    font: 600 0.85rem / 1 var(--font-mono);
+    letter-spacing: 0.04em;
+    color: #fdf9ea;
+    margin-top: 2px;
+}
+
+.index-stamp.ciphers {
+    background: #2b3f74;
+}
+
+.index-stamp.qr {
+    background: #3d6754;
+}
+
+.index-stamp.wire {
+    background: #9e4e38;
+}
+
+.index-stamp.ballot {
+    background: #7c5c2b;
+}
+
+.index-stamp.telegram {
+    background: #4b556d;
+}
+
+/* Tactile cream card-stock slip for punch cards, ballots, and cipher handoffs. */
+.paper-slip {
+    background: #fbf3dc;
+    border: 1px solid #d9cca8;
+    border-top: 3px solid #cbb98c;
+    border-radius: 3px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 3px 0 #e7dec6;
+}
+
+/* Telegraph tape strip with subtle top sprocket perforations. */
+.paper-tape {
+    position: relative;
+    background: #fbf3dc;
+    border-top: 1px dashed #bfb18c;
+    border-bottom: 1px dashed #bfb18c;
+    padding: 0.85rem 1rem;
+    font-family: var(--font-mono);
+}
+
+/* Printed election ledger rows. */
+.ledger-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px dotted #cfc3a2;
+}
+
+.ledger-row:last-child {
+    border-bottom: 0;
+}
+
+/* Compact hairline choice row for pick-the-tool and presets. */
+.choice-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.8rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    transition: background-color 120ms ease;
+}
+
+.choice-row:first-child {
+    border-top: 1px solid var(--color-rule);
+}
+
+.choice-row:hover:not(:disabled) {
+    background-color: var(--color-paper-deep);
+}
+
+.choice-row[data-state="active"] {
+    background-color: var(--color-accent-soft);
+    border-left: 3px solid var(--color-accent);
+}
+
+.choice-row[data-state="pass"] {
+    background-color: color-mix(in oklab, var(--color-pass) 10%, var(--color-paper));
+    border-left: 3px solid var(--color-pass);
+}
+
+.choice-row[data-state="fail"] {
+    background-color: color-mix(in oklab, var(--color-fail) 10%, var(--color-paper));
+    border-left: 3px solid var(--color-fail);
+}

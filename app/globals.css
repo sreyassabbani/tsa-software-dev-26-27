@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./weekend.css";
 @import "./parcel.css";
+@import "./editorial.css";
 
 @font-face {
     font-family: "Inter Variable";
@@ -32,7 +33,7 @@
     --color-rule: oklch(0.87 0.01 80);
     --color-accent: oklch(0.55 0.19 262);
     --color-accent-soft: oklch(0.94 0.035 262);
-    --color-pass: oklch(0.56 0.13 150);
+    --color-pass: oklch(0.5 0.13 150);
     --color-fail: oklch(0.56 0.2 27);
 
     --font-sans:
@@ -57,6 +58,17 @@
             transform: none;
         }
     }
+
+    @keyframes tally-in {
+        from {
+            transform: scaleX(0);
+            opacity: 0.4;
+        }
+        to {
+            transform: scaleX(1);
+            opacity: 1;
+        }
+    }
 }
 
 :root {
@@ -69,10 +81,28 @@ body {
     color: var(--color-ink);
 }
 
+/* A whisper of paper grain so the light surface doesn't read as flat plastic. */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+    background-image: repeating-conic-gradient(
+        from 0deg,
+        rgba(0, 0, 0, 0.08) 0deg 1deg,
+        transparent 1deg 3deg
+    );
+}
+
 body {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
 }
 
 /* Reduced motion must win over every component's own animation, so it uses !important. */
@@ -83,6 +113,10 @@ body {
         /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to override component styles */
         animation-duration: 1ms !important;
         /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to override component styles */
+        animation-delay: 0ms !important;
+        /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to override component styles */
         transition-duration: 1ms !important;
+        /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to override component styles */
+        transition-delay: 0ms !important;
     }
 }

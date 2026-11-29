@@ -55,21 +55,19 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
             }
         >
             <Kicker>Try it on a real vote</Kicker>
-            <h2 className="mt-3 font-semibold text-[26px] leading-tight tracking-tight">
-                Same ballots, four different rules
-            </h2>
-            <p className="mt-3 text-[16px] text-ink-soft leading-snug">
-                Adjust the ranked ballots below for a group dinner vote and watch how Plurality,
-                Borda, Instant-runoff, and Condorcet can disagree on the exact same voters.
+            <h2 className="editorial-sub mt-2">Same ballots, four rules.</h2>
+            <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
+                Change the ranked ballots below for a group dinner vote. Watch how Plurality, Borda,
+                Instant-runoff, and Condorcet disagree on the exact same voters.
             </p>
 
-            <div className="mt-4 flex flex-col gap-2">
+            <div className="index-list mt-4">
                 {RANKINGS.map((ranking, i) => {
                     const idx = i as 0 | 1 | 2
                     return (
                         <div
                             key={ranking.join(">")}
-                            className="flex items-center justify-between gap-2 rounded-tile border border-rule px-3 py-2"
+                            className="flex items-center justify-between gap-2 border-rule border-b py-2"
                         >
                             <span className="font-mono text-sm">{ranking.join(" > ")}</span>
                             <div className="flex items-center gap-2 font-mono">
@@ -96,11 +94,11 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
                 })}
             </div>
 
-            <dl className="mt-4 grid grid-cols-2 gap-2">
+            <dl className="paper-slip mt-4">
                 {RULES.map(({ label, rule }) => (
-                    <div key={label} className="rounded-tile border border-rule p-3">
+                    <div key={label} className="ledger-row">
                         <dt className="text-ink-soft text-xs">{label}</dt>
-                        <dd className="mt-1 font-mono font-semibold text-base">
+                        <dd className="font-mono font-semibold text-sm">
                             {evaluateRule(election, rule).winner}
                         </dd>
                     </div>

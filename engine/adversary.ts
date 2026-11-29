@@ -72,14 +72,21 @@ export function createArsenal<Subject, Evidence>(
 
     // Array.prototype.sort is stable, so techniques from the same year keep the given order.
     const ordered = [...techniques].sort((a, b) => a.year - b.year)
-    const knownAt = (era: number) => ordered.filter((technique) => technique.year <= era)
-    const nextAfter = (era: number) => ordered.find((technique) => technique.year > era)
+    const knownAt = (era: number) => {
+        if (!Number.isFinite(era)) throw new RangeError(`era must be finite, got ${era}`)
+        return ordered.filter((technique) => technique.year <= era)
+    }
+    const nextAfter = (era: number) => {
+        if (!Number.isFinite(era)) throw new RangeError(`era must be finite, got ${era}`)
+        return ordered.find((technique) => technique.year > era)
+    }
 
     return {
         techniques: ordered,
         knownAt,
         nextAfter,
         attack(subject, era) {
+            if (!Number.isFinite(era)) throw new RangeError(`era must be finite, got ${era}`)
             const tried: Technique<Subject, Evidence>[] = []
             for (const technique of knownAt(era)) {
                 tried.push(technique)

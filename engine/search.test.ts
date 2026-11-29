@@ -66,3 +66,20 @@ describe("hillClimb", () => {
         expect(run()).toEqual(run())
     })
 })
+
+test("search bounds reject invalid limits and never pull an extra candidate", () => {
+    for (const limit of [-1, 0.5, NaN, -Infinity]) {
+        expect(() => firstFailing([], () => false, limit)).toThrow(RangeError)
+    }
+    let pulled = 0
+    function* cases() {
+        while (true) {
+            pulled++
+            yield pulled
+        }
+    }
+    expect(firstFailing(cases(), () => false, 0).checked).toBe(0)
+    expect(pulled).toBe(0)
+    expect(firstFailing(cases(), () => false, 2).checked).toBe(2)
+    expect(pulled).toBe(2)
+})

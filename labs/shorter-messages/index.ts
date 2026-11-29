@@ -104,6 +104,11 @@ export function createInvention(table: CodeTable): CompressionResult {
             return { kind: "invalid", reason: `Keep ${sym} to 8 bits or fewer.` }
         }
     }
+    for (const key of Object.keys(table)) {
+        if (!(SYMBOLS as readonly string[]).includes(key)) {
+            return { kind: "invalid", reason: `Unknown symbol ${key}.` }
+        }
+    }
     return {
         kind: "valid",
         invention: analyzeTable(table, SAMPLE_LETTERS, SAMPLE_COUNTS)

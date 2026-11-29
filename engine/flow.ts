@@ -89,6 +89,9 @@ export function transition<Outcome extends Verdict, Found>(
                 return ok({ stage: "inventing", era: state.era, attempts: state.attempts })
             }
             if (event.type === "advanceEra") {
+                if (!Number.isFinite(event.era)) {
+                    return refuse(`The next era must be a real year, got ${event.era}.`)
+                }
                 if (state.outcome.kind !== "survived") {
                     return refuse("Only an invention that survived can face a later era.")
                 }

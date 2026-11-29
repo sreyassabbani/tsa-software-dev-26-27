@@ -143,9 +143,7 @@ export const families = [
         by: borda.by,
         year: borda.year,
         source: borda.source,
-        matches: (inv) =>
-            behavesLike(inv.rule, { kind: "borda", weights: [2, 1, 0] }) ||
-            inv.rule.kind === "borda"
+        matches: (inv) => behavesLike(inv.rule, { kind: "borda", weights: [2, 1, 0] })
     },
     {
         id: "approval",

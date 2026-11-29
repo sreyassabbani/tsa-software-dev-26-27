@@ -43,11 +43,12 @@ function Versus() {
 
     const toggleBlock = (id: string) => {
         const kind = id as StepKind
-        if (steps.some((s) => s.kind === kind)) {
-            setSteps(steps.filter((s) => s.kind !== kind))
-            return
-        }
-        setSteps([...steps, newStep(kind, telegram.letters.length)])
+        setSteps((prev) => {
+            if (prev.some((s) => s.kind === kind)) {
+                return prev.filter((s) => s.kind !== kind)
+            }
+            return [...prev, newStep(kind, telegram.letters.length)]
+        })
     }
 
     const lockCipher = () => {
@@ -70,6 +71,10 @@ function Versus() {
             return
         }
         setError(undefined)
+        setVerdict(undefined)
+        setShiftGuess(3)
+        setKeywordGuess("")
+        setShareCode("")
         setChallenge(res.challenge)
         setPhase("attack")
     }
@@ -96,8 +101,11 @@ function Versus() {
     }
 
     const topNav = (
-        <div className="flex items-center justify-between text-sm">
-            <Link to="/" className="text-ink-soft underline underline-offset-4">
+        <div className="flex items-center justify-between border-rule border-b pb-3 text-sm">
+            <Link
+                to="/"
+                className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"
+            >
                 ← Home
             </Link>
             <span className="font-mono text-ink-soft text-xs uppercase tracking-wider">
@@ -112,22 +120,20 @@ function Versus() {
                 top={topNav}
                 dock={
                     <Button width="full" onClick={() => setPhase("attack")}>
-                        I’m the attacker — show ciphertext
+                        Show intercepted message
                     </Button>
                 }
             >
-                <div className="mt-10 text-center">
-                    <Kicker>Cipher locked</Kicker>
-                    <h1 className="mt-2 font-semibold text-[28px] leading-tight">
-                        Pass the phone to the challenger
-                    </h1>
-                    <p className="mt-3 text-ink-soft text-[16px]">
-                        {challenge.makerName}’s cipher steps are hidden. Hand this phone over — or
-                        copy the offline code below to paste on an iPad or second phone.
+                <div className="paper-slip mt-8">
+                    <Kicker>Sealed envelope</Kicker>
+                    <h1 className="editorial-sub mt-2">Pass the phone over.</h1>
+                    <p className="mt-2.5 text-ink-soft text-[15px] leading-relaxed">
+                        {challenge.makerName}’s cipher steps are hidden. Hand this phone to the
+                        challenger, or copy the offline code below for a second device.
                     </p>
-                    <details className="mt-6 rounded-tile border border-rule p-3 text-left">
-                        <summary className="cursor-pointer font-mono text-xs text-ink-soft">
-                            Two-device offline challenge code
+                    <details className="mt-4 border-rule border-t pt-3">
+                        <summary className="cursor-pointer font-mono text-ink-soft text-xs">
+                            Offline code for another device
                         </summary>
                         <p className="mt-2 break-all font-mono text-xs">{shareCode}</p>
                     </details>
@@ -161,17 +167,19 @@ function Versus() {
                                 setPhase("result")
                             }}
                         >
-                            Unleash the era-locked adversary
+                            Let the adversary attack it
                         </Button>
                     </div>
                 }
             >
-                <Kicker>Intercepted from {challenge.makerName}</Kicker>
-                <p className="mt-2 break-words font-mono text-sm uppercase leading-relaxed">
-                    {inLayout(telegram.text, challenge.ciphertext).slice(0, 120)}…
-                </p>
+                <section className="paper-tape mt-2">
+                    <Kicker>Intercepted from {challenge.makerName}</Kicker>
+                    <p className="mt-2 break-words text-sm uppercase leading-relaxed">
+                        {inLayout(telegram.text, challenge.ciphertext).slice(0, 120)}…
+                    </p>
+                </section>
 
-                <div className="mt-4">
+                <div className="mt-5">
                     <Tally
                         entries={challenge.topCounts}
                         highlight={challenge.topCounts[0]?.label}
@@ -179,8 +187,8 @@ function Versus() {
                     />
                 </div>
 
-                <section className="mt-5 rounded-tile border border-rule p-3">
-                    <Kicker>Try cracking it by hand</Kicker>
+                <section className="mt-6 border-rule border-t pt-4">
+                    <Kicker>Crack it by hand</Kicker>
                     <div className="mt-2 flex gap-2">
                         {(
                             [
@@ -232,7 +240,7 @@ function Versus() {
                                 )
                             }
                             placeholder="KEYWORD"
-                            className="mt-3 min-h-11 w-full rounded-tile border border-rule bg-paper px-3 font-mono text-base tracking-widest outline-none focus:border-accent"
+                            className="mt-3 min-h-11 w-full border-rule border-b-2 bg-transparent px-1 font-mono text-lg tracking-widest outline-none focus:border-accent"
                         />
                     )}
 
@@ -244,10 +252,10 @@ function Versus() {
                                 }`}
                             >
                                 {liveGuess.exact
-                                    ? "✓ Exact plaintext recovered"
-                                    : `${liveGuess.matchPercent}% letter match`}
+                                    ? "✓ Plaintext recovered"
+                                    : `${liveGuess.matchPercent}% letters match`}
                             </p>
-                            <p className="mt-1 break-words font-mono text-xs uppercase leading-relaxed text-ink-soft">
+                            <p className="mt-1 break-words font-mono text-ink-soft text-xs uppercase leading-relaxed">
                                 {inLayout(telegram.text, liveGuess.plaintext).slice(0, 96)}…
                             </p>
                         </div>
@@ -263,27 +271,33 @@ function Versus() {
                 top={topNav}
                 dock={
                     <Button width="full" onClick={startNextRound}>
-                        Swap roles — next round
+                        Swap roles
                     </Button>
                 }
             >
                 <Kicker>Round result</Kicker>
-                <h1 className="mt-2 font-semibold text-[28px] leading-tight">
+                <h1 className="editorial-title mt-2">
                     {verdict === "cracked-by-hand"
-                        ? `Challenger cracked ${challenge.makerName} by hand`
+                        ? `Cracked ${challenge.makerName} by hand.`
                         : verdict === "adversary"
-                          ? `Adversary broke ${challenge.makerName} in ${challenge.eraBroken}`
-                          : `${challenge.makerName} beat every era`}
+                          ? `Broken in ${challenge.eraBroken}.`
+                          : `${challenge.makerName} held every era.`}
                 </h1>
-                <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-tile border border-rule p-4 text-sm">
-                    <dt className="text-ink-soft">Method</dt>
-                    <dd className="font-mono">{challenge.familyName}</dd>
-                    <dt className="text-ink-soft">Adversary</dt>
-                    <dd className="font-mono">
-                        {challenge.brokenBy ?? "Held against 1586, 1863, and 1925"}
-                    </dd>
-                    <dt className="text-ink-soft">Cipher IC</dt>
-                    <dd className="font-mono">{challenge.ic}</dd>
+                <dl className="paper-slip mt-5 text-sm">
+                    <div className="ledger-row">
+                        <dt className="text-ink-soft">Method</dt>
+                        <dd className="font-mono">{challenge.familyName}</dd>
+                    </div>
+                    <div className="ledger-row">
+                        <dt className="text-ink-soft">Adversary</dt>
+                        <dd className="text-right font-mono">
+                            {challenge.brokenBy ?? "Held against 1586, 1863, and 1925"}
+                        </dd>
+                    </div>
+                    <div className="ledger-row">
+                        <dt className="text-ink-soft">Index of coincidence</dt>
+                        <dd className="font-mono">{challenge.ic}</dd>
+                    </div>
                 </dl>
             </Screen>
         )
@@ -306,62 +320,65 @@ function Versus() {
                         disabled={steps.length === 0}
                         onClick={lockCipher}
                     >
-                        Lock cipher & pass phone
+                        Seal cipher and pass phone
                     </Button>
                 </>
             }
         >
             <div className="mt-2 flex items-center justify-between gap-2">
-                <Kicker>Build a cipher to beat your opponent</Kicker>
+                <Kicker>Two-person cipher duel</Kicker>
                 <button
                     type="button"
                     onClick={() => setImportOpen((v) => !v)}
                     className="min-h-11 text-ink-soft text-xs underline underline-offset-4 hover:text-ink"
                 >
-                    {importOpen ? "Build instead" : "Paste challenge code"}
+                    {importOpen ? "Build instead" : "Paste a code"}
                 </button>
             </div>
 
             {importOpen ? (
-                <div className="mt-3 rounded-tile border border-rule p-3">
+                <div className="paper-slip mt-3">
                     <textarea
                         rows={3}
                         aria-label="Challenge code"
                         value={importText}
                         onChange={(e) => setImportText(e.target.value)}
                         placeholder="Paste code from another device…"
-                        className="w-full rounded-tile border border-rule bg-paper p-2 font-mono text-xs outline-none focus:border-accent"
+                        className="w-full border-rule border-b bg-transparent p-2 font-mono text-xs outline-none focus:border-accent"
                     />
-                    <Button width="full" className="mt-2" onClick={loadCode}>
+                    <Button width="full" className="mt-3" onClick={loadCode}>
                         Load opponent’s cipher
                     </Button>
                 </div>
             ) : (
                 <>
                     <label className="mt-3 block text-sm">
-                        <span className="text-ink-soft">Your name</span>
+                        <span className="text-ink-soft">Maker</span>
                         <input
                             value={makerName}
                             onChange={(e) => setMakerName(e.target.value)}
                             maxLength={24}
-                            className="mt-1 min-h-11 w-full rounded-tile border border-rule bg-paper px-3 font-medium outline-none focus:border-accent"
+                            className="mt-1 min-h-11 w-full border-rule border-b-2 bg-transparent px-1 font-serif text-xl outline-none focus:border-accent"
                         />
                     </label>
                     {steps.length === 0 ? (
-                        <p className="mt-4 rounded-tile border border-rule border-dashed px-4 py-5 text-center text-ink-soft text-sm">
-                            Pick blocks below to encrypt the 1917 telegram, then pass the phone.
+                        <p className="mt-5 border-rule border-y border-dashed px-3 py-6 text-center text-ink-soft text-sm">
+                            Pick blocks below to scramble the 1917 telegram, then hand the phone
+                            across the table.
                         </p>
                     ) : (
-                        <ol className="mt-4 flex flex-col gap-3">
+                        <ol className="index-list mt-4">
                             {steps.map((step, index) => (
-                                <li key={step.kind} className="rounded-tile border border-rule p-3">
+                                <li key={step.kind} className="border-rule border-b py-3">
                                     <p className="mb-2 font-medium text-sm">
                                         {blocks.find((b) => b.id === step.kind)?.name}
                                     </p>
                                     <StepEditor
                                         step={step}
                                         onChange={(next) =>
-                                            setSteps(steps.map((s, i) => (i === index ? next : s)))
+                                            setSteps((prev) =>
+                                                prev.map((s, i) => (i === index ? next : s))
+                                            )
                                         }
                                     />
                                 </li>

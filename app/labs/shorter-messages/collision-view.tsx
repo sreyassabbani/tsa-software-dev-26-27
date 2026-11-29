@@ -48,7 +48,7 @@ export function CompressionVisual({
 }) {
     if (evidence.kind === "ambiguous") {
         return (
-            <div className="flex flex-col gap-3 rounded-tile border border-rule p-4">
+            <div className="paper-tape flex flex-col gap-3">
                 <p className="font-mono text-fail text-xs uppercase tracking-wider">
                     ✗ Same wire signal: {evidence.bits}
                 </p>
@@ -66,7 +66,7 @@ export function CompressionVisual({
     const yourPct = Math.round((evidence.yourBits / max) * 100)
     const optPct = Math.round((evidence.optimalBits / max) * 100)
     return (
-        <div className="flex flex-col gap-3 rounded-tile border border-rule p-4 font-mono text-xs">
+        <div className="paper-slip flex flex-col gap-3 font-mono text-xs">
             <p className="text-ink-soft uppercase tracking-wider">Passage bit count comparison</p>
             <div>
                 <div className="flex justify-between">

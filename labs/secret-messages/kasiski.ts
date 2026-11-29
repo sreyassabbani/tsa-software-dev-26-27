@@ -16,36 +16,35 @@ function periods(ciphertext: string): PeriodCandidate[] {
     // Leave enough observations in each column for the frequency estimate.
     const maxPeriod = Math.min(32, Math.floor(ciphertext.length / 16))
     const candidates = Array.from(
-        { length: maxPeriod - 1 },
+        { length: maxPeriod },
         (_, i): PeriodCandidate => ({
-            period: i + 2,
+            period: i + 1,
             votes: 0,
             repeats: []
         })
     )
 
     for (const size of [5, 4, 3]) {
-        const previous = new Map<string, number>()
+        const previous = new Map<string, number[]>()
         for (let start = 0; start <= ciphertext.length - size; start++) {
             const chunk = ciphertext.slice(start, start + size)
-            const earlier = previous.get(chunk)
-            if (earlier === undefined) {
-                previous.set(chunk, start)
-                continue
-            }
-            const spacing = start - earlier
-            if (spacing < size) {
-                continue
-            }
-            previous.set(chunk, start)
-            for (const candidate of candidates) {
-                if (spacing % candidate.period === 0) {
-                    candidate.votes += size - 2
-                    if (candidate.repeats.length < 3) {
-                        candidate.repeats.push({ chunk, spacing })
+            const earliers = previous.get(chunk) ?? []
+            for (const earlier of earliers) {
+                const spacing = start - earlier
+                if (spacing < size) {
+                    continue
+                }
+                for (const candidate of candidates) {
+                    if (spacing % candidate.period === 0) {
+                        candidate.votes += size - 2
+                        if (candidate.repeats.length < 3) {
+                            candidate.repeats.push({ chunk, spacing })
+                        }
                     }
                 }
             }
+            earliers.push(start)
+            previous.set(chunk, earliers)
         }
     }
     return candidates

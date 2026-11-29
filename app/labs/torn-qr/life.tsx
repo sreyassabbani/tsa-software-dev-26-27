@@ -68,16 +68,14 @@ export function QrLife({ onDone, onRetry }: { onDone: () => void; onRetry: () =>
             }
         >
             <Kicker>Where it runs today</Kicker>
-            <h2 className="mt-3 font-semibold text-[26px] leading-tight tracking-tight">
-                Every QR code you’ve ever scanned
-            </h2>
-            <p className="mt-3 text-[16px] text-ink-soft leading-snug">
-                Tap squares below to scribble over this Hamming(7,4) grid. One flipped square per
-                row heals automatically. Two in the same row break it — which is why real QR codes
-                upgrade to Reed–Solomon codes (1960), recovering up to 30% smudged area.
+            <h2 className="editorial-sub mt-2">Every QR code you’ve ever scanned.</h2>
+            <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
+                Tap squares below to scribble on this Hamming(7,4) grid. One flipped square per row
+                heals on its own. Two in the same row break it, which is why real QR codes use
+                Reed–Solomon codes (1960) to survive up to 30% smudged area.
             </p>
 
-            <div className="mt-5 flex flex-col gap-2">
+            <div className="paper-slip mt-5 flex flex-col gap-2">
                 {rowStates.map(({ row, received, flipped, exact }, rowIndex) => (
                     <div key={row.label} className="flex items-center justify-between gap-2">
                         <div className="grid grid-cols-7 gap-1">

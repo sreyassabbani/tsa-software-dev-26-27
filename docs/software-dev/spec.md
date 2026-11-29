@@ -129,7 +129,7 @@ Each module stays small, pure and commented, and is listed in the root README's 
 - TypeScript in strict mode.
 - Bun for installs and tests, and Biome for formatting and linting.
 - The project's dev environment pins Node 24 and Bun.
-- TanStack Start leaves room for one server function, the optional AI translator, so the API key never reaches the browser.
+- TanStack Start leaves room for one server function, the translator, so no key or CLI ever reaches the browser.
 
 **Layers.** Each layer depends only on the ones above it:
 
@@ -169,17 +169,11 @@ The test for what comes next: does it make the first 2:20 of the [presentation](
 
 ## AI translator (online, optional)
 
-- **What it does:** a learner types an invention in words, and Claude Opus 5.5, called from a server function with structured output, turns it into the lab's invention data.
-- **The checks:**
-  - the engine checks it works (decrypt(encrypt(x)) = x on the real text);
-  - the learner confirms "is this what you meant?" before the adversary attacks.
-- **Cost:** about 3 cents a translation (an estimate).
-- **Offline or no key:** the feature switches off and says why, and the blocks still work.
-- **When:** only after the four State labs work. Details in the [roadmap](../roadmap.md#ai-in-the-product).
+Superseded on 2026-11-29 by [Invent in your own words](../invent-in-your-words.md). The translator is now the main way in when online, it returns every reasonable reading rather than one, a by-hand path covers offline use, and there are no blocks to fall back on.
 
 ## Not in the product
 
-- AI chat or AI grading. The core has to be code we can explain, and it has to run offline. The only AI feature is the optional translator above, and the engine verifies its output.
+- AI chat or AI grading. The core has to be code we can explain, and it has to run offline. The only AI feature is the translator, which turns a learner's sentence into a program the engine verifies; model text never reaches the screen.
 - AI-generated lessons, faces or voices.
 - Accounts, sign-up and a server, including a pretend shared account. Progress stays on the device, which already feels like "yours" with nothing to log in to. A fake login is staged interface, and a judge who asks "is that a real account?" would catch it.
 - Leaderboards and ratings.

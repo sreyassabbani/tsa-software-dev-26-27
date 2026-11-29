@@ -21,6 +21,7 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 - **Fair Elections:** a menu of the five named rules (plurality, Borda, runoff, head-to-head, approval).
 - **Pick the tool (`/mix`):** a menu of named tools, scored.
 
+- **Plan:** [Invent in your own words](docs/invent-in-your-words.md) replaces the menus with a blank page: the learner's own words or a worked example, read back by the engine.
 - **Done when:** for each lab, a first-time learner's first screen offers only raw moves (edit a letter's mapping, choose which bits a new bit checks, type a code per letter, write their own counting rule), no visible label names a method or a family, the method's name first appears in the reveal, and failure screens show evidence without the repair. A reviewer who has not seen the lab can't finish it by picking the most sophisticated-sounding option.
 
 ## Serving at the judging table

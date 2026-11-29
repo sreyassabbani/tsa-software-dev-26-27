@@ -1,0 +1,83 @@
+import { describe, expect, test } from "bun:test"
+import telegramCases from "../../labs/secret-messages/translator-eval.json"
+import demoCache from "./demo-cache.json"
+import { type EvalCase, expectedOf, expectedReadings, matches, percentile } from "./eval"
+import { maxSentence, normalizeSentence } from "./request"
+import { secretMessages } from "./secret-messages"
+
+const lab = secretMessages as never as Parameters<typeof matches>[0]
+const cases = telegramCases.cases as readonly EvalCase[]
+
+describe("the telegram eval set", () => {
+    test("has about sixty different sentences that fit the cap", () => {
+        expect(cases.length).toBeGreaterThanOrEqual(55)
+        expect(new Set(cases.map(({ text }) => normalizeSentence(text))).size).toBe(cases.length)
+        for (const { text } of cases) expect(text.length).toBeLessThanOrEqual(maxSentence)
+    })
+
+    test("only expects readings the constructor accepts", () => {
+        for (const testCase of cases) {
+            for (const expected of expectedOf(testCase)) {
+                if (expected.kind !== "readings") continue
+                expect([
+                    testCase.text,
+                    expectedReadings(lab, expected, testCase.text)?.length
+                ]).toEqual([testCase.text, expected.readings.length])
+            }
+        }
+    })
+})
+
+describe("the rehearsed sentences", () => {
+    test("are stored normalized and still pass the checks", () => {
+        for (const [sentence, reply] of Object.entries(demoCache["secret-messages"])) {
+            expect(sentence).toBe(normalizeSentence(sentence))
+            const result = secretMessages.validate(reply, sentence)
+            expect([sentence, result?.kind]).toEqual([
+                sentence,
+                (reply as { kind: string }).kind as never
+            ])
+        }
+    })
+})
+
+describe("scoring", () => {
+    const move = (by: number) => ({ steps: [{ kind: "move", amount: { kind: "fixed", by } }] })
+    const testCase: EvalCase = {
+        category: "c",
+        text: "t",
+        expect: { kind: "readings", readings: [move(3), move(23)] }
+    }
+    const actual = (...rules: unknown[]) => {
+        const result = secretMessages.validate({ kind: "readings", readings: rules }, "t")
+        if (!result) throw new Error("not a reply")
+        return result
+    }
+
+    test("needs the same set of behaviors, however written and ordered", () => {
+        const twoSteps = { steps: [move(1).steps[0], move(2).steps[0]] }
+        expect(matches(lab, testCase, actual(move(23), twoSteps))).toBe(true)
+        expect(matches(lab, testCase, actual(move(3)))).toBe(false)
+        expect(matches(lab, testCase, actual(move(3), move(23), move(4)))).toBe(false)
+    })
+
+    test("accepts any listed outcome", () => {
+        const either: EvalCase = {
+            category: "c",
+            text: "t",
+            expect: [
+                { kind: "needs-detail", detail: ["keyword", "shift-amount"] },
+                { kind: "named-method" }
+            ]
+        }
+        expect(matches(lab, either, { kind: "named-method" })).toBe(true)
+        expect(matches(lab, either, { kind: "needs-detail", detail: "keyword" })).toBe(true)
+        expect(matches(lab, either, { kind: "unsupported" })).toBe(false)
+    })
+
+    test("takes nearest-rank percentiles", () => {
+        const times = [5, 1, 4, 2, 3, 10, 9, 8, 7, 6]
+        expect([percentile(times, 0.5), percentile(times, 0.95)]).toEqual([5, 10])
+        expect(percentile([], 0.5)).toBeUndefined()
+    })
+})

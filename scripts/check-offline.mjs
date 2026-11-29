@@ -187,7 +187,10 @@ try {
         console.log("Offline meetup: unreadable → linked → revised → archive → story edit")
         const workbenches = [
             ["/labs/telegram", "Build your cipher"],
-            ["/labs/fair-elections", "Choose how to count the votes"],
+            [
+                "/labs/fair-elections",
+                "How should the group pick one winner from these ranked ballots?"
+            ],
             ["/labs/torn-qr", "What will you send so a smudge can’t fool your friend?"],
             ["/labs/shorter-messages", "Give each letter its bits"]
         ]
@@ -303,17 +306,34 @@ try {
         await page.getByLabel("Code for E", { exact: true }).fill("101")
         await page.reload()
         assert.equal(await page.getByLabel("Code for E", { exact: true }).inputValue(), "101")
+        console.log("Offline drafts: compression code survives reload")
         await page.goto("/labs/fair-elections")
-        const pointsRule = page.getByRole("button", { name: /^Points per place/ })
-        await pointsRule.click()
-        await page.getByRole("button", { name: "More points for place 1" }).click()
+        const count = page.getByRole("button", { name: "Send it", exact: true })
+        assert.equal(await count.isEnabled(), false)
+        await page.getByLabel("Your way to count, in your own words").fill("first choices win")
+        await page.getByRole("button", { name: "Read my words" }).click()
+        await page.getByText(/it can’t be reached/).waitFor()
+        await page.getByRole("button", { name: "Points for places" }).click()
+        await page.getByRole("spinbutton", { name: "1st" }).fill("1")
+        await page.getByLabel("If candidates come out even").selectOption("alphabetical")
+        await page.getByText("Your rule picks Kurt Wright").waitFor()
         await page.reload()
-        assert.equal(await pointsRule.getAttribute("aria-pressed"), "true")
-        const weights = await page.evaluate(
-            () => JSON.parse(localStorage.getItem("reframe:progress:v1")).fairElections.rule.weights
+        await page.getByText("first choices win").waitFor()
+        assert.equal(await page.getByRole("spinbutton", { name: "1st" }).inputValue(), "1")
+        await page.getByText("Your rule picks Kurt Wright").waitFor()
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth)
+        assert.equal(overflow, 390, "Fair Elections step editor overflowed")
+        await count.click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByRole("region", { name: "What broke" }).waitFor()
+        await page.reload()
+        await page.getByRole("region", { name: "What broke" }).waitFor()
+        await page.getByRole("button", { name: "Change your rule" }).click()
+        await page.getByText("first choices win").waitFor()
+        assert.equal(await count.isEnabled(), true)
+        console.log(
+            "Offline Fair Elections: words → step editor → reload → broken → reload → rule kept"
         )
-        assert.deepEqual(weights, [3, 1, 0])
-        console.log("Offline drafts: compression code and election weights survive reload")
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {

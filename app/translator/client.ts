@@ -13,6 +13,7 @@
  * machine serving the app, and the reply is checked again here.
  */
 import type { LabId, Translation } from "@/engine/translation"
+import type { DetailKey as VotingDetailKey, VotingRule } from "@/labs/fair-elections"
 import type { DetailKey, Rule } from "@/labs/secret-messages"
 import type { QrDetailKey, QrRule } from "@/labs/torn-qr"
 import { demoReply } from "./demo"
@@ -23,7 +24,7 @@ import { readRequest } from "./request"
 export type LabReadings = {
     readonly "secret-messages": { readonly reading: Rule; readonly detail: DetailKey }
     readonly "torn-qr": { readonly reading: QrRule; readonly detail: QrDetailKey }
-    readonly "fair-elections": { readonly reading: unknown; readonly detail: string }
+    readonly "fair-elections": { readonly reading: VotingRule; readonly detail: VotingDetailKey }
 }
 
 export type Unavailable = {

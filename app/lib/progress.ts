@@ -1,8 +1,9 @@
+import { readFairElectionsDraft } from "@/app/labs/fair-elections/read-draft"
+import type { FairElectionsDraft } from "@/app/labs/fair-elections/saved-draft"
 import type { DraftStep } from "@/app/labs/secret-messages/draft"
 import type { Judgement } from "@/app/labs/secret-messages/judge"
 import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
 import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
-import type { VotingRule } from "@/labs/fair-elections"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
 import type { CodeTable } from "@/labs/shorter-messages"
 
@@ -39,14 +40,6 @@ export type ShorterMessagesDraft = {
     readonly era: number
     readonly attempts: number
     readonly table: CodeTable
-    readonly revealPlayed?: boolean
-}
-
-export type FairElectionsDraft = {
-    readonly stage: ResumableStage
-    readonly era: number
-    readonly attempts: number
-    readonly rule: VotingRule
     readonly revealPlayed?: boolean
 }
 
@@ -103,18 +96,6 @@ function record(value: unknown): value is Record<string, unknown> {
 
 function finiteInteger(value: unknown, minimum: number): value is number {
     return Number.isSafeInteger(value) && (value as number) >= minimum
-}
-
-function validRule(value: unknown): value is VotingRule {
-    if (!record(value)) return false
-    if (["plurality", "irv", "condorcet"].includes(String(value.kind))) return true
-    if (value.kind === "borda")
-        return (
-            Array.isArray(value.weights) &&
-            value.weights.length === 3 &&
-            value.weights.every((weight) => finiteInteger(weight, 0))
-        )
-    return value.kind === "approval" && finiteInteger(value.topK, 1) && value.topK <= 3
 }
 
 function validStage(value: unknown): value is ResumableStage {
@@ -207,12 +188,6 @@ function validShorterMessages(value: unknown): value is ShorterMessagesDraft {
     )
 }
 
-function validFairElections(value: unknown): value is FairElectionsDraft {
-    if (!record(value)) return false
-    const draft = value
-    return validLabBase(draft) && validRule(draft.rule)
-}
-
 export function loadProgress(storage?: Storage): DeviceProgress {
     const store = getStorage(storage)
     if (!store) return { completedLabs: [] }
@@ -249,9 +224,7 @@ export function loadProgress(storage?: Storage): DeviceProgress {
             shorterMessages: validShorterMessages(parsed.shorterMessages)
                 ? parsed.shorterMessages
                 : undefined,
-            fairElections: validFairElections(parsed.fairElections)
-                ? parsed.fairElections
-                : undefined,
+            fairElections: readFairElectionsDraft(parsed.fairElections),
             completedLabs,
             toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
         }

@@ -1,12 +1,13 @@
 import { createTimeline, type StandardVisual, type Timeline } from "../../engine/timeline"
 import type { ParadoxEvidence } from "./arsenal"
+import type { ElectionFamilyId } from "./families"
 
 export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("open", [
     {
         id: "burlington",
         durationMs: 4400,
         caption:
-            "The city elected its mayor with ranked ballots: each voter listed candidates 1st, 2nd, 3rd. Count those same ballots three different ways and you get three different winners.",
+            "The city elected its mayor with ranked ballots: each voter listed candidates in order, 1st, 2nd, 3rd.",
         visual: {
             kind: "title",
             kicker: "Burlington, Vermont · 2009",
@@ -17,32 +18,38 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
         id: "question",
         durationMs: 4400,
         caption:
-            "Each is a fair-sounding way to count. You’ll pick one, then the computer hunts for an election where yours gives an unfair result.",
+            "Different ways of counting those ballots pick different winners. Write your own way, then the computer hunts for an unfair result.",
         visual: {
-            kind: "tally",
-            entries: [
-                { label: "Wright: most 1st choices", count: 2951 },
-                { label: "Kiss: won the count", count: 4313 },
-                { label: "Montroll: beat Wright", count: 4597 }
-            ],
-            highlight: "Montroll: beat Wright"
+            kind: "title",
+            kicker: "Same ballots",
+            text: "Who should win?"
         }
     }
 ])
 
 export function cruxFor(evidence: ParadoxEvidence): Timeline<StandardVisual> {
     if (evidence.kind === "condorcet-failure") {
-        const ballotRows = evidence.election.groups.map(
-            (g) => `${g.count}× ${g.ranking.join(" > ")}`
-        )
+        // A phone scene holds five kinds of ballot; the failure screen lists every one.
+        const shown = evidence.election.groups.slice(0, 5)
+        const more = evidence.election.groups.length - shown.length
         return createTimeline<StandardVisual>("crux", [
             {
                 id: "ballots",
                 durationMs: 2500,
                 caption: `Take this ${evidence.electionName}.`,
                 visual: {
-                    kind: "glyphs",
-                    rows: ballotRows.slice(0, 3)
+                    kind: "compare",
+                    left: {
+                        label: "Voters",
+                        rows: [
+                            ...shown.map((g) => g.count.toLocaleString("en-US")),
+                            ...(more > 0 ? [`+ ${more} more`] : [])
+                        ]
+                    },
+                    right: {
+                        label: "Their ranking",
+                        rows: shown.map((g) => g.ranking.join(" > "))
+                    }
                 }
             },
             {
@@ -51,7 +58,7 @@ export function cruxFor(evidence: ParadoxEvidence): Timeline<StandardVisual> {
                 caption: `Put ${evidence.condorcetWinner} against any one rival, and more voters prefer ${evidence.condorcetWinner}.`,
                 visual: {
                     kind: "title",
-                    kicker: "Condorcet · 1785",
+                    kicker: "France · 1785",
                     text: `${evidence.condorcetWinner} beats everyone`
                 }
             },
@@ -102,8 +109,6 @@ export function cruxFor(evidence: ParadoxEvidence): Timeline<StandardVisual> {
     ])
 }
 
-export type ElectionFamilyId = "plurality" | "borda" | "irv" | "condorcet" | "approval"
-
 const reveals: Record<
     ElectionFamilyId,
     {
@@ -152,7 +157,18 @@ const reveals: Record<
             "Whoever beats everyone wins",
             "Sometimes nobody does"
         ],
-        lesson: "He proved that no way of counting ranked ballots meets every fairness test at once. Condorcet’s rule gives up having a winner every time."
+        lesson: "Kenneth Arrow later proved that no way of counting ranked ballots passes every fairness test. Comparing pairs can leave nobody who beats everyone."
+    },
+    coombs: {
+        kicker: "Clyde H. Coombs · 1964",
+        title: "Coombs’s method",
+        story: "Drop whoever the most voters rank last, move those ballots up, and recount until someone has a majority of 1st choices.",
+        theirs: [
+            "Drop the most last places",
+            "Move those ballots up",
+            "Punishes being strongly disliked"
+        ],
+        lesson: "Counting last places protects a widely accepted candidate. It still cannot pass every fairness test Arrow listed."
     },
     approval: {
         kicker: "Brams & Fishburn · 1978",

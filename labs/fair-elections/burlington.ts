@@ -1,4 +1,4 @@
-import type { Election } from "./rules"
+import type { Election } from "./ballots"
 
 /**
  * Burlington, Vermont mayoral race (March 3, 2009), 8,980 valid ballots.

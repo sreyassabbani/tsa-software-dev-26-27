@@ -108,6 +108,9 @@ function Home() {
                             {progress.meetup ? "Continue the meetup" : "Start with the meetup"}
                         </Link>
                     )}
+                    <Link className="nav-link mt-2 w-fit" to="/about">
+                        How Reframe teaches <span aria-hidden="true">→</span>
+                    </Link>
                 </div>
                 <MeetupSample />
             </section>
@@ -159,9 +162,6 @@ function Home() {
                     More to try
                 </h2>
                 <div className="flex flex-wrap gap-x-5 gap-y-1">
-                    <Link className="nav-link" to="/about">
-                        How Reframe teaches <span aria-hidden="true">→</span>
-                    </Link>
                     <Link className="nav-link" to="/challenges">
                         Weekend challenges <span aria-hidden="true">→</span>
                     </Link>

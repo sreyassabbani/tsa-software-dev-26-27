@@ -1,4 +1,4 @@
-import { challenges, type PracticeChallenge } from "./challenges"
+import { challenges, type PracticeChallenge, type RecordSlot, recordSlots } from "./challenges"
 
 export const practiceEntryLimit = 400
 
@@ -6,6 +6,7 @@ export type PracticeAttempt = {
     readonly id: PracticeChallenge["id"]
     readonly action: string
     readonly reason: string
+    readonly marked?: readonly RecordSlot[]
 }
 
 function validEntry(value: unknown): value is string {
@@ -25,7 +26,17 @@ function matchesChallenge(value: unknown, index: number): value is PracticeAttem
         "action" in value &&
         validEntry(value.action) &&
         "reason" in value &&
-        validEntry(value.reason)
+        validEntry(value.reason) &&
+        (!("marked" in value) || value.marked === undefined || validMarks(value.marked))
+    )
+}
+
+function validMarks(value: unknown): boolean {
+    return (
+        Array.isArray(value) &&
+        value.length <= recordSlots.length &&
+        new Set(value).size === value.length &&
+        value.every((slot) => recordSlots.some((allowed) => allowed === slot))
     )
 }
 

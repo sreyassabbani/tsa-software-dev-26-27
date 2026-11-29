@@ -1,7 +1,14 @@
 import { Link } from "@tanstack/react-router"
+import { Check } from "lucide-react"
+import { Tally } from "@/components/stage/tally"
 import { buttonVariants } from "@/components/ui/button"
 import type { PracticeAttempt } from "@/labs/mixed-challenges/attempts"
-import { challenges, type PracticeChallenge, pickup } from "@/labs/mixed-challenges/challenges"
+import {
+    challenges,
+    type PracticeChallenge,
+    pickup,
+    recordLabel
+} from "@/labs/mixed-challenges/challenges"
 import { countRemaining, possibleBins } from "@/labs/mixed-challenges/records"
 
 const groups = [
@@ -42,6 +49,14 @@ function Evidence({ challenge }: { challenge: PracticeChallenge }) {
                     {pick} is supported. Comparing the remaining options gives Park {tally.Park} and
                     Pier {tally.Pier}. The first-choice totals stayed the same.
                 </p>
+                <Tally
+                    entries={[
+                        { label: "Park", count: tally.Park },
+                        { label: "Pier", count: tally.Pier }
+                    ]}
+                    highlight={pick}
+                    scaleMax={tally.Park + tally.Pier}
+                />
             </>
         )
     }
@@ -80,6 +95,29 @@ export function PracticeComparison({ attempts }: { attempts: readonly PracticeAt
                                                 {attempt?.action}
                                             </dd>
                                         </div>
+                                        {attempt?.marked && attempt.marked.length > 0 && (
+                                            <div>
+                                                <dt className="font-semibold">
+                                                    Records you marked
+                                                </dt>
+                                                <dd>
+                                                    <ul className="mt-1 flex flex-wrap gap-2">
+                                                        {attempt.marked.map((slot) => (
+                                                            <li
+                                                                key={slot}
+                                                                className="inline-flex items-center gap-1 rounded border border-rule bg-paper px-2 py-1 text-sm"
+                                                            >
+                                                                <Check
+                                                                    aria-hidden="true"
+                                                                    className="size-3.5 shrink-0 text-accent"
+                                                                />
+                                                                {recordLabel(challenge, slot)}
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </dd>
+                                            </div>
+                                        )}
                                         <div>
                                             <dt className="font-semibold">Your reason</dt>
                                             <dd className="whitespace-pre-wrap">

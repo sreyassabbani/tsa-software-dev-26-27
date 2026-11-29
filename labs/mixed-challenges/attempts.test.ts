@@ -26,6 +26,13 @@ test("restores a valid prefix without accepting missing reasons or reordered cas
     ])
 })
 
+test("restores the learner’s marks alongside earlier submissions without marks", () => {
+    const marked = { ...second, marked: [0, 2] } as const
+    expect(readPracticeAttempts([first, marked])).toEqual([first, marked])
+    expect(readPracticeAttempts([first, { ...second, marked: [1, 1] }])).toEqual([first])
+    expect(readPracticeAttempts([first, { ...second, marked: [3] }])).toEqual([first])
+})
+
 test("finishes at the last case and retains the original text", () => {
     const all: PracticeAttempt[] = challenges.map(({ id }) => ({
         id,

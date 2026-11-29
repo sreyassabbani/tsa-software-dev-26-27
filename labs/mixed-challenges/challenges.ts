@@ -11,6 +11,15 @@ export const pickup = {
     caretakerLeaves: "5:00 p.m."
 } as const
 
+export const recordSlots = [0, 1, 2] as const
+export type RecordSlot = (typeof recordSlots)[number]
+
+export const pickupRecords = [
+    { label: "Pickup desk closes", time: pickup.deskCloses },
+    { label: "Bus arrives", time: pickup.busArrives },
+    { label: "Caretaker can hand out kits until", time: pickup.caretakerLeaves }
+] as const
+
 type Challenge = {
     readonly title: string
     readonly prompt: string
@@ -72,3 +81,10 @@ export const challenges = [
 ] as const satisfies readonly Challenge[]
 
 export type PracticeChallenge = (typeof challenges)[number]
+
+export function recordLabel(challenge: PracticeChallenge, slot: RecordSlot): string {
+    if (challenge.kind === "pickup") return pickupRecords[slot].label
+    if (challenge.kind === "checkout") return challenge.records[slot].name
+    const { count, ranking } = challenge.ballots[slot]
+    return `${count} students who ranked ${ranking[0]} first`
+}

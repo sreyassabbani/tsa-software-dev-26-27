@@ -9,13 +9,15 @@ export type TallyEntry = { readonly label: string; readonly count: number }
 export function Tally({
     entries,
     highlight,
-    caption
+    caption,
+    scaleMax = 1
 }: {
     entries: readonly TallyEntry[]
     highlight?: string
     caption?: string
+    scaleMax?: number
 }) {
-    const largest = Math.max(1, ...entries.map((entry) => entry.count))
+    const largest = Math.max(1, scaleMax, ...entries.map((entry) => entry.count))
     return (
         <figure className="w-full">
             <ol className="tally-rows">

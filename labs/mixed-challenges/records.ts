@@ -19,7 +19,9 @@ export function possibleBins(records: readonly CheckoutRecord[]): readonly Bin[]
     )
 }
 
-export function checkoutRecords(copied: boolean): readonly CheckoutRecord[] {
+export function checkoutRecords(
+    copied: boolean
+): readonly [CheckoutRecord, CheckoutRecord, CheckoutRecord] {
     return [
         { name: "Intake slip", bin: 3, source: "intake", origin: "Filled in at the desk" },
         copied
@@ -46,7 +48,9 @@ export function checkoutRecords(copied: boolean): readonly CheckoutRecord[] {
 
 export type BallotGroup = { readonly count: number; readonly ranking: Ranking }
 
-export function tripBallots(lakeVotersPrefer: Destination): readonly BallotGroup[] {
+export function tripBallots(
+    lakeVotersPrefer: Destination
+): readonly [BallotGroup, BallotGroup, BallotGroup] {
     return [
         {
             count: 5,

@@ -1,12 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { ArrowRight, Columns2, FlaskConical, ScanSearch } from "lucide-react"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { buttonVariants } from "@/components/ui/button"
 
 export const Route = createFileRoute("/about")({ component: AboutReframe })
 
+const steps = [
+    {
+        title: "Try an idea",
+        detail: "Build a rule and see what it can handle.",
+        Icon: FlaskConical
+    },
+    { title: "Spot the clue", detail: "Make a decision in a new situation.", Icon: ScanSearch },
+    {
+        title: "Compare the evidence",
+        detail: "See whether a changed fact changes your decision.",
+        Icon: Columns2
+    }
+]
+
 function AboutReframe() {
     return (
-        <Screen top={<LabTopBar title="About Reframe" />}>
+        <Screen width="wide" top={<LabTopBar title="About Reframe" />}>
             <h1 className="scene-title mt-3">Knowing when to use what you know</h1>
             <p className="mt-4 max-w-prose text-lg">
                 A student can explain an idea in class and miss the chance to use it outside the
@@ -15,13 +30,16 @@ function AboutReframe() {
             </p>
             <section className="mt-6 border-rule border-t pt-4">
                 <h2 className="editorial-sub">How the practice works</h2>
-                <ol className="mt-3 list-decimal space-y-2 pl-5">
-                    <li>Try a rule in a lab and see the evidence it succeeds or fails on.</li>
-                    <li>Make a decision in a new situation and explain which detail mattered.</li>
-                    <li>
-                        Compare your first answers with the evidence and see whether a changed
-                        detail calls for a different decision.
-                    </li>
+                <ol className="mt-3 grid gap-2 md:grid-cols-3">
+                    {steps.map(({ title, detail, Icon }) => (
+                        <li key={title} className="sheet flex items-start gap-3">
+                            <Icon aria-hidden="true" className="mt-1 size-6 shrink-0 text-accent" />
+                            <div>
+                                <strong>{title}</strong>
+                                <p className="mt-1 text-ink-soft">{detail}</p>
+                            </div>
+                        </li>
+                    ))}
                 </ol>
             </section>
             <section className="mt-6 border-rule border-t pt-4">
@@ -48,7 +66,7 @@ function AboutReframe() {
                 </p>
             </section>
             <Link to="/labs/secret-messages" className={buttonVariants({ className: "mt-6" })}>
-                Try the meetup
+                Try the meetup <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
         </Screen>
     )

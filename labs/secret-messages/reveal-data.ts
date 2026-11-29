@@ -1,6 +1,13 @@
-import { alKindi, bellaso, caesar, oneTimePad, vigenere } from "./history"
+import { alKindi, bellaso, caesar, oneTimePad, rossignol, scytale, vigenere } from "./history"
 
-export type FamilyId = "caesar" | "substitution" | "bellaso" | "autokey" | "one-time-pad"
+export type FamilyId =
+    | "caesar"
+    | "substitution"
+    | "bellaso"
+    | "autokey"
+    | "one-time-pad"
+    | "transposition"
+    | "homophonic"
 
 export type RevealSpec = {
     readonly name: string
@@ -125,6 +132,52 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
             "Random key = message length",
             "Used once, never reused",
             `${oneTimePad.by}, ${oneTimePad.year}`
+        ]
+    },
+    transposition: {
+        name: "Columnar transposition",
+        who: scytale.by,
+        when: scytale.when,
+        imageSrc: "/images/secret-messages/plutarch-lysander.jpg",
+        imageSource:
+            "https://commons.wikimedia.org/wiki/File:Plutarch,_Parallel_Lives,_Oxford,_MS._Canonici_Greek_93.jpg",
+        imageAlt:
+            "Medieval Greek manuscript of Plutarch's Parallel Lives (Oxford MS. Canonici Greek 93)",
+        imageCredit:
+            "Plutarch, Parallel Lives (Oxford, MS. Canonici Greek 93) · Public domain via Wikimedia Commons",
+        artifactCaption:
+            "Plutarch described Spartan commanders wrapping a leather strip around a wooden rod so letters aligned only on the matching width.",
+        compareCaption:
+            "Your rule left every letter unchanged and reordered positions into columns of fixed width.",
+        legacyText: "Same letters, new order.",
+        legacyCaption:
+            "Frequency counts stay identical to English, so only the column width separates the ciphertext from plain reading.",
+        theirs: [
+            "Wrap strip around matching rod",
+            "Read letters across aligned lines",
+            `Plutarch, Life of Lysander 19 (${scytale.when})`
+        ]
+    },
+    homophonic: {
+        name: "Homophonic substitution",
+        who: rossignol.by,
+        when: rossignol.when,
+        imageSrc: "/images/secret-messages/great-cipher.png",
+        imageSource: "https://commons.wikimedia.org/wiki/File:Great_Cipher.png",
+        imageAlt: "Portion of a French Great Cipher numbered code sheet used under Louis XIV",
+        imageCredit:
+            "French Great Cipher (Grand Chiffre) nomenclator · Public domain via Wikimedia Commons",
+        artifactCaption:
+            "For Louis XIV, the Rossignols built the Great Cipher—numbering frequent syllables and letters across many codes so no symbol towered over the rest.",
+        compareCaption:
+            "Giving common letters like E multiple two-digit codes hides English letter spikes from frequency counters.",
+        legacyText: "Unread for two centuries.",
+        legacyCaption:
+            "Variants of the Great Cipher baffled analysts from the 1600s until Commandant Bazeries cracked them in the 1890s.",
+        theirs: [
+            "Multiple codes for frequent letters",
+            "Flatten letter count peaks",
+            `Grand Chiffre, ${rossignol.by} (${rossignol.when})`
         ]
     }
 }

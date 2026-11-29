@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { alphabet } from "@/labs/secret-messages/cipher"
+import { alphabet, homophonicSymbolCount } from "@/labs/secret-messages"
 import { cn } from "@/lib/utils"
 import type { DraftStep } from "./draft"
 import { nextUnusedPad } from "./pad-history"
@@ -22,6 +22,12 @@ export function StepEditor({ step, onChange, usedPadKeys = [], messageLength }: 
         case "repeating-key":
         case "autokey":
             return <KeywordEditor step={step} onChange={onChange} />
+        case "transposition":
+            return <TranspositionEditor step={step} onChange={onChange} />
+        case "decoys":
+            return <DecoysEditor step={step} onChange={onChange} />
+        case "homophonic":
+            return <HomophonicEditor step={step} onChange={onChange} />
         case "one-time-pad":
             return (
                 <PadEditor
@@ -145,6 +151,106 @@ function KeywordEditor({
                 className="min-h-11 w-full rounded-tile border border-rule bg-paper px-3 font-mono text-lg tracking-widest outline-none placeholder:text-ink-soft/50 focus:border-accent"
             />
         </label>
+    )
+}
+
+function TranspositionEditor({
+    step,
+    onChange
+}: Props<Extract<DraftStep, { kind: "transposition" }>>) {
+    return (
+        <div className="flex items-center gap-3">
+            <Button
+                tone="quiet"
+                aria-label="Fewer columns"
+                disabled={step.columns <= 2}
+                onClick={() => onChange({ ...step, columns: Math.max(2, step.columns - 1) })}
+            >
+                −
+            </Button>
+            <p className="font-mono text-lg tabular-nums">{step.columns} columns</p>
+            <Button
+                tone="quiet"
+                aria-label="More columns"
+                disabled={step.columns >= 12}
+                onClick={() => onChange({ ...step, columns: Math.min(12, step.columns + 1) })}
+            >
+                +
+            </Button>
+        </div>
+    )
+}
+
+function DecoysEditor({ step, onChange }: Props<Extract<DraftStep, { kind: "decoys" }>>) {
+    return (
+        <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+                <Button
+                    tone="quiet"
+                    aria-label="Smaller decoy spacing"
+                    disabled={step.every <= 2}
+                    onClick={() => onChange({ ...step, every: Math.max(2, step.every - 1) })}
+                >
+                    −
+                </Button>
+                <p className="font-mono text-base tabular-nums">Every {step.every} letters</p>
+                <Button
+                    tone="quiet"
+                    aria-label="Larger decoy spacing"
+                    disabled={step.every >= 8}
+                    onClick={() => onChange({ ...step, every: Math.min(8, step.every + 1) })}
+                >
+                    +
+                </Button>
+            </div>
+            <label className="flex items-center gap-3">
+                <span className="text-ink-soft text-sm">Decoy letters</span>
+                <input
+                    value={step.letters}
+                    onChange={(event) =>
+                        onChange({
+                            ...step,
+                            letters: event.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase()
+                        })
+                    }
+                    placeholder="X"
+                    maxLength={6}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="done"
+                    className="min-h-11 w-32 rounded-tile border border-rule bg-paper px-3 font-mono text-base tracking-widest outline-none placeholder:text-ink-soft/50 focus:border-accent"
+                />
+            </label>
+        </div>
+    )
+}
+
+function HomophonicEditor({ step, onChange }: Props<Extract<DraftStep, { kind: "homophonic" }>>) {
+    const options = [
+        {
+            spread: "light" as const,
+            label: `Light (${homophonicSymbolCount("light")} symbols)`
+        },
+        {
+            spread: "balanced" as const,
+            label: `Balanced (${homophonicSymbolCount("balanced")} symbols)`
+        }
+    ]
+    return (
+        <div className="flex flex-wrap gap-2">
+            {options.map((option) => (
+                <Button
+                    key={option.spread}
+                    tone={step.spread === option.spread ? "primary" : "quiet"}
+                    aria-pressed={step.spread === option.spread}
+                    onClick={() => onChange({ ...step, spread: option.spread })}
+                >
+                    {option.label}
+                </Button>
+            ))}
+        </div>
     )
 }
 

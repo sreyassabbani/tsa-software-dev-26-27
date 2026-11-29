@@ -1,11 +1,23 @@
 import type { BlockSpec, Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
-import { alKindi, bellaso, caesar, oneTimePad, openingEra, vigenere } from "./history"
+import {
+    alKindi,
+    bellaso,
+    caesar,
+    oneTimePad,
+    openingEra,
+    rossignol,
+    scytale,
+    vigenere
+} from "./history"
 import type { Invention } from "./invention"
 
 export { arsenal, type Evidence } from "./arsenal"
 export type { Behavior } from "./behavior"
 export type { CipherStep } from "./cipher"
+export { alphabet } from "./cipher"
+export type { HomophonicSpread } from "./homophonic"
+export { homophonicSymbolCount } from "./homophonic"
 export {
     createInvention,
     decrypt,
@@ -33,6 +45,21 @@ export const blocks = [
         summary: "Start with a keyword, then use the message itself as the rest of the key."
     },
     {
+        id: "transposition",
+        name: "Scramble positions",
+        summary: "Write the letters in rows and read them down the columns."
+    },
+    {
+        id: "decoys",
+        name: "Insert decoys",
+        summary: "Slip extra dummy letters in at a regular spacing."
+    },
+    {
+        id: "homophonic",
+        name: "Use multiple symbols",
+        summary: "Give common letters like E several codes so counts flatten out."
+    },
+    {
         id: "one-time-pad",
         name: "Use a fresh pad",
         summary: "Use one random key letter for each message letter."
@@ -54,6 +81,12 @@ export const families = [
         matches: ({ behavior, pad }) => behavior.kind === "aperiodic" && pad.kind === "fresh"
     },
     {
+        ...rossignol,
+        id: "homophonic",
+        name: "Homophonic substitution",
+        matches: ({ behavior }) => behavior.kind === "homophonic"
+    },
+    {
         ...vigenere,
         id: "autokey",
         name: "Plaintext autokey",
@@ -65,6 +98,12 @@ export const families = [
         id: "bellaso",
         name: "Bellaso’s repeating-key idea",
         matches: ({ behavior }) => behavior.kind === "periodic" && behavior.shiftsOnly
+    },
+    {
+        ...scytale,
+        id: "transposition",
+        name: "Columnar transposition",
+        matches: ({ behavior }) => behavior.kind === "transposition"
     },
     {
         ...caesar,
@@ -99,6 +138,22 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
             unit: "letters",
             better: "lower"
         })
+    } else if (behavior.kind === "homophonic") {
+        measurements.push({
+            id: "symbols",
+            label: "Distinct symbols",
+            value: behavior.symbolCount,
+            unit: "symbols",
+            better: "higher"
+        })
+    } else if (behavior.kind === "decoys") {
+        measurements.push({
+            id: "decoys",
+            label: "Decoy letters",
+            value: behavior.decoyCount,
+            unit: "letters",
+            better: "lower"
+        })
     } else if (behavior.kind === "periodic") {
         measurements.push({
             id: "period",
@@ -115,7 +170,7 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
             unit: "letters",
             better: "lower"
         })
-    } else if (behavior.kind === "single-alphabet") {
+    } else if (behavior.kind === "single-alphabet" || behavior.kind === "transposition") {
         measurements.push({
             id: "alphabets",
             label: "Alphabets",

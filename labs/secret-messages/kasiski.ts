@@ -52,7 +52,7 @@ function periods(ciphertext: string): PeriodCandidate[] {
         .sort((a, b) => b.votes - a.votes || a.period - b.period)
 }
 
-function decipherColumns(ciphertext: string, period: number): string {
+function decipherColumns(ciphertext: string, period: number, weights: readonly number[]) {
     const shifts = Array.from({ length: period }, (_, column) => {
         const letters: number[] = []
         for (let i = column; i < ciphertext.length; i += period) {
@@ -64,7 +64,7 @@ function decipherColumns(ciphertext: string, period: number): string {
         for (let shift = 0; shift < alphabetSize; shift++) {
             let score = 0
             for (const [letter, count] of counts) {
-                score += count * (letterLogFrequency[wrap(letter - shift)] as number)
+                score += count * (weights[wrap(letter - shift)] as number)
             }
             if (score > bestScore) {
                 bestShift = shift
@@ -79,19 +79,34 @@ function decipherColumns(ciphertext: string, period: number): string {
     ).join("")
 }
 
+/**
+ * One reading for each key length the repeated chunks allow. `weights` says how
+ * common each letter should be in the text that was moved by the key.
+ */
+export function repeatingKeyReadings(
+    ciphertext: string,
+    weights: readonly number[] = letterLogFrequency
+): readonly KasiskiEvidence[] {
+    return periods(ciphertext).map(({ period, repeats }) => ({
+        kind: "kasiski",
+        period,
+        repeats,
+        plaintext: decipherColumns(ciphertext, period, weights)
+    }))
+}
+
 export function crackRepeatingKey(ciphertext: string): KasiskiEvidence | undefined {
     let best: KasiskiEvidence | undefined
     let bestScore = Number.NEGATIVE_INFINITY
-    for (const { period, repeats } of periods(ciphertext)) {
-        const plaintext = decipherColumns(ciphertext, period)
+    for (const reading of repeatingKeyReadings(ciphertext)) {
         // Check complete reads for English to distinguish a factor from the true period.
-        const score = quadgramScorer(plaintext)()
+        const score = quadgramScorer(reading.plaintext)()
         if (
             score > bestScore ||
-            (score === bestScore && best !== undefined && period < best.period)
+            (score === bestScore && best !== undefined && reading.period < best.period)
         ) {
             bestScore = score
-            best = { kind: "kasiski", period, repeats, plaintext }
+            best = reading
         }
     }
     return best

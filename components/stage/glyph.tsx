@@ -62,19 +62,27 @@ export function Glyph({
  * message instead of a list of boxes.
  */
 export function GlyphRow({
-    text,
+    text = "",
+    tokens,
     stateAt,
     size = "md",
     label
 }: {
-    text: string
+    text?: string
+    /** Used instead of `text` when one box holds more than a character, such as a number. */
+    tokens?: readonly string[]
     stateAt?: (char: string, index: number) => GlyphState
     size?: GlyphSize
     label?: string
 }) {
+    const boxes = tokens ?? [...text]
     return (
-        <span role="img" aria-label={label ?? text} className="inline-flex flex-wrap gap-1">
-            {[...text].map((char, index) => (
+        <span
+            role="img"
+            aria-label={label ?? boxes.join("")}
+            className="inline-flex flex-wrap gap-1"
+        >
+            {boxes.map((char, index) => (
                 <Glyph
                     // biome-ignore lint/suspicious/noArrayIndexKey: a glyph's position is its identity
                     key={index}

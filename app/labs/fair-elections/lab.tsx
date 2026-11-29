@@ -24,8 +24,8 @@ import {
 import { chosenRule, startInvent } from "./invent"
 import { type Found, JudgedScreen, type Outcome, RevealScreen } from "./judged"
 import { ElectionLife } from "./life"
-import { resume } from "./resume"
-import { saveInvent } from "./saved"
+import { readDraft } from "./read-draft"
+import { resume, saveInvent } from "./saved-draft"
 import { ElectionWorkbench } from "./workbench"
 
 type State = FlowState<Outcome, Found>
@@ -42,8 +42,9 @@ export function FairElectionsLab() {
     useEffect(() => {
         const draft = loadProgress().fairElections
         if (draft) {
-            const resumed = resume(draft)
-            setInvent(resumed.invent)
+            const invent = readDraft(draft)?.invent ?? startInvent
+            const resumed = resume(draft, invent)
+            setInvent(invent)
             setLastInvention(resumed.invention)
             setRevealPlayed(draft.revealPlayed ?? false)
             setState(resumed.state)

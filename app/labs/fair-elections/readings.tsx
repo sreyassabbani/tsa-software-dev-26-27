@@ -58,11 +58,11 @@ function Choices({
             <p className="text-(length:--text-body) text-ink-soft">
                 Pick the one you meant, or rewrite your sentence.
             </p>
-            <div className="choice-grid">
+            <div className="grid gap-3 md:grid-cols-2">
                 {readings.map((reading, index) => (
                     <div
                         key={reading.description.join()}
-                        className="paper-slip flex flex-col gap-3"
+                        className="paper-slip flex min-w-0 flex-col gap-3"
                     >
                         <h3 className="font-semibold text-(length:--text-mono-data)">
                             Reading {index + 1}

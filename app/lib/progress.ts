@@ -1,9 +1,11 @@
-import { restoreInvent, type SavedInvent } from "@/app/labs/fair-elections/saved"
+import { readFairElectionsDraft } from "@/app/labs/fair-elections/read-draft"
+import type { FairElectionsDraft } from "@/app/labs/fair-elections/saved-draft"
 import type { DraftStep } from "@/app/labs/secret-messages/draft"
 import type { Judgement } from "@/app/labs/secret-messages/judge"
+import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
+import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
 import type { CodeTable } from "@/labs/shorter-messages"
-import type { CodeStep } from "@/labs/torn-qr"
 
 export const PROGRESS_KEY = "reframe:progress:v1"
 export const USED_PADS_KEY = "reframe:secret-messages:used-pads"
@@ -31,28 +33,13 @@ export type LabDraftStage =
     | "applying"
 type ResumableStage = LabDraftStage
 
-export type TornQrDraft = {
-    readonly stage: ResumableStage
-    readonly era: number
-    readonly attempts: number
-    readonly steps: readonly CodeStep[]
-    readonly revealPlayed?: boolean
-}
+export type { TornQrDraft }
 
 export type ShorterMessagesDraft = {
     readonly stage: ResumableStage
     readonly era: number
     readonly attempts: number
     readonly table: CodeTable
-    readonly revealPlayed?: boolean
-}
-
-export type FairElectionsDraft = {
-    readonly stage: ResumableStage
-    readonly era: number
-    readonly attempts: number
-    /** The sentence, its readings and the learner's own steps. */
-    readonly invent: SavedInvent
     readonly revealPlayed?: boolean
 }
 
@@ -109,19 +96,6 @@ function record(value: unknown): value is Record<string, unknown> {
 
 function finiteInteger(value: unknown, minimum: number): value is number {
     return Number.isSafeInteger(value) && (value as number) >= minimum
-}
-
-function validCodeStep(value: unknown): value is CodeStep {
-    if (!record(value)) return false
-    if (value.kind === "repeat") return finiteInteger(value.times, 2) && value.times <= 5
-    if (value.kind === "grid-parity") return true
-    if (value.kind === "check-bit")
-        return (
-            Array.isArray(value.covers) &&
-            value.covers.length <= 4 &&
-            value.covers.every((bit) => finiteInteger(bit, 0) && bit <= 3)
-        )
-    return false
 }
 
 function validStage(value: unknown): value is ResumableStage {
@@ -201,17 +175,6 @@ function validDelivery(value: unknown): value is Delivery {
     )
 }
 
-function validTornQr(value: unknown): value is TornQrDraft {
-    if (!record(value)) return false
-    const draft = value
-    return (
-        validLabBase(draft) &&
-        Array.isArray(draft.steps) &&
-        draft.steps.length <= 64 &&
-        draft.steps.every(validCodeStep)
-    )
-}
-
 function validShorterMessages(value: unknown): value is ShorterMessagesDraft {
     if (!record(value)) return false
     const draft = value
@@ -223,12 +186,6 @@ function validShorterMessages(value: unknown): value is ShorterMessagesDraft {
                 /^[ETAOINSR]$/.test(key) && typeof code === "string" && /^[01]{0,8}$/.test(code)
         )
     )
-}
-
-function validFairElections(value: unknown): value is FairElectionsDraft {
-    if (!record(value)) return false
-    const draft = value
-    return validLabBase(draft) && restoreInvent(draft.invent) !== undefined
 }
 
 export function loadProgress(storage?: Storage): DeviceProgress {
@@ -263,13 +220,11 @@ export function loadProgress(storage?: Storage): DeviceProgress {
             telegram: record(parsed.telegram)
                 ? (parsed.telegram as unknown as TelegramDraft)
                 : undefined,
-            tornQr: validTornQr(parsed.tornQr) ? parsed.tornQr : undefined,
+            tornQr: readTornQrDraft(parsed.tornQr),
             shorterMessages: validShorterMessages(parsed.shorterMessages)
                 ? parsed.shorterMessages
                 : undefined,
-            fairElections: validFairElections(parsed.fairElections)
-                ? parsed.fairElections
-                : undefined,
+            fairElections: readFairElectionsDraft(parsed.fairElections),
             completedLabs,
             toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
         }

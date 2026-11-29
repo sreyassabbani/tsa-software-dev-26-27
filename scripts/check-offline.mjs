@@ -191,7 +191,7 @@ try {
                 "/labs/fair-elections",
                 "How should the group pick one winner from these ranked ballots?"
             ],
-            ["/labs/torn-qr", "Get 4 bits through a smudge"],
+            ["/labs/torn-qr", "What will you send so a smudge can’t fool your friend?"],
             ["/labs/shorter-messages", "Give each letter its bits"]
         ]
 
@@ -257,19 +257,56 @@ try {
             "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram repair and reset/undo passed."
         )
         await page.goto("/labs/torn-qr")
-        await page.getByRole("button", { name: /^Add a check bit/ }).click()
-        await page
-            .getByText("Each check bit needs at least one bit to check.", { exact: true })
-            .waitFor()
+        // The layout pass above left an empty draft, so the lab resumes without its opening.
+        const sendBits = page.getByRole("button", { name: "Send it", exact: true })
+        assert.equal(await sendBits.isEnabled(), false)
+        const words = page.getByLabel("Tell your friend what you’ll send")
+        await words.fill("say every bit three times")
+        await page.getByRole("button", { name: "Read it back" }).click()
+        await page.getByText(/Typing a rule needs the internet/).waitFor()
+        const asked = (message) =>
+            page.getByLabel(`Write what you’d send for the message ${message}`)
+        const checkIt = page.getByRole("button", { name: "Check it" })
+        await asked("1011").fill("111000111111")
+        await checkIt.click()
+        await asked("0110").fill("000111")
         await page.reload()
-        await page.getByRole("button", { name: "Remove", exact: true }).waitFor()
-        await page
-            .getByText("Each check bit needs at least one bit to check.", { exact: true })
-            .waitFor()
+        assert.equal(await asked("0110").inputValue(), "000111")
+        await page.getByRole("list", { name: "What you wrote" }).getByText("111000111111").waitFor()
+        await asked("0110").fill("000111111000")
+        await checkIt.click()
+        const readBack = page.getByRole("heading", { name: "Here’s what you’ll send" })
+        await readBack.waitFor()
+        await page.reload()
+        await readBack.waitFor()
+        await page.getByRole("button", { name: "Or describe it in words" }).click()
+        assert.equal(await words.inputValue(), "say every bit three times")
+        await sendBits.click()
+        const harder = page.getByRole("button", { name: "Now flip two at once" })
+        await harder.waitFor()
+        await page.reload()
+        await harder.click()
+        const skip = page.getByRole("button", { name: "Skip", exact: true })
+        await skip.waitFor()
+        // Leaving during the attack shows no verdict on return.
+        await page.reload()
+        await readBack.waitFor()
+        const repair = page.getByRole("button", { name: "Repair it", exact: true })
+        assert.equal(await repair.count(), 0)
+        await sendBits.click()
+        await skip.click()
+        await repair.waitFor()
+        await page.reload()
+        await repair.click()
+        await page.getByText("That works the same way as before.").waitFor()
+        console.log(
+            "Offline Torn QR: words and examples survive reload, attacked twice, no verdict replayed"
+        )
         await page.goto("/labs/shorter-messages")
         await page.getByLabel("Code for E", { exact: true }).fill("101")
         await page.reload()
         assert.equal(await page.getByLabel("Code for E", { exact: true }).inputValue(), "101")
+        console.log("Offline drafts: compression code survives reload")
         await page.goto("/labs/fair-elections")
         const count = page.getByRole("button", { name: "Send it", exact: true })
         assert.equal(await count.isEnabled(), false)
@@ -297,8 +334,6 @@ try {
         console.log(
             "Offline Fair Elections: words → step editor → reload → broken → reload → rule kept"
         )
-
-        console.log("Offline drafts: unfinished QR check and compression code survive reload")
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {

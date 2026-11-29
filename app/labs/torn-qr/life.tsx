@@ -2,33 +2,33 @@ import { useState } from "react"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import {
-    buildCodebook,
-    type CodeStep,
     decodeWord,
     encodeWord,
     flipBits,
     formatBits,
+    type QrInvention,
     qrCode,
     type Word4
 } from "@/labs/torn-qr"
 
-const HAMMING_STEPS: readonly CodeStep[] = [
-    { kind: "check-bit", covers: [0, 1, 3] },
-    { kind: "check-bit", covers: [0, 2, 3] },
-    { kind: "check-bit", covers: [1, 2, 3] }
-]
-const HAMMING_BOOK = buildCodebook(HAMMING_STEPS)
-
-const ROWS: readonly { readonly label: string; readonly word: Word4 }[] = [
-    { label: "Row 1", word: [1, 0, 1, 0] },
-    { label: "Row 2", word: [0, 1, 1, 0] },
-    { label: "Row 3", word: [1, 1, 0, 1] },
-    { label: "Row 4", word: [0, 0, 1, 1] }
+const WORDS: readonly Word4[] = [
+    [1, 0, 1, 0],
+    [0, 1, 1, 0],
+    [1, 1, 0, 1],
+    [0, 0, 1, 1]
 ]
 
-/** Interactive scribble-on-a-code demo: tap modules to damage them and watch Hamming(7,4) heal each row. */
-export function QrLife({ onDone, onRetry }: { onDone: () => void; onRetry: () => void }) {
-    const [damaged, setDamaged] = useState<ReadonlySet<string>>(() => new Set(["0-2", "2-5"]))
+/** Scribble on the learner's own bits: tap squares to damage them and see what still reads. */
+export function QrLife({
+    invention,
+    onDone,
+    onRetry
+}: {
+    invention: QrInvention
+    onDone: () => void
+    onRetry: () => void
+}) {
+    const [damaged, setDamaged] = useState<ReadonlySet<string>>(() => new Set(["0-2", "2-1"]))
 
     const toggleCell = (row: number, col: number) => {
         const key = `${row}-${col}`
@@ -38,20 +38,17 @@ export function QrLife({ onDone, onRetry }: { onDone: () => void; onRetry: () =>
         setDamaged(next)
     }
 
-    const rowStates = ROWS.map((row, rowIndex) => {
-        const sent = encodeWord(row.word, HAMMING_STEPS)
-        const flipped: number[] = []
-        for (let col = 0; col < sent.length; col++) {
-            if (damaged.has(`${rowIndex}-${col}`)) flipped.push(col)
-        }
+    const rows = WORDS.map((word, rowIndex) => {
+        const sent = encodeWord(word, invention.rule)
+        const flipped = sent.flatMap((_, col) => (damaged.has(`${rowIndex}-${col}`) ? [col] : []))
         const received = flipBits(sent, flipped)
-        const decoded = decodeWord(received, HAMMING_BOOK)
-        const exact =
-            decoded.kind === "decoded" && formatBits(decoded.word) === formatBits(row.word)
-        return { row, sent, received, flipped, exact }
+        const decoded = decodeWord(received, invention.codebook)
+        const exact = decoded.kind === "decoded" && formatBits(decoded.word) === formatBits(word)
+        return { label: formatBits(word), received, flipped, exact }
     })
 
-    const allIntact = rowStates.every((r) => r.exact)
+    const misread = rows.filter((row) => !row.exact).length
+    const squares = damaged.size === 1 ? "1 square" : `${damaged.size} squares`
 
     return (
         <Screen
@@ -69,27 +66,33 @@ export function QrLife({ onDone, onRetry }: { onDone: () => void; onRetry: () =>
         >
             <Kicker>Where it runs today</Kicker>
             <h2 className="editorial-sub mt-2">Scribble on it</h2>
-            <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
-                Each row is a 4-bit message sent with Hamming’s 3 check bits. Tap squares to flip
-                them. One flip in a row gets fixed. Two in the same row don’t. Real QR codes use a
-                stronger code by Reed and Solomon (1960), and can still scan with up to 30% of the
+            <p className="mt-3 text-[length:var(--text-body)] text-ink-soft leading-relaxed">
+                Each row is a 4-bit message, sent your way. Tap squares to flip them. Real QR codes
+                use a method by Reed and Solomon (1960), and can still scan with up to 30% of the
                 code damaged.
             </p>
 
-            <div className="paper-slip mt-5 flex flex-col gap-2">
-                {rowStates.map(({ row, received, flipped, exact }, rowIndex) => (
-                    <div key={row.label} className="flex items-center justify-between gap-2">
-                        <div className="grid grid-cols-7 gap-1">
+            <div className="paper-slip mt-5 flex flex-col gap-4">
+                {rows.map(({ label, received, flipped, exact }, rowIndex) => (
+                    <div key={label} className="flex flex-col gap-2">
+                        <p className="flex justify-between gap-2 font-mono text-[length:var(--text-label)]">
+                            <span className="text-ink-soft">Message {label}</span>
+                            <span className={exact ? "text-pass" : "text-fail"}>
+                                {exact ? "✓ reads right" : "✗ misread"}
+                            </span>
+                        </p>
+                        <div className="flex flex-wrap gap-1">
                             {received.map((bit, col) => {
                                 const hit = flipped.includes(col)
                                 return (
                                     <button
-                                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed 7-bit codeword column
+                                        // biome-ignore lint/suspicious/noArrayIndexKey: a bit's position is its identity
                                         key={col}
                                         type="button"
-                                        aria-label={`${row.label} bit ${col + 1}${hit ? " scribbled" : ""}`}
+                                        aria-label={`Message ${label} bit ${col + 1}${hit ? " scribbled" : ""}`}
+                                        aria-pressed={hit}
                                         onClick={() => toggleCell(rowIndex, col)}
-                                        className={`h-9 w-9 rounded-sm border font-mono text-xs ${
+                                        className={`h-11 w-9 rounded-sm border font-mono text-[length:var(--text-label)] ${
                                             hit
                                                 ? "border-accent bg-accent text-paper"
                                                 : bit === 1
@@ -102,20 +105,21 @@ export function QrLife({ onDone, onRetry }: { onDone: () => void; onRetry: () =>
                                 )
                             })}
                         </div>
-                        <span className={`font-mono text-xs ${exact ? "text-pass" : "text-fail"}`}>
-                            {exact ? "✓ reads right" : "✗ misread"}
-                        </span>
                     </div>
                 ))}
             </div>
 
-            <p className={`mt-4 font-mono text-sm ${allIntact ? "text-pass" : "text-fail"}`}>
-                {allIntact
-                    ? `✓ All ${ROWS.length} rows read right, with ${damaged.size} squares flipped.`
-                    : "✗ Two flips in one row is more than Hamming’s code can fix."}
+            <p
+                className={`mt-4 font-mono text-[length:var(--text-mono-data)] ${misread === 0 ? "text-pass" : "text-fail"}`}
+            >
+                {misread === 0
+                    ? `✓ All ${rows.length} rows read right, with ${squares} flipped.`
+                    : `✗ ${misread} of ${rows.length} rows read wrong, with ${squares} flipped.`}
             </p>
 
-            <p className="mt-4 font-mono text-ink-soft text-xs">Source: {qrCode.label}</p>
+            <p className="mt-4 font-mono text-ink-soft text-[length:var(--text-label)]">
+                Source: {qrCode.label}
+            </p>
         </Screen>
     )
 }

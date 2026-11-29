@@ -1,32 +1,17 @@
 /**
- * The invent screen as it is stored on the device. Storage is untrusted: every
- * rule goes back through the engine's constructor, and anything else, including
- * saves from the old menu of named rules, is dropped.
+ * Reads a saved draft back from untrusted storage. Every rule goes through the
+ * engine's constructor again. Anything unreadable, including drafts saved by the
+ * old menu of named rules, drops the whole draft.
  */
 import {
     createVotingRule,
     type Draft,
     type DraftPart,
     mergeVotingReadings,
-    tieBreaks,
-    type VotingRule
+    tieBreaks
 } from "@/labs/fair-elections"
 import type { Invent } from "./invent"
-
-export type SavedInvent = {
-    readonly way: Invent["way"]
-    readonly text: string
-    readonly draft: Draft
-    /** The readings on screen, as plain rule data. Empty when there were none. */
-    readonly readings: readonly Pick<VotingRule, "count" | "tieBreak">[]
-    readonly picked?: number
-}
-
-export function saveInvent({ way, text, draft, words }: Invent): SavedInvent {
-    if (words.kind !== "readings") return { way, text, draft, readings: [] }
-    const readings = words.readings.map(({ rule }) => rule)
-    return { way, text, draft, readings, picked: words.picked }
-}
+import { type FairElectionsDraft, isEra, type SavedStage } from "./saved-draft"
 
 type Data = Record<string, unknown>
 
@@ -61,7 +46,7 @@ const validDraft = (draft: unknown): draft is Draft =>
     draft.parts.length <= 2 &&
     draft.parts.every(validPart)
 
-export function restoreInvent(value: unknown): Invent | undefined {
+function restoreInvent(value: unknown): Invent | undefined {
     if (!record(value)) return
     const { way, text, draft, readings, picked } = value
     if (way !== "words" && way !== "steps") return
@@ -85,3 +70,31 @@ export function restoreInvent(value: unknown): Invent | undefined {
         words: { kind: "readings", readings: merged, picked: chosen }
     }
 }
+
+const stages: readonly SavedStage[] = [
+    "opening",
+    "inventing",
+    "attacking",
+    "judged",
+    "revealing",
+    "applying"
+]
+
+export type ReadDraft = {
+    readonly saved: FairElectionsDraft
+    /** The saved invent screen, rebuilt with validated rules. */
+    readonly invent: Invent
+}
+
+export function readDraft(value: unknown): ReadDraft | undefined {
+    if (!record(value)) return
+    const { stage, era, attempts, revealPlayed } = value
+    const invent = restoreInvent(value.invent)
+    if (!invent || !stages.includes(stage as SavedStage) || !isEra(era)) return
+    if (!Number.isSafeInteger(attempts) || (attempts as number) < 0) return
+    if (revealPlayed !== undefined && typeof revealPlayed !== "boolean") return
+    return { saved: value as FairElectionsDraft, invent }
+}
+
+export const readFairElectionsDraft = (value: unknown): FairElectionsDraft | undefined =>
+    readDraft(value)?.saved

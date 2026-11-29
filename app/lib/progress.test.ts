@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test"
+import { blankDraft } from "@/app/labs/torn-qr/invent-state"
 import { deliver } from "@/labs/secret-messages/meetup"
 import {
     clearAllDeviceProgress,
@@ -58,7 +59,7 @@ describe("device progress and Start fresh with Undo", () => {
         )
         expect(loadProgress(storage).meetup).toBeUndefined()
     })
-    it("preserves unreadable meetup outcomes through JSON and an unfinished QR check bit", () => {
+    it("preserves unreadable meetup outcomes through JSON and an unfinished QR message", () => {
         const storage = memoryStorage()
         const current = deliver([{ signal: "moon", spot: "arcade" }], ["moon", "nova"], "arcade")
         saveMeetupDraft(
@@ -71,16 +72,9 @@ describe("device progress and Start fresh with Undo", () => {
             storage
         )
         expect(loadProgress(storage).meetup?.attempt?.current).toEqual(current)
-        saveTornQrDraft(
-            {
-                stage: "inventing",
-                era: 1947,
-                attempts: 0,
-                steps: [{ kind: "check-bit", covers: [] }]
-            },
-            storage
-        )
-        expect(loadProgress(storage).tornQr?.steps).toEqual([{ kind: "check-bit", covers: [] }])
+        const unfinished = { ...blankDraft, way: "hand" as const, entry: "101" }
+        saveTornQrDraft({ stage: "inventing", era: 1947, attempts: 0, invent: unfinished }, storage)
+        expect(loadProgress(storage).tornQr?.invent).toEqual(unfinished)
         expect(loadProgress(storage).meetup?.attempt?.current).toEqual(current)
     })
     it("clears meetup progress, telegram progress, and used pads, and restores all on Undo", () => {
@@ -177,10 +171,7 @@ describe("device progress and Start fresh with Undo", () => {
                 stage: "judged",
                 era: 1947,
                 attempts: 2,
-                steps: [
-                    { kind: "check-bit", covers: [0, 2] },
-                    { kind: "repeat", times: 3 }
-                ],
+                invent: blankDraft,
                 revealPlayed: true
             },
             storage
@@ -210,10 +201,7 @@ describe("device progress and Start fresh with Undo", () => {
                 stage: "judged",
                 era: 1947,
                 attempts: 2,
-                steps: [
-                    { kind: "check-bit", covers: [0, 2] },
-                    { kind: "repeat", times: 3 }
-                ],
+                invent: blankDraft,
                 revealPlayed: true
             },
             shorterMessages: { stage: "inventing", table: { E: "0", T: "10", A: "11" } },
@@ -259,24 +247,14 @@ describe("device progress and Start fresh with Undo", () => {
 
     it("loads an interrupted attack as resumable input without storing a verdict", () => {
         const storage = memoryStorage()
-        storage.setItem(
-            "reframe:progress:v1",
-            JSON.stringify({
-                tornQr: {
-                    stage: "attacking",
-                    era: 1947,
-                    attempts: 2,
-                    steps: [{ kind: "repeat", times: 3 }]
-                },
-                completedLabs: []
-            })
-        )
+        const saved = { stage: "attacking", era: 1947, attempts: 2, invent: blankDraft }
+        storage.setItem("reframe:progress:v1", JSON.stringify({ tornQr: saved, completedLabs: [] }))
 
         expect(loadProgress(storage).tornQr).toEqual({
+            ...saved,
             stage: "attacking",
-            era: 1947,
-            attempts: 2,
-            steps: [{ kind: "repeat", times: 3 }]
+            sent: undefined,
+            revealPlayed: undefined
         })
     })
 })

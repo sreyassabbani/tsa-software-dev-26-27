@@ -27,7 +27,7 @@ export function Choosing({
             <h2 className="editorial-sub" tabIndex={-1} data-reading>
                 Your friend could read this {spelled[readings.length] ?? readings.length} ways
             </h2>
-            <p className="mt-2 text-ink-soft text-sm">
+            <p className="mt-2 text-ink-soft text-[length:var(--text-mono-data)]">
                 Compare what each one sends for {formatBits(shown)}. Which did you mean?
             </p>
             <ol className="mt-4 grid grid-cols-2 gap-3">
@@ -37,7 +37,7 @@ export function Choosing({
                         className="flex min-w-0 flex-col gap-3 border-ink border-t-2 pt-3"
                     >
                         <p className="section-label">Way {index + 1}</p>
-                        <ol className="flex flex-col gap-1.5 text-sm leading-snug">
+                        <ol className="flex flex-col gap-1.5 text-[length:var(--text-mono-data)] leading-snug">
                             {description.map((sentence, line) => (
                                 // biome-ignore lint/suspicious/noArrayIndexKey: steps may repeat
                                 <li key={line}>{sentence}</li>
@@ -47,7 +47,7 @@ export function Choosing({
                             <SentBits rule={rule} word={shown} />
                         </div>
                         {friend.kind === "collision" ? (
-                            <p className="text-fail text-sm">
+                            <p className="text-fail text-[length:var(--text-mono-data)]">
                                 ✗ Your friend can’t tell some messages apart.
                             </p>
                         ) : null}
@@ -67,7 +67,7 @@ export function Choosing({
                     Write one more message instead
                 </Button>
             ) : (
-                <p className="mt-3 text-ink-soft text-sm">
+                <p className="mt-3 text-ink-soft text-[length:var(--text-mono-data)]">
                     Neither one? Change your words and read them back again.
                 </p>
             )}

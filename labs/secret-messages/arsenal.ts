@@ -107,14 +107,28 @@ const instructionsTechnique = {
     ...kerckhoffs,
     id: "captured-instructions",
     name: "Reading your instructions",
-    attempt({ rule, ciphertext, message, pad }) {
+    attempt({ rule, ciphertext, message, pad, seed }) {
         if (pad.kind === "fresh") return { kind: "held" }
-        const evidence = readWithInstructions(rule, ciphertext, message.shape)
+        const evidence = readWithInstructions(rule, ciphertext, message.shape, seed)
         return evidence?.plaintext === message.letters
             ? { kind: "broke", evidence }
             : { kind: "held" }
     }
 } satisfies Technique<Invention, Evidence> & typeof kerckhoffs
+
+/** The same captured instructions, once there is a way to work out a starting key. */
+const laterInstructionsTechnique = {
+    ...givierge,
+    id: "instructions-and-starting-key",
+    name: "Reading your instructions, then guessing the starting key",
+    attempt({ rule, ciphertext, message, pad, seed }) {
+        if (pad.kind === "fresh") return { kind: "held" }
+        const evidence = readWithInstructions(rule, ciphertext, message.shape, seed, "1925")
+        return evidence?.plaintext === message.letters
+            ? { kind: "broke", evidence }
+            : { kind: "held" }
+    }
+} satisfies Technique<Invention, Evidence> & typeof givierge
 
 export const arsenal = createArsenal<Invention, Evidence>([
     countingTechnique,
@@ -122,5 +136,6 @@ export const arsenal = createArsenal<Invention, Evidence>([
     decoyTechnique,
     kasiskiTechnique,
     instructionsTechnique,
-    autokeyTechnique
+    autokeyTechnique,
+    laterInstructionsTechnique
 ])

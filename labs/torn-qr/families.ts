@@ -1,8 +1,9 @@
-/** Historical codes, recognized by what they send: its length and how far apart messages are. */
+/** Historical codes, recognized by which bits they send, in any order. */
 import type { Family } from "../../engine/recognition"
 import type { QrFamilyId } from "./beats"
 import { cardTrick, hamming, modelV, reedSolomon } from "./history"
 import type { QrInvention } from "./invention"
+import { copiesEach, messagePlus } from "./sent-bits"
 
 type QrFamily = Family<QrInvention> & {
     readonly id: QrFamilyId
@@ -16,7 +17,8 @@ export const families = [
         by: hamming.by,
         year: hamming.year,
         source: hamming.source,
-        matches: (inv) => inv.codewordLength === 7 && inv.minDistance === 3
+        // Three different bits, each looking at three of the four.
+        matches: (inv) => messagePlus(inv, 3, 3)
     },
     {
         id: "grid-parity",
@@ -24,7 +26,8 @@ export const families = [
         by: cardTrick.by,
         year: cardTrick.year,
         source: cardTrick.source,
-        matches: (inv) => inv.codewordLength === 8 && inv.minDistance === 3
+        // Four different pairs with every bit in two of them: the sides of a square.
+        matches: (inv) => messagePlus(inv, 4, 2)
     },
     {
         id: "repetition-3",
@@ -32,7 +35,7 @@ export const families = [
         by: "Triple modular redundancy",
         year: 1950,
         source: hamming.source,
-        matches: (inv) => inv.codewordLength === 12 && inv.minDistance === 3
+        matches: (inv) => copiesEach(inv, 3)
     },
     {
         id: "repetition-5",
@@ -40,7 +43,7 @@ export const families = [
         by: "5× majority voting",
         year: 1950,
         source: reedSolomon.source,
-        matches: (inv) => inv.codewordLength === 20 && inv.minDistance === 5
+        matches: (inv) => copiesEach(inv, 5)
     },
     {
         id: "single-parity",
@@ -48,6 +51,6 @@ export const families = [
         by: "Parity check",
         year: 1947,
         source: modelV.source,
-        matches: (inv) => inv.codewordLength === 5 && inv.minDistance === 2
+        matches: (inv) => messagePlus(inv, 1, 4)
     }
 ] as const satisfies readonly QrFamily[]

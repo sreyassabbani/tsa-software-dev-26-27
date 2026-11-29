@@ -1,6 +1,10 @@
 import type { DraftStep } from "@/app/labs/secret-messages/draft"
 import type { Judgement } from "@/app/labs/secret-messages/judge"
+import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
+import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
+import type { VotingRule } from "@/labs/fair-elections"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
+import type { CodeTable } from "@/labs/shorter-messages"
 
 export const PROGRESS_KEY = "reframe:progress:v1"
 export const USED_PADS_KEY = "reframe:secret-messages:used-pads"
@@ -12,6 +16,38 @@ export type MeetupDraft = {
     readonly notes: NotePair
     readonly key: readonly KeyEntry[]
     readonly attempt?: { readonly current: Delivery; readonly previous?: Delivery }
+    /** Optional for compatibility with saves written before editor state was persisted. */
+    readonly draft?: string
+    readonly typing?: boolean
+    readonly editing?: boolean
+    readonly tell?: boolean
+}
+
+export type LabDraftStage =
+    | "opening"
+    | "inventing"
+    | "attacking"
+    | "judged"
+    | "revealing"
+    | "applying"
+type ResumableStage = LabDraftStage
+
+export type { TornQrDraft }
+
+export type ShorterMessagesDraft = {
+    readonly stage: ResumableStage
+    readonly era: number
+    readonly attempts: number
+    readonly table: CodeTable
+    readonly revealPlayed?: boolean
+}
+
+export type FairElectionsDraft = {
+    readonly stage: ResumableStage
+    readonly era: number
+    readonly attempts: number
+    readonly rule: VotingRule
+    readonly revealPlayed?: boolean
 }
 
 export type TelegramDraft = {
@@ -36,6 +72,9 @@ export type ToolkitEntry = {
 export type DeviceProgress = {
     readonly meetup?: MeetupDraft
     readonly telegram?: TelegramDraft
+    readonly tornQr?: TornQrDraft
+    readonly shorterMessages?: ShorterMessagesDraft
+    readonly fairElections?: FairElectionsDraft
     readonly completedLabs: readonly string[]
     readonly toolkit?: readonly ToolkitEntry[]
 }
@@ -58,19 +97,161 @@ function writeProgress(next: DeviceProgress, store: Storage): void {
     }
 }
 
+function record(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+function finiteInteger(value: unknown, minimum: number): value is number {
+    return Number.isSafeInteger(value) && (value as number) >= minimum
+}
+
+function validRule(value: unknown): value is VotingRule {
+    if (!record(value)) return false
+    if (["plurality", "irv", "condorcet"].includes(String(value.kind))) return true
+    if (value.kind === "borda")
+        return (
+            Array.isArray(value.weights) &&
+            value.weights.length === 3 &&
+            value.weights.every((weight) => finiteInteger(weight, 0))
+        )
+    return value.kind === "approval" && finiteInteger(value.topK, 1) && value.topK <= 3
+}
+
+function validStage(value: unknown): value is ResumableStage {
+    return ["opening", "inventing", "attacking", "judged", "revealing", "applying"].includes(
+        String(value)
+    )
+}
+
+function validLabBase(value: unknown): boolean {
+    return (
+        record(value) &&
+        validStage(value.stage) &&
+        finiteInteger(value.era, 0) &&
+        finiteInteger(value.attempts, 0) &&
+        (value.revealPlayed === undefined || typeof value.revealPlayed === "boolean")
+    )
+}
+
+function validMeetup(value: unknown): value is MeetupDraft {
+    if (
+        !record(value) ||
+        !["ticket", "friday", "saturday", "result", "archive"].includes(String(value.scene))
+    )
+        return false
+    if (
+        !Array.isArray(value.notes) ||
+        value.notes.length !== 2 ||
+        !value.notes.every((note) => typeof note === "string")
+    )
+        return false
+    if (
+        !Array.isArray(value.key) ||
+        !value.key.every(
+            (entry) =>
+                record(entry) &&
+                typeof entry.signal === "string" &&
+                (entry.spot === "arcade" || entry.spot === "skatepark")
+        )
+    )
+        return false
+    if (value.attempt !== undefined) {
+        if (!record(value.attempt) || !validDelivery(value.attempt.current)) return false
+        if (value.attempt.previous !== undefined && !validDelivery(value.attempt.previous))
+            return false
+    }
+    if (value.scene === "result" && value.attempt === undefined) return false
+    if (value.draft !== undefined && typeof value.draft !== "string") return false
+    if (value.typing !== undefined && typeof value.typing !== "boolean") return false
+    if (value.editing !== undefined && typeof value.editing !== "boolean") return false
+    if (value.tell !== undefined && typeof value.tell !== "boolean") return false
+    return true
+}
+
+function validDelivery(value: unknown): value is Delivery {
+    if (!record(value) || typeof value.arrived !== "boolean") return false
+    if (
+        !Array.isArray(value.decoded) ||
+        value.decoded.length !== 2 ||
+        !value.decoded.every(
+            (spot) =>
+                spot === null || spot === undefined || spot === "arcade" || spot === "skatepark"
+        )
+    )
+        return false
+    const intercepted = value.intercepted
+    if (
+        !record(intercepted) ||
+        typeof intercepted.repeated !== "boolean" ||
+        !Array.isArray(intercepted.names) ||
+        !intercepted.names.every((name) => name === "arcade" || name === "skatepark")
+    )
+        return false
+    return (
+        Array.isArray(intercepted.signals) &&
+        intercepted.signals.length === 2 &&
+        intercepted.signals.every((signal) => typeof signal === "string")
+    )
+}
+
+function validShorterMessages(value: unknown): value is ShorterMessagesDraft {
+    if (!record(value)) return false
+    const draft = value
+    return (
+        validLabBase(draft) &&
+        record(draft.table) &&
+        Object.entries(draft.table).every(
+            ([key, code]) =>
+                /^[ETAOINSR]$/.test(key) && typeof code === "string" && /^[01]{0,8}$/.test(code)
+        )
+    )
+}
+
+function validFairElections(value: unknown): value is FairElectionsDraft {
+    if (!record(value)) return false
+    const draft = value
+    return validLabBase(draft) && validRule(draft.rule)
+}
+
 export function loadProgress(storage?: Storage): DeviceProgress {
     const store = getStorage(storage)
     if (!store) return { completedLabs: [] }
     try {
         const raw = store.getItem(PROGRESS_KEY)
         if (!raw) return { completedLabs: [] }
-        const parsed = JSON.parse(raw) as Partial<DeviceProgress>
+        const parsed: unknown = JSON.parse(raw)
+        if (!record(parsed)) return { completedLabs: [] }
         const completedLabs = Array.isArray(parsed.completedLabs)
             ? parsed.completedLabs.filter((item): item is string => typeof item === "string")
             : []
+        const meetup = validMeetup(parsed.meetup) ? parsed.meetup : undefined
+        // JSON serializes undefined array entries as null; restore the engine's representation.
+        const restoreDelivery = (delivery: Delivery): Delivery => ({
+            ...delivery,
+            decoded: delivery.decoded.map((spot) => spot ?? undefined)
+        })
         return {
-            meetup: parsed.meetup,
-            telegram: parsed.telegram,
+            meetup: meetup?.attempt
+                ? {
+                      ...meetup,
+                      attempt: {
+                          current: restoreDelivery(meetup.attempt.current),
+                          previous: meetup.attempt.previous
+                              ? restoreDelivery(meetup.attempt.previous)
+                              : undefined
+                      }
+                  }
+                : meetup,
+            telegram: record(parsed.telegram)
+                ? (parsed.telegram as unknown as TelegramDraft)
+                : undefined,
+            tornQr: readTornQrDraft(parsed.tornQr),
+            shorterMessages: validShorterMessages(parsed.shorterMessages)
+                ? parsed.shorterMessages
+                : undefined,
+            fairElections: validFairElections(parsed.fairElections)
+                ? parsed.fairElections
+                : undefined,
             completedLabs,
             toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
         }
@@ -102,6 +283,24 @@ export function saveTelegramDraft(draft: TelegramDraft, storage?: Storage): void
     writeProgress({ ...current, telegram: draft }, store)
 }
 
+export function saveTornQrDraft(draft: TornQrDraft, storage?: Storage): void {
+    const store = getStorage(storage)
+    if (!store) return
+    writeProgress({ ...loadProgress(store), tornQr: draft }, store)
+}
+
+export function saveShorterMessagesDraft(draft: ShorterMessagesDraft, storage?: Storage): void {
+    const store = getStorage(storage)
+    if (!store) return
+    writeProgress({ ...loadProgress(store), shorterMessages: draft }, store)
+}
+
+export function saveFairElectionsDraft(draft: FairElectionsDraft, storage?: Storage): void {
+    const store = getStorage(storage)
+    if (!store) return
+    writeProgress({ ...loadProgress(store), fairElections: draft }, store)
+}
+
 export function markLabCompleted(labId: string, storage?: Storage): void {
     const store = getStorage(storage)
     if (!store) return
@@ -113,6 +312,9 @@ export function markLabCompleted(labId: string, storage?: Storage): void {
         completedLabs,
         meetup: labId === "secret-messages" ? undefined : current.meetup,
         telegram: labId === "telegram" ? undefined : current.telegram,
+        tornQr: labId === "torn-qr" ? undefined : current.tornQr,
+        shorterMessages: labId === "shorter-messages" ? undefined : current.shorterMessages,
+        fairElections: labId === "fair-elections" ? undefined : current.fairElections,
         toolkit: current.toolkit
     }
     writeProgress(next, store)
@@ -125,6 +327,9 @@ export function hasDeviceProgress(storage?: Storage): boolean {
     if (
         progress.meetup ||
         progress.telegram ||
+        progress.tornQr ||
+        progress.shorterMessages ||
+        progress.fairElections ||
         progress.completedLabs.length > 0 ||
         (progress.toolkit?.length ?? 0) > 0
     ) {

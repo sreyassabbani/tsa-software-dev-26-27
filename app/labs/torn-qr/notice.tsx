@@ -72,7 +72,7 @@ function Question({
                     maxLength={80}
                     autoComplete="off"
                     enterKeyHint="done"
-                    className="block w-full rounded-tile border border-control bg-surface p-3 text-base"
+                    className="field block"
                 />
             </label>
             <Button type="submit" tone="quiet" disabled={!answer.trim()}>

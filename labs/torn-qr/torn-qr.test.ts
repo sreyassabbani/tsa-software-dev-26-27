@@ -73,6 +73,24 @@ describe("Torn QR Codes engine", () => {
         expect(familyOf(extend())).toBe("unknown")
     })
 
+    it("gives no name to a code that only has the same length and strength", () => {
+        // Twelve bits that always fix one flip, but not three copies of each bit.
+        const twelve = extend(...threeChecks, ...threeChecks, check([0]), check([1]))
+        expect(mustBuild(twelve).codewordLength).toBe(12)
+        expect(mustBuild(twelve).minDistance).toBeGreaterThanOrEqual(3)
+        expect(familyOf(twelve)).toBe("unknown")
+        // Eight bits that fix one flip without the square.
+        const eight = extend(...threeChecks, check([0]))
+        expect(mustBuild(eight).minDistance).toBe(3)
+        expect(familyOf(eight)).toBe("unknown")
+        // Copies sent upside down are not copies.
+        const upsideDown = [0, 1, 2, 3].flatMap((i) => [check([i], "even"), check([i], "even")])
+        expect(familyOf(extend(...upsideDown))).toBe("unknown")
+        // Five bits that can be told apart, with none of the message among them.
+        const mixed = [check([0, 1]), check([1, 2]), check([2, 3]), check([3]), check([0])]
+        expect(familyOf(rule("empty", ...mixed))).toBe("unknown")
+    })
+
     it("fixes every single flip of the three overlapping check bits, and no pair", () => {
         const code = mustBuild(extend(...threeChecks))
         for (const entry of code.codebook) {

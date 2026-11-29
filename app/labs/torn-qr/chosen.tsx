@@ -34,19 +34,19 @@ export function Chosen({
             <h2 className="editorial-sub" tabIndex={-1} data-reading>
                 Here’s what you’ll send
             </h2>
-            <p className="mt-3 text-[15px] leading-snug">{start}</p>
+            <p className="mt-3 text-[length:var(--text-body)] leading-snug">{start}</p>
             <ol className="index-list mt-3">
                 {rule.steps.map((step, index) => (
                     // Editing a value keeps the step open, so its place is its identity.
                     <li key={`${index}-${step.kind}`} className="border-rule border-b pt-3">
-                        <p className="text-[15px] leading-snug">
-                            <span className="mr-2 font-mono text-ink-soft text-xs">
+                        <p className="text-[length:var(--text-body)] leading-snug">
+                            <span className="mr-2 font-mono text-ink-soft text-[length:var(--text-label)]">
                                 {index + 1}
                             </span>
                             {steps[index]}
                         </p>
                         <details>
-                            <summary className="flex min-h-11 items-center text-ink-soft text-sm underline underline-offset-4">
+                            <summary className="disclosure underline underline-offset-4">
                                 Change step {index + 1}
                             </summary>
                             <div className="flex flex-col items-start gap-2 pb-2">
@@ -66,9 +66,15 @@ export function Chosen({
                     </li>
                 ))}
             </ol>
-            {refused ? <output className="mt-2 block text-fail text-sm">{refused}</output> : null}
+            {refused ? (
+                <output className="mt-2 block text-fail text-[length:var(--text-mono-data)]">
+                    {refused}
+                </output>
+            ) : null}
             {friend.kind === "collision" ? (
-                <p className="mt-3 text-fail text-sm">✗ {friendEvidence(friend)}</p>
+                <p className="mt-3 text-fail text-[length:var(--text-mono-data)]">
+                    ✗ {friendEvidence(friend)}
+                </p>
             ) : null}
             {onWrite ? (
                 <Button tone="bare" className="px-0" onClick={onWrite}>

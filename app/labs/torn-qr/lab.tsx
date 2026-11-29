@@ -1,6 +1,11 @@
 import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useState } from "react"
-import { markLabCompleted, recordToolkitEntry } from "@/app/lib/progress"
+import { useCallback, useEffect, useState } from "react"
+import {
+    loadProgress,
+    markLabCompleted,
+    recordToolkitEntry,
+    saveTornQrDraft
+} from "@/app/lib/progress"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { LabTopBar, Screen } from "@/components/stage/screen"
@@ -23,6 +28,7 @@ import { QrInvent } from "./invent"
 import { blankDraft, yourRows } from "./invent-state"
 import { Broken, type Found, type Outcome, predecessorOf, Survived, Yours } from "./judged"
 import { QrLife } from "./life"
+import { resume } from "./saved-draft"
 
 type State = FlowState<Outcome, Found>
 
@@ -39,6 +45,34 @@ export function TornQrLab() {
     const [invention, setInvention] = useState<QrInvention>()
     const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
     const [revealPlayed, setRevealPlayed] = useState(false)
+    const [ready, setReady] = useState(false)
+
+    useEffect(() => {
+        const saved = loadProgress().tornQr
+        if (saved) {
+            const resumed = resume(saved)
+            setDraft(saved.invent)
+            setRevealPlayed(saved.revealPlayed ?? false)
+            setInvention(resumed.invention)
+            setState(resumed.state)
+        }
+        setReady(true)
+    }, [])
+
+    // Nothing is written until the saved draft has been read, so loading can't replace it.
+    useEffect(() => {
+        if (!ready || state.stage === "finished") return
+        const attacking = state.stage === "attacking"
+        saveTornQrDraft({
+            stage: attacking ? "inventing" : state.stage,
+            era: "era" in state ? state.era : firstEra,
+            attempts: "attempts" in state ? state.attempts : 0,
+            invent: draft,
+            // A verdict still on its way hasn't been seen.
+            sent: attacking ? undefined : invention?.rule,
+            revealPlayed
+        })
+    }, [ready, state, draft, invention, revealPlayed])
 
     const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
         if (event.type === "reveal") setRevealPlayed(false)
@@ -166,7 +200,7 @@ export function TornQrLab() {
                         predecessor={predecessorOf(state.found)}
                         yours={<Yours lines={lines} />}
                         theirs={
-                            <p className="text-ink-soft text-sm">
+                            <p className="text-ink-soft text-[length:var(--text-mono-data)]">
                                 Checked against all 16 possible 4-bit messages.
                             </p>
                         }

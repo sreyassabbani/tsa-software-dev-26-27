@@ -1,6 +1,6 @@
 .slug {
     margin: 1.25rem 0 0.6rem;
-    font: 650 0.7rem / 1.5 var(--font-mono);
+    font: 650 var(--text-label) / var(--leading-label) var(--font-mono);
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--color-ink-soft);
@@ -10,15 +10,16 @@
 }
 .scene-line {
     margin: 1.15rem 0 1.5rem;
-    font-size: 1.12rem;
-    line-height: 1.45;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     max-width: 34ch;
 }
 .scene-link {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    font-size: 0.875rem;
+    min-height: var(--control-min-height);
+    font-size: var(--text-mono-data);
+    line-height: var(--leading-mono-data);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
@@ -58,7 +59,8 @@
     right: 6%;
     bottom: 9%;
     color: #343c68;
-    font-size: 0.875rem;
+    font-size: var(--text-mono-data);
+    line-height: var(--leading-mono-data);
     font-style: italic;
 }
 @keyframes arrive {
@@ -72,7 +74,7 @@
     background: var(--color-paper-deep);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-tile);
-    padding: 1rem 1.2rem;
+    padding: 1rem 1.25rem;
 }
 .signal-slip {
     animation: turn-note 0.55s ease-out both;
@@ -87,7 +89,7 @@
     }
 }
 .chat-stage {
-    padding: 1.3rem;
+    padding: 1.25rem;
     background: var(--color-paper-deep);
     color: var(--color-ink);
     border-radius: var(--radius-tile);
@@ -96,7 +98,7 @@
 .bubble {
     max-width: 85%;
     border-radius: 1rem 1rem 1rem 0.15rem;
-    padding: 0.6rem 0.85rem;
+    padding: var(--pad-control-y) var(--pad-control-x);
     margin: 0.55rem 0;
     background: var(--color-surface);
     color: var(--color-ink);
@@ -181,7 +183,7 @@
     gap: 1rem;
     width: 100%;
     text-align: left;
-    padding: 0.8rem 0;
+    padding: 0.75rem 0;
     border-top: 1px solid var(--color-rule);
 }
 .draft-icon {
@@ -190,12 +192,15 @@
     width: 52px;
     height: 56px;
     border-radius: var(--radius-tile);
-    font-size: 1.4rem;
+    font-size: var(--text-section-heading);
+    line-height: var(--leading-section-heading);
     flex: none;
     color: var(--color-ink);
     background: var(--color-paper-deep);
 }
 .draft-row small {
     margin-left: auto;
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
     color: var(--color-ink-soft);
 }

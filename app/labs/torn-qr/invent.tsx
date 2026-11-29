@@ -97,7 +97,11 @@ export function QrInvent({
             top={<LabTopBar title="Torn QR Codes" detail={era} />}
             dock={
                 <div className="workbench-actions">
-                    {blocker ? <output className="text-ink-soft text-sm">{blocker}</output> : null}
+                    {blocker ? (
+                        <output className="text-ink-soft text-[length:var(--text-mono-data)]">
+                            {blocker}
+                        </output>
+                    ) : null}
                     <Button
                         width="full"
                         tone={blocker ? "quiet" : "primary"}
@@ -112,7 +116,7 @@ export function QrInvent({
             <h1 className="editorial-title">
                 What will you send so a smudge can’t fool your friend?
             </h1>
-            <p className="mt-3 max-w-prose text-[15px] text-ink-soft leading-relaxed">
+            <p className="mt-3 max-w-prose text-[length:var(--text-body)] text-ink-soft leading-relaxed">
                 Your message is 4 bits. A bit is a 1 or a 0. A smudge can change a bit on the way.
                 Your friend knows your rule and picks the message that best matches what arrives.
             </p>

@@ -66,7 +66,7 @@ export function QrLife({
         >
             <Kicker>Where it runs today</Kicker>
             <h2 className="editorial-sub mt-2">Scribble on it</h2>
-            <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
+            <p className="mt-3 text-[length:var(--text-body)] text-ink-soft leading-relaxed">
                 Each row is a 4-bit message, sent your way. Tap squares to flip them. Real QR codes
                 use a method by Reed and Solomon (1960), and can still scan with up to 30% of the
                 code damaged.
@@ -75,7 +75,7 @@ export function QrLife({
             <div className="paper-slip mt-5 flex flex-col gap-4">
                 {rows.map(({ label, received, flipped, exact }, rowIndex) => (
                     <div key={label} className="flex flex-col gap-2">
-                        <p className="flex justify-between gap-2 font-mono text-xs">
+                        <p className="flex justify-between gap-2 font-mono text-[length:var(--text-label)]">
                             <span className="text-ink-soft">Message {label}</span>
                             <span className={exact ? "text-pass" : "text-fail"}>
                                 {exact ? "✓ reads right" : "✗ misread"}
@@ -92,7 +92,7 @@ export function QrLife({
                                         aria-label={`Message ${label} bit ${col + 1}${hit ? " scribbled" : ""}`}
                                         aria-pressed={hit}
                                         onClick={() => toggleCell(rowIndex, col)}
-                                        className={`h-11 w-9 rounded-sm border font-mono text-xs ${
+                                        className={`h-11 w-9 rounded-sm border font-mono text-[length:var(--text-label)] ${
                                             hit
                                                 ? "border-accent bg-accent text-paper"
                                                 : bit === 1
@@ -109,13 +109,17 @@ export function QrLife({
                 ))}
             </div>
 
-            <p className={`mt-4 font-mono text-sm ${misread === 0 ? "text-pass" : "text-fail"}`}>
+            <p
+                className={`mt-4 font-mono text-[length:var(--text-mono-data)] ${misread === 0 ? "text-pass" : "text-fail"}`}
+            >
                 {misread === 0
                     ? `✓ All ${rows.length} rows read right, with ${squares} flipped.`
                     : `✗ ${misread} of ${rows.length} rows read wrong, with ${squares} flipped.`}
             </p>
 
-            <p className="mt-4 font-mono text-ink-soft text-xs">Source: {qrCode.label}</p>
+            <p className="mt-4 font-mono text-ink-soft text-[length:var(--text-label)]">
+                Source: {qrCode.label}
+            </p>
         </Screen>
     )
 }

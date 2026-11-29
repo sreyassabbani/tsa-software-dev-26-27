@@ -22,7 +22,7 @@ export const predecessorOf = (found: Found): Predecessor =>
 
 export function Yours({ lines }: { lines: readonly string[] }) {
     return (
-        <ul className="flex flex-col gap-1 text-sm">
+        <ul className="flex flex-col gap-1 text-[length:var(--text-mono-data)]">
             {lines.map((line, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: lines may repeat
                 <li key={i}>{line}</li>
@@ -125,7 +125,7 @@ export function Survived({
                 </div>
             }
         >
-            <p className="font-mono text-pass text-xs uppercase tracking-wider">
+            <p className="font-mono text-pass text-[length:var(--text-label)] uppercase tracking-wider">
                 {next ? "✓ Every single flip was fixed" : "✓ Every pair of flips was fixed"}
             </p>
             <div className="mt-4">
@@ -133,14 +133,14 @@ export function Survived({
                     predecessor={predecessorOf(found)}
                     yours={<Yours lines={lines} />}
                     theirs={
-                        <p className="text-ink-soft text-sm">
+                        <p className="text-ink-soft text-[length:var(--text-mono-data)]">
                             Same shape as yours: {invention.codewordLength} bits sent, and any two
                             messages differ in at least {invention.minDistance} bits.
                         </p>
                     }
                 />
             </div>
-            <p className="mt-6 text-[15px] text-ink-soft leading-snug">
+            <p className="mt-6 text-[length:var(--text-body)] text-ink-soft leading-snug">
                 {next
                     ? "A bigger smudge can flip two bits at once. I’ll try every pair."
                     : "It survived every single flip and every pair of flips."}

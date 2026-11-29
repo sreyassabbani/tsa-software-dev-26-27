@@ -1,4 +1,6 @@
 import { describe, expect, it } from "bun:test"
+import { blankDraft } from "@/app/labs/torn-qr/invent-state"
+import { deliver } from "@/labs/secret-messages/meetup"
 import {
     clearAllDeviceProgress,
     hasDeviceProgress,
@@ -6,8 +8,11 @@ import {
     markLabCompleted,
     recordToolkitEntry,
     restoreDeviceProgress,
+    saveFairElectionsDraft,
     saveMeetupDraft,
+    saveShorterMessagesDraft,
     saveTelegramDraft,
+    saveTornQrDraft,
     USED_PADS_KEY
 } from "./progress"
 
@@ -36,6 +41,35 @@ function memoryStorage(): Storage {
 }
 
 describe("device progress and Start fresh with Undo", () => {
+    it("rejects a meetup result with no stored verdict", () => {
+        const storage = memoryStorage()
+        storage.setItem(
+            "reframe:progress:v1",
+            JSON.stringify({
+                meetup: { scene: "result", notes: ["moon", "nova"], key: [] },
+                completedLabs: []
+            })
+        )
+        expect(loadProgress(storage).meetup).toBeUndefined()
+    })
+    it("preserves unreadable meetup outcomes through JSON and an unfinished QR message", () => {
+        const storage = memoryStorage()
+        const current = deliver([{ signal: "moon", spot: "arcade" }], ["moon", "nova"], "arcade")
+        saveMeetupDraft(
+            {
+                scene: "result",
+                notes: ["moon", "nova"],
+                key: [{ signal: "moon", spot: "arcade" }],
+                attempt: { current }
+            },
+            storage
+        )
+        expect(loadProgress(storage).meetup?.attempt?.current).toEqual(current)
+        const unfinished = { ...blankDraft, way: "hand" as const, entry: "101" }
+        saveTornQrDraft({ stage: "inventing", era: 1947, attempts: 0, invent: unfinished }, storage)
+        expect(loadProgress(storage).tornQr?.invent).toEqual(unfinished)
+        expect(loadProgress(storage).meetup?.attempt?.current).toEqual(current)
+    })
     it("clears meetup progress, telegram progress, and used pads, and restores all on Undo", () => {
         const storage = memoryStorage()
         expect(hasDeviceProgress(storage)).toBe(false)
@@ -121,5 +155,99 @@ describe("device progress and Start fresh with Undo", () => {
         expect(hasDeviceProgress(storage)).toBe(false)
         restoreDeviceProgress(backup, storage)
         expect(loadProgress(storage).toolkit?.length).toBe(1)
+    })
+
+    it("roundtrips each validated lab draft and keeps new drafts visible to Start fresh", () => {
+        const storage = memoryStorage()
+        saveTornQrDraft(
+            {
+                stage: "judged",
+                era: 1947,
+                attempts: 2,
+                invent: blankDraft,
+                revealPlayed: true
+            },
+            storage
+        )
+        saveShorterMessagesDraft(
+            {
+                stage: "inventing",
+                era: 1837,
+                attempts: 1,
+                table: { E: "0", T: "10", A: "11" }
+            },
+            storage
+        )
+        saveFairElectionsDraft(
+            {
+                stage: "revealing",
+                era: 1951,
+                attempts: 3,
+                rule: { kind: "borda", weights: [3, 1, 0] },
+                revealPlayed: false
+            },
+            storage
+        )
+
+        expect(loadProgress(storage)).toMatchObject({
+            tornQr: {
+                stage: "judged",
+                era: 1947,
+                attempts: 2,
+                invent: blankDraft,
+                revealPlayed: true
+            },
+            shorterMessages: { stage: "inventing", table: { E: "0", T: "10", A: "11" } },
+            fairElections: { stage: "revealing", rule: { kind: "borda", weights: [3, 1, 0] } }
+        })
+        expect(hasDeviceProgress(storage)).toBe(true)
+        markLabCompleted("torn-qr", storage)
+        expect(loadProgress(storage).tornQr).toBeUndefined()
+        expect(loadProgress(storage).shorterMessages).toBeDefined()
+    })
+
+    it("keeps old meetup records compatible and drops malformed saved drafts safely", () => {
+        const storage = memoryStorage()
+        storage.setItem(
+            "reframe:progress:v1",
+            JSON.stringify({
+                meetup: { scene: "friday", notes: ["old word", ""], key: [] },
+                tornQr: {
+                    stage: "judged",
+                    era: 1947,
+                    attempts: 1,
+                    steps: [{ kind: "repeat", times: 900 }]
+                },
+                shorterMessages: { stage: "inventing", era: 1837, attempts: -1, table: { E: "0" } },
+                fairElections: {
+                    stage: "revealing",
+                    era: 1951,
+                    attempts: 1,
+                    rule: { kind: "approval", topK: 99 }
+                },
+                completedLabs: ["older-lab"]
+            })
+        )
+
+        expect(loadProgress(storage)).toMatchObject({
+            meetup: { scene: "friday", notes: ["old word", ""], key: [] },
+            completedLabs: ["older-lab"]
+        })
+        expect(loadProgress(storage).tornQr).toBeUndefined()
+        expect(loadProgress(storage).shorterMessages).toBeUndefined()
+        expect(loadProgress(storage).fairElections).toBeUndefined()
+    })
+
+    it("loads an interrupted attack as resumable input without storing a verdict", () => {
+        const storage = memoryStorage()
+        const saved = { stage: "attacking", era: 1947, attempts: 2, invent: blankDraft }
+        storage.setItem("reframe:progress:v1", JSON.stringify({ tornQr: saved, completedLabs: [] }))
+
+        expect(loadProgress(storage).tornQr).toEqual({
+            ...saved,
+            stage: "attacking",
+            sent: undefined,
+            revealPlayed: undefined
+        })
     })
 })

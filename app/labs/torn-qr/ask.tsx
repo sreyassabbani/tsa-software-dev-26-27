@@ -10,8 +10,6 @@ import {
 } from "./invent-state"
 
 const stuckAfterMs = 30_000
-const field =
-    "mt-1 block w-full rounded-tile border border-control bg-surface p-3 text-base leading-relaxed"
 
 /** One step from a blank page, never toward any particular answer. */
 function Hint({ blank }: { blank: boolean }) {
@@ -22,7 +20,9 @@ function Hint({ blank }: { blank: boolean }) {
         return () => clearTimeout(timer)
     }, [blank])
     return blank && due ? (
-        <output className="text-ink-soft text-sm">What would you send for 1011?</output>
+        <output className="text-ink-soft text-[length:var(--text-mono-data)]">
+            What would you send for 1011?
+        </output>
     ) : null
 }
 
@@ -54,11 +54,11 @@ function InWords({ draft, reading, onChange, onRead, onCancel }: AskProps) {
                     readOnly={reading}
                     onChange={(event) => onChange(writeSentence(draft, event.target.value))}
                     placeholder="Say it the way you’d say it to them."
-                    className={field}
+                    className="field mt-1 block"
                 />
             </label>
             {draft.answers.length > 0 ? (
-                <p className="text-ink-soft text-sm">
+                <p className="text-ink-soft text-[length:var(--text-mono-data)]">
                     You added: {draft.answers.map(({ text }) => text).join("; ")}
                 </p>
             ) : null}
@@ -95,7 +95,7 @@ function ByHand({ draft, onChange, onWrite, onRemove }: AskProps) {
                             key={example.message}
                             className="flex items-center justify-between gap-3 border-rule border-b"
                         >
-                            <p className="min-w-0 py-2 text-sm">
+                            <p className="min-w-0 py-2 text-[length:var(--text-mono-data)]">
                                 For <span className="font-mono">{example.message}</span> you send{" "}
                                 <span className="break-all font-mono">{example.sent}</span>
                             </p>
@@ -130,7 +130,7 @@ function ByHand({ draft, onChange, onWrite, onRemove }: AskProps) {
                             autoComplete="off"
                             enterKeyHint="done"
                             placeholder="Only 1s and 0s"
-                            className={`${field} font-mono`}
+                            className="field mt-1 block font-mono"
                         />
                     </label>
                     <Hint blank={draft.examples.length === 0 && !draft.entry} />

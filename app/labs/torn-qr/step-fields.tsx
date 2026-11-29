@@ -19,7 +19,7 @@ function Toggle({
             type="button"
             aria-pressed={pressed}
             onClick={onClick}
-            className={`min-h-11 min-w-11 rounded-tile border px-3 font-mono text-sm ${
+            className={`min-h-11 min-w-11 rounded-tile border px-3 font-mono text-[length:var(--text-mono-data)] ${
                 pressed
                     ? "border-accent bg-accent-soft text-accent"
                     : "border-control text-ink-soft"
@@ -33,7 +33,9 @@ function Toggle({
 function Group({ legend, children }: { legend: string; children: React.ReactNode }) {
     return (
         <fieldset>
-            <legend className="mb-2 text-ink-soft text-sm">{legend}</legend>
+            <legend className="mb-2 text-ink-soft text-[length:var(--text-mono-data)]">
+                {legend}
+            </legend>
             <div className="flex flex-wrap gap-2">{children}</div>
         </fieldset>
     )

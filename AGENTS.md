@@ -6,7 +6,7 @@ How we build this repository. It applies to teammates and to coding agents alike
 
 - `engine/`: pure TypeScript with no React, DOM, clock or network. It holds seeded randomness, counting, search, recognition, the adversary, timelines, the lab flow and the `Lab` contract. Judges pick from this code for Coding Explanation (×3), so every module has to be explainable cold in 60 seconds.
 - `components/ui/`: generic primitives, such as Button.
-- `components/stage/`: product primitives: Screen, glyphs, tally, the adversary, the block tray, the failure panel, the predecessor card and the scene player.
+- `components/stage/`: product primitives: Screen, glyphs, tally, the adversary, the failure panel, the predecessor card and the scene player.
 - `labs/`: one folder per lab, built on `engine/lab.ts`.
 - `app/`: TanStack Start routes. `/dev` is the component gallery. `app/labs/<lab>/` holds each lab's screens; its attacks run in a Web Worker.
 - `offline/`: the build hook and service worker that let the installed app run with no network. `scripts/check-offline.mjs` proves it in headless Chromium.

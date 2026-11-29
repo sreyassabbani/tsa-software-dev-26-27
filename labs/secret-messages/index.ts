@@ -1,4 +1,4 @@
-import type { BlockSpec, Measurement } from "../../engine/lab"
+import type { Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
 import {
     alKindi,
@@ -44,42 +44,6 @@ export { type Shape, shapeOf } from "./shape"
 export { telegram, telegramSource } from "./telegram"
 
 export const firstEra = openingEra.year
-
-export const blocks = [
-    { id: "shift", name: "Shift letters", summary: "Move every letter by the same amount." },
-    { id: "substitution", name: "Swap letters", summary: "Give each letter its own replacement." },
-    {
-        id: "repeating-key",
-        name: "Repeat a word as the key",
-        summary:
-            "Pick a word. Each of its letters sets how far to shift one message letter, and the word repeats."
-    },
-    {
-        id: "autokey",
-        name: "Use the message as the rest of the key",
-        summary: "Start with a keyword, then use the message itself as the rest of the key."
-    },
-    {
-        id: "transposition",
-        name: "Rearrange the letters",
-        summary: "Write the letters in rows and read them down the columns."
-    },
-    {
-        id: "decoys",
-        name: "Add dummy letters",
-        summary: "Slip extra dummy letters in at a regular spacing."
-    },
-    {
-        id: "homophonic",
-        name: "Give common letters several symbols",
-        summary: "Give common letters like E several symbols, so no one symbol shows up too often."
-    },
-    {
-        id: "one-time-pad",
-        name: "Use a one-time key",
-        summary: "Shift every letter by its own random amount, from a key you never reuse."
-    }
-] as const satisfies readonly (BlockSpec & { id: import("./cipher").CipherStep["kind"] })[]
 
 type HistoricalFamily = Family<Invention> & {
     readonly source: string

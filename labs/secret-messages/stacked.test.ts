@@ -114,3 +114,34 @@ describe("a strong secret", () => {
         expect(read()).toEqual(read())
     })
 })
+
+describe("previously surviving combinations", () => {
+    test.each([
+        [1922, [columns(5), keyword("LEMONADESTANDS")]],
+        [1883, [extras(8), keyword("LEMONADESTANDS")]],
+        [1925, [extras(3), keyword("KEY", "message")]],
+        [1925, [climb("message"), keyword("KEY", "message")]],
+        [1883, [climb("message"), unpatterned]],
+        [1883, [unpatterned, columns(5), extras(4)]],
+        [1883, [unpatterned, extras(3), extras(5)]]
+    ])("is read by %i", (year, steps) => {
+        const subject = invent(...steps)
+        expect(arsenal.attack(subject, year - 1).kind).toBe("survived")
+        const result = arsenal.attack(subject, year)
+        expect(result.kind).toBe("broken")
+        if (result.kind !== "broken") return
+        expect(result.technique.year).toBe(year)
+        const read = result.evidence.plaintext
+        expect(read.length).toBe(telegram.letters.length)
+        expect(
+            [...read].every((letter, i) => letter === "?" || letter === telegram.letters[i])
+        ).toBe(true)
+        expect([...read].filter((letter) => letter !== "?").length).toBeGreaterThan(
+            telegram.letters.length / 2
+        )
+    })
+
+    test("two repeating words can fall to the earlier counting attack", () => {
+        expect(arsenal.attack(invent(keyword("KEY"), keyword("LEMON")), 1863).kind).toBe("broken")
+    })
+})

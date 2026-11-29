@@ -2,131 +2,107 @@
  * From 1883, for rules that mix known steps with one bigger secret: undo what the
  * instructions give away, then use an older attack on what is left.
  */
-import { countOccurrences, indexOfCoincidence } from "../../engine/counting"
-import { autokeyReadings } from "./autokey"
-import { alphabet } from "./cipher"
-import { quadgramScorer } from "./english"
+import { englishness } from "./english"
 import { countVersions, version } from "./instruction-choices"
-import { finished, undid } from "./instruction-words"
-import { repeatingKeyReadings } from "./kasiski"
-import { lettersBefore, type Peeled } from "./peel"
+import { type Lens, lensAfter } from "./lens"
+import type { Peeled, Secret } from "./peel"
 import type { Rule, RuleStep } from "./rule"
-import { ruleLimits, writesSymbols } from "./rule"
 import { decryptRule, shapeAfter } from "./rule-run"
 import type { Shape } from "./shape"
-import { crackSubstitution } from "./substitution"
+import { polish } from "./shifted-columns"
+import { type Era, type Solved, solve } from "./solvers"
+import { readTable } from "./stacked-table"
+import { type Reading, tell } from "./telling"
+import { undoSteps } from "./undo"
 
 /** Most combinations of known steps to try, set by what one attempt costs. */
-const versionBudget = { "repeating-word": 200, "starting-key": 300, table: 200 } as const
-/** Starting-key lengths worth reading in full for each combination. */
-const startingKeysRead = 1
+const versionBudget: Record<Secret, number> = {
+    "repeating-word": 200,
+    "starting-key": 300,
+    "scrambled-key": 300,
+    table: 200
+}
 
-export type Reading = {
+type Attempt = {
     readonly plaintext: string
-    readonly used: readonly string[]
-    readonly tried: number
-}
-
-const undo = (steps: readonly RuleStep[], text: string, shape: Shape) =>
-    decryptRule({ steps } as unknown as Rule, text, shape)
-
-/** Symbols from the learner's own table are swapped for stand-in letters, then counted. */
-function standIns(scrambled: string): string {
-    const symbols = scrambled.includes(" ") ? scrambled.split(" ") : [...scrambled]
-    const kinds = [...new Set(symbols)]
-    return symbols.map((symbol) => alphabet[kinds.indexOf(symbol)] ?? "").join("")
-}
-
-/** How often the same three symbols turn up twice. Swapping letters can't change it. */
-function repetition(text: string): number {
-    const runs = Array.from({ length: text.length - 2 }, (_, i) => text.slice(i, i + 3))
-    return indexOfCoincidence(countOccurrences(runs))
-}
-
-/**
- * Searching for a whole table is slow, so only the order that leaves the most
- * repetition gets searched. The right order brings a message's repeated words back.
- */
-function readTable({ core, after }: Peeled, scrambled: string, shape: Shape, seed: number) {
-    const text = core.some(writesSymbols) ? standIns(scrambled) : scrambled
-    let best: { rest: string; later: readonly RuleStep[]; repeats: number } | undefined
-    for (let a = 0; a < countVersions(after); a++) {
-        const later = version(after, a)
-        const rest = later.length > 0 ? undo(later, text, shape) : text
-        const repeats = repetition(rest)
-        if (!best || repeats > best.repeats) best = { rest, later, repeats }
-    }
-    if (!best || !/^[A-Z]+$/.test(best.rest)) return
-    const { plaintext } = crackSubstitution(best.rest, seed, false)
-    const used = tell(best.later, finished.counting, [])
-    return { plaintext, used, tried: countVersions(after) }
-}
-
-function solve(
-    secret: "repeating-word" | "starting-key",
-    text: string,
-    weights: readonly number[]
-) {
-    if (secret === "repeating-word") {
-        return repeatingKeyReadings(text, weights).map(({ plaintext, period }) => ({
-            text: plaintext,
-            line: finished.repeats(period)
-        }))
-    }
-    return autokeyReadings(text, weights, startingKeysRead, ruleLimits.keyword).map(
-        ({ plaintext, primer }) => ({
-            text: plaintext,
-            line: finished.startingKey(primer.length)
-        })
-    )
+    readonly score: number
+    readonly rest: string
+    readonly solved: Solved
+    readonly later: readonly RuleStep[]
+    readonly earlier: readonly RuleStep[]
 }
 
 export function readStacked(
     peeled: Peeled,
     scrambled: string,
     shape: Shape,
-    seed: number
+    seed: number,
+    era: Era
 ): Reading | undefined {
     const { secret, before, after } = peeled
+    const outer = countVersions(after)
     if (secret === "table") {
-        if (countVersions(after) > versionBudget.table) return
+        if (outer > versionBudget.table) return
         return readTable(peeled, scrambled, shape, seed)
     }
-    const outer = countVersions(after)
     const inner = countVersions(before)
     if (outer * inner > versionBudget[secret]) return
 
-    let best: Reading | undefined
-    let bestScore = Number.NEGATIVE_INFINITY
+    // No checking of extra letters here: a letter the older attack got wrong is
+    // no sign that the version of the earlier steps is wrong.
+    const undoEarlier = (earlier: readonly RuleStep[], text: string) =>
+        earlier.length > 0 ? decryptRule({ steps: earlier } as unknown as Rule, text, shape) : text
+    /** Letters that depend on the part nobody could work out become question marks. */
+    const finish = (earlier: readonly RuleStep[], { text, other }: Solved) => {
+        const read = undoEarlier(earlier, text)
+        if (other === undefined) return read
+        const again = undoEarlier(earlier, other)
+        return Array.from(read, (letter, i) => (again[i] === letter ? letter : "?")).join("")
+    }
+
+    // Making a lens is costly, and the same one serves every later version.
+    const lenses = new Map<string, { lens: Lens; question: string }>()
+    const lensFor = (b: number, earlier: readonly RuleStep[], length: number) => {
+        const made = lenses.get(`${b}:${length}`)
+        if (made) return made
+        const lens = lensAfter(earlier, length, shape)
+        // Only worth writing out when there are other versions to compare it with.
+        const question =
+            inner > 1 ? `${earlier.reduce(shapeAfter, shape).words}|${lens.join()}` : ""
+        const fresh = { lens, question }
+        lenses.set(`${b}:${length}`, fresh)
+        return fresh
+    }
+
+    let best: Attempt | undefined
     for (let a = 0; a < outer; a++) {
         const later = version(after, a)
+        // Reordering earlier steps leave the expected letters alone, so many
+        // versions ask the same question. Each is solved once.
+        const asked = new Map<string, readonly Solved[]>()
         for (let b = 0; b < inner; b++) {
             const earlier = version(before, b)
             const middle = earlier.reduce(shapeAfter, shape)
-            const rest = later.length > 0 ? undo(later, scrambled, middle) : scrambled
-            for (const solved of solve(secret, rest, lettersBefore(earlier))) {
-                const plaintext =
-                    earlier.length > 0 ? undo(earlier, solved.text, shape) : solved.text
-                const score = quadgramScorer(plaintext)() / Math.max(1, plaintext.length - 3)
-                if (score > bestScore) {
-                    bestScore = score
-                    const used = tell(later, solved.line, earlier)
-                    best = { plaintext, used, tried: outer * inner }
+            const rest = undoSteps(later, scrambled, middle)
+            if (rest === undefined) continue
+            const { lens, question } = lensFor(b, earlier, rest.length)
+            const answers = asked.get(question) ?? solve(secret, rest, lens, era)
+            asked.set(question, answers)
+            for (const solved of answers) {
+                const plaintext = finish(earlier, solved)
+                const score = englishness(plaintext.replaceAll("?", ""))
+                if (!best || score > best.score) {
+                    best = { plaintext, score, rest, solved, later, earlier }
                 }
             }
         }
     }
-    return best
-}
-
-/** The sentences in the order the adversary worked: backwards through the instructions. */
-function tell(later: readonly RuleStep[], finish: string, earlier: readonly RuleStep[]) {
-    const said = (steps: readonly RuleStep[]) =>
-        steps
-            .filter(
-                (step) => !(step.kind === "move" && step.amount.kind === "fixed" && !step.amount.by)
-            )
-            .toReversed()
-            .map(undid)
-    return [...new Set([...said(later), finish, ...said(earlier)])]
+    if (!best) return
+    const { rest, solved, later, earlier } = best
+    let { plaintext } = best
+    if (solved.period !== undefined) {
+        const read = (text: string) => undoEarlier(earlier, text)
+        plaintext = read(polish(rest, solved.period, solved.text, read))
+    }
+    return { plaintext, used: tell(later, solved.line, earlier), tried: outer * inner }
 }

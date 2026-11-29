@@ -1,6 +1,6 @@
-import { countOccurrences } from "../../engine/counting"
-import { alphabet, alphabetSize, letterIndex, wrap } from "./cipher"
-import { letterLogFrequency, quadgramScorer } from "./english"
+import { quadgramScorer } from "./english"
+import { type Lens, plainLens } from "./lens"
+import { decipherColumns, polish } from "./shifted-columns"
 
 type Repeat = { readonly chunk: string; readonly spacing: number }
 type PeriodCandidate = { readonly period: number; votes: number; repeats: Repeat[] }
@@ -52,46 +52,19 @@ function periods(ciphertext: string): PeriodCandidate[] {
         .sort((a, b) => b.votes - a.votes || a.period - b.period)
 }
 
-function decipherColumns(ciphertext: string, period: number, weights: readonly number[]) {
-    const shifts = Array.from({ length: period }, (_, column) => {
-        const letters: number[] = []
-        for (let i = column; i < ciphertext.length; i += period) {
-            letters.push(letterIndex(ciphertext[i] as string))
-        }
-        const counts = countOccurrences(letters)
-        let bestShift = 0
-        let bestScore = Number.NEGATIVE_INFINITY
-        for (let shift = 0; shift < alphabetSize; shift++) {
-            let score = 0
-            for (const [letter, count] of counts) {
-                score += count * (weights[wrap(letter - shift)] as number)
-            }
-            if (score > bestScore) {
-                bestShift = shift
-                bestScore = score
-            }
-        }
-        return bestShift
-    })
-    return Array.from(
-        ciphertext,
-        (letter, i) => alphabet[wrap(letterIndex(letter) - (shifts[i % period] as number))]
-    ).join("")
-}
-
 /**
- * One reading for each key length the repeated chunks allow. `weights` says how
- * common each letter should be in the text that was moved by the key.
+ * One reading for each key length the repeated chunks allow. The lens says which
+ * letters to expect at each place of the text that was moved by the key.
  */
 export function repeatingKeyReadings(
     ciphertext: string,
-    weights: readonly number[] = letterLogFrequency
+    lens: Lens = plainLens(ciphertext.length)
 ): readonly KasiskiEvidence[] {
     return periods(ciphertext).map(({ period, repeats }) => ({
         kind: "kasiski",
         period,
         repeats,
-        plaintext: decipherColumns(ciphertext, period, weights)
+        plaintext: decipherColumns(ciphertext, period, lens)
     }))
 }
 
@@ -109,5 +82,5 @@ export function crackRepeatingKey(ciphertext: string): KasiskiEvidence | undefin
             best = reading
         }
     }
-    return best
+    return best && { ...best, plaintext: polish(ciphertext, best.period, best.plaintext) }
 }

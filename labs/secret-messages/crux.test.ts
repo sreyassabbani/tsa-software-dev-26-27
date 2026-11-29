@@ -30,3 +30,33 @@ describe("crux beat timelines", () => {
         }
     })
 })
+
+it("keeps method names and unexplained terms out of the failure copy", () => {
+    const examples = [
+        breakInEra([{ kind: "shift", by: 3 }], 1586).evidence,
+        breakInEra([{ kind: "repeating-key", keyword: "LEMON" }], 1863).evidence,
+        breakInEra([{ kind: "autokey", keyword: "QUEENLY" }], 1925).evidence,
+        { kind: "transposition", columns: 5, plaintext: "HELLO" } as const,
+        { kind: "decoys", every: 3, removed: 2, sampleDecoys: "X", plaintext: "HELLO" } as const,
+        {
+            kind: "captured-instructions",
+            era: "1883",
+            used: ["I tried each amount."],
+            tried: 26,
+            plaintext: "HELLO"
+        } as const
+    ]
+    const banned =
+        /\b(scytale|primer|decoys?|autokey|vigen[eè]re|kasiski method|substitution|transposition|one.time pad)\b/i
+    for (const evidence of examples) {
+        const timeline = cruxFor("HELLO", evidence)
+        for (const scene of timeline.scenes) {
+            expect(scene.caption).not.toMatch(banned)
+            if (scene.visual.kind === "title") {
+                expect(scene.visual.kicker).not.toMatch(banned)
+                expect(scene.visual.text).not.toMatch(banned)
+            }
+        }
+    }
+    for (const technique of arsenal.techniques) expect(technique.name).not.toMatch(banned)
+})

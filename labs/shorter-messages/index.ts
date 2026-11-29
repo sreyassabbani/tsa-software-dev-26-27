@@ -1,5 +1,5 @@
 import { countOccurrences } from "../../engine/counting"
-import type { BlockSpec, Measurement } from "../../engine/lab"
+import type { Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
 import { telegram } from "../secret-messages/telegram"
 import { analyzeTable, type CompressionInvention } from "./arsenal"

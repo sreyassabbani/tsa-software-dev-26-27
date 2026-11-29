@@ -16,6 +16,7 @@ import { Route as GigRouteImport } from './routes/gig'
 import { Route as LoopRouteImport } from './routes/loop'
 import { Route as StoryRouteImport } from './routes/story'
 import { Route as ToolkitRouteImport } from './routes/toolkit'
+import { Route as VersusRouteImport } from './routes/versus'
 import { Route as LabsFairElectionsRouteImport } from './routes/labs.fair-elections'
 import { Route as LabsSecretMessagesRouteImport } from './routes/labs.secret-messages'
 import { Route as LabsShorterMessagesRouteImport } from './routes/labs.shorter-messages'
@@ -57,6 +58,11 @@ const ToolkitRoute = ToolkitRouteImport.update({
   path: '/toolkit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VersusRoute = VersusRouteImport.update({
+  id: '/versus',
+  path: '/versus',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsFairElectionsRoute = LabsFairElectionsRouteImport.update({
   id: '/labs/fair-elections',
   path: '/labs/fair-elections',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
+  '/versus': typeof VersusRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
+  '/versus': typeof VersusRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
   '/toolkit': typeof ToolkitRoute
+  '/versus': typeof VersusRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/loop'
     | '/story'
     | '/toolkit'
+    | '/versus'
     | '/labs/fair-elections'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/loop'
     | '/story'
     | '/toolkit'
+    | '/versus'
     | '/labs/fair-elections'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/loop'
     | '/story'
     | '/toolkit'
+    | '/versus'
     | '/labs/fair-elections'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   LoopRoute: typeof LoopRoute
   StoryRoute: typeof StoryRoute
   ToolkitRoute: typeof ToolkitRoute
+  VersusRoute: typeof VersusRoute
   LabsFairElectionsRoute: typeof LabsFairElectionsRoute
   LabsSecretMessagesRoute: typeof LabsSecretMessagesRoute
   LabsShorterMessagesRoute: typeof LabsShorterMessagesRoute
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolkitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/versus': {
+      id: '/versus'
+      path: '/versus'
+      fullPath: '/versus'
+      preLoaderRoute: typeof VersusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/labs/fair-elections': {
       id: '/labs/fair-elections'
       path: '/labs/fair-elections'
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoopRoute: LoopRoute,
   StoryRoute: StoryRoute,
   ToolkitRoute: ToolkitRoute,
+  VersusRoute: VersusRoute,
   LabsFairElectionsRoute: LabsFairElectionsRoute,
   LabsSecretMessagesRoute: LabsSecretMessagesRoute,
   LabsShorterMessagesRoute: LabsShorterMessagesRoute,

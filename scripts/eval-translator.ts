@@ -7,7 +7,13 @@ import { readFile, writeFile } from "node:fs/promises"
 import { parseArgs } from "node:util"
 import { adaptersFrom } from "../app/translator/adapters"
 import { type Adapter, runWithin } from "../app/translator/chain"
-import { type EvalCase, matches, percentile } from "../app/translator/eval"
+import {
+    type EvalCase,
+    matches,
+    percentile,
+    readCase,
+    type WrittenCase
+} from "../app/translator/eval"
 import { type LabTranslator, labTranslators } from "../app/translator/labs"
 import { systemPrompt, userPrompt } from "../app/translator/prompt"
 
@@ -85,7 +91,8 @@ for (const lab of Object.values(labTranslators) as LabTranslator[]) {
         console.log(`${lab.id}: no eval file`)
         continue
     }
-    const { cases } = JSON.parse(await readFile(file, "utf8")) as { cases: EvalCase[] }
+    const written = JSON.parse(await readFile(file, "utf8")) as { cases: WrittenCase[] }
+    const cases = written.cases.map(readCase)
     const repeated = Array.from({ length: Number(args.repeat) }, () => cases).flat()
     for (const adapter of adapters) {
         if (args.adapter && adapter.id !== args.adapter) continue

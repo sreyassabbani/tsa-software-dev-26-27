@@ -15,6 +15,22 @@ export type EvalCase = {
     readonly expect: Expected | readonly Expected[]
 }
 
+/** A case as a lab's eval file writes it. Some list `accept` and give no category. */
+export type WrittenCase = {
+    readonly text: string
+    readonly category?: string
+    readonly expect?: unknown
+    readonly accept?: unknown
+}
+
+export function readCase({ text, category, expect, accept }: WrittenCase): EvalCase {
+    return {
+        text,
+        category: category ?? "uncategorized",
+        expect: (expect ?? accept) as EvalCase["expect"]
+    }
+}
+
 export function expectedOf({ expect }: EvalCase): readonly Expected[] {
     return Array.isArray(expect) ? expect : [expect as Expected]
 }

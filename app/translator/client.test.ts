@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { createTranslate, translate } from "./client"
+import { createTranslate } from "./client"
 import demoCache from "./demo-cache.json"
 
 const forward = {
@@ -94,11 +94,4 @@ test("never sends an empty or too long sentence", async () => {
     expect(calls).toBe(0)
     await counting("secret-messages", "a".repeat(400))
     expect(calls).toBe(1)
-})
-
-test("says there is no model for a lab nothing reads yet", async () => {
-    expect(await translate("fair-elections", "most votes wins")).toEqual({
-        kind: "unavailable",
-        reason: "no-model"
-    })
 })

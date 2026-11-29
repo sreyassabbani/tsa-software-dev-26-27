@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test"
+import fairCases from "../../labs/fair-elections/translator-eval.json"
 import telegramCases from "../../labs/secret-messages/translator-eval.json"
 import tornQrCases from "../../labs/torn-qr/translator-eval.json"
 import demoCache from "./demo-cache.json"
-import { type EvalCase, expectedOf, expectedReadings, matches, percentile } from "./eval"
+import { type EvalCase, expectedOf, expectedReadings, matches, percentile, readCase } from "./eval"
+import { fairElections } from "./fair-elections"
 import { maxSentence, normalizeSentence } from "./request"
 import { secretMessages } from "./secret-messages"
 import { tornQr } from "./torn-qr"
@@ -41,6 +43,17 @@ test("the Torn QR eval set is one the runner can score", () => {
                 testCase.text,
                 expected.readings.length
             ])
+        }
+    }
+})
+
+test("reads the Fair Elections cases, which list what they accept", () => {
+    const voting = fairElections as never as Parameters<typeof matches>[0]
+    for (const testCase of fairCases.cases.map(readCase)) {
+        for (const expected of expectedOf(testCase)) {
+            if (expected.kind !== "readings") continue
+            const accepted = expectedReadings(voting, expected, testCase.text)
+            expect([testCase.text, accepted !== undefined]).toEqual([testCase.text, true])
         }
     }
 })

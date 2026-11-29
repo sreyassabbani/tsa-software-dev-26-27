@@ -2,10 +2,15 @@ import { expect, test } from "bun:test"
 import { createReplyCache } from "./cache"
 import { type Adapter, createChain } from "./chain"
 import { createHandler } from "./handler"
+import type { LabTranslators } from "./labs"
 import { createRateLimit } from "./rate-limit"
 import { createService } from "./service"
 
 function service(...replies: unknown[]) {
+    return serviceFor(undefined, ...replies)
+}
+
+function serviceFor(labs: LabTranslators | undefined, ...replies: unknown[]) {
     const prompts: string[] = []
     const adapter: Adapter = {
         id: "fake",
@@ -18,7 +23,8 @@ function service(...replies: unknown[]) {
     }
     const translate = createService({
         ask: createChain([adapter], { now: () => 0 }),
-        cache: createReplyCache()
+        cache: createReplyCache(),
+        labs
     })
     return { translate, prompts }
 }
@@ -50,7 +56,7 @@ test("quotes the sentence so it stays data", async () => {
 })
 
 test("reports unavailable for a lab without a translator", async () => {
-    const { translate, prompts } = service()
+    const { translate, prompts } = serviceFor({})
     expect(await translate("fair-elections", "most votes wins")).toEqual({
         kind: "unavailable",
         reason: "no-model"

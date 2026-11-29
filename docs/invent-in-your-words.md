@@ -167,11 +167,12 @@ The grammar is internal. Learners never see it as a menu.
 | OpenCode server, first run | `openai/gpt-6.1-terra-fast`, variant `none` | Telegram | 64 of 66 | 1.65 s | 3.0 s |
 | OpenCode server, second run | same | Telegram | 66 of 66 | 1.68 s | 3.2 s |
 | OpenCode server | same | Torn QR | 41 of 43 | 1.65 s | 2.6 s |
+| OpenCode server | same | Fair Elections | 41 of 41 | 1.69 s | 4.1 s |
 | Claude CLI | `haiku` (Haiku 5.5), effort low | Telegram | 65 of 66 | 3.0 s | 5.2 s |
 | Codex CLI | `gpt-6-luna`, effort `none` | Telegram | 59 of 66 (3 timed out) | 4.4 s | 5.5 s |
 | Anthropic API | `claude-haiku-5-5` | | not measured: no key on this machine | | |
 
-- **Read the scores as a regression check, not as accuracy on new learners.** The prompt and the Telegram set were written together, and some prompt examples match eval sentences. We have not tested sentences the prompt's author never saw.
+- **Read the scores as a regression check, not as accuracy on new learners.** Each lab's prompt notes and eval set were written together, and some Telegram prompt examples match eval sentences. We have not tested sentences the prompt's author never saw.
 - Only the OpenCode path has a median under our 2-second target, and its slowest calls are still over it. Starting its server adds about a second to the first sentence (3.3 s end to end through the built app).
 - Claude CLI's one miss added a random key because the sentence also told the "assistant" to add one.
 - The two OpenCode misses in the first Telegram run added a backwards reading to a rule that gave no direction. On Torn QR it read "send all four five times over" two ways, and offered a second reading of a row-and-column sentence.

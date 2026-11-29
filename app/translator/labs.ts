@@ -5,6 +5,7 @@
  */
 import type { LabId, Translation } from "../../engine/translation"
 import type { LabReadings } from "./client"
+import { fairElections } from "./fair-elections"
 import { secretMessages } from "./secret-messages"
 import { tornQr } from "./torn-qr"
 
@@ -30,8 +31,8 @@ export type LabTranslators = { readonly [Lab in LabId]?: LabTranslator<Lab> }
 
 export const labTranslators: LabTranslators = {
     "secret-messages": secretMessages,
-    "torn-qr": tornQr
-    // "fair-elections": fairElections, from "./fair-elections"
+    "torn-qr": tornQr,
+    "fair-elections": fairElections
 }
 
 /** The registered lab, typed loosely for code that treats every lab alike. */

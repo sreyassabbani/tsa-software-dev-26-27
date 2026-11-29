@@ -75,6 +75,23 @@
 
 :root {
     color-scheme: light;
+
+    /* Shared type scale: five levels, used by every surface. */
+    --text-page-title: clamp(1.875rem, 1.5rem + 1.75vw, 2.75rem);
+    --text-section-heading: clamp(1.25rem, 1.1rem + 0.75vw, 1.625rem);
+    --text-body: 1rem;
+    --text-label: 0.8125rem;
+    --text-mono-data: 0.875rem;
+    --leading-page-title: 1.05;
+    --leading-section-heading: 1.18;
+    --leading-body: 1.55;
+    --leading-label: 1.35;
+    --leading-mono-data: 1.45;
+
+    /* One control rhythm for buttons, fields and tappable rows. */
+    --control-min-height: 2.75rem;
+    --pad-control-y: 0.625rem;
+    --pad-control-x: 0.75rem;
 }
 
 html,

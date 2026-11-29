@@ -28,6 +28,10 @@ function Home() {
     const meetupCompleted = progress.completedLabs.includes("secret-messages")
     const telegramInProgress = progress.telegram
     const telegramCompleted = progress.completedLabs.includes("telegram")
+    const qrCompleted = progress.completedLabs.includes("torn-qr")
+    const compressionCompleted = progress.completedLabs.includes("shorter-messages")
+    const electionsCompleted = progress.completedLabs.includes("fair-elections")
+    const toolkitCount = progress.toolkit?.length ?? 0
 
     const handleStartFresh = () => {
         const backup = clearAllDeviceProgress()
@@ -103,9 +107,59 @@ function Home() {
                     </Link>
                 ) : null}
 
-                <Link className="mt-5 block min-h-11 underline" to="/challenges">
-                    Try a challenge
+                <Link
+                    to="/labs/torn-qr"
+                    className="mt-3 block rounded-tile border border-rule px-4 py-4 outline-none hover:bg-paper-deep focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="block font-semibold text-[19px]">Torn QR Codes</span>
+                        {qrCompleted ? (
+                            <span className="font-mono text-pass text-xs">✓ Completed</span>
+                        ) : null}
+                    </div>
+                    <span className="mt-1 block text-ink-soft">
+                        A scribbled-on QR code still scans. Build a rule that survives bit flips.
+                    </span>
                 </Link>
+
+                <Link
+                    to="/labs/shorter-messages"
+                    className="mt-3 block rounded-tile border border-rule px-4 py-4 outline-none hover:bg-paper-deep focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="block font-semibold text-[19px]">Shorter Messages</span>
+                        {compressionCompleted ? (
+                            <span className="font-mono text-pass text-xs">✓ Completed</span>
+                        ) : null}
+                    </div>
+                    <span className="mt-1 block text-ink-soft">
+                        Shrink English text without two different words colliding on the wire.
+                    </span>
+                </Link>
+
+                <Link
+                    to="/labs/fair-elections"
+                    className="mt-3 block rounded-tile border border-rule px-4 py-4 outline-none hover:bg-paper-deep focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="block font-semibold text-[19px]">Fair Elections</span>
+                        {electionsCompleted ? (
+                            <span className="font-mono text-pass text-xs">✓ Completed</span>
+                        ) : null}
+                    </div>
+                    <span className="mt-1 block text-ink-soft">
+                        Pick one winner from 8,980 real ranked ballots without paradoxes.
+                    </span>
+                </Link>
+
+                <div className="mt-5 flex flex-wrap items-center gap-6">
+                    <Link className="inline-flex min-h-11 items-center underline" to="/toolkit">
+                        Toolkit{toolkitCount > 0 ? ` (${toolkitCount})` : ""}
+                    </Link>
+                    <Link className="inline-flex min-h-11 items-center underline" to="/challenges">
+                        Try a challenge
+                    </Link>
+                </div>
             </section>
 
             {undoBackup ? (

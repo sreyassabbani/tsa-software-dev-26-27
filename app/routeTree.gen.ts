@@ -15,8 +15,12 @@ import { Route as DevRouteImport } from './routes/dev'
 import { Route as GigRouteImport } from './routes/gig'
 import { Route as LoopRouteImport } from './routes/loop'
 import { Route as StoryRouteImport } from './routes/story'
+import { Route as ToolkitRouteImport } from './routes/toolkit'
+import { Route as LabsFairElectionsRouteImport } from './routes/labs.fair-elections'
 import { Route as LabsSecretMessagesRouteImport } from './routes/labs.secret-messages'
+import { Route as LabsShorterMessagesRouteImport } from './routes/labs.shorter-messages'
 import { Route as LabsTelegramRouteImport } from './routes/labs.telegram'
+import { Route as LabsTornQrRouteImport } from './routes/labs.torn-qr'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -48,14 +52,34 @@ const StoryRoute = StoryRouteImport.update({
   path: '/story',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolkitRoute = ToolkitRouteImport.update({
+  id: '/toolkit',
+  path: '/toolkit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabsFairElectionsRoute = LabsFairElectionsRouteImport.update({
+  id: '/labs/fair-elections',
+  path: '/labs/fair-elections',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsSecretMessagesRoute = LabsSecretMessagesRouteImport.update({
   id: '/labs/secret-messages',
   path: '/labs/secret-messages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabsShorterMessagesRoute = LabsShorterMessagesRouteImport.update({
+  id: '/labs/shorter-messages',
+  path: '/labs/shorter-messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsTelegramRoute = LabsTelegramRouteImport.update({
   id: '/labs/telegram',
   path: '/labs/telegram',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabsTornQrRoute = LabsTornQrRouteImport.update({
+  id: '/labs/torn-qr',
+  path: '/labs/torn-qr',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -66,8 +90,12 @@ export interface FileRoutesByFullPath {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
+  '/toolkit': typeof ToolkitRoute
+  '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
+  '/labs/torn-qr': typeof LabsTornQrRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -76,8 +104,12 @@ export interface FileRoutesByTo {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
+  '/toolkit': typeof ToolkitRoute
+  '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
+  '/labs/torn-qr': typeof LabsTornQrRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -87,8 +119,12 @@ export interface FileRoutesById {
   '/gig': typeof GigRoute
   '/loop': typeof LoopRoute
   '/story': typeof StoryRoute
+  '/toolkit': typeof ToolkitRoute
+  '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
+  '/labs/torn-qr': typeof LabsTornQrRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,8 +135,12 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/story'
+    | '/toolkit'
+    | '/labs/fair-elections'
     | '/labs/secret-messages'
+    | '/labs/shorter-messages'
     | '/labs/telegram'
+    | '/labs/torn-qr'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -109,8 +149,12 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/story'
+    | '/toolkit'
+    | '/labs/fair-elections'
     | '/labs/secret-messages'
+    | '/labs/shorter-messages'
     | '/labs/telegram'
+    | '/labs/torn-qr'
   id:
     | '__root__'
     | '/'
@@ -119,8 +163,12 @@ export interface FileRouteTypes {
     | '/gig'
     | '/loop'
     | '/story'
+    | '/toolkit'
+    | '/labs/fair-elections'
     | '/labs/secret-messages'
+    | '/labs/shorter-messages'
     | '/labs/telegram'
+    | '/labs/torn-qr'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -130,8 +178,12 @@ export interface RootRouteChildren {
   GigRoute: typeof GigRoute
   LoopRoute: typeof LoopRoute
   StoryRoute: typeof StoryRoute
+  ToolkitRoute: typeof ToolkitRoute
+  LabsFairElectionsRoute: typeof LabsFairElectionsRoute
   LabsSecretMessagesRoute: typeof LabsSecretMessagesRoute
+  LabsShorterMessagesRoute: typeof LabsShorterMessagesRoute
   LabsTelegramRoute: typeof LabsTelegramRoute
+  LabsTornQrRoute: typeof LabsTornQrRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -178,6 +230,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/toolkit': {
+      id: '/toolkit'
+      path: '/toolkit'
+      fullPath: '/toolkit'
+      preLoaderRoute: typeof ToolkitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labs/fair-elections': {
+      id: '/labs/fair-elections'
+      path: '/labs/fair-elections'
+      fullPath: '/labs/fair-elections'
+      preLoaderRoute: typeof LabsFairElectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/labs/secret-messages': {
       id: '/labs/secret-messages'
       path: '/labs/secret-messages'
@@ -185,11 +251,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabsSecretMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/labs/shorter-messages': {
+      id: '/labs/shorter-messages'
+      path: '/labs/shorter-messages'
+      fullPath: '/labs/shorter-messages'
+      preLoaderRoute: typeof LabsShorterMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/labs/telegram': {
       id: '/labs/telegram'
       path: '/labs/telegram'
       fullPath: '/labs/telegram'
       preLoaderRoute: typeof LabsTelegramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labs/torn-qr': {
+      id: '/labs/torn-qr'
+      path: '/labs/torn-qr'
+      fullPath: '/labs/torn-qr'
+      preLoaderRoute: typeof LabsTornQrRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -202,8 +282,12 @@ const rootRouteChildren: RootRouteChildren = {
   GigRoute: GigRoute,
   LoopRoute: LoopRoute,
   StoryRoute: StoryRoute,
+  ToolkitRoute: ToolkitRoute,
+  LabsFairElectionsRoute: LabsFairElectionsRoute,
   LabsSecretMessagesRoute: LabsSecretMessagesRoute,
+  LabsShorterMessagesRoute: LabsShorterMessagesRoute,
   LabsTelegramRoute: LabsTelegramRoute,
+  LabsTornQrRoute: LabsTornQrRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

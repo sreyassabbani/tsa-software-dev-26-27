@@ -2,6 +2,23 @@
 @import "./weekend.css";
 @import "./parcel.css";
 
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "JetBrains Mono Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 800;
+    src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+        format("woff2");
+}
+
 /*
  * Design tokens. One accent, used only on what the learner is touching or what
  * the adversary just found. Pass and fail always come with ✓ and ✗ shapes.
@@ -19,8 +36,11 @@
     --color-fail: oklch(0.56 0.2 27);
 
     --font-sans:
-        ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        "Inter Variable", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+        sans-serif;
+    --font-mono:
+        "JetBrains Mono Variable", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
+        monospace;
 
     --radius-tile: 6px;
 

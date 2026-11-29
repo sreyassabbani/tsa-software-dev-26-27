@@ -4,6 +4,7 @@ import {
     hasDeviceProgress,
     loadProgress,
     markLabCompleted,
+    recordToolkitEntry,
     restoreDeviceProgress,
     saveMeetupDraft,
     saveTelegramDraft,
@@ -86,5 +87,39 @@ describe("device progress and Start fresh with Undo", () => {
         const afterMeetup = loadProgress(storage)
         expect(afterMeetup.meetup).toBeUndefined()
         expect(afterMeetup.completedLabs).toEqual(["telegram", "secret-messages"])
+    })
+
+    it("records and deduplicates Toolkit entries and clears/restores them with Start fresh", () => {
+        const storage = memoryStorage()
+        recordToolkitEntry(
+            {
+                id: "torn-qr:hamming-7-4",
+                labId: "torn-qr",
+                labTitle: "Torn QR Codes",
+                summary: "7 bits per 4 data bits",
+                predecessor: "Hamming(7,4) (1950)",
+                status: "Held in 1947"
+            },
+            storage
+        )
+        recordToolkitEntry(
+            {
+                id: "torn-qr:hamming-7-4",
+                labId: "torn-qr",
+                labTitle: "Torn QR Codes",
+                summary: "7 bits per 4 data bits",
+                predecessor: "Hamming(7,4) (1950)",
+                status: "Broken by flipping two bits at once (1960)"
+            },
+            storage
+        )
+        expect(hasDeviceProgress(storage)).toBe(true)
+        expect(loadProgress(storage).toolkit?.length).toBe(1)
+        expect(loadProgress(storage).toolkit?.[0]?.status).toContain("1960")
+
+        const backup = clearAllDeviceProgress(storage)
+        expect(hasDeviceProgress(storage)).toBe(false)
+        restoreDeviceProgress(backup, storage)
+        expect(loadProgress(storage).toolkit?.length).toBe(1)
     })
 })

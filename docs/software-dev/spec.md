@@ -124,7 +124,9 @@ Each module stays small, pure and commented, and is listed in the root README's 
 
 **Built for inventing in your own words** (Secret Messages): the rule grammar and its checking constructor (`rule-create.ts`), the interpreter and the friend check (`rule-run.ts`, `friend.ts`), inference from a worked example (`infer.ts`), and the 1883 captured instructions (`instructions.ts`).
 
-**Planned:** the translator adapters and the invent screen ([build order](../invent-in-your-words.md#build-order)).
+**Built for the Telegram invent screen** (`app/labs/secret-messages/`): the screen's states (`invent-state.ts`), edits to the learner's own steps (`rule-edit.ts`) and saved-draft migration (`saved-draft.ts`).
+
+**Planned:** the translator adapters ([build order](../invent-in-your-words.md#build-order)).
 
 ## Architecture
 
@@ -142,7 +144,7 @@ Each module stays small, pure and commented, and is listed in the root README's 
 | --- | --- | --- | --- |
 | Engine | `engine/` | pure TypeScript with no React, DOM, clock or network: seeded randomness, counting, search, recognition, the adversary, timelines, the lab flow, the lab contract | built, with tests |
 | Interface primitives | `components/ui/` | Button | built |
-| Product primitives | `components/stage/` | screen, glyphs, tally, adversary mark and line, block tray, failure panel, predecessor card, scene player | built |
+| Product primitives | `components/stage/` | screen, glyphs, tally, adversary mark and line, failure panel, predecessor card, scene player | built |
 | Labs | `labs/` | one folder per lab: its invention, attacks, families and beats, built on the contract | the four State labs built |
 | App | `app/` | routes: home, the labs, Toolkit, challenges, judge vs. judge, and the component gallery at `/dev`; lab screens in `app/labs/` | built |
 

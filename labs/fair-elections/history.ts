@@ -26,10 +26,18 @@ export const arrow = {
     label: "Arrow (1951), Social Choice and Individual Values, Cowles Monograph 12"
 } as const
 
+export const coombs = {
+    by: "Clyde H. Coombs",
+    year: 1964,
+    when: "1964",
+    source: "https://doi.org/10.1016/j.electstud.2003.08.001",
+    label: "Coombs (1964), A Theory of Data, Wiley; as cited by Grofman & Feld (2004), Electoral Studies 23, p. 644"
+} as const
+
 export const burlingtonSource = {
     by: "City of Burlington, Vermont",
     year: 2009,
     when: "March 3, 2009",
     source: "https://www.burlingtonvt.gov/",
-    label: "Burlington, VT 2009 mayoral IRV report (8,980 valid ballots; pairwise analysis via UVM / PrefLib)"
+    label: "Burlington, VT 2009 mayoral election results (8,980 valid ballots; one-on-one counts via UVM / PrefLib)"
 } as const

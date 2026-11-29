@@ -31,13 +31,13 @@ export function cruxFor(evidence: FlipEvidence): Timeline<StandardVisual> {
     const outcomeLine =
         evidence.result === "ambiguous"
             ? "The receiver can tell a bit changed, but two messages are equally close. It can’t tell which one you sent."
-            : `The receiver “fixes” the wrong bit and reads ${evidence.decodedAs} instead of ${evidence.input}.`
+            : "The receiver “fixes” the wrong bit and reads a different message."
 
     return createTimeline<StandardVisual>("crux", [
         {
             id: "sent",
             durationMs: 2200,
-            caption: `You sent ${evidence.input} as ${evidence.sent}.`,
+            caption: "Your 4 bits go out with the bits you added.",
             visual: {
                 kind: "glyphs",
                 rows: [evidence.sent]
@@ -46,7 +46,7 @@ export function cruxFor(evidence: FlipEvidence): Timeline<StandardVisual> {
         {
             id: "flip",
             durationMs: 2600,
-            caption: `A smudge flips bit ${spots}: ${evidence.sent} arrives as ${evidence.corrupted}.`,
+            caption: `A smudge flips bit ${spots}.`,
             visual: {
                 kind: "compare",
                 left: { label: "Sent", rows: [evidence.sent] },
@@ -157,7 +157,7 @@ export function revealFor(
             id: "takeaway",
             durationMs: 4600,
             caption: info.lesson,
-            visual: { kind: "title", kicker: "The cost", text: info.theirs[2] ?? info.title }
+            visual: { kind: "title", kicker: "The idea", text: info.title }
         }
     ])
 }

@@ -1,16 +1,25 @@
+import { countOccurrences, rankCounts } from "../../engine/counting"
 import { createTimeline, type StandardVisual, type Timeline } from "../../engine/timeline"
+import { telegram } from "../secret-messages/telegram"
 import type { CompressionEvidence } from "./arsenal"
+
+// The most and least common letters in the same 1917 telegram the lab encodes.
+const counts = rankCounts(countOccurrences(telegram.letters))
+const letterTally = [...counts.slice(0, 4), ...counts.slice(-2)].map(({ item, count }) => ({
+    label: item,
+    count
+}))
 
 export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("open", [
     {
         id: "telegraph",
         durationMs: 4200,
         caption:
-            "On a telegraph, every letter is sent as a pattern of short and long pulses, and every pulse takes time. E comes up far more often than R. Should they take just as long?",
+            "On an 1844 telegraph, every letter goes out as short and long pulses, and every pulse takes time. These are the letter counts in one real 1917 telegram. Should E take as long to send as Z?",
         visual: {
-            kind: "title",
-            kicker: "Telegraph · 1844",
-            text: "Every pulse takes time."
+            kind: "tally",
+            entries: letterTally,
+            highlight: "E"
         }
     },
     {
@@ -67,7 +76,8 @@ export function cruxFor(evidence: CompressionEvidence): Timeline<StandardVisual>
         {
             id: "yours",
             durationMs: 2400,
-            caption: `Every message reads only one way. The test passage takes ${evidence.yourBits} bits.`,
+            caption:
+                "Every message reads only one way. This is how long the whole test passage comes out.",
             visual: {
                 kind: "title",
                 kicker: "Your code",
@@ -77,7 +87,7 @@ export function cruxFor(evidence: CompressionEvidence): Timeline<StandardVisual>
         {
             id: "gap",
             durationMs: 2600,
-            caption: `The shortest code possible sends the same passage in ${evidence.optimalBits} bits.`,
+            caption: "The shortest code possible sends the same passage in fewer.",
             visual: {
                 kind: "compare",
                 left: { label: "Yours", rows: [`${evidence.yourBits} bits`] },
@@ -87,7 +97,7 @@ export function cruxFor(evidence: CompressionEvidence): Timeline<StandardVisual>
         {
             id: "save",
             durationMs: 2400,
-            caption: `You could save ${evidence.wastedBits} more bits and every message would still read only one way.`,
+            caption: "You could cut that many and every message would still read only one way.",
             visual: {
                 kind: "title",
                 kicker: "Still to save",
@@ -112,7 +122,7 @@ const reveals: Record<
     huffman: {
         kicker: "David Huffman · 1952",
         title: "Huffman coding",
-        story: "In 1952, MIT student David Huffman wrote a term paper to skip his professor’s final exam — and solved a problem his professor couldn’t.",
+        story: "As an MIT student, he wrote a term paper so he could skip the final exam, and solved a problem his professor couldn’t.",
         theirs: [
             "Join the two rarest letters",
             "Repeat until everything is joined",

@@ -6,18 +6,18 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
         id: "burlington",
         durationMs: 4400,
         caption:
-            "In 2009, Burlington, Vermont elected its mayor with ranked ballots: each voter listed candidates 1st, 2nd, 3rd. 8,980 people voted. Count those same ballots three different ways and you get three different winners.",
+            "The city elected its mayor with ranked ballots: each voter listed candidates 1st, 2nd, 3rd. Count those same ballots three different ways and you get three different winners.",
         visual: {
             kind: "title",
             kicker: "Burlington, Vermont · 2009",
-            text: "One election, three possible mayors."
+            text: "8,980 ranked ballots"
         }
     },
     {
         id: "question",
         durationMs: 4400,
         caption:
-            "Wright had the most 1st choices. Kiss won the actual count. Montroll beat each of them one-on-one. You’ll pick a way to count, then the computer hunts for an election where your way gives an unfair result.",
+            "Each is a fair-sounding way to count. You’ll pick one, then the computer hunts for an election where yours gives an unfair result.",
         visual: {
             kind: "tally",
             entries: [
@@ -124,7 +124,7 @@ const reveals: Record<
     borda: {
         kicker: "Jean-Charles de Borda · 1770",
         title: "Borda count",
-        story: "In 1770, French naval officer Jean-Charles de Borda suggested points for every place, so a candidate who’s everyone’s 2nd choice still counts for something.",
+        story: "A French naval officer, he suggested points for every place, so a candidate who’s everyone’s 2nd choice still counts for something.",
         theirs: [
             "Points for every place",
             "Rewards being widely liked",
@@ -146,13 +146,13 @@ const reveals: Record<
     condorcet: {
         kicker: "Marquis de Condorcet · 1785",
         title: "Head-to-head voting",
-        story: "In 1785, the Marquis de Condorcet argued that a candidate who beats every rival one-on-one should win. He also found the catch: A can beat B, B can beat C, and C can beat A, like rock-paper-scissors. Then nobody beats everyone.",
+        story: "He argued that a candidate who beats every rival one-on-one should win. He also found the catch: A can beat B, B can beat C, and C can beat A, like rock-paper-scissors. Then nobody beats everyone.",
         theirs: [
             "Compare every pair one-on-one",
             "Whoever beats everyone wins",
             "Sometimes nobody does"
         ],
-        lesson: "In 1951 Kenneth Arrow proved that no way of counting ranked ballots meets every fairness test at once. Each one gives something up."
+        lesson: "He proved that no way of counting ranked ballots meets every fairness test at once. Condorcet’s rule gives up having a winner every time."
     },
     approval: {
         kicker: "Brams & Fishburn · 1978",
@@ -196,7 +196,7 @@ export function revealFor(
             visual: {
                 kind: "title",
                 kicker: "Kenneth Arrow · 1951",
-                text: "Every way of counting gives something up."
+                text: "Arrow’s impossibility theorem"
             }
         }
     ])

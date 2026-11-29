@@ -14,7 +14,7 @@ Each line is scored 1–10 and multiplied. A 9–10 needs the form's "exemplary"
 | Technical Skill | 1 | 10 | "software flow is constant and logical" | No hitches in two consecutive runs. |
 | Code Documentation | 2 | 20 | commenting, structure, formatting, readability | Every file, not only the showcase modules. A root README with a code tour. |
 | Resources and AI Reflection | 1 | 10 | critically evaluates how AI shaped decisions, with ethics | A 4-page PDF. Log every AI use from day one. |
-| Organization and Knowledge | 1 | 10 | everyone understands everything | Every presenter answers "how do you know they learn?" with measured numbers. |
+| Organization and Knowledge | 1 | 10 | all presenters understand the project and answer thoughtfully | Everyone can explain the design, what the tests establish, and what remains open about learning. |
 | Articulation | 1 | 10 | "clear, concise, easy-to-follow" | All four required headings fit in 6:30. |
 | Team Participation | 1 | 10 | equal roles in answering | Each presenter answers at least one question. |
 | **Coding Explanation** | **3** | **30** | explains the purpose and construction of the code *the judges choose* | The biggest line. Judges pick from all the code we submitted. |
@@ -28,12 +28,12 @@ Each line is scored 1–10 and multiplied. A 9–10 needs the form's "exemplary"
 ## Hard rules
 
 - **Format:** 7 minutes of presentation plus 3 of questions, at most 3 presenters, timed with a stopwatch. Two or more judges, and at least one question about our code (p. 325).
-- **Two rounds, both live:** every team presents in the preliminary round, and the 12 semifinalists present again under the same procedure (pp. 325–326, 329). Judges score the presentation and interview while we're at the table. The guide describes no round where judges use the product without us, so we always control the demo.
+- **Two rounds, both live:** every team presents in the preliminary round, and the 12 semifinalists present again under the same procedure (pp. 325–326, 329). Judges evaluate independently and may ask questions. We can choose the order of our prepared demonstrations and should be ready to stop and explain a result.
 - **Required contents:** design process, end-user applications, a demonstration, and information on the design (p. 326 G).
 - **Hardware:** we bring it all. The laptop runs on battery only, and the setup fits in 2'×2'×2'; the coordinator has a measuring tape (pp. 326, 329).
-- **No Wi-Fi from the venue.** A hotspot is allowed, but we need "an alternate presentation plan in case access is unavailable" (p. 326 D). **We bring our own network, and the installed app runs offline as the backup** (decided 2026-11-26; see [demo.md](demo.md#the-network-we-use-wi-fi-with-offline-as-the-backup)).
+- **No Wi-Fi from the venue.** A hotspot is allowed with an alternate plan (p. 326 D). Rehearse the scored run on the installed offline build. [Demo setup](demo.md#network-and-fallback)
 - **Go/no-go:** "Computer hardware is present" is the only check (p. 327).
-- **Mid-May submission:** the code (repo URL or PDF) and the Resources and AI Reflection PDF (4 pages max) must be "accessible via the Internet" by 11:59pm ET (pp. 325–326). Make the repo public by then. The guide asks for "executable raw code". Judges won't run it; they check that the submission is complete and pick code from it to ask about. It should still build and run without our private API key, with online-only features switching off and saying why.
+- **National mid-May submission:** submit a repo URL or a PDF of the code and the Resources and AI Reflection PDF (4 pages max) by 11:59pm ET on the designated date (pp. 325–326). The guide asks for accessible, executable raw code and lets judges choose what to ask about from the submission. Verify separately what State and the school will collect.
 - **Penalties:** a rule violation costs 20% (32 points) or disqualifies the entry (pp. 328–329). TSA attire is required (p. 325).
 - **GenAI is permitted**, under the General Rules section we haven't read yet (p. 326).
 

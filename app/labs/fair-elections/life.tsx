@@ -17,10 +17,10 @@ const RANKINGS: readonly (readonly string[])[] = [
 ]
 
 const RULES: readonly { readonly label: string; readonly rule: VotingRule }[] = [
-    { label: "Plurality", rule: { kind: "plurality" } },
-    { label: "Borda (2/1/0)", rule: { kind: "borda", weights: [2, 1, 0] } },
-    { label: "Instant-runoff", rule: { kind: "irv" } },
-    { label: "Condorcet", rule: { kind: "condorcet" } }
+    { label: "Most 1st choices", rule: { kind: "plurality" } },
+    { label: "Points (2, 1, 0)", rule: { kind: "borda", weights: [2, 1, 0] } },
+    { label: "Drop last place, recount", rule: { kind: "irv" } },
+    { label: "Head-to-head", rule: { kind: "condorcet" } }
 ]
 
 export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry: () => void }) {
@@ -42,7 +42,7 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
 
     return (
         <Screen
-            top={<LabTopBar title="Fair Elections" detail="Live vote" />}
+            top={<LabTopBar title="Fair Elections" detail="Your vote" />}
             dock={
                 <div className="flex flex-col gap-2">
                     <Button width="full" onClick={onDone}>
@@ -54,11 +54,11 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
                 </div>
             }
         >
-            <Kicker>Try it on a real vote</Kicker>
-            <h2 className="editorial-sub mt-2">Same ballots, four rules.</h2>
+            <Kicker>Your turn</Kicker>
+            <h2 className="editorial-sub mt-2">Where should the group eat?</h2>
             <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
-                Change the ranked ballots below for a group dinner vote. Watch how Plurality, Borda,
-                Instant-runoff, and Condorcet disagree on the exact same voters.
+                Each line is one way of ranking three restaurants. Change how many friends voted
+                each way, and watch four ways of counting disagree about the same ballots.
             </p>
 
             <div className="index-list mt-4">
@@ -73,7 +73,7 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
                             <div className="flex items-center gap-2 font-mono">
                                 <button
                                     type="button"
-                                    aria-label={`Remove ${ranking.join(" > ")} voter`}
+                                    aria-label={`One fewer voter ranking ${ranking.join(" > ")}`}
                                     onClick={() => adjust(idx, -1)}
                                     className="min-h-11 min-w-11 rounded-tile border border-rule"
                                 >
@@ -82,7 +82,7 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
                                 <span className="w-6 text-center tabular-nums">{counts[idx]}</span>
                                 <button
                                     type="button"
-                                    aria-label={`Add ${ranking.join(" > ")} voter`}
+                                    aria-label={`One more voter ranking ${ranking.join(" > ")}`}
                                     onClick={() => adjust(idx, 1)}
                                     className="min-h-11 min-w-11 rounded-tile border border-rule"
                                 >

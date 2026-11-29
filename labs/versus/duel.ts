@@ -31,7 +31,7 @@ export function createDuelChallenge(
     steps: readonly CipherStep[]
 ): CreateChallengeResult {
     if (steps.length === 0) {
-        return { kind: "invalid", reason: "Pick at least one cipher block before locking." }
+        return { kind: "invalid", reason: "Pick a way to scramble it first." }
     }
     const made = createInvention(telegram, steps, { seed: 0 })
     if (made.kind !== "valid") return { kind: "invalid", reason: made.reason }

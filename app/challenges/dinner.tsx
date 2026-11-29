@@ -32,7 +32,7 @@ export function Dinner({
     return (
         <>
             <p className="slug">Sample story · dinner</p>
-            <h1 className="scene-title">Dinner for one.</h1>
+            <h1 className="scene-title">The breadstick chat</h1>
             <details className="mt-3">
                 <summary className="scene-link cursor-pointer">Earlier public post</summary>
                 <PublicPost mark={mark} />

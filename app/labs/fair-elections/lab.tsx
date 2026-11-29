@@ -41,13 +41,13 @@ function summarizeRule(rule: VotingRule, burlingtonWinner: string): readonly str
         rule.kind === "plurality"
             ? "Most 1st-place votes"
             : rule.kind === "borda"
-              ? `Points (${rule.weights.join("/")})`
+              ? `Points: ${rule.weights.join(", ")}`
               : rule.kind === "irv"
-                ? "Drop last place & recount"
+                ? "Drop last place, recount"
                 : rule.kind === "condorcet"
                   ? "Head-to-head matchups"
-                  : `Approve top ${rule.topK}`
-    return [label, `Burlington 2009 → ${burlingtonWinner}`]
+                  : `Approve top ${rule.topK === 2 ? "two" : rule.topK}`
+    return [label, `Picks ${burlingtonWinner} in Burlington`]
 }
 
 export function FairElectionsLab() {
@@ -160,7 +160,7 @@ export function FairElectionsLab() {
                         <div className="flex flex-col gap-4">
                             <PairwiseGrid
                                 election={ev.election}
-                                title={`Head-to-head on ${ev.electionName}`}
+                                title="Who beats whom, one-on-one"
                             />
                             {ev.kind === "condorcet-failure" ? (
                                 <FailurePanel
@@ -173,10 +173,10 @@ export function FairElectionsLab() {
                                     rows={[
                                         { label: "Election", value: ev.electionName },
                                         { label: "Ballots", value: ballotSummary },
-                                        { label: "Beats-all", value: ev.condorcetWinner },
+                                        { label: "Beats everyone", value: ev.condorcetWinner },
                                         { label: "Your rule", value: ev.ruleWinner }
                                     ]}
-                                    explanation={`Found after checking ${ev.checked} small elections. ${ev.condorcetWinner} beats every opponent one-on-one, yet your rule picks ${ev.ruleWinner}.`}
+                                    explanation={`Found after ${ev.checked} elections. Against any one rival, more voters prefer ${ev.condorcetWinner}. Your rule picks ${ev.ruleWinner} anyway.`}
                                 />
                             ) : (
                                 <FailurePanel
@@ -189,10 +189,10 @@ export function FairElectionsLab() {
                                     rows={[
                                         { label: "Election", value: ev.electionName },
                                         { label: "Ballots", value: ballotSummary },
-                                        { label: "Original winner", value: ev.originalWinner },
+                                        { label: "Winner before", value: ev.originalWinner },
                                         { label: `Drop ${ev.droppedLoser}`, value: ev.newWinner }
                                     ]}
-                                    explanation={`Dropping ${ev.droppedLoser} (who didn’t even win) flips the winner from ${ev.originalWinner} to ${ev.newWinner}. Kenneth Arrow proved in 1951 that no ranked voting rule avoids every paradox.`}
+                                    explanation={`${ev.droppedLoser} wasn’t winning. Taking ${ev.droppedLoser} off the ballot changes the winner from ${ev.originalWinner} to ${ev.newWinner}.`}
                                 />
                             )}
                         </div>
@@ -216,7 +216,7 @@ export function FairElectionsLab() {
                                         })
                                     }
                                 >
-                                    Face {next.when} ({next.name.toLowerCase()})
+                                    Next test: {next.name.toLowerCase()}
                                 </Button>
                             ) : null}
                             <Button
@@ -224,13 +224,13 @@ export function FairElectionsLab() {
                                 width="full"
                                 onClick={() => dispatch({ type: "reveal" })}
                             >
-                                {next ? "Stop here" : "Try a live vote"}
+                                {next ? "Stop here" : "Try your own vote"}
                             </Button>
                         </div>
                     }
                 >
                     <p className="font-mono text-pass text-xs uppercase tracking-wider">
-                        ✓ Survived {era}
+                        ✓ Passed every test so far
                     </p>
                     <div className="mt-4">
                         <PredecessorCard
@@ -253,7 +253,7 @@ export function FairElectionsLab() {
                             }
                             theirs={
                                 <p className="text-ink-soft text-sm">
-                                    Matched by behavior across our diagnostic election suite.
+                                    Picks the same winners as theirs in every test election.
                                 </p>
                             }
                         />
@@ -277,7 +277,7 @@ export function FairElectionsLab() {
                     dock={
                         <div className="flex flex-col gap-2">
                             <Button width="full" onClick={() => dispatch({ type: "apply" })}>
-                                Try a live ranked vote
+                                Try your own vote
                             </Button>
                             {state.found.kind === "recognized" ? (
                                 <Button
@@ -285,7 +285,7 @@ export function FairElectionsLab() {
                                     width="full"
                                     onClick={() => setRevealPlayed(false)}
                                 >
-                                    Replay story
+                                    Watch again
                                 </Button>
                             ) : null}
                         </div>
@@ -311,7 +311,8 @@ export function FairElectionsLab() {
                         }
                         theirs={
                             <p className="text-ink-soft text-sm">
-                                Tested on Burlington 2009 and small paradox elections.
+                                Tested on Burlington 2009 and the small elections that trip up other
+                                rules.
                             </p>
                         }
                     />

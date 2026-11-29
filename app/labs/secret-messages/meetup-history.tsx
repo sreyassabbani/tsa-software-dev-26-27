@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { buttonVariants } from "@/components/ui/button"
 import { type NotePair, readSignal, type Spot } from "@/labs/secret-messages/meetup"
 import { openSources } from "@/labs/secret-messages/open"
@@ -9,6 +9,7 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
     const repeated = readSignal(notes[0]) === readSignal(notes[1])
     return (
         <Screen
+            top={<LabTopBar title="Secret Messages" detail="Archive" />}
             dock={
                 <Link to="/challenges" className={buttonVariants({ width: "full" })}>
                     Pick a challenge
@@ -16,7 +17,7 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
             }
         >
             <Kicker>The archive · 1586</Kicker>
-            <h1 className="my-3 text-3xl font-semibold">A key on paper.</h1>
+            <h1 className="my-3 text-3xl font-semibold">Mary’s key worked like yours</h1>
             <p>
                 You gave{" "}
                 {repeated ? (
@@ -52,7 +53,7 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
                 </figcaption>
             </figure>
             <Link className="py-3 underline" to="/labs/telegram">
-                Explore the telegram cipher lab
+                Next: scramble a whole telegram
             </Link>
         </Screen>
     )

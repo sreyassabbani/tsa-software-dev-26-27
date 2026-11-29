@@ -58,7 +58,7 @@ const ambiguityTechnique = {
 const optimalityTechnique = {
     ...huffman,
     id: "optimality",
-    name: "Comparing against Huffman’s minimum",
+    name: "Comparing with the shortest possible code",
     attempt(invention) {
         if (invention.totalBits <= invention.optimalBits) {
             return { kind: "held" }

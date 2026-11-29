@@ -35,12 +35,13 @@ devenv shell -- bun run phone   # build, then serve it over HTTPS on our tailnet
    - Randomness comes in through `createRandom(seed)`.
    - Nothing reads the clock or the network.
    - The same invention always breaks the same way.
-4. **AI never goes in the engine.** It may sit at an edge, such as the optional online translator, and the engine verifies whatever it produces.
+4. **AI never goes in the engine.** It may sit at an edge, such as the translator that turns a learner's sentence into the engine's grammar, and the engine verifies whatever it produces.
 5. **Tests prove invariants.** Every engine module has a `*.test.ts`. A bug fix adds a regression test.
 6. **Every fact on screen has a source.** Dates, names and numbers in lab content cite a primary source in that lab's data.
 7. **Small modules.** Aim for under about 150 lines. Comments say why, not what.
 8. **Design follows the docs:** [principles](docs/principles.md) and [visual directions](docs/software-dev/visual.md). Sample data is always labeled as sample.
 9. **Debt goes in [TODO.md](TODO.md)** with an acceptance test, never as a silent TODO in code.
+10. **Never hand the learner the answer.** No control, label, block description, preset or button may name a historical method or perform one in a single tap ("Use a fresh pad", "Join the rarest letters", "Head-to-head matchups"). Learners get raw moves (change a letter, add a bit, give a code) and build the method themselves; the method's name appears only in the reveal, after they've made it. Failure screens show the evidence, not the fix. Check every lab's first screen against this before shipping.
 
 ## Commits
 

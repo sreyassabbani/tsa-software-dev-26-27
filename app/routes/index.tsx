@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
-import { yearText } from "@/app/labs/secret-messages/judge"
 import {
     clearAllDeviceProgress,
     type DeviceBackup,
@@ -10,7 +9,8 @@ import {
     restoreDeviceProgress
 } from "@/app/lib/progress"
 import { MeetupSample } from "@/components/stage/meetup-sample"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Screen } from "@/components/stage/screen"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { PRODUCT_NAME } from "@/lib/site"
 
 export const Route = createFileRoute("/")({ component: Home })
@@ -25,13 +25,6 @@ function Home() {
         setHasProgress(hasDeviceProgress())
     }, [])
 
-    const meetupInProgress = progress.meetup
-    const meetupCompleted = progress.completedLabs.includes("secret-messages")
-    const telegramInProgress = progress.telegram
-    const telegramCompleted = progress.completedLabs.includes("telegram")
-    const qrCompleted = progress.completedLabs.includes("torn-qr")
-    const compressionCompleted = progress.completedLabs.includes("shorter-messages")
-    const electionsCompleted = progress.completedLabs.includes("fair-elections")
     const toolkitCount = progress.toolkit?.length ?? 0
 
     const handleStartFresh = () => {
@@ -51,195 +44,149 @@ function Home() {
 
     return (
         <Screen
+            width="wide"
             top={
-                <div className="flex items-center justify-between border-rule border-b pb-3">
-                    <p className="font-mono text-ink-soft text-xs uppercase tracking-widest">
-                        {PRODUCT_NAME}
-                    </p>
-                    <Link
-                        to="/toolkit"
-                        className="inline-flex min-h-11 items-center font-mono text-ink-soft text-xs uppercase tracking-wider underline underline-offset-4 hover:text-ink"
-                    >
-                        Toolkit{toolkitCount > 0 ? ` (${toolkitCount})` : ""}
-                    </Link>
-                </div>
+                <nav className="top-bar" aria-label="Main navigation">
+                    <span className="brand-link">{PRODUCT_NAME}</span>
+                    <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-6">
+                        <a className="nav-link" href="#labs">
+                            Labs
+                        </a>
+                        <Link className="nav-link" to="/mix">
+                            Pick the tool
+                        </Link>
+                        <Link className="nav-link" to="/toolkit">
+                            Toolkit{toolkitCount > 0 ? ` (${toolkitCount})` : ""}
+                        </Link>
+                    </div>
+                </nav>
             }
         >
-            <section className="mt-6">
-                <h1 className="editorial-title home-title">Could you keep a secret?</h1>
-                <p className="mt-3 max-w-[36ch] text-[16px] text-ink-soft leading-relaxed">
-                    Invent a code. Let someone try to break it.
-                </p>
-                <MeetupSample />
-                <Link to="/labs/secret-messages" className="home-primary">
-                    {meetupInProgress
-                        ? "Continue your secret message"
-                        : "Build your secret message"}
-                </Link>
-                {meetupCompleted ? (
-                    <p className="mt-2 text-pass text-sm">Secret Messages completed; play again</p>
-                ) : null}
-            </section>
-
-            <section className="mt-8" aria-labelledby="labs">
-                <Kicker id="labs">More things to invent</Kicker>
-                <div className="index-list mt-3">
-                    {telegramInProgress || telegramCompleted ? (
-                        <Link
-                            to="/labs/telegram"
-                            className="index-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                        >
-                            <span className="index-stamp telegram" aria-hidden="true">
-                                1b
-                            </span>
-                            <span className="min-w-0 flex-1">
-                                <span className="flex items-baseline justify-between gap-2">
-                                    <span className="font-semibold text-[18px]">
-                                        Telegram cipher
-                                    </span>
-                                    {telegramInProgress ? (
-                                        <span className="font-mono text-accent text-xs">
-                                            Continue · {yearText(telegramInProgress.era)}
-                                        </span>
-                                    ) : (
-                                        <span className="font-mono text-pass text-xs">✓ Done</span>
-                                    )}
-                                </span>
-                                <span className="mt-0.5 block text-ink-soft text-sm leading-snug">
-                                    Test your cipher against 1586, 1863, and 1925.
-                                </span>
-                            </span>
-                        </Link>
-                    ) : null}
-
-                    <Link
-                        to="/labs/torn-qr"
-                        className="index-row home-lab-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                        <span className="min-w-0 flex-1">
-                            <span className="flex items-baseline justify-between gap-2">
-                                <span className="font-semibold text-[18px]">Torn QR Codes</span>
-                                {qrCompleted ? (
-                                    <span className="font-mono text-pass text-xs">✓ Done</span>
-                                ) : null}
-                            </span>
-                            <span className="mt-0.5 block text-ink-soft text-sm leading-snug">
-                                Scribble on a code and it still scans. Make 4 bits survive a flip.
-                            </span>
-                        </span>
-                        <img
-                            className="home-lab-art"
-                            src="/images/bits.png"
-                            width="96"
-                            height="96"
-                            alt=""
-                            loading="lazy"
-                        />
-                    </Link>
-
-                    <Link
-                        to="/labs/shorter-messages"
-                        className="index-row home-lab-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                        <span className="min-w-0 flex-1">
-                            <span className="flex items-baseline justify-between gap-2">
-                                <span className="font-semibold text-[18px]">Shorter Messages</span>
-                                {compressionCompleted ? (
-                                    <span className="font-mono text-pass text-xs">✓ Done</span>
-                                ) : null}
-                            </span>
-                            <span className="mt-0.5 block text-ink-soft text-sm leading-snug">
-                                Cut the bits on a telegraph wire with no pauses between letters.
-                            </span>
-                        </span>
-                        <img
-                            className="home-lab-art"
-                            src="/images/prefix-tree.png"
-                            width="96"
-                            height="96"
-                            alt=""
-                            loading="lazy"
-                        />
-                    </Link>
-
-                    <Link
-                        to="/labs/fair-elections"
-                        className="index-row home-lab-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                        <span className="min-w-0 flex-1">
-                            <span className="flex items-baseline justify-between gap-2">
-                                <span className="font-semibold text-[18px]">Fair Elections</span>
-                                {electionsCompleted ? (
-                                    <span className="font-mono text-pass text-xs">✓ Done</span>
-                                ) : null}
-                            </span>
-                            <span className="mt-0.5 block text-ink-soft text-sm leading-snug">
-                                8,980 real ballots, three different winners. Pick a rule.
-                            </span>
-                        </span>
-                        <img
-                            className="home-lab-art"
-                            src="/images/ballots.png"
-                            width="96"
-                            height="96"
-                            alt=""
-                            loading="lazy"
-                        />
+            <section className="home-lead" aria-labelledby="home-title">
+                <div>
+                    <h1 id="home-title" className="home-title">
+                        Could you keep a secret?
+                    </h1>
+                    <p className="home-intro">
+                        Invent a code. Let someone try to break it. Pass two notes to a friend while
+                        someone else reads them too.
+                    </p>
+                    <Link to="/labs/secret-messages" className={buttonVariants()}>
+                        {progress.meetup
+                            ? "Continue your secret message"
+                            : "Build your secret message"}
                     </Link>
                 </div>
+                <MeetupSample />
+            </section>
 
-                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-                    <Link
-                        className="inline-flex min-h-11 items-center underline underline-offset-4"
-                        to="/challenges"
-                    >
-                        Try a challenge
+            <section id="labs" className="home-section" aria-labelledby="labs-heading">
+                <h2 id="labs-heading" className="editorial-sub">
+                    Labs
+                </h2>
+                <ul className="home-lab-list">
+                    {labs.map((lab) => {
+                        const status =
+                            (lab.id === "secret-messages" && progress.meetup) ||
+                            (lab.id === "telegram" && progress.telegram)
+                                ? "Continue"
+                                : progress.completedLabs.includes(lab.id)
+                                  ? "✓ Done"
+                                  : undefined
+                        return (
+                            <li key={lab.id}>
+                                <Link to={lab.to} className="index-row lab-link">
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block font-semibold text-lg">
+                                            {lab.title}
+                                        </span>
+                                        <span className="mt-1 block text-ink-soft text-sm">
+                                            {lab.description}
+                                        </span>
+                                        {status ? (
+                                            <span className="mt-1 block text-accent text-sm">
+                                                {status}
+                                            </span>
+                                        ) : null}
+                                    </span>
+                                    <span className="lab-arrow" aria-hidden="true">
+                                        ↗
+                                    </span>
+                                </Link>
+                            </li>
+                        )
+                    })}
+                </ul>
+            </section>
+
+            <section className="home-section home-more" aria-labelledby="practice-heading">
+                <h2 id="practice-heading" className="editorial-sub">
+                    More to try
+                </h2>
+                <div className="flex flex-wrap gap-x-5 gap-y-1">
+                    <Link className="nav-link" to="/challenges">
+                        Weekend challenges <span aria-hidden="true">→</span>
                     </Link>
-                    <Link
-                        className="inline-flex min-h-11 items-center underline underline-offset-4"
-                        to="/mix"
-                    >
-                        Pick the tool
-                    </Link>
-                    <Link
-                        className="inline-flex min-h-11 items-center underline underline-offset-4"
-                        to="/versus"
-                    >
-                        Judge vs. Judge
+                    <Link className="nav-link" to="/versus">
+                        Judge vs. Judge <span aria-hidden="true">→</span>
                     </Link>
                 </div>
             </section>
 
             {undoBackup ? (
-                <div className="paper-slip mt-6 flex items-center justify-between text-sm">
-                    <span className="text-ink-soft">Progress cleared.</span>
-                    <button
-                        type="button"
-                        onClick={handleUndo}
-                        className="min-h-11 px-2 font-medium text-accent underline underline-offset-4"
-                    >
+                <div className="paper-slip mt-6 flex items-center justify-between gap-3 text-sm">
+                    <output>Progress cleared.</output>
+                    <Button tone="quiet" onClick={handleUndo}>
                         Undo
-                    </button>
+                    </Button>
                 </div>
             ) : null}
 
-            <div className="mt-auto flex items-center justify-between gap-4 border-rule border-t pt-4 text-sm">
-                <Link
-                    to="/dev"
-                    className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4"
-                >
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 border-rule border-t pt-2 text-sm">
+                <Link to="/dev" className="nav-link">
                     Component gallery
                 </Link>
                 {hasProgress ? (
-                    <button
-                        type="button"
-                        onClick={handleStartFresh}
-                        className="min-h-11 text-ink-soft underline underline-offset-4 hover:text-ink"
-                    >
+                    <Button tone="bare" onClick={handleStartFresh}>
                         Start fresh
-                    </button>
+                    </Button>
                 ) : null}
             </div>
         </Screen>
     )
 }
+
+const labs = [
+    {
+        id: "telegram",
+        to: "/labs/telegram",
+        title: "Telegram cipher",
+        description: "Scramble a real telegram and watch a codebreaker test your rule."
+    },
+    {
+        id: "secret-messages",
+        to: "/labs/secret-messages",
+        title: "Secret Messages",
+        description: "Tell a friend where to meet in two notes, while someone else reads them too."
+    },
+    {
+        id: "fair-elections",
+        to: "/labs/fair-elections",
+        title: "Fair Elections",
+        description:
+            "Burlington’s 2009 race for mayor had three possible winners, depending on how you counted."
+    },
+    {
+        id: "torn-qr",
+        to: "/labs/torn-qr",
+        title: "Torn QR Codes",
+        description: "A QR code still scans with a smudge on it. Work out how."
+    },
+    {
+        id: "shorter-messages",
+        to: "/labs/shorter-messages",
+        title: "Shorter Messages",
+        description:
+            "Give common letters shorter codes, without the receiver losing track of where each letter ends."
+    }
+] as const

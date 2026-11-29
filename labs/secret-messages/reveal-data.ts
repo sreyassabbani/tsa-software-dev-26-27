@@ -1,6 +1,13 @@
-import { alKindi, bellaso, caesar, oneTimePad, vigenere } from "./history"
+import { alKindi, bellaso, caesar, oneTimePad, rossignol, scytale, vigenere } from "./history"
 
-export type FamilyId = "caesar" | "substitution" | "bellaso" | "autokey" | "one-time-pad"
+export type FamilyId =
+    | "caesar"
+    | "substitution"
+    | "bellaso"
+    | "autokey"
+    | "one-time-pad"
+    | "transposition"
+    | "homophonic"
 
 export type RevealSpec = {
     readonly name: string
@@ -31,9 +38,10 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
             "Suetonius, De vita Caesarum (Berlin, Ms. lat. fol. 28) · Public domain via Wikimedia Commons",
         artifactCaption:
             "Suetonius recorded that Julius Caesar wrote dispatches by shifting each letter three places.",
-        compareCaption: "Any fixed shift works the same way—just a different offset.",
-        legacyText: "One shift, one secret.",
-        legacyCaption: "Simple to run by hand, and fast to break once an adversary knows to look.",
+        compareCaption:
+            "Same idea as yours: every letter moves the same distance. Only the distance differs.",
+        legacyText: "Only 25 possible keys",
+        legacyCaption: "Anyone who suspects a shift can try all 25 by hand in a few minutes.",
         theirs: [
             "Shift every letter by 3",
             "A→D, B→E, C→F",
@@ -51,13 +59,13 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         artifactCaption:
             "In the 800s, Al-Kindi wrote the oldest surviving guide to breaking substitution by counting letters.",
         compareCaption:
-            "Your cipher kept one symbol per letter—the exact pattern frequency counting attacks.",
-        legacyText: "Counting beats scrambling.",
+            "Like yours, it gives each letter one fixed symbol. That’s exactly what letter counting attacks.",
+        legacyText: "E is still the most common symbol",
         legacyCaption:
-            "As long as each plaintext letter keeps one symbol, the language's fingerprint remains.",
+            "Each letter always becomes the same symbol, so English’s pattern of common and rare letters survives the scramble.",
         theirs: [
             "Fixed replacement per letter",
-            "Same letter always maps identically",
+            "Same letter, same symbol, every time",
             `Analyzed by ${alKindi.by} (${alKindi.when})`
         ]
     },
@@ -71,15 +79,15 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         imageCredit:
             "Giovan Battista Bellaso, La cifra (1553) · Public domain via Wikimedia Commons",
         artifactCaption:
-            "In 1553, Bellaso published a repeating keyword method—often misattributed to Vigenère.",
+            "In 1553, Bellaso published the repeating-keyword method that’s usually credited to Vigenère.",
         compareCaption:
-            "Repeating a keyword rotates alphabets per position, hiding single-letter counts.",
-        legacyText: "Unbroken for 300 years.",
+            "Like yours, the keyword shifts each letter by a different amount, so one letter doesn’t always become the same symbol.",
+        legacyText: "Unbroken until 1863",
         legacyCaption:
-            "Repeating keys held until Kasiski (1863) measured distances between repeated chunks.",
+            "Then Kasiski measured the gaps between repeated chunks and worked out the keyword’s length.",
         theirs: [
             "Repeating keyword sets shifts",
-            "Reciprocal alphabets",
+            "Each letter gets a different shift",
             `La cifra, Venice (${bellaso.year})`
         ]
     },
@@ -96,12 +104,12 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         artifactCaption:
             "In 1586, the year of Mary's ciphered letters, Vigenère published the autokey cipher.",
         compareCaption:
-            "Using the message itself after a short primer stops the key from repeating.",
-        legacyText: "No repeating period.",
+            "Like yours, a short starting key is followed by the message itself, so the key never repeats.",
+        legacyText: "The key never repeats",
         legacyCaption:
-            "Still, guessing the short primer lets an attacker unroll the rest of the message.",
+            "But guess the short starting key, and the rest of the message unrolls from it.",
         theirs: [
-            "Primer starts the key",
+            "A short key to start",
             "Message letters continue it",
             `Traicté des chiffres (${vigenere.year})`
         ]
@@ -115,16 +123,61 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
         imageAlt: "Declassified NSA DIANA one-time pad sheet",
         imageCredit: "Declassified NSA DIANA one-time pad · Public domain via Wikimedia Commons",
         artifactCaption:
-            "Claude Shannon proved in 1949 that a truly random key used once reveals zero information.",
+            "In 1949 Claude Shannon proved that a truly random key, used once, reveals nothing about the message.",
         compareCaption:
             "Every letter gets its own random shift, and that key can never be used a second time.",
-        legacyText: "Unbreakable—with a catch.",
+        legacyText: "Unbreakable, if the pad stays secret",
         legacyCaption:
-            "Both sides must share a pad as long as the message without anyone intercepting it.",
+            "Both sides need a copy of a key as long as the message, and getting it there unseen is the hard part.",
         theirs: [
-            "Random key = message length",
+            "Random key as long as the message",
             "Used once, never reused",
             `${oneTimePad.by}, ${oneTimePad.year}`
+        ]
+    },
+    transposition: {
+        name: "Columnar transposition",
+        who: scytale.by,
+        when: scytale.when,
+        imageSrc: "/images/secret-messages/plutarch-lysander.jpg",
+        imageSource:
+            "https://commons.wikimedia.org/wiki/File:Plutarch,_Parallel_Lives,_Oxford,_MS._Canonici_Greek_93.jpg",
+        imageAlt:
+            "Medieval Greek manuscript of Plutarch's Parallel Lives (Oxford MS. Canonici Greek 93)",
+        imageCredit:
+            "Plutarch, Parallel Lives (Oxford, MS. Canonici Greek 93) · Public domain via Wikimedia Commons",
+        artifactCaption:
+            "Plutarch described Spartan commanders wrapping a leather strip around a wooden rod so letters aligned only on the matching width.",
+        compareCaption: "Like yours, every letter stays the same. Only the order changes.",
+        legacyText: "Letter counts look like English",
+        legacyCaption:
+            "Nothing was swapped, so counting finds ordinary English. The only secret left is how many columns you used.",
+        theirs: [
+            "Wrap strip around matching rod",
+            "Read letters across aligned lines",
+            `Plutarch, Life of Lysander 19 (${scytale.when})`
+        ]
+    },
+    homophonic: {
+        name: "Homophonic substitution",
+        who: rossignol.by,
+        when: rossignol.when,
+        imageSrc: "/images/secret-messages/great-cipher.png",
+        imageSource: "https://commons.wikimedia.org/wiki/File:Great_Cipher.png",
+        imageAlt: "Portion of a French Great Cipher numbered code sheet used under Louis XIV",
+        imageCredit:
+            "French Great Cipher (Grand Chiffre) nomenclator · Public domain via Wikimedia Commons",
+        artifactCaption:
+            "For Louis XIV, the Rossignols built the Great Cipher—numbering frequent syllables and letters across many codes so no symbol towered over the rest.",
+        compareCaption:
+            "Like yours, common letters get several codes, so no single symbol stands out when counted.",
+        legacyText: "Unread until the 1890s",
+        legacyCaption:
+            "Codebreakers struggled with it for two centuries before Commandant Étienne Bazeries finally cracked it.",
+        theirs: [
+            "Multiple codes for frequent letters",
+            "No symbol shows up too often",
+            `Grand Chiffre, ${rossignol.by} (${rossignol.when})`
         ]
     }
 }

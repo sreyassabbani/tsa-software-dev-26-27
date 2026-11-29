@@ -40,9 +40,9 @@ function describeSteps(steps: readonly CodeStep[], codewordLength: number): read
     const lines = steps.map((step) => {
         if (step.kind === "repeat") return `Repeat every bit ${step.times}×`
         if (step.kind === "grid-parity") return "2×2 row + column parity"
-        return `Check bit over d${step.covers.map((i) => i + 1).join(", d")}`
+        return `Check bit for bits ${step.covers.map((i) => i + 1).join(", ")}`
     })
-    return [...lines, `${codewordLength} bits per 4 data bits`]
+    return [...lines, `Sends ${codewordLength} bits for every 4`]
 }
 
 export function TornQrLab() {
@@ -162,21 +162,21 @@ export function TornQrLab() {
                                     when: outcome.technique.when ?? String(outcome.technique.year)
                                 }}
                                 rows={[
-                                    { label: "Data sent", value: ev.input },
-                                    { label: "Encoded", value: ev.sent },
-                                    { label: `Flipped (${spots})`, value: ev.corrupted },
+                                    { label: "Your message", value: ev.input },
+                                    { label: "What you sent", value: ev.sent },
+                                    { label: `After bit ${spots} flipped`, value: ev.corrupted },
                                     {
-                                        label: "Decoded as",
+                                        label: "Receiver read",
                                         value:
                                             ev.result === "ambiguous"
-                                                ? "Ambiguous tie"
-                                                : (ev.decodedAs ?? "Wrong word")
+                                                ? "Can’t tell"
+                                                : (ev.decodedAs ?? "The wrong message")
                                     }
                                 ]}
                                 explanation={
                                     ev.result === "ambiguous"
-                                        ? `Checked ${ev.checked} flip cases. Your rule spotted that a bit flipped, but two valid codewords were equally close so it couldn’t tell which bit broke.`
-                                        : `Checked ${ev.checked} flip cases. Flipping bit ${spots} landed closer to ${ev.decodedAs} than to ${ev.input}, so the decoder “fixed” it into the wrong message.`
+                                        ? `Found on try ${ev.checked}. The receiver noticed something changed, but two of your messages were equally close to what arrived, so it couldn’t pick.`
+                                        : `Found on try ${ev.checked}. After bit ${spots} flipped, what arrived looked more like ${ev.decodedAs} than ${ev.input}, so the receiver “fixed” it into the wrong message.`
                                 }
                             />
                         </div>
@@ -200,7 +200,7 @@ export function TornQrLab() {
                                         })
                                     }
                                 >
-                                    Face {next.when} ({next.name.toLowerCase()})
+                                    Now flip two at once
                                 </Button>
                             ) : null}
                             <Button
@@ -214,7 +214,7 @@ export function TornQrLab() {
                     }
                 >
                     <p className="font-mono text-pass text-xs uppercase tracking-wider">
-                        ✓ Survived {era}
+                        ✓ Every single flip was fixed
                     </p>
                     <div className="mt-4">
                         <PredecessorCard
@@ -238,21 +238,21 @@ export function TornQrLab() {
                             }
                             theirs={
                                 <p className="text-ink-soft text-sm">
-                                    Matched by codebook distance (d = {lastInvention?.minDistance})
-                                    and codeword length ({lastInvention?.codewordLength} bits).
+                                    Same shape as yours: {lastInvention?.codewordLength} bits sent,
+                                    and any two messages differ in at least{" "}
+                                    {lastInvention?.minDistance} bits.
                                 </p>
                             }
                         />
                     </div>
                     {next ? (
                         <p className="mt-6 text-[15px] text-ink-soft leading-snug">
-                            Next up ({next.when}): {next.by} tackled bursts that flip two bits at
-                            once.
+                            A bigger smudge can flip two bits at once. I’ll try every pair.
                         </p>
                     ) : (
                         <p className="mt-6 text-[15px] text-ink-soft leading-snug">
-                            Your rule survived even two-bit bursts — now see how real QR codes do it
-                            without 5× bloat.
+                            It survived two flips at once too. Real QR codes do this without making
+                            the message five times longer.
                         </p>
                     )}
                 </Screen>
@@ -282,7 +282,7 @@ export function TornQrLab() {
                                     width="full"
                                     onClick={() => setRevealPlayed(false)}
                                 >
-                                    Replay story
+                                    Watch again
                                 </Button>
                             ) : null}
                         </div>
@@ -309,7 +309,7 @@ export function TornQrLab() {
                         }
                         theirs={
                             <p className="text-ink-soft text-sm">
-                                Verified across all 16 four-bit blocks.
+                                Checked against all 16 possible 4-bit messages.
                             </p>
                         }
                     />

@@ -2,19 +2,18 @@
 
 Everything we need to do and know to run the demo at the judging table. The seven-minute script is in [presentation.md](presentation.md) and the rules behind it are in the [judging overview](README.md); this page is the checklist. Anything marked **not built yet** is a gap in [TODO.md](../../TODO.md), not something to promise a judge.
 
-## The network: we use Wi-Fi, with offline as the backup
+## Network and fallback
 
-- **Decision (2026-11-26):** the demo runs on a network we bring: a phone hotspot or our own travel router. The venue doesn't provide Wi-Fi (guide p. 326 D).
-- **The rule that comes with it:** a hotspot is allowed only with "an alternate presentation plan in case access is unavailable" (p. 326 D). Our alternate plan is the installed app, which runs the whole lab with no network at all. Every rehearsal includes one run in airplane mode.
-- **What the network is for:** serving the app from the MacBook to every device, and later the optional AI translator. Nothing in the core demo needs it.
-- **Ask the coordinator:** whether a LAN-only travel router counts as a "hotspot". Until we hear back, plan for a phone hotspot.
+- Run the main judging path from the installed offline app once it passes rehearsal on the actual devices. Keep the battery-powered laptop ready with the same build and the code open. Print the unlabeled decision so both judges can see it during a fallback.
+- Typing a rule in words needs the MacBook's translator, reached over our own hotspot or travel router. With no network, the judge scrambles a few words by hand and the engine works out the rule; rehearse both. The rehearsed sentences are cached in the build.
+- Use a network during installation and updates. The venue provides no Wi-Fi. If a hotspot is used, prepare an alternate presentation plan (guide p. 326 D). Keep one timed airplane-mode rehearsal in the final prep.
 
 ## Devices
 
 | Device | Role | Ready when |
 | --- | --- | --- |
-| iPhone | the first judge holds it | installed from the Home Screen icon, open on the meetup workbench |
-| iPad | a second judge, or judge vs. judge | same as the iPhone |
+| iPhone | primary judge interaction | installed from the Home Screen icon, staged on the Telegram workbench |
+| iPad | second view or device fallback | same build, ready on Fair Elections or Telegram |
 | MacBook, on battery | serves the app; has the code open for questions; runs the whole demo alone if every phone fails | `bun run build` done, code tour files open in the editor |
 | Second phone, if we have one | two judges at once | same as the iPhone |
 
@@ -40,17 +39,11 @@ Reinstall after every change we want in the demo. An update reaches an installed
 
 ## Between judges and between rounds
 
-- Tap **Start fresh** on Home on each device (with Undo if tapped by mistake), so the next judge starts clean on the meetup workbench with no prior notes, drafts, or pads.
-- Put each device back on the meetup workbench before the next judge sits down.
+- Clear Telegram back to a blank sentence at the first era before the next panel. Confirm the printed decision and second lab are ready.
 
-## The path a judge takes (the first 2:20)
+## The path a judge takes
 
-1. Open Secret Messages on “Meet me after school.” Let the judge author their own private key and send Friday’s and Saturday’s notes.
-2. Show the actual notes and the friend’s reading. Give the judge time to keep or revise the convention without suggesting a repair.
-3. Open the archive to compare the judge’s signals with Mary’s cipher chart.
-4. Let the judge pick a phone challenge. In Dinner for one, let them edit and preview the story themselves. The telegram lab is available from the archive for a deeper cipher demonstration.
-
-If a judge won't play, one presenter invents while another narrates. Rehearse that version as often as the main one.
+The run of show is in the [presentation plan](presentation.md#live-judging-rehearsal-target-615). The judge's own sentence opens it. If a judge won't play, one presenter says a rule out loud and another types it. Rehearse that version as often as the main one.
 
 ## If something goes wrong
 
@@ -60,7 +53,7 @@ If a judge won't play, one presenter invents while another narrates. Rehearse th
 | The phone app won't open or freezes | Close it and reopen it from the icon. If that fails, hand over the iPad. |
 | Every phone fails | Run the demo on the MacBook in the browser, at phone width. |
 | A judge taps something unexpected | Let it play out. The adversary attacks whatever they made, which is the point. |
-| Running late | The three-minute version: the cipher (0:00–2:20), then one sentence each for the hook, design and architecture. |
+| Running late | Use the [three-minute version](presentation.md#live-judging-rehearsal-target-615). |
 
 ## Rules that cost points
 
@@ -77,6 +70,8 @@ If a judge won't play, one presenter invents while another narrates. Rehearse th
 
 ## Before we can demo, still missing
 
-- A teammate confirming the meetup workbench's captions against their sources in a browser.
+- Verify the installed build handles a first-attempt cipher that survives and a judge who prefers that the team drive.
+- Verify the Fair Elections counterexample path within its allotted time and label the Burlington profile accurately before using it.
+- Prepare the festival challenge on paper or implement the same first-decision flow.
 - Testing the install and airplane mode on a real iPhone.
 - Timing the slowest crack on the oldest phone we'll bring.

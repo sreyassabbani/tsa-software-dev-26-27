@@ -35,23 +35,25 @@ export const blocks = [
     },
     {
         id: "borda",
-        name: "Points per rank",
-        summary: "Give customizable points for 1st, 2nd, and 3rd place."
+        name: "Points per place",
+        summary: "Give points for 1st, 2nd and 3rd place. You choose how many."
     },
     {
         id: "irv",
-        name: "Drop last place & recount",
-        summary: "Eliminate the lowest 1st-place candidate and transfer ballots."
+        name: "Drop last place, recount",
+        summary:
+            "Remove whoever has the fewest 1st choices. Their ballots go to each voter’s next choice. Repeat."
     },
     {
         id: "condorcet",
         name: "Head-to-head matchups",
-        summary: "Compare every pair of candidates 1-on-1 and count wins."
+        summary:
+            "Pit every pair of candidates against each other. Whoever wins the most matchups wins."
     },
     {
         id: "approval",
-        name: "Approve top choices",
-        summary: "Give 1 vote to each candidate in a voter’s top 2."
+        name: "Approve top two",
+        summary: "Each voter gives one vote to their 1st choice and one to their 2nd."
     }
 ] as const satisfies readonly (BlockSpec & { id: VotingRule["kind"] })[]
 
@@ -123,7 +125,7 @@ export const families = [
     },
     {
         id: "condorcet",
-        name: "Condorcet / Copeland",
+        name: "Head-to-head voting",
         by: condorcet.by,
         year: condorcet.year,
         source: condorcet.source,
@@ -167,9 +169,9 @@ export function measure(invention: ElectionInvention): readonly Measurement[] {
         },
         {
             id: "condorcet-check",
-            label: "Beats-all check",
+            label: "Picks whoever beats everyone",
             value: passes1785,
-            unit: passes1785 ? "passed" : "failed",
+            unit: passes1785 ? "yes" : "no",
             better: "higher"
         }
     ]

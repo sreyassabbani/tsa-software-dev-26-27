@@ -115,7 +115,7 @@ export function Judged({
                 </p>
             ) : (
                 <p className="mt-6 text-[15px] text-ink-soft leading-snug">
-                    No attack the adversary knows can read this yet.
+                    Nothing known by this year can read it.
                 </p>
             )}
         </Screen>

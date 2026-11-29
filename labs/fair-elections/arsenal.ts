@@ -47,7 +47,7 @@ const PERMS_3: readonly (readonly [string, string, string])[] = [
 function* smallElections(): Generator<{ readonly name: string; readonly election: Election }> {
     // 1. Classic 5-ballot majority vs Borda case
     yield {
-        name: "5-voter election",
+        name: "election with 5 voters",
         election: {
             candidates: ["A", "B", "C"],
             groups: [
@@ -58,7 +58,7 @@ function* smallElections(): Generator<{ readonly name: string; readonly election
     }
     // 2. Classic 7-ballot Condorcet vs plurality / approval case
     yield {
-        name: "7-voter election",
+        name: "election with 7 voters",
         election: {
             candidates: ["A", "B", "C"],
             groups: [
@@ -70,7 +70,7 @@ function* smallElections(): Generator<{ readonly name: string; readonly election
     }
     // 3. The 9-ballot school-paper case from docs/lesson-design.md
     yield {
-        name: "9-voter election",
+        name: "election with 9 voters",
         election: {
             candidates: ["Mara", "Jo", "Kit"],
             groups: [
@@ -82,7 +82,7 @@ function* smallElections(): Generator<{ readonly name: string; readonly election
     }
     // 4. 9-voter center-squeeze election (breaks IRV, Plurality, Approval)
     yield {
-        name: "9-voter center-squeeze election",
+        name: "election with 9 voters",
         election: {
             candidates: ["A", "B", "C"],
             groups: [
@@ -94,7 +94,7 @@ function* smallElections(): Generator<{ readonly name: string; readonly election
     }
     // 5. 11-voter Condorcet cycle + spoiler (breaks Condorcet/Copeland under IIA!)
     yield {
-        name: "11-voter Condorcet cycle",
+        name: "election with 11 voters",
         election: {
             candidates: ["A", "B", "C"],
             groups: [
@@ -105,13 +105,13 @@ function* smallElections(): Generator<{ readonly name: string; readonly election
         }
     }
     // 6. Real Burlington 2009 finalists
-    yield { name: "Burlington 2009 (finalists)", election: BURLINGTON_FINALISTS }
+    yield { name: "Burlington 2009 race", election: BURLINGTON_FINALISTS }
     // 7. Systematic small 3-group elections over PERMS_3
     for (let i = 0; i < PERMS_3.length; i++) {
         for (let j = i + 1; j < PERMS_3.length; j++) {
             for (let k = j + 1; k < PERMS_3.length; k++) {
                 yield {
-                    name: "9-voter searched election",
+                    name: "election with 9 voters",
                     election: {
                         candidates: ["A", "B", "C"],
                         groups: [
@@ -129,7 +129,7 @@ function* smallElections(): Generator<{ readonly name: string; readonly election
 const condorcetTechnique = {
     ...condorcet,
     id: "condorcet-paradox",
-    name: "Finding a beats-all loser",
+    name: "Someone beats everyone but loses",
     attempt(invention) {
         const found = firstFailing(smallElections(), ({ election }) => {
             const cw = condorcetWinner(election)
@@ -157,7 +157,7 @@ const condorcetTechnique = {
 const arrowSpoilerTechnique = {
     ...arrow,
     id: "arrow-spoiler",
-    name: "Finding a spoiler who flips the winner",
+    name: "A losing candidate changes the winner",
     attempt(invention) {
         const found = firstFailing(smallElections(), ({ election }) => {
             const original = evaluateRule(election, invention.rule).winner

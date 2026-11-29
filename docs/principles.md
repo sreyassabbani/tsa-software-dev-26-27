@@ -25,6 +25,7 @@ These apply to both entries and should outlast any one plan. When a decision is 
   - Good examples: Rust's Ferris, the Go gopher, GitHub's Octocat, Mailchimp's Freddie.
   - A mediocre mascot is worse than none. Show the drawing to five honest people—if it doesn't land right away, ship with crisp geometric icons and no mascot.
 - **Plain, curious copy.** Keep it short, sharp, and human—like *3Blue1Brown* or *The Pudding*, not a dry manual. No "unlock", "empower", "journey" or "revolutionize", and no exclamation marks in the interface. Say what it does ("Click the line with the bug"), not what it is ("an innovative debugging experience").
+- **Never hand over the answer.** The learner invents; the interface never names or packages the destination. Offer raw moves, not finished methods: "change this letter" is material to think with, "use a fresh pad" is the answer on a button. The method's name arrives only in the reveal, after the learner has built it, and failure screens show what the attack found rather than how to fix it. A judge who picked an option from a menu didn't invent anything.
 - **Reward skill and honest judgment, not consumption.**
   - Ratings belong where there's an objective right answer and speed/skill growth (debugging).
   - Confidence checks (calibration) belong where the skill is judging whether an answer can be trusted (AI literacy).

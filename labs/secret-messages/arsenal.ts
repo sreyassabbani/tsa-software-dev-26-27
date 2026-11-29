@@ -1,11 +1,18 @@
 import { createArsenal, type Technique } from "../../engine/adversary"
 import { type AutokeyEvidence, crackAutokey } from "./autokey"
-import { alKindi, givierge, kasiski } from "./history"
+import { crackDecoys, type DecoyEvidence } from "./decoys"
+import { alKindi, givierge, kasiski, phelippes } from "./history"
 import type { Invention } from "./invention"
 import { crackRepeatingKey, type KasiskiEvidence } from "./kasiski"
 import { type CountingEvidence, crackSubstitution } from "./substitution"
+import { crackTransposition, type TranspositionEvidence } from "./transposition"
 
-export type Evidence = CountingEvidence | KasiskiEvidence | AutokeyEvidence
+export type Evidence =
+    | CountingEvidence
+    | KasiskiEvidence
+    | AutokeyEvidence
+    | TranspositionEvidence
+    | DecoyEvidence
 
 const countingTechnique = {
     ...alKindi,
@@ -40,10 +47,40 @@ const kasiskiTechnique = {
     }
 } satisfies Technique<Invention, Evidence> & typeof kasiski
 
+const transpositionTechnique = {
+    ...alKindi,
+    id: "transposition",
+    name: "Checking letter order",
+    attempt({ behavior, ciphertext, message, pad }) {
+        if (pad.kind === "fresh" || behavior.kind !== "transposition") {
+            return { kind: "held" }
+        }
+        const evidence = crackTransposition(ciphertext)
+        return evidence.plaintext === message.letters
+            ? { kind: "broke", evidence }
+            : { kind: "held" }
+    }
+} satisfies Technique<Invention, Evidence> & typeof alKindi
+
+const decoyTechnique = {
+    ...phelippes,
+    id: "decoys",
+    name: "Removing decoys",
+    attempt({ behavior, ciphertext, message, pad, seed }) {
+        if (pad.kind === "fresh" || behavior.kind !== "decoys" || !behavior.singleAlphabet) {
+            return { kind: "held" }
+        }
+        const evidence = crackDecoys(ciphertext, seed, behavior.shift !== undefined)
+        return evidence?.plaintext === message.letters
+            ? { kind: "broke", evidence }
+            : { kind: "held" }
+    }
+} satisfies Technique<Invention, Evidence> & typeof phelippes
+
 const autokeyTechnique = {
     ...givierge,
     id: "autokey",
-    name: "Recovering the autokey primer",
+    name: "Guessing the starting key",
     attempt({ behavior, ciphertext, message, pad }) {
         if (
             pad.kind === "fresh" ||
@@ -61,6 +98,8 @@ const autokeyTechnique = {
 
 export const arsenal = createArsenal<Invention, Evidence>([
     countingTechnique,
+    transpositionTechnique,
+    decoyTechnique,
     kasiskiTechnique,
     autokeyTechnique
 ])

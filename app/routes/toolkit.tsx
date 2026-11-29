@@ -7,7 +7,8 @@ import {
     restoreDeviceProgress,
     type ToolkitEntry
 } from "@/app/lib/progress"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
+import { Button } from "@/components/ui/button"
 
 export const Route = createFileRoute("/toolkit")({ component: Toolkit })
 
@@ -40,53 +41,27 @@ function Toolkit() {
     }
 
     return (
-        <Screen
-            top={
-                <div className="flex items-center justify-between border-rule border-b pb-3 text-sm">
-                    <Link
-                        to="/"
-                        className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"
-                    >
-                        ← Home
-                    </Link>
-                    {entries.length > 0 ? (
-                        <button
-                            type="button"
-                            onClick={handleClear}
-                            className="min-h-11 text-ink-soft underline underline-offset-4 hover:text-ink"
-                        >
-                            Start fresh
-                        </button>
-                    ) : null}
-                </div>
-            }
-        >
+        <Screen top={<LabTopBar title="Toolkit" />}>
             <section className="mt-4">
-                <Kicker>Field notebook</Kicker>
-                <h1 className="editorial-title mt-2">What you built.</h1>
+                <Kicker>Notebook</Kicker>
+                <h1 className="editorial-title mt-2">Everything you’ve built</h1>
                 <p className="mt-2 text-ink-soft text-[16px] leading-snug">
-                    Your rules, who beat you to them in history, and where they cracked.
+                    Each rule you made, who invented it first, and what broke it.
                 </p>
             </section>
 
             {undoBackup ? (
                 <div className="paper-slip mt-5 flex items-center justify-between text-sm">
-                    <span className="text-ink-soft">Notebook cleared.</span>
-                    <button
-                        type="button"
-                        onClick={handleUndo}
-                        className="min-h-11 px-2 font-medium text-accent underline underline-offset-4"
-                    >
+                    <output>Notebook cleared.</output>
+                    <Button tone="quiet" onClick={handleUndo}>
                         Undo
-                    </button>
+                    </Button>
                 </div>
             ) : null}
 
             {entries.length === 0 ? (
                 <div className="mt-7 border-rule border-y border-dashed px-4 py-10 text-center">
-                    <p className="font-serif text-ink-soft text-lg italic">
-                        Your first invention goes here
-                    </p>
+                    <p className="text-ink-soft text-lg italic">Your first invention goes here</p>
                     <Link
                         to="/labs/secret-messages"
                         className="mt-4 inline-flex min-h-11 items-center text-accent text-sm underline underline-offset-4"
@@ -118,6 +93,13 @@ function Toolkit() {
                     ))}
                 </ul>
             )}
+            {entries.length > 0 ? (
+                <div className="mt-6 border-rule border-t pt-2">
+                    <Button tone="bare" onClick={handleClear}>
+                        Start fresh
+                    </Button>
+                </div>
+            ) : null}
         </Screen>
     )
 }

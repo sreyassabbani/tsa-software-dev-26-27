@@ -11,6 +11,19 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 - **Phone timing.** Under 4× CPU throttling in headless Chrome (`390×844`), the slowest substitution crack started animating in 52 ms and finished in 4.9 s; physical testing on the oldest demo phone is still open.
   - **Done when:** the attack starts animating within one second on the oldest phone we'll demo on.
 
+## The workbenches give away the answer
+
+Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then left in place: the fix built a new meetup route and kept the telegram workbench "as a deeper exercise", and the other three labs copied its pattern. Every workbench still offers the historical methods as buttons:
+
+- **Telegram:** "Repeat a keyword", "Extend the key", "Use multiple symbols", "Use a fresh pad", "Insert decoys", "Scramble positions". The repeating-key failure text explains the repair.
+- **Torn QR:** "Repeat every bit", "Check rows and columns" and preset check-bit coverage that builds Hamming(7,4) in three taps.
+- **Shorter Messages:** "Fixed 3-bit codes", "Short codes for common letters" and "Join the rarest letters", which is Huffman's algorithm on a button.
+- **Fair Elections:** a menu of the five named rules (plurality, Borda, runoff, head-to-head, approval).
+- **Pick the tool (`/mix`):** a menu of named tools, scored.
+
+- **Plan:** [Invent in your own words](docs/invent-in-your-words.md) replaces the menus with a blank page: the learner's own words or a worked example, read back by the engine.
+- **Done when:** for each lab, a first-time learner's first screen offers only raw moves (edit a letter's mapping, choose which bits a new bit checks, type a code per letter, write their own counting rule), no visible label names a method or a family, the method's name first appears in the reveal, and failure screens show evidence without the repair. A reviewer who has not seen the lab can't finish it by picking the most sophisticated-sounding option.
+
 ## Serving at the judging table
 
 - **What:** a standalone LAN production server (`bun run serve`, `scripts/serve.mjs`) for the built app, run on the MacBook.

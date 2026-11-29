@@ -9,6 +9,14 @@ export type Behavior =
     | { readonly kind: "periodic"; readonly period: number; readonly shiftsOnly: boolean }
     | { readonly kind: "period-unmeasured" }
     | { readonly kind: "aperiodic"; readonly primerLength?: number }
+    | { readonly kind: "transposition" }
+    | {
+          readonly kind: "decoys"
+          readonly decoyCount: number
+          readonly singleAlphabet: boolean
+          readonly shift: number | undefined
+      }
+    | { readonly kind: "homophonic"; readonly symbolCount: number }
 
 function rotation(mapping: string): number | undefined {
     const offset = letterIndex(mapping[0] as string)
@@ -31,6 +39,98 @@ function repeatedPeriod(rows: readonly string[]): number | undefined {
     return period * 2 <= rows.length ? period : undefined
 }
 
+function sameLetterCounts(a: string, b: string): boolean {
+    if (a.length !== b.length) return false
+    const counts = new Int32Array(alphabetSize)
+    for (let i = 0; i < a.length; i++) {
+        const ia = letterIndex(a[i] as string)
+        const ib = letterIndex(b[i] as string)
+        counts[ia] = (counts[ia] ?? 0) + 1
+        counts[ib] = (counts[ib] ?? 0) - 1
+    }
+    return counts.every((diff) => diff === 0)
+}
+
+function measureHomophonic(
+    ramps: readonly string[],
+    constantOutputs: readonly string[],
+    rampOutputs: readonly string[]
+): Behavior | undefined {
+    const letterSets = constantOutputs.map((out) => new Set(out.split(" ").filter(Boolean)))
+    if (letterSets.some((set) => set.size === 0)) return undefined
+    const seen = new Set<string>()
+    let totalSymbols = 0
+    for (const set of letterSets) {
+        totalSymbols += set.size
+        for (const token of set) seen.add(token)
+    }
+    if (seen.size !== totalSymbols || !letterSets.some((set) => set.size > 1)) {
+        return undefined
+    }
+    const matchesRamps = rampOutputs.every((out, track) => {
+        const tokens = out.split(" ")
+        const ramp = ramps[track] as string
+        return (
+            tokens.length === ramp.length &&
+            tokens.every((token, i) => letterSets[letterIndex(ramp[i] as string)]?.has(token))
+        )
+    })
+    return matchesRamps ? { kind: "homophonic", symbolCount: seen.size } : undefined
+}
+
+function stripIndices(text: string, drop: ReadonlySet<number>): string {
+    let out = ""
+    for (let i = 0; i < text.length; i++) {
+        if (!drop.has(i)) out += text[i]
+    }
+    return out
+}
+
+function measureDecoys(
+    length: number,
+    ramps: readonly string[],
+    constantOutputs: readonly string[],
+    rampOutputs: readonly string[]
+): Behavior | undefined {
+    const zero = constantOutputs[0] as string
+    const nullIndices = new Set<number>()
+    for (let j = 0; j < zero.length; j++) {
+        const ch = zero[j]
+        if (constantOutputs.every((out) => out[j] === ch)) {
+            nullIndices.add(j)
+        }
+    }
+    if (nullIndices.size === 0 || zero.length - nullIndices.size !== length) {
+        return undefined
+    }
+    const strippedConst = constantOutputs.map((out) => stripIndices(out, nullIndices))
+    const monoLetters = strippedConst.every((out) => [...out].every((ch) => ch === out[0]))
+    const singleAlphabet =
+        monoLetters &&
+        rampOutputs.every((out, track) => {
+            const payload = stripIndices(out, nullIndices)
+            const ramp = ramps[track] as string
+            return [...ramp].every(
+                (letter, i) => payload[i] === strippedConst[letterIndex(letter)]?.[0]
+            )
+        })
+    if (!singleAlphabet) {
+        return {
+            kind: "decoys",
+            decoyCount: nullIndices.size,
+            singleAlphabet: false,
+            shift: undefined
+        }
+    }
+    const mapping = strippedConst.map((out) => out[0] as string).join("")
+    return {
+        kind: "decoys",
+        decoyCount: nullIndices.size,
+        singleAlphabet: true,
+        shift: rotation(mapping)
+    }
+}
+
 export function measureBehavior(
     encrypt: (probe: string) => string,
     length: number,
@@ -47,6 +147,20 @@ export function measureBehavior(
     const changed = encrypt(impulse)
     const lag = [...changed].findIndex((letter, i) => i > 0 && letter !== zero[i])
     const rampOutputs = ramps.map(encrypt)
+
+    if (zero.includes(" ")) {
+        const homophonic = measureHomophonic(ramps, constantOutputs, rampOutputs)
+        if (homophonic) return homophonic
+    } else if (zero.length > length) {
+        const decoys = measureDecoys(length, ramps, constantOutputs, rampOutputs)
+        if (decoys) return decoys
+    } else if (
+        constantOutputs.every((out, c) => out === constant[c]) &&
+        rampOutputs[0] !== ramps[0] &&
+        sameLetterCounts(rampOutputs[0] as string, ramps[0] as string)
+    ) {
+        return { kind: "transposition" }
+    }
 
     const positionOnly =
         lag === -1 &&

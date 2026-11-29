@@ -99,6 +99,62 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
             ])
         }
 
+        case "transposition":
+            return createTimeline<StandardVisual>("crux", [
+                {
+                    id: "columns",
+                    durationMs: 2600,
+                    caption: `Read the letters in ${evidence.columns} columns, and the message falls into order.`,
+                    visual: {
+                        kind: "title",
+                        kicker: "Spartan scytale, c. 404 BC",
+                        text: `${evidence.columns} columns`
+                    }
+                },
+                {
+                    id: "read",
+                    durationMs: 2600,
+                    caption: "The letters were only out of order.",
+                    visual: {
+                        kind: "glyphs",
+                        rows: glyphRows(evidence.plaintext)
+                    }
+                }
+            ])
+
+        case "decoys":
+            return createTimeline<StandardVisual>("crux", [
+                {
+                    id: "interval",
+                    durationMs: 2600,
+                    caption: `Every ${evidence.every} letters, one is a decoy.`,
+                    visual: {
+                        kind: "title",
+                        kicker: "Phelippes, 1586",
+                        text: `${evidence.removed} decoys removed`
+                    }
+                },
+                {
+                    id: "strip",
+                    durationMs: 2600,
+                    caption: `Strip the ${evidence.sampleDecoys} and the real message appears.`,
+                    visual: {
+                        kind: "glyphs",
+                        rows: glyphRows(evidence.plaintext),
+                        highlight: [...new Set(evidence.sampleDecoys)]
+                    }
+                },
+                {
+                    id: "read",
+                    durationMs: 2200,
+                    caption: "The decoys never carried a letter.",
+                    visual: {
+                        kind: "glyphs",
+                        rows: glyphRows(evidence.plaintext)
+                    }
+                }
+            ])
+
         case "autokey":
             return createTimeline<StandardVisual>("crux", [
                 {

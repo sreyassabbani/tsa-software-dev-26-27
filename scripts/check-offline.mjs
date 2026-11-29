@@ -91,24 +91,24 @@ try {
             .getByRole("img", { name: /Drawn mark/ })
             .getAttribute("aria-label")
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
-        await page.getByText(/Same signal twice/).waitFor()
+        await page.getByText(/You used the same mark both days/).waitFor()
         assert.equal(await page.getByRole("img", { name: original, exact: true }).count(), 2)
         await page.getByRole("button", { name: "Revise my plan" }).click()
         await page.getByRole("button", { name: "Use a word instead" }).click()
         await page.getByLabel("Your secret word").fill("nova")
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
-        await page.getByText("Saturday → no matching entry").waitFor()
+        await page.getByText("Saturday → doesn’t know this mark").waitFor()
         await page.getByRole("button", { name: "Revise my plan" }).click()
         await page.getByRole("checkbox", { name: /Tell Jules/ }).check()
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
         await page
-            .getByText(/No exact repeat/)
+            .getByText(/The two notes don’t match/)
             .first()
             .waitFor()
         await page.getByText("Previous attempt").click()
-        await page.locator("details").getByText("Saturday → no matching entry").waitFor()
+        await page.locator("details").getByText("Saturday → doesn’t know this mark").waitFor()
         await page.getByRole("button", { name: "Open the archive" }).click()
-        await page.getByRole("heading", { name: "A key on paper." }).waitFor()
+        await page.getByRole("heading", { name: "Mary’s key worked like yours" }).waitFor()
         const chart = page.getByRole("img", { name: /Mary’s handwritten/ })
         assert.ok(
             await chart.evaluate(async (img) => {
@@ -166,12 +166,65 @@ try {
         await page.goto("/story")
         await page.getByRole("button", { name: "Pause", exact: true }).click()
         await page.getByRole("button", { name: "Resume" }).click()
-        await page.getByRole("heading", { name: "The weekend recap." }).waitFor()
+        await page.getByRole("heading", { name: "Post the weekend recap" }).waitFor()
         await page.emulateMedia({ reducedMotion: "reduce" })
         await page.goto("/story")
         await page.getByText(/Jules messaged you privately/).waitFor()
         assert.equal(await page.getByRole("button", { name: "Pause", exact: true }).count(), 0)
         console.log("Offline meetup: unreadable → linked → revised → archive → story edit")
+        const workbenches = [
+            ["/labs/telegram", "Build your cipher"],
+            ["/labs/fair-elections", "Choose how to count the votes"],
+            ["/labs/torn-qr", "Get 4 bits through a smudge"],
+            ["/labs/shorter-messages", "Give each letter its bits"]
+        ]
+
+        for (const [width, height] of [
+            [320, 700],
+            [768, 1024],
+            [844, 390],
+            [1440, 900]
+        ]) {
+            await page.setViewportSize({ width, height })
+            for (const [path, title] of workbenches) {
+                await page.goto(path)
+                // Telegram resumes the draft created on the first visit.
+                if (path !== "/labs/telegram" || width === 320) {
+                    await page.getByRole("button", { name: "Skip", exact: true }).click()
+                }
+                await page.getByRole("heading", { name: title }).waitFor()
+                const layout = await page.locator(".workbench").evaluate((workbench) => ({
+                    pageWidth: document.documentElement.scrollWidth,
+                    columns: getComputedStyle(workbench).gridTemplateColumns.split(" ").length
+                }))
+                assert.equal(layout.pageWidth, width, `${path} overflowed at ${width}px`)
+                assert.equal(layout.columns, width >= 832 ? 2 : 1, `${path} at ${width}px`)
+            }
+        }
+
+        await page.setViewportSize({ width: 390, height: 700 })
+        await page.goto("/labs/telegram")
+        await page.getByRole("heading", { name: "Build your cipher" }).waitFor()
+        const send = page.getByRole("button", { name: "Send it", exact: true })
+        assert.equal(await send.isEnabled(), false)
+        await page.getByText("6 more ways to scramble", { exact: true }).click()
+        await page.getByRole("button", { name: /^Repeat a keyword/ }).waitFor()
+        await page.getByText("6 more ways to scramble", { exact: true }).click()
+        const shift = page.getByRole("button", { name: /^Shift letters/ })
+        await shift.press("Space")
+        assert.equal(await shift.getAttribute("aria-pressed"), "true")
+        assert.equal(await send.isEnabled(), true)
+        await send.click()
+        await page.getByRole("button", { name: "Repair it", exact: true }).waitFor()
+        await page.getByRole("button", { name: "Repair it", exact: true }).click()
+        assert.equal(await shift.getAttribute("aria-pressed"), "true")
+        await page.getByRole("link", { name: "Home", exact: true }).click()
+        await page.getByRole("button", { name: "Start fresh" }).click()
+        await page.getByRole("button", { name: "Undo" }).click()
+        await page.getByRole("link", { name: "Continue Telegram" }).waitFor()
+        console.log(
+            "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram repair and reset/undo passed."
+        )
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {

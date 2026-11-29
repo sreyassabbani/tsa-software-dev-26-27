@@ -1,6 +1,6 @@
 import { FailurePanel, type FailureRow } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
-import { blocks } from "@/labs/secret-messages"
+import { blocks, homophonicSymbolCount } from "@/labs/secret-messages"
 import { type FamilyId, theirsRows } from "@/labs/secret-messages/reveal"
 import { type DraftStep, toCipherStep } from "./draft"
 import type { Found, Outcome } from "./judge"
@@ -16,6 +16,12 @@ function describe(step: DraftStep): string {
         case "repeating-key":
         case "autokey":
             return `${name}: ${cipher.keyword}`
+        case "transposition":
+            return `${name}: ${cipher.columns} columns`
+        case "decoys":
+            return `${name}: ${cipher.letters} every ${cipher.every} letters`
+        case "homophonic":
+            return `${name}: ${cipher.spread} (${homophonicSymbolCount(cipher.spread)} symbols)`
         case "one-time-pad":
             return `${name}: ${cipher.key.length} random letters`
     }
@@ -79,14 +85,31 @@ export function WhatBroke({ outcome }: { outcome: Extract<Outcome, { kind: "brok
             { label: "Then read", value: `${read}…` }
         ]
         explanation =
-            "Every letter always became the same symbol, so your most common symbol gave away E, and the rest followed. To survive, the same letter has to come out differently each time."
+            "Every letter always became the same symbol, so your most common symbol gave away E, and the rest followed."
     } else if (evidence.kind === "autokey") {
         rows = [
-            { label: "Your primer", value: evidence.primer },
+            { label: "Your starting key", value: evidence.primer },
             { label: "Then read", value: `${read}…` }
         ]
         explanation =
-            "After the primer, your message is its own key. Guess the short primer and every letter you recover gives you the key for a later one, so the whole message unrolls."
+            "Once your starting key runs out, the message becomes its own key. Guess the short start, and every letter you recover unlocks a later one, so the whole message unrolls."
+    } else if (evidence.kind === "transposition") {
+        rows = [
+            { label: "Column width", value: `${evidence.columns} columns` },
+            { label: "Then read", value: `${read}…` }
+        ]
+        explanation =
+            "Every original letter was still there, just moved. Writing the message out in 2 to 12 columns until English words line up puts it back in order."
+    } else if (evidence.kind === "decoys") {
+        rows = [
+            {
+                label: "Decoys removed",
+                value: `${evidence.removed} letters (${evidence.sampleDecoys}) every ${evidence.every}`
+            },
+            { label: "Then read", value: `${read}…` }
+        ]
+        explanation =
+            "Your decoys sat at the same spacing every time, and only a few different letters filled those spots. Take them out and the real message is underneath."
     } else {
         const repeat = evidence.repeats[0]
         rows = [
@@ -97,7 +120,7 @@ export function WhatBroke({ outcome }: { outcome: Extract<Outcome, { kind: "brok
             { label: "Then read", value: `${read}…` }
         ]
         explanation =
-            "Your key repeats, so the same stretch of message under the same stretch of key gives the same chunk. The spacing between repeats gives away the key's length, and then each column is just a shift."
+            "Your keyword repeats. When the same word in the message lines up with the same part of the keyword, it scrambles the same way twice. The gap between repeats gives away the keyword’s length, and then each position is a simple shift."
     }
     return <FailurePanel technique={technique} rows={rows} explanation={explanation} />
 }

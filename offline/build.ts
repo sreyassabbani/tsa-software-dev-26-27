@@ -13,7 +13,6 @@ const manifest = {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
     theme_color: THEME_COLOR,
     background_color: THEME_COLOR,
     icons: [192, 512].map((size) => ({

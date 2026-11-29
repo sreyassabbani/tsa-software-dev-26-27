@@ -2,29 +2,32 @@
 
 The format and the rating form are in the [judging overview](README.md). Judges fill in the whole form at the table, so the seven minutes also have to show evidence for the project lines.
 
-## The seven minutes (draft, 6:30 with a 30-second buffer)
+## Live judging rehearsal (target 6:15)
 
-The judge experiences the idea before we explain it.
+Open on the Telegram workbench. Use an excerpt the team has timed on the actual device. The first choice should take a few seconds. Give both judges a clear view of the evidence. One judge can choose a setting while the other predicts what will happen. Invite participation once, then have a presenter drive if needed.
 
 | Time | What happens | Required heading |
 | --- | --- | --- |
-| 0:00 | Hand over the phone on “Meet me after school.” The judge makes a private key and writes two notes. | demonstration |
-| 0:40 | Show the notes the interceptor received and the places the friend read. Leave the next decision to the judge. | demonstration |
-| 1:10 | Let the judge revise or keep their rule. Open the archive and compare their key with Mary’s chart. | demonstration |
-| 2:00 | Open Challenges. If the judge picks Dinner for one, hand them the draft. Let them decide what to share before showing the viewer’s copy. | demonstration |
-| 2:20 | Explain the physics student who knows the formulas and still needs to choose one. Ask which clue the judge used in their own decision. | end-user applications |
-| 3:20 | Open the optional telegram lab for the era-locked cipher attacks. | demonstration |
-| 4:10 | Design process: the problem, the decisions, the research, how the first workbench gave away the repair. | design process |
-| 5:10 | Architecture: one lab contract, the attack engines, the era-locked adversary, the recognizer, cinematic beats built from code. | information on the design |
-| 6:00 | Close: one sentence. | |
+| 0:00–1:35 | “Your friend has to read this. I'm the stranger. How would you scramble it?” Type or dictate the judge's exact words. If the app shows two readings, let the judge choose. Run the real attack on that result. Show the evidence, let them change the rule once, and run it again. If their first rule survives, show which attack ran and what it could establish. Use one historical comparison only when it explains what they just saw. | Demonstration |
+| 1:35–2:15 | Show an unlabeled decision about publishing the festival shortlist. Ask for the first decision and the record that guided it. If time allows, switch only the number in the old program so neither entry matches. Keep a paper copy ready while this decision is a draft. If we use paper, call it a prototype. | Demonstration and design process |
+| 2:15–2:50 | Open Fair Elections in a prepared state. Let a judge pick a voting rule, or change one rank weight. Run the engine and show a searched counterexample. Say what criterion the rule fails and point to the ballots that make it fail. If the runner uses Burlington, call the built-in data a reconstructed three-finalist profile. | Demonstration |
+| 2:50–3:30 | Name the audience and the difference the two decisions illustrate. A high school student can try a method in a short session, then face a problem that gives them no chapter heading. In the shortlist example the common idea is that visible patterns can give something away. The program match is direct evidence. It does not require a cipher attack. A teacher can use that difference to discuss which clue mattered. | End-user applications |
+| 3:30–4:35 | Show one design revision. Dinner's original grading could reward changing a badge on a whim. The new challenge asks for the first decision and the record that informed it. Explain what the live answer illustrates and that we have yet to measure durable learning. | Design process |
+| 4:35–5:50 | Trace the judge's input through the shared lab contract, the selected attack, the evidence returned, and the revised run. Open the relevant code and one automated test on the laptop. Each presenter should be able to explain an analogous path in another submitted module. | Information on the design |
+| 5:50–6:15 | Close on the learner's decision. Use the remaining 45 seconds under the seven-minute cap to absorb an interruption or a slow interaction. | |
 
-If a judge won't play, a presenter invents while another narrates. Rehearse that version just as often.
+If a judge declines, a presenter makes a choice live and a teammate explains the result. If a choice stalls, offer two starting settings and move on. If an interruption eats the buffer, skip the companion shortlist card and keep the design-process and code segments. Every judge evaluates independently. The team can control its own run of show and prepare for questions midstream.
 
-**The three-minute version:** the cipher (0:00–2:20), then one sentence each for the hook, design and architecture.
+**The three-minute version:** 75 seconds for Telegram and one genuine revision, 25 seconds for the unlabeled decision, 50 seconds for the audience, design revision and architecture, and 30 seconds for a code example and close. Fair Elections stays ready if asked.
+
+**What counts as a supporting lab.** Show one working input and its result if a judge asks for breadth. Torn QR Codes needs a bit flip with the resulting read. Shorter Messages needs two input strings that the engine actually finds share a code. Both deserve a resettable state and an explanation any teammate can give. The longer lesson scripts are for teaching and can inform the on-screen moments. There is room for one short second-domain proof in the scored run.
+
+**Before locking the script.** Time the real attack and second-lab search on the judging device with the network off. Check the installed build against the paper flow and current Georgia State submission instructions. The national guide describes a mid-May code submission and allows judges to ask questions during evaluation. Confirm which code State judges will have and whether the intraschool round has its own upload and video instructions. [Judging overview](README.md)
 
 ## Code questions (30 points)
 
-Judges pick from *all* the code we submitted.
+The national rating form assigns 100 points to the project and 60 to the presentation and interview. Coding Explanation accounts for 30 of those 60. Judges choose the section to discuss from the submitted code. Showing a real mechanism early gives the team something concrete to explain and leaves time for the required presentation topics. [National guide and rating form, pp. 326–329](../rules/hs-software-development-guide-2027-2028.pdf)
+
 - **Keep the core small, pure and commented.** List it in the root README's code tour, and have those files open in the editor before walking in.
 - **Run a cold-pick drill every week.** Someone outside the team picks a random 30-line region. Each presenter explains its purpose and how it's built in 60 seconds, and a teacher scores it against the form. Pass: at least 8 of 10 for every presenter.
 - **Agents quiz presenters** on random modules between drills.
@@ -39,7 +42,7 @@ Judges pick from *all* the code we submitted.
   - a printed QR code to scribble on;
   - a printed binder: Plan of Work Log, the signed Copyright Checklist, the architecture diagram and the test report.
 - **Network:** we bring our own (a hotspot or travel router), and the installed app needs no network if it drops. Judge vs. judge falls back to passing one phone. The full checklist is in [demo.md](demo.md).
-- **Ready before we sit down:** every device is on Secret Messages' meetup workbench, so the judge's first touch is the problem, not a home screen. Between judges and between rounds, reopen the meetup route to clear the judge’s notes.
+- **Ready before we sit down:** load Telegram on the primary device, stage Fair Elections on a second view, and keep the captions and code visible from the judges' seats. Reset the example state before each panel.
 - **Measure the setup at home** against 2'×2'×2'.
 - **Attire:** TSA competition attire. A violation costs 20%.
 

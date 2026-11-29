@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import {
     MIXED_CHALLENGES,
@@ -41,17 +41,10 @@ function MixedChallenges() {
     }, [done, current, picked, index])
 
     const topNav = (
-        <div className="flex items-center justify-between border-rule border-b pb-3 text-sm">
-            <Link
-                to="/"
-                className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"
-            >
-                ← Home
-            </Link>
-            <span className="font-mono text-ink-soft text-xs uppercase tracking-wider">
-                {done ? "Scorecard" : `${index + 1} of ${MIXED_CHALLENGES.length}`}
-            </span>
-        </div>
+        <LabTopBar
+            title="Pick the tool"
+            detail={done ? "Scorecard" : `${index + 1} of ${MIXED_CHALLENGES.length}`}
+        />
     )
 
     if (done || !current) {
@@ -84,8 +77,8 @@ function MixedChallenges() {
                     {score.correct} of {score.total} matched.
                 </h1>
                 <p className="mt-2 text-ink-soft text-[16px] leading-snug">
-                    No lab name was given. Spotting when a tool does not apply matters as much as
-                    knowing how it works.
+                    The cases didn’t say which lab they came from. Knowing when none of your tools
+                    fit counts as much as knowing how they work.
                 </p>
 
                 <ul className="index-list mt-6">

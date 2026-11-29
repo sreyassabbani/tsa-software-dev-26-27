@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { paceForReading, SPEEDS } from "@/engine/pace"
 import { playheadAt, type StandardVisual, sceneStartMs, type Timeline } from "@/engine/timeline"
 import { SceneVisual } from "./scene-visual"
+import { loadSpeed, SpeedControl } from "./speed-control"
 
 const beatLabel = { open: "The problem", crux: "What broke it", reveal: "Who invented it" } as const
 
 /**
  * Plays one cinematic beat full screen, the way a phone plays a story: progress
- * segments on top, captions always on. Tap the scene or press Space to pause,
- * Next or → to jump ahead, Skip or Escape to leave.
+ * segments on top, captions always on. Each scene stays up long enough to
+ * read its text, scaled by the viewer's speed. Tap the scene or press Space to
+ * pause, ← and → to step through scenes, Skip or Escape to leave.
  */
 export function ScenePlayer({
     timeline,
@@ -16,9 +19,17 @@ export function ScenePlayer({
     timeline: Timeline<StandardVisual>
     onClose: () => void
 }) {
+    const paced = useMemo(() => paceForReading(timeline), [timeline])
     const [elapsedMs, setElapsedMs] = useState(0)
     const [paused, setPaused] = useState(false)
-    const playhead = playheadAt(timeline, elapsedMs)
+    const [speed, setSpeed] = useState<number>(SPEEDS.standard)
+    const [speedOpen, setSpeedOpen] = useState(false)
+    const speedRef = useRef(speed)
+    speedRef.current = speed
+    const playhead = playheadAt(paced, elapsedMs)
+
+    // Read the saved speed after mount so server and client render the same.
+    useEffect(() => setSpeed(loadSpeed()), [])
     const closed = useRef(false)
 
     const close = useCallback(() => {
@@ -30,16 +41,22 @@ export function ScenePlayer({
 
     const next = useCallback(() => {
         const nextIndex = playhead.index + 1
-        if (nextIndex >= timeline.scenes.length) {
+        if (nextIndex >= paced.scenes.length) {
             close()
         } else {
-            setElapsedMs(sceneStartMs(timeline, nextIndex))
+            setElapsedMs(sceneStartMs(paced, nextIndex))
         }
-    }, [playhead.index, timeline, close])
+    }, [playhead.index, paced, close])
 
-    // The clock. It stops while paused and once the last scene has played.
+    // Back goes to the previous scene; on the first scene it starts it over.
+    const back = useCallback(() => {
+        setElapsedMs(sceneStartMs(paced, Math.max(0, playhead.index - 1)))
+    }, [playhead.index, paced])
+
+    // The clock runs at the viewer's speed. It stops while paused, while the
+    // speed menu is open, and once the last scene has played.
     useEffect(() => {
-        if (paused || playhead.done) {
+        if (paused || speedOpen || playhead.done) {
             return
         }
         let frame = 0
@@ -47,12 +64,12 @@ export function ScenePlayer({
         const tick = (now: number) => {
             const delta = now - last
             last = now
-            setElapsedMs((elapsed) => elapsed + delta)
+            setElapsedMs((elapsed) => elapsed + delta * speedRef.current)
             frame = requestAnimationFrame(tick)
         }
         frame = requestAnimationFrame(tick)
         return () => cancelAnimationFrame(frame)
-    }, [paused, playhead.done])
+    }, [paused, speedOpen, playhead.done])
 
     // Hold on the last frame for a moment, then hand control back.
     useEffect(() => {
@@ -65,10 +82,15 @@ export function ScenePlayer({
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
+            // The speed menu owns the keyboard while it's open: arrows move its
+            // slider and Escape closes it, not the story.
+            if (speedOpen || event.defaultPrevented) return
             if (event.key === "Escape") {
                 close()
             } else if (event.key === "ArrowRight") {
                 next()
+            } else if (event.key === "ArrowLeft") {
+                back()
             } else if (
                 event.key === " " &&
                 !(event.target instanceof HTMLElement && event.target.closest("button, a, input"))
@@ -79,7 +101,7 @@ export function ScenePlayer({
         }
         window.addEventListener("keydown", onKey)
         return () => window.removeEventListener("keydown", onKey)
-    }, [close, next])
+    }, [close, next, back, speedOpen])
 
     return (
         <div
@@ -89,7 +111,7 @@ export function ScenePlayer({
             className="scene-player"
         >
             <div className="flex gap-1 px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
-                {timeline.scenes.map((scene, index) => {
+                {paced.scenes.map((scene, index) => {
                     const filled =
                         index < playhead.index
                             ? 1
@@ -115,7 +137,14 @@ export function ScenePlayer({
                     {beatLabel[timeline.beat]}
                     {paused ? " · paused" : ""}
                 </span>
-                <span className="flex gap-1">
+                <span className="flex items-center gap-1">
+                    <button
+                        type="button"
+                        onClick={back}
+                        className="min-h-11 rounded-tile px-3 text-sm opacity-80 hover:opacity-100"
+                    >
+                        Back
+                    </button>
                     <button
                         type="button"
                         onClick={next}
@@ -123,6 +152,12 @@ export function ScenePlayer({
                     >
                         Next
                     </button>
+                    <SpeedControl
+                        speed={speed}
+                        onSpeedChange={setSpeed}
+                        open={speedOpen}
+                        onOpenChange={setSpeedOpen}
+                    />
                     <button
                         type="button"
                         onClick={close}

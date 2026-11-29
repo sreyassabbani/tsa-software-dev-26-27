@@ -14,6 +14,7 @@ import {
     type NotePair,
     readSignal
 } from "@/labs/secret-messages/meetup"
+import { DeliveryPreview, DeliverySteps } from "./delivery-preview"
 import { Intercept } from "./intercept"
 import { MeetupHistory } from "./meetup-history"
 import { Ink, isStamp, StampPad } from "./stamp"
@@ -70,6 +71,10 @@ export function Meetup() {
     const friday = scene === "friday"
     const mark = readSignal(draft)
     const known = key.some((e) => readSignal(e.signal) === mark)
+    const shared: KeyEntry[] =
+        mark && (friday || tell) && !known ? [...key, { signal: mark, spot: place }] : key
+    const proposedNotes: NotePair = friday ? [mark, notes[1]] : [notes[0], mark]
+    const preview = deliver(shared, proposedNotes, place)
     function go(next: MeetupScene) {
         setScene(next)
         window.scrollTo(0, 0)
@@ -82,9 +87,6 @@ export function Meetup() {
         go(next)
     }
     function pass() {
-        const informed = friday || tell
-        const shared: KeyEntry[] =
-            informed && !known ? [...key, { signal: mark, spot: place }] : key
         setKey(shared)
         if (friday) {
             setNotes([mark, notes[1]])
@@ -109,6 +111,7 @@ export function Meetup() {
         <Screen width="wide" top={<LabTopBar title="Secret Messages" />}>
             <div key={scene} className="parcel-grid scene-enter">
                 <div className="parcel-copy">
+                    {scene !== "ticket" && <DeliverySteps day={friday ? "Friday" : "Saturday"} />}
                     <p className="parcel-date">
                         {scene === "saturday" ? "Saturday · 3:10 PM" : "Friday · 3:10 PM"}{" "}
                         <span>Fictional scene</span>
@@ -127,6 +130,15 @@ export function Meetup() {
                               ? "Draw something that will mean “arcade” to Jules. You’ll show her privately."
                               : "The cake goes to the same place today. Sam will see this ticket too."}
                     </p>
+                    {scene !== "ticket" && (
+                        <img
+                            className="delivery-route"
+                            src="/images/message-exchange.png"
+                            alt="You send a note to Jules; Sam can intercept the same note."
+                            width="1200"
+                            height="400"
+                        />
+                    )}
                 </div>
                 <div className="min-w-0">
                     <article
@@ -237,6 +249,11 @@ export function Meetup() {
                                     Tell Jules what this new mark means
                                 </label>
                             )}
+                            <DeliveryPreview
+                                signal={mark}
+                                delivery={preview}
+                                day={friday ? "Friday" : "Saturday"}
+                            />
                             <Button width="full" disabled={!mark} onClick={pass}>
                                 {friday
                                     ? "Tell Jules & pass Friday’s ticket"

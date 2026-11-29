@@ -6,6 +6,56 @@
     gap: 1.5rem;
 }
 
+.delivery-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.25rem;
+    padding: 0 0 1.2rem;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+}
+.delivery-steps [aria-current="step"] {
+    color: var(--color-accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.4rem;
+}
+.delivery-route {
+    display: none;
+    width: min(100%, 26rem);
+    height: auto;
+    margin-top: 1.5rem;
+    mix-blend-mode: multiply;
+}
+
+@media (min-width: 52rem) {
+    .delivery-route {
+        display: block;
+    }
+}
+.delivery-preview {
+    margin-block: 1rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--color-rule);
+}
+.delivery-reading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+.delivery-signal,
+.delivery-destination {
+    overflow-wrap: anywhere;
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+.delivery-destination {
+    color: var(--color-accent);
+}
+
 @media (min-width: 52rem) {
     .parcel-grid {
         width: 100%;

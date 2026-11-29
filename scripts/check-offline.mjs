@@ -84,10 +84,13 @@ try {
         }
         await page.getByRole("link", { name: "Build your secret message" }).click()
         await page.getByRole("button", { name: /Hide this location/ }).click()
+        await page.getByText("Waiting for your mark", { exact: true }).waitFor()
         await page.getByRole("button", { name: "Row 1, column 1" }).click()
         await page.getByRole("button", { name: "Row 2, column 2" }).press("Space")
+        await page.locator(".delivery-destination").getByText("arcade", { exact: true }).waitFor()
         await page.getByRole("button", { name: /Tell Jules & pass/ }).click()
         const original = await page
+            .locator(".party-ticket")
             .getByRole("img", { name: /Drawn mark/ })
             .getAttribute("aria-label")
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
@@ -96,10 +99,12 @@ try {
         await page.getByRole("button", { name: "Revise my plan" }).click()
         await page.getByRole("button", { name: "Use a word instead" }).click()
         await page.getByLabel("Your secret word").fill("nova")
+        await page.getByText("Doesn't know this mark", { exact: true }).waitFor()
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
         await page.getByText("Saturday → doesn’t know this mark").waitFor()
         await page.getByRole("button", { name: "Revise my plan" }).click()
         await page.getByRole("checkbox", { name: /Tell Jules/ }).check()
+        await page.locator(".delivery-destination").getByText("arcade", { exact: true }).waitFor()
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
         await page
             .getByText(/The two notes don’t match/)
@@ -221,7 +226,10 @@ try {
         await page.getByRole("link", { name: "Home", exact: true }).click()
         await page.getByRole("button", { name: "Start fresh" }).click()
         await page.getByRole("button", { name: "Undo" }).click()
-        await page.getByRole("link", { name: "Continue Telegram" }).waitFor()
+        await page
+            .getByRole("link", { name: /Telegram cipher/ })
+            .getByText("Continue", { exact: true })
+            .waitFor()
         console.log(
             "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram repair and reset/undo passed."
         )

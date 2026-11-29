@@ -50,7 +50,7 @@ export function CompressionVisual({
         return (
             <div className="paper-tape flex flex-col gap-3">
                 <p className="font-mono text-fail text-xs uppercase tracking-wider">
-                    ✗ Same wire signal: {evidence.bits}
+                    ✗ Both arrive as {evidence.bits}
                 </p>
                 <SegmentedReading label="Could be" message={evidence.firstMessage} table={table} />
                 <SegmentedReading label="Or" message={evidence.secondMessage} table={table} />

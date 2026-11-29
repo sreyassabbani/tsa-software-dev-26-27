@@ -11,6 +11,8 @@ import {
     SYMBOLS
 } from "@/labs/shorter-messages"
 
+const BY_USE = [...SYMBOLS].sort((a, b) => SAMPLE_COUNTS[b] - SAMPLE_COUNTS[a])
+
 export function CompressionWorkbench({
     table,
     era,
@@ -25,7 +27,12 @@ export function CompressionWorkbench({
     onTest: () => void
 }) {
     const result = useMemo(() => createInvention(table), [table])
-    const measurements = result.kind === "valid" ? measure(result.invention) : []
+    // The shortest possible length waits for the verdict: next to a code nobody can read
+    // back, it would look like the learner had already beaten it.
+    const measurements =
+        result.kind === "valid"
+            ? measure(result.invention).filter(({ id }) => id !== "huffman-bound")
+            : []
     const previewBits = useMemo(() => {
         if (result.kind !== "valid") return ""
         return [...SAMPLE_LETTERS.slice(0, 28)]
@@ -53,16 +60,20 @@ export function CompressionWorkbench({
     return (
         <Screen width="wide" top={<LabTopBar title="Shorter Messages" detail={era} />} dock={dock}>
             <h1 className="editorial-title">Give each letter its bits</h1>
+            <p className="mt-3 max-w-prose text-[length:var(--text-body)] text-ink-soft leading-relaxed">
+                A bit is a 0 or a 1. Type some for each letter. They arrive in one long run with no
+                gaps, and the receiver has to work out where each letter ends.
+            </p>
             <div className="workbench">
                 <section aria-labelledby="code-table">
                     <Kicker id="code-table">Letters, most used first</Kicker>
                     <div className="code-table mt-4">
-                        {SYMBOLS.map((sym) => (
+                        {BY_USE.map((sym) => (
                             <label
                                 key={sym}
                                 className="flex items-center justify-between gap-2 border-rule border-b py-1.5"
                             >
-                                <span className="font-mono text-sm">
+                                <span className="whitespace-nowrap font-mono text-sm">
                                     <strong>{sym}</strong>{" "}
                                     <span className="text-ink-soft text-xs">
                                         used {SAMPLE_COUNTS[sym]}×
@@ -74,8 +85,8 @@ export function CompressionWorkbench({
                                     onChange={(e) => updateSymbol(sym, e.target.value)}
                                     inputMode="numeric"
                                     maxLength={8}
-                                    placeholder="01"
-                                    className="field max-w-28 text-right font-mono tracking-wide"
+                                    placeholder="0s, 1s"
+                                    className="field min-w-0 max-w-28 text-right font-mono tracking-wide"
                                 />
                             </label>
                         ))}

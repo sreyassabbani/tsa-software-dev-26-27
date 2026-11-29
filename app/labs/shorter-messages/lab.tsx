@@ -30,6 +30,7 @@ import {
 } from "@/labs/shorter-messages"
 import { CompressionVisual } from "./collision-view"
 import { CompressionLife } from "./life"
+import { SurvivalHeading } from "./survival-heading"
 import { CompressionWorkbench } from "./workbench"
 
 type Outcome = AttackOutcome<CompressionInvention, CompressionEvidence>
@@ -41,6 +42,19 @@ const knowsAt = (era: number) =>
         .knownAt(era)
         .map((t) => t.name.toLowerCase())
         .join(" and ")
+
+/** History's side of the comparison, taken from the reveal so the two can't drift apart. */
+function Theirs({ family }: { family: CompressionFamilyId }) {
+    const compare = revealFor(family, []).scenes.find(({ visual }) => visual.kind === "compare")
+    if (compare?.visual.kind !== "compare") return null
+    return (
+        <ul className="flex flex-col gap-1 text-sm">
+            {compare.visual.right.rows.map((row) => (
+                <li key={row}>{row}</li>
+            ))}
+        </ul>
+    )
+}
 
 function summarizeTable(table: CodeTable): readonly string[] {
     return SYMBOLS.map((sym) => `${sym} → ${table[sym] ?? "?"}`)
@@ -277,36 +291,43 @@ export function ShorterMessagesLab() {
                         </div>
                     }
                 >
-                    <p className="font-mono text-pass text-xs uppercase tracking-wider">
-                        ✓ Every message reads one way
+                    <SurvivalHeading
+                        uniquelyDecodable={lastInvention?.uniquelyDecodable === true}
+                    />
+                    {lastInvention?.uniquelyDecodable ? (
+                        <>
+                            <PredecessorCard
+                                predecessor={
+                                    found.kind === "recognized"
+                                        ? {
+                                              kind: "recognized",
+                                              name: found.family.name,
+                                              by: found.family.by,
+                                              year: String(found.family.year)
+                                          }
+                                        : { kind: "unknown" }
+                                }
+                                yours={
+                                    <ul className="flex flex-col gap-1 font-mono text-sm">
+                                        {yoursLines.slice(0, 4).map((line) => (
+                                            <li key={line}>{line}</li>
+                                        ))}
+                                    </ul>
+                                }
+                                theirs={
+                                    found.kind === "recognized" ? (
+                                        <Theirs family={found.family.id as CompressionFamilyId} />
+                                    ) : undefined
+                                }
+                            />
+                        </>
+                    ) : null}
+                    <p className="mt-6 text-sm">
+                        Your code sends the test passage in {lastInvention?.totalBits} bits.
+                        {lastInvention?.uniquelyDecodable
+                            ? ` The shortest possible is ${lastInvention.optimalBits}.`
+                            : null}
                     </p>
-                    <div className="mt-4">
-                        <PredecessorCard
-                            predecessor={
-                                found.kind === "recognized"
-                                    ? {
-                                          kind: "recognized",
-                                          name: found.family.name,
-                                          by: found.family.by,
-                                          year: String(found.family.year)
-                                      }
-                                    : { kind: "unknown" }
-                            }
-                            yours={
-                                <ul className="flex flex-col gap-1 font-mono text-sm">
-                                    {yoursLines.slice(0, 4).map((line) => (
-                                        <li key={line}>{line}</li>
-                                    ))}
-                                </ul>
-                            }
-                            theirs={
-                                <p className="text-ink-soft text-sm">
-                                    Yours: {lastInvention?.totalBits} bits for the passage. Shortest
-                                    possible: {lastInvention?.optimalBits}.
-                                </p>
-                            }
-                        />
-                    </div>
                 </Screen>
             )
         }
@@ -362,9 +383,9 @@ export function ShorterMessagesLab() {
                             </ul>
                         }
                         theirs={
-                            <p className="text-ink-soft text-sm">
-                                Checked by Sardinas–Patterson and compared against Huffman’s tree.
-                            </p>
+                            state.found.kind === "recognized" ? (
+                                <Theirs family={state.found.family.id as CompressionFamilyId} />
+                            ) : undefined
                         }
                     />
                 </Screen>

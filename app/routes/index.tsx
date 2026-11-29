@@ -64,6 +64,7 @@ function Home() {
         >
             <section className="home-lead" aria-labelledby="home-title">
                 <div>
+                    <p className="home-eyebrow">REFRAME · a toolkit for inventing rules</p>
                     <h1 id="home-title" className="home-title">
                         Could you keep a secret?
                     </h1>
@@ -97,10 +98,10 @@ function Home() {
                             <li key={lab.id}>
                                 <Link to={lab.to} className="index-row lab-link">
                                     <span className="min-w-0 flex-1">
-                                        <span className="block font-semibold text-lg">
+                                        <span className="block text-base font-semibold leading-snug">
                                             {lab.title}
                                         </span>
-                                        <span className="mt-1 block text-ink-soft text-sm">
+                                        <span className="mt-1 block text-sm leading-snug text-ink-soft">
                                             {lab.description}
                                         </span>
                                         {status ? (

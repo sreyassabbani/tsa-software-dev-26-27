@@ -16,26 +16,35 @@
 
 .home-lead {
     display: grid;
-    align-items: center;
-    gap: clamp(1.75rem, 5vw, 5rem);
-    padding-block: clamp(0.875rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4.75rem);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding-block: clamp(1.25rem, 4vw, 3rem) clamp(2rem, 5vw, 4rem);
+}
+
+.home-eyebrow {
+    margin: 0 0 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
 }
 
 .home-title {
-    font-size: clamp(2.5rem, 1.6rem + 4.1vw, 5rem);
-    font-weight: 740;
-    line-height: 0.98;
-    letter-spacing: -0.055em;
-    text-wrap: pretty;
-    max-width: 13ch;
+    font-size: clamp(2rem, 1.25rem + 2.6vw, 3.25rem);
+    font-weight: 720;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    max-width: 16ch;
 }
 
 .home-intro {
-    max-width: 35ch;
-    margin: 1.15rem 0 1.35rem;
+    max-width: 42ch;
+    margin: 0.85rem 0 1.5rem;
     color: var(--color-ink-soft);
-    font-size: clamp(1rem, 0.93rem + 0.55vw, 1.25rem);
-    line-height: 1.5;
+    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+    line-height: 1.55;
 }
 
 .telegram-sample {
@@ -93,17 +102,32 @@
 
 .home-section {
     border-top: 1px solid var(--color-rule);
-    padding-top: 1rem;
+    padding-top: 1.25rem;
+    margin-top: 0.5rem;
+}
+
+.home-section + .home-section {
+    margin-top: 1.5rem;
 }
 
 .home-lab-list {
     display: grid;
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
+    row-gap: 0.25rem;
     column-gap: 2.5rem;
 }
 
 .lab-link {
     height: 100%;
+    padding-block: 0.85rem;
+    border-radius: 0.5rem;
+    transition:
+        background-color 140ms ease,
+        color 140ms ease;
+}
+
+.lab-link:hover {
+    background: var(--color-paper-deep);
 }
 
 .home-more {
@@ -145,44 +169,57 @@
 }
 
 .meetup-sample {
-    margin-top: 1.5rem;
+    margin-top: 0.5rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    background: var(--color-paper-deep);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-tile);
 }
+
 .meetup-diagram {
     display: block;
     width: 100%;
     height: auto;
     mix-blend-mode: multiply;
 }
+
 .sample-label {
     display: block;
-    margin-top: 1rem;
-    font-size: 0.8rem;
+    margin-top: 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--color-ink-soft);
 }
+
 .sample-controls {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
     align-items: center;
-    margin-top: 0.5rem;
+    margin-top: 0.6rem;
 }
+
 .sample-controls select {
     min-width: 0;
     min-height: 44px;
     border: 1px solid var(--color-rule);
-    border-radius: 4px;
-    padding: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
     background: var(--color-paper);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
 }
+
 .sample-controls select:focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
+
 .sample-controls output {
-    font: 500 0.8rem / 1.5 var(--font-mono);
+    font: 600 0.875rem / 1.4 var(--font-mono);
     color: var(--color-accent);
 }
+
 .sample-caption {
     margin-top: 0.75rem;
     font-size: 0.875rem;

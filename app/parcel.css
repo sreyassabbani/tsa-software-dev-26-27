@@ -1,90 +1,78 @@
-.parcel {
-    min-height: 100svh;
-    color: #fdf9ed;
-    background: radial-gradient(ellipse at 80% 5%, #354682 0, transparent 62%), #182849;
-    font-family: var(--font-sans);
+.parcel-grid {
+    display: grid;
+    align-items: start;
+    margin-inline: auto;
+    width: min(100%, 35rem);
+    gap: 1.5rem;
 }
-.parcel-wrap {
-    max-width: 620px;
-    margin: auto;
-    padding: 0 clamp(20px, 5vw, 48px) 40px;
+
+@media (min-width: 52rem) {
+    .parcel-grid {
+        width: 100%;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+        gap: clamp(2rem, 7vw, 7rem);
+        align-items: center;
+        padding-top: clamp(1rem, 5vw, 4rem);
+    }
 }
-.parcel-head,
+
 .parcel-date,
 .ticket-upper,
 .ticket-tear,
-.ticket-label,
-.venue span {
-    font: 600 11px / 1.5 var(--font-mono);
-    letter-spacing: 0.065em;
-    text-transform: uppercase;
+.ticket-label {
+    font-size: 0.8125rem;
+    font-weight: 650;
 }
-.parcel-head,
-.parcel-date,
+
 .ticket-upper,
 .ticket-tear,
 .ticket-tools {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 0.5rem;
 }
-.parcel-head {
-    height: 54px;
-    border-bottom: 1px solid #ffffff40;
-}
-.parcel-head a {
-    padding: 14px 0;
-}
+
 .parcel-date {
-    color: #f0c59e;
-    margin: clamp(16px, 3.8vh, 38px) 0 8px;
+    color: var(--color-ink-soft);
+    margin-bottom: 0.65rem;
 }
+
 .parcel-date span {
-    font-size: 9px;
-    color: #cccfdf;
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-weight: 450;
 }
-.parcel-title {
-    font:
-        500 clamp(42px, 8.6vw, 74px) / 0.98 Georgia,
-        serif;
-    letter-spacing: -0.055em;
-    text-wrap: balance;
-}
+
 .parcel-lede {
-    max-width: 42ch;
-    line-height: 1.4;
-    color: #f0ede4;
-    margin: 12px 0 22px;
-    font-size: clamp(15px, 3.7vw, 18px);
+    max-width: 37ch;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    margin-top: 1rem;
+    font-size: 1rem;
 }
+
 .party-ticket {
     position: relative;
-    color: #202c48;
-    background: #f6e7c3;
-    box-shadow:
-        5px 11px 0 #101b35,
-        0 20px 38px #101b3550;
-    border-radius: 4px;
-    transform: rotate(-1deg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-tile);
     overflow: hidden;
 }
 .ticket-upper {
     padding: 9px 18px;
-    background: #f5b78c;
-    border-bottom: 1px solid #222c47;
+    background: var(--color-paper-deep);
+    border-bottom: 1px solid var(--color-rule);
 }
 .ticket-body {
     padding: 15px 20px 13px;
 }
 .ticket-label {
-    color: #565246;
-    font-size: 10px;
+    color: var(--color-ink-soft);
 }
 .ticket-script {
-    font:
-        italic 21px / 1.35 Georgia,
-        serif;
+    font-size: 1.125rem;
     margin: 4px 0 10px;
 }
 .venue {
@@ -94,29 +82,30 @@
     gap: 8px;
     width: 100%;
     min-height: 64px;
-    border: 2px dashed #9b432e;
+    border: 1px dashed var(--color-accent);
+    border-radius: var(--radius-tile);
     padding: 9px 12px;
-    background: #ffeed0;
+    background: var(--color-accent-soft);
     text-align: left;
-    color: #713725;
+    color: var(--color-accent);
     transition: background 0.15s;
 }
 .venue:hover {
-    background: #ffdbac;
+    background: color-mix(in oklab, var(--color-accent) 17%, var(--color-paper));
 }
 .venue strong {
-    font:
-        700 clamp(25px, 6vw, 48px) / 1 Georgia,
-        serif;
+    font-size: clamp(1.35rem, 2.5vw, 2.25rem);
+    font-weight: 720;
+    line-height: 1.1;
     letter-spacing: -0.045em;
     overflow-wrap: anywhere;
 }
 .venue span {
-    max-width: 9em;
-    font-size: 10px;
+    max-width: 8em;
+    font-size: 0.8125rem;
 }
 .ticket-tear {
-    border-top: 2px dashed #9f9683;
+    border-top: 1px dashed var(--color-control);
     padding: 8px 20px;
 }
 .ticket-tear i {
@@ -124,9 +113,9 @@
     height: 14px;
     background: repeating-linear-gradient(
         90deg,
-        #28344b 0 2px,
+        var(--color-ink-soft) 0 2px,
         transparent 2px 4px,
-        #28344b 4px 5px,
+        var(--color-ink-soft) 4px 5px,
         transparent 5px 8px
     );
 }
@@ -135,7 +124,7 @@
     overflow: hidden;
     position: relative;
     background: repeating-linear-gradient(-37deg, transparent 0 20px, #f6c29444 20px 22px), #df815e;
-    border-bottom: 2px solid #223653;
+    border-bottom: 1px solid var(--color-rule);
 }
 .cabinet {
     position: absolute;
@@ -198,8 +187,8 @@
     transform: rotate(12deg);
 }
 .mark-field {
-    background: #fff5df;
-    border-bottom: 1px solid #ada28b;
+    background: var(--color-paper-deep);
+    border-bottom: 1px solid var(--color-rule);
 }
 .stamp-pad,
 .ink-stamp {
@@ -208,27 +197,27 @@
 }
 .stamp-pad {
     touch-action: none;
-    width: min(100%, 260px);
+    width: min(100%, 17rem);
     margin: auto;
 }
 .stamp-pad button {
     position: relative;
     display: grid;
     place-items: center;
-    min-height: 34px;
+    min-height: 44px;
 }
 .stamp-pad button:before {
     content: "";
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #9d978a;
+    background: var(--color-control);
     pointer-events: none;
 }
 .stamp-pad button[data-on="true"]:before {
     width: 20px;
     height: 20px;
-    background: #253e69;
+    background: var(--color-accent);
 }
 .ink-stamp {
     width: 76px;
@@ -248,16 +237,14 @@
     width: 100%;
     min-height: 64px;
     padding: 9px 12px;
-    font:
-        italic 24px Georgia,
-        serif;
+    font-size: 1.25rem;
 }
 .ticket-tools button,
 .parcel-send label {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 0.5rem;
     font-size: 14px;
 }
 .ticket-tools button {
@@ -266,20 +253,10 @@
 .parcel-send {
     margin-top: 22px;
 }
-.pass-ticket {
-    width: 100%;
-    border-radius: 4px;
-    min-height: 52px;
-    color: #202c48;
-    background: #ffc199;
-    font-weight: 700;
+.parcel-send label {
+    margin-bottom: 0.5rem;
 }
-.pass-ticket:disabled {
-    background: #626d86;
-    color: #f8f4e9;
-}
-.parcel button:focus-visible,
-.parcel a:focus-visible {
-    outline: 3px solid #dd7048;
-    outline-offset: 2px;
+
+.stamp-pad button {
+    touch-action: none;
 }

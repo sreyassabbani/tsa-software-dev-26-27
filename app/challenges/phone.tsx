@@ -19,7 +19,7 @@ export function Gig({
             <label className="sheet block">
                 Entrance on your flyer
                 <select
-                    className="ink-input"
+                    className="field"
                     value={entrance}
                     onChange={(e) => setEntrance(e.target.value)}
                 >

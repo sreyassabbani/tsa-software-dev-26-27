@@ -148,7 +148,7 @@ function KeywordEditor({
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="done"
-                className="min-h-11 w-full rounded-tile border border-rule bg-paper px-3 font-mono text-lg tracking-widest outline-none placeholder:text-ink-soft/50 focus:border-accent"
+                className="field font-mono tracking-wider"
             />
         </label>
     )
@@ -220,7 +220,7 @@ function DecoysEditor({ step, onChange }: Props<Extract<DraftStep, { kind: "deco
                     autoCorrect="off"
                     spellCheck={false}
                     enterKeyHint="done"
-                    className="min-h-11 w-32 rounded-tile border border-rule bg-paper px-3 font-mono text-base tracking-widest outline-none placeholder:text-ink-soft/50 focus:border-accent"
+                    className="field max-w-32 font-mono tracking-wider"
                 />
             </label>
         </div>

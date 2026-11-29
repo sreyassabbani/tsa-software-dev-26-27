@@ -42,15 +42,18 @@ export function SceneVisual({ visual }: { visual: StandardVisual }) {
             )
         case "compare":
             return (
-                <div className="grid w-full max-w-sm grid-cols-2 gap-6">
+                <div className="grid w-full max-w-md grid-cols-2 gap-3 sm:gap-6">
                     {[visual.left, visual.right].map((panel) => (
                         <div key={panel.label}>
                             <p className="mb-2 font-mono text-xs uppercase tracking-wider opacity-70">
                                 {panel.label}
                             </p>
                             {panel.rows.map((row, index) => (
-                                // biome-ignore lint/suspicious/noArrayIndexKey: rows are positional and may repeat
-                                <p key={index} className="font-mono text-lg">
+                                <p
+                                    // biome-ignore lint/suspicious/noArrayIndexKey: rows are positional and may repeat
+                                    key={index}
+                                    className="font-mono text-sm [overflow-wrap:anywhere] sm:text-lg"
+                                >
                                     {row}
                                 </p>
                             ))}

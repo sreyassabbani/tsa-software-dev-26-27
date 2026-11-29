@@ -2,6 +2,8 @@
 @import "./weekend.css";
 @import "./parcel.css";
 @import "./editorial.css";
+@import "./layout.css";
+@import "./home.css";
 
 @font-face {
     font-family: "Inter Variable";
@@ -20,21 +22,21 @@
         format("woff2");
 }
 
-/*
- * Design tokens. One accent, used only on what the learner is touching or what
- * the adversary just found. Pass and fail always come with ✓ and ✗ shapes.
- * The demo runs in a light theme because glare is worst on dark screens.
- */
+/* Shared light interface. Inverse surfaces are reserved for scenes. */
 @theme {
-    --color-paper: oklch(0.985 0.006 85);
-    --color-paper-deep: oklch(0.955 0.008 85);
-    --color-ink: oklch(0.21 0.01 60);
-    --color-ink-soft: oklch(0.45 0.012 60);
-    --color-rule: oklch(0.87 0.01 80);
-    --color-accent: oklch(0.55 0.19 262);
-    --color-accent-soft: oklch(0.94 0.035 262);
-    --color-pass: oklch(0.5 0.13 150);
-    --color-fail: oklch(0.56 0.2 27);
+    --color-paper: #faf8f3;
+    --color-surface: #fffdf8;
+    --color-paper-deep: #f0ece3;
+    --color-ink: #212329;
+    --color-ink-soft: #575b63;
+    --color-rule: #d7d2c7;
+    --color-control: #898782;
+    --color-accent: #3248a5;
+    --color-accent-soft: #e7ebfb;
+    --color-pass: #236744;
+    --color-fail: #a32e27;
+    --color-scene: #222c49;
+    --color-scene-ink: #f6f4ed;
 
     --font-sans:
         "Inter Variable", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
@@ -43,7 +45,7 @@
         "JetBrains Mono Variable", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
         monospace;
 
-    --radius-tile: 6px;
+    --radius-tile: 0.5rem;
 
     --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
     --animate-scene-in: scene-in 320ms var(--ease-out-soft);
@@ -81,28 +83,50 @@ body {
     color: var(--color-ink);
 }
 
-/* A whisper of paper grain so the light surface doesn't read as flat plastic. */
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.035;
-    mix-blend-mode: multiply;
-    background-image: repeating-conic-gradient(
-        from 0deg,
-        rgba(0, 0, 0, 0.08) 0deg 1deg,
-        transparent 1deg 3deg
-    );
-}
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    }
 
-body {
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: none;
-    touch-action: manipulation;
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    button,
+    a,
+    summary,
+    input,
+    select,
+    textarea {
+        touch-action: manipulation;
+    }
+
+    button:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
+
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+    }
+
+    select {
+        background-color: var(--color-surface);
+        color: var(--color-ink);
+    }
+
+    main:focus {
+        outline: none;
+    }
+
+    :where(input, textarea, select) {
+        scroll-margin-block-end: 6rem;
+    }
 }
 
 /* Reduced motion must win over every component's own animation, so it uses !important. */

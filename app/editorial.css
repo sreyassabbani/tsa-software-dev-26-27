@@ -1,25 +1,25 @@
-/*
- * Shared tactile print and editorial styles across labs, matching the warm
- * paper/ink craft of parcel.css and weekend.css without generic card clutter.
- */
-
-.editorial-title {
-    font:
-        500 clamp(2rem, 7.6vw, 2.75rem) / 1.04 Georgia,
-        serif;
-    letter-spacing: -0.04em;
-    text-wrap: balance;
+.editorial-title,
+.scene-title,
+.parcel-title {
+    font-size: clamp(2rem, 1.6rem + 2.3vw, 3.65rem);
+    font-weight: 730;
+    line-height: 1.04;
+    letter-spacing: -0.055em;
 }
 
 .editorial-sub {
-    font:
-        500 clamp(1.45rem, 5.4vw, 1.85rem) / 1.12 Georgia,
-        serif;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
+    font-size: clamp(1.35rem, 1.15rem + 1vw, 1.9rem);
+    font-weight: 680;
+    line-height: 1.16;
+    letter-spacing: -0.035em;
 }
 
-/* Open hairline index rows instead of stacked SaaS boxes. */
+.section-label {
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--color-ink-soft);
+}
+
 .index-list {
     border-top: 1px solid var(--color-rule);
 }
@@ -27,115 +27,184 @@
 .index-row {
     display: flex;
     align-items: flex-start;
-    gap: 0.9rem;
-    padding: 0.95rem 0.25rem;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 1rem 0;
     border-bottom: 1px solid var(--color-rule);
-    transition: background-color 140ms ease;
+    transition: color 140ms ease;
 }
 
-.index-row:hover {
-    background-color: color-mix(in oklab, var(--color-paper-deep) 65%, transparent);
+a.index-row:hover {
+    color: var(--color-accent);
 }
 
-.index-stamp {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 44px;
-    border-radius: 3px;
-    font: 600 0.85rem / 1 var(--font-mono);
-    letter-spacing: 0.04em;
-    color: #fdf9ea;
-    margin-top: 2px;
-}
-
-.index-stamp.ciphers {
-    background: #2b3f74;
-}
-
-.index-stamp.qr {
-    background: #3d6754;
-}
-
-.index-stamp.wire {
-    background: #9e4e38;
-}
-
-.index-stamp.ballot {
-    background: #7c5c2b;
-}
-
-.index-stamp.telegram {
-    background: #4b556d;
-}
-
-/* Tactile cream card-stock slip for punch cards, ballots, and cipher handoffs. */
-.paper-slip {
-    background: #fbf3dc;
-    border: 1px solid #d9cca8;
-    border-top: 3px solid #cbb98c;
-    border-radius: 3px;
-    padding: 1rem 1.1rem;
-    box-shadow: 0 3px 0 #e7dec6;
-}
-
-/* Telegraph tape strip with subtle top sprocket perforations. */
+.paper-slip,
 .paper-tape {
-    position: relative;
-    background: #fbf3dc;
-    border-top: 1px dashed #bfb18c;
-    border-bottom: 1px dashed #bfb18c;
-    padding: 0.85rem 1rem;
+    min-width: 0;
+    background: var(--color-paper-deep);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-tile);
+    padding: clamp(0.875rem, 2.5vw, 1.25rem);
+}
+
+.paper-tape {
     font-family: var(--font-mono);
 }
 
-/* Printed election ledger rows. */
 .ledger-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
     padding: 0.45rem 0;
-    border-bottom: 1px dotted #cfc3a2;
+    border-bottom: 1px solid var(--color-rule);
 }
 
 .ledger-row:last-child {
     border-bottom: 0;
 }
 
-/* Compact hairline choice row for pick-the-tool and presets. */
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+    min-width: 0;
+    gap: 0.5rem;
+}
+
+.choice-button,
 .choice-row {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem;
     width: 100%;
-    padding: 0.8rem 0.75rem;
-    border-bottom: 1px solid var(--color-rule);
+    min-height: 44px;
+    padding: 0.7rem 0.75rem;
     text-align: left;
-    transition: background-color 120ms ease;
+    background: var(--color-surface);
+    font-size: 0.875rem;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease;
+}
+
+.choice-button {
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-tile);
+}
+
+.choice-row {
+    border-bottom: 1px solid var(--color-rule);
 }
 
 .choice-row:first-child {
     border-top: 1px solid var(--color-rule);
 }
 
-.choice-row:hover:not(:disabled) {
-    background-color: var(--color-paper-deep);
+.choice-description {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    line-height: 1.35;
 }
 
+.choice-indicator {
+    flex: none;
+    color: var(--color-ink-soft);
+    font-weight: 650;
+}
+
+.choice-button:hover:not(:disabled),
+.choice-row:hover:not(:disabled) {
+    background: var(--color-paper-deep);
+}
+
+.choice-button:active,
+.choice-row:active {
+    opacity: 0.75;
+}
+
+.choice-button[aria-pressed="true"],
 .choice-row[data-state="active"] {
-    background-color: var(--color-accent-soft);
-    border-left: 3px solid var(--color-accent);
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
 }
 
 .choice-row[data-state="pass"] {
-    background-color: color-mix(in oklab, var(--color-pass) 10%, var(--color-paper));
-    border-left: 3px solid var(--color-pass);
+    background: color-mix(in oklab, var(--color-pass) 9%, var(--color-paper));
+    border-color: var(--color-pass);
 }
 
 .choice-row[data-state="fail"] {
-    background-color: color-mix(in oklab, var(--color-fail) 10%, var(--color-paper));
-    border-left: 3px solid var(--color-fail);
+    background: color-mix(in oklab, var(--color-fail) 9%, var(--color-paper));
+    border-color: var(--color-fail);
+}
+
+.disclosure {
+    min-height: 44px;
+    padding-block: 0.7rem;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.disclosure:hover {
+    color: var(--color-accent);
+}
+
+.field {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-tile);
+    background-color: var(--color-surface);
+    padding: 0.55rem 0.75rem;
+    font-size: 1rem;
+    color: var(--color-ink);
+}
+
+.field:hover,
+.field:focus {
+    border-color: var(--color-accent);
+}
+
+.field::placeholder {
+    color: var(--color-ink-soft);
+}
+
+.tally-rows {
+    display: grid;
+    grid-template-columns: fit-content(12ch) minmax(2rem, 1fr) auto;
+    gap: 0.4rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+}
+
+.tally-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+}
+
+.tally-track {
+    height: 0.65rem;
+    background: var(--tally-track, var(--color-rule));
+}
+
+.tally-bar {
+    background: var(--tally-bar, var(--color-ink-soft));
+}
+
+.tally-highlight {
+    color: var(--tally-highlight, var(--color-accent));
+    font-weight: 650;
+}
+
+.tally-bar-highlight {
+    background: var(--tally-highlight, var(--color-accent));
 }

@@ -1,0 +1,130 @@
+.nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+}
+
+.nav-link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+.home-lead {
+    display: grid;
+    align-items: center;
+    gap: clamp(1.75rem, 5vw, 5rem);
+    padding-block: clamp(0.875rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4.75rem);
+}
+
+.home-title {
+    font-size: clamp(2.5rem, 1.6rem + 4.1vw, 5rem);
+    font-weight: 740;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+    text-wrap: pretty;
+    max-width: 13ch;
+}
+
+.home-intro {
+    max-width: 35ch;
+    margin: 1.15rem 0 1.35rem;
+    color: var(--color-ink-soft);
+    font-size: clamp(1rem, 0.93rem + 0.55vw, 1.25rem);
+    line-height: 1.5;
+}
+
+.telegram-sample {
+    min-width: 0;
+    padding: clamp(1rem, 4vw, 2.25rem);
+    background: var(--color-paper-deep);
+    border-radius: var(--radius-tile);
+}
+
+.telegram-sample figcaption {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.875rem;
+    color: var(--color-ink-soft);
+    font-weight: 650;
+}
+
+.sample-message {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 0.95rem;
+}
+
+.sample-message span,
+.sample-shift {
+    font-size: 0.8125rem;
+    color: var(--color-ink-soft);
+}
+
+.sample-message samp {
+    font-size: clamp(1.125rem, 0.8rem + 1.6vw, 2rem);
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+
+.sample-shift {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+}
+
+.sample-shift span {
+    color: var(--color-accent);
+    font-size: 1.25rem;
+}
+
+.sample-message-cipher {
+    padding-bottom: 0;
+}
+
+.sample-message-cipher samp,
+.lab-arrow {
+    color: var(--color-accent);
+}
+
+.home-section {
+    border-top: 1px solid var(--color-rule);
+    padding-top: 1rem;
+}
+
+.home-lab-list {
+    display: grid;
+    margin-top: 0.5rem;
+    column-gap: 2.5rem;
+}
+
+.lab-link {
+    height: 100%;
+}
+
+.home-more {
+    margin-top: 2.5rem;
+}
+
+@media (min-width: 44rem) {
+    .home-lab-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 52rem) {
+    .home-lead {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+
+    .home-more {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+}

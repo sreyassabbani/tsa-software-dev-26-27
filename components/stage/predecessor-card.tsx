@@ -44,14 +44,14 @@ export function PredecessorCard({
             <p className="mt-1 font-mono text-ink-soft text-sm">
                 {predecessor.by}, {predecessor.year}
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-4">
-                <div>
+            <div className="mt-5 grid gap-4 min-[28rem]:grid-cols-2">
+                <div className="min-w-0">
                     <p className="mb-2 font-mono text-ink-soft text-xs uppercase tracking-wider">
                         Yours
                     </p>
                     {yours}
                 </div>
-                <div>
+                <div className="min-w-0">
                     <p className="mb-2 font-mono text-ink-soft text-xs uppercase tracking-wider">
                         Theirs
                     </p>

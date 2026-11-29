@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { AdversaryLine, AdversaryMark } from "@/components/stage/adversary"
 import { BlockTray } from "@/components/stage/block-tray"
@@ -6,7 +6,7 @@ import { FailurePanel } from "@/components/stage/failure-panel"
 import { GlyphRow, type GlyphState } from "@/components/stage/glyph"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Tally } from "@/components/stage/tally"
 import { Button } from "@/components/ui/button"
 import { countOccurrences, rankCounts } from "@/engine/counting"
@@ -140,18 +140,26 @@ function Gallery() {
     const glyphStates: GlyphState[] = ["idle", "active", "found", "pass", "fail"]
 
     return (
-        <Screen
-            top={
-                <div className="flex items-center justify-between">
-                    <p className="font-mono text-ink-soft text-xs uppercase tracking-widest">
-                        Component gallery · sample data
-                    </p>
-                    <Link to="/" className="text-ink-soft text-sm underline underline-offset-4">
-                        Home
-                    </Link>
-                </div>
-            }
-        >
+        <Screen width="wide" top={<LabTopBar title="Component gallery · sample data" />}>
+            <h1 className="editorial-title">Component gallery</h1>
+
+            <Section title="Type and color">
+                <p className="editorial-sub">Section heading</p>
+                <p>
+                    Inter for the interface. <samp className="font-mono">01 ABC</samp> in JetBrains
+                    Mono for data.
+                </p>
+                <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                    <li className="text-accent">Active</li>
+                    <li className="text-pass">✓ Passed</li>
+                    <li className="text-fail">✗ Failed</li>
+                </ul>
+                <label className="block max-w-sm">
+                    <span className="section-label">Sample field</span>
+                    <input className="field mt-1" defaultValue="Focus to edit" />
+                </label>
+            </Section>
+
             <Section title="Buttons">
                 <div className="flex flex-wrap gap-2">
                     <Button>Primary</Button>

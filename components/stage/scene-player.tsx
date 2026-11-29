@@ -69,7 +69,10 @@ export function ScenePlayer({
                 close()
             } else if (event.key === "ArrowRight") {
                 next()
-            } else if (event.key === " ") {
+            } else if (
+                event.key === " " &&
+                !(event.target instanceof HTMLElement && event.target.closest("button, a, input"))
+            ) {
                 event.preventDefault()
                 setPaused((wasPaused) => !wasPaused)
             }
@@ -83,7 +86,7 @@ export function ScenePlayer({
             role="dialog"
             aria-modal="true"
             aria-label={beatLabel[timeline.beat]}
-            className="fixed inset-0 z-50 flex flex-col bg-ink text-paper"
+            className="scene-player"
         >
             <div className="flex gap-1 px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
                 {timeline.scenes.map((scene, index) => {
@@ -107,7 +110,7 @@ export function ScenePlayer({
                 })}
             </div>
 
-            <div className="flex items-center justify-between px-4 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 px-4 pt-3">
                 <span className="font-mono text-xs uppercase tracking-widest opacity-60">
                     {beatLabel[timeline.beat]}
                     {paused ? " · paused" : ""}
@@ -134,11 +137,11 @@ export function ScenePlayer({
                 type="button"
                 aria-label={paused ? "Play" : "Pause"}
                 onClick={() => setPaused((wasPaused) => !wasPaused)}
-                className="flex flex-1 items-center justify-center px-6 outline-none"
+                className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center p-4 sm:p-6"
             >
                 <span
                     key={playhead.scene.id}
-                    className="flex w-full animate-scene-in justify-center"
+                    className="flex w-full min-w-0 animate-scene-in justify-center"
                 >
                     <SceneVisual visual={playhead.scene.visual} />
                 </span>
@@ -146,7 +149,7 @@ export function ScenePlayer({
 
             <p
                 aria-live="polite"
-                className="px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] text-center text-[19px] leading-snug"
+                className="mx-auto w-full max-w-3xl px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] text-center text-lg leading-snug sm:px-6"
             >
                 {playhead.scene.caption}
             </p>

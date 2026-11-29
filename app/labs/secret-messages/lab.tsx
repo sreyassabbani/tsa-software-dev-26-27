@@ -214,7 +214,7 @@ export function SecretMessagesLab() {
                 )
             }
             return (
-                <Screen>
+                <Screen top={<LabTopBar title="Telegram cipher" detail={eraText} />}>
                     {judged ? (
                         <AttackShow
                             key={era}

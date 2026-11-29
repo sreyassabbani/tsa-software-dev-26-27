@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { buttonVariants } from "@/components/ui/button"
 import { type NotePair, readSignal, type Spot } from "@/labs/secret-messages/meetup"
 import { openSources } from "@/labs/secret-messages/open"
@@ -9,6 +9,7 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
     const repeated = readSignal(notes[0]) === readSignal(notes[1])
     return (
         <Screen
+            top={<LabTopBar title="Secret Messages" detail="Archive" />}
             dock={
                 <Link to="/challenges" className={buttonVariants({ width: "full" })}>
                     Pick a challenge

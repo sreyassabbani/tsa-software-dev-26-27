@@ -1,6 +1,5 @@
-import { Link } from "@tanstack/react-router"
 import { useState } from "react"
-import { Screen } from "@/components/stage/screen"
+import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { type Badges, readStory } from "@/labs/secret-messages/story"
 import { ChatHook } from "./chat-hook"
@@ -25,14 +24,7 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
         window.scrollTo(0, 0)
     }
     return (
-        <Screen
-            className="weekend"
-            top={
-                <Link to="/" className="scene-link">
-                    ← Home
-                </Link>
-            }
-        >
+        <Screen top={<LabTopBar title="Weekend challenges" />}>
             <div key={page} className="scene-enter">
                 {page === "chat" ? (
                     <ChatHook
@@ -92,7 +84,7 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
                         <label className="mt-6 block">
                             What guided your choice about the chat?
                             <textarea
-                                className="mt-2 block w-full rounded-tile border border-rule p-3"
+                                className="field mt-2 block"
                                 value={reason}
                                 onChange={(e) => setReason(e.target.value)}
                                 placeholder="A detail you noticed (optional)"

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
 import {
     type DraftStep,
@@ -9,7 +9,7 @@ import {
 } from "@/app/labs/secret-messages/draft"
 import { StepEditor } from "@/app/labs/secret-messages/step-editor"
 import { BlockTray } from "@/components/stage/block-tray"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Tally } from "@/components/stage/tally"
 import { Button } from "@/components/ui/button"
 import { blocks, telegram } from "@/labs/secret-messages"
@@ -100,19 +100,7 @@ function Versus() {
         setPhase("build")
     }
 
-    const topNav = (
-        <div className="flex items-center justify-between border-rule border-b pb-3 text-sm">
-            <Link
-                to="/"
-                className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-ink"
-            >
-                ← Home
-            </Link>
-            <span className="font-mono text-ink-soft text-xs uppercase tracking-wider">
-                Judge vs. Judge
-            </span>
-        </div>
-    )
+    const topNav = <LabTopBar title="Judge vs. Judge" />
 
     if (phase === "handoff" && challenge) {
         return (
@@ -240,7 +228,7 @@ function Versus() {
                                 )
                             }
                             placeholder="KEYWORD"
-                            className="mt-3 min-h-11 w-full border-rule border-b-2 bg-transparent px-1 font-mono text-lg tracking-widest outline-none focus:border-accent"
+                            className="field mt-3 font-mono tracking-wider"
                         />
                     )}
 
@@ -344,7 +332,7 @@ function Versus() {
                         value={importText}
                         onChange={(e) => setImportText(e.target.value)}
                         placeholder="Paste code from another device…"
-                        className="w-full border-rule border-b bg-transparent p-2 font-mono text-xs outline-none focus:border-accent"
+                        className="field font-mono"
                     />
                     <Button width="full" className="mt-3" onClick={loadCode}>
                         Load opponent’s cipher
@@ -358,7 +346,7 @@ function Versus() {
                             value={makerName}
                             onChange={(e) => setMakerName(e.target.value)}
                             maxLength={24}
-                            className="mt-1 min-h-11 w-full border-rule border-b-2 bg-transparent px-1 font-serif text-xl outline-none focus:border-accent"
+                            className="field mt-1"
                         />
                     </label>
                     {steps.length === 0 ? (

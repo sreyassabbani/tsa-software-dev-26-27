@@ -1,4 +1,4 @@
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import type { Delivery } from "@/labs/secret-messages/meetup"
 import { Ink } from "./stamp"
@@ -57,6 +57,7 @@ export function Intercept({
 }) {
     return (
         <Screen
+            top={<LabTopBar title="Secret Messages" detail="Intercepted" />}
             dock={
                 <div className="grid gap-2">
                     <Button onClick={onRevise}>Revise my plan</Button>

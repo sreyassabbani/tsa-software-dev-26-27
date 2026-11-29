@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router"
 import { useEffect, useRef, useState } from "react"
 import {
     loadProgress,
@@ -6,6 +5,8 @@ import {
     markLabCompleted,
     saveMeetupDraft
 } from "@/app/lib/progress"
+import { LabTopBar, Screen } from "@/components/stage/screen"
+import { Button } from "@/components/ui/button"
 import {
     type Delivery,
     deliver,
@@ -105,13 +106,9 @@ export function Meetup() {
             />
         )
     return (
-        <main className="parcel">
-            <div className="parcel-wrap">
-                <header className="parcel-head">
-                    <Link to="/">← Reframe</Link>
-                    <span>Secret Messages</span>
-                </header>
-                <div key={scene} className="scene-enter">
+        <Screen width="wide" top={<LabTopBar title="Secret Messages" />}>
+            <div key={scene} className="parcel-grid scene-enter">
+                <div className="parcel-copy">
                     <p className="parcel-date">
                         {scene === "saturday" ? "Saturday · 3:10 PM" : "Friday · 3:10 PM"}{" "}
                         <span>Fictional scene</span>
@@ -130,6 +127,8 @@ export function Meetup() {
                               ? "Draw something that will mean “arcade” to Jules. You’ll show her privately."
                               : "The cake goes to the same place today. Sam will see this ticket too."}
                     </p>
+                </div>
+                <div className="min-w-0">
                     <article
                         className="party-ticket"
                         aria-label={scene === "saturday" ? "Saturday ticket" : "Friday ticket"}
@@ -238,21 +237,16 @@ export function Meetup() {
                                     Tell Jules what this new mark means
                                 </label>
                             )}
-                            <button
-                                type="button"
-                                className="pass-ticket"
-                                disabled={!mark}
-                                onClick={pass}
-                            >
+                            <Button width="full" disabled={!mark} onClick={pass}>
                                 {friday
                                     ? "Tell Jules & pass Friday’s ticket"
                                     : "Pass Saturday’s ticket"}{" "}
-                                →
-                            </button>
+                                <span aria-hidden="true">→</span>
+                            </Button>
                         </div>
                     )}
                 </div>
             </div>
-        </main>
+        </Screen>
     )
 }

@@ -40,7 +40,7 @@ export function CompressionLife({ onDone, onRetry }: { onDone: () => void; onRet
                     aria-label="Text to compress"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    className="w-full border-rule border-b bg-transparent p-1 font-mono text-sm leading-relaxed outline-none focus:border-accent"
+                    className="field font-mono leading-relaxed"
                 />
                 <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs">
                     <div>

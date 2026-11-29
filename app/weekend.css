@@ -1,19 +1,9 @@
-.weekend {
-    --evening: #253879;
-}
 .slug {
     margin: 1.25rem 0 0.6rem;
     font: 650 0.7rem / 1.5 var(--font-mono);
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--color-ink-soft);
-}
-.scene-title {
-    font:
-        500 clamp(2.8rem, 11vw, 4.25rem) / 0.98 Georgia,
-        serif;
-    letter-spacing: -0.055em;
-    text-wrap: balance;
 }
 .scene-title:focus {
     outline: none;
@@ -45,7 +35,7 @@
     background:
         repeating-linear-gradient(93deg, transparent 0 29%, #15255466 30%, transparent 31%),
         linear-gradient(145deg, #7e98ca, #445c96 55%, #263461);
-    border-radius: 3px;
+    border-radius: var(--radius-tile);
     perspective: 700px;
 }
 .envelope {
@@ -68,9 +58,8 @@
     right: 6%;
     bottom: 9%;
     color: #343c68;
-    font:
-        italic 0.85rem Georgia,
-        serif;
+    font-size: 0.875rem;
+    font-style: italic;
 }
 @keyframes arrive {
     from {
@@ -80,24 +69,10 @@
 }
 .sheet,
 .signal-slip {
-    background:
-        repeating-linear-gradient(0deg, transparent 0 27px, #6177ae24 28px, transparent 29px),
-        #fcf5df;
-    border-top: 3px solid #d6c9a1;
+    background: var(--color-paper-deep);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-tile);
     padding: 1rem 1.2rem;
-    box-shadow: 0 5px 12px #55401c1c;
-}
-.ink-input {
-    display: block;
-    width: 100%;
-    border: 0;
-    border-bottom: 2px solid #384471;
-    background: transparent;
-    color: #26366a;
-    min-height: 56px;
-    font:
-        italic 1.55rem Georgia,
-        serif;
 }
 .signal-slip {
     animation: turn-note 0.55s ease-out both;
@@ -113,9 +88,9 @@
 }
 .chat-stage {
     padding: 1.3rem;
-    background: #202a46;
-    color: #faf7ee;
-    border-radius: 18px;
+    background: var(--color-paper-deep);
+    color: var(--color-ink);
+    border-radius: var(--radius-tile);
     margin: 1.3rem 0;
 }
 .bubble {
@@ -123,13 +98,13 @@
     border-radius: 1rem 1rem 1rem 0.15rem;
     padding: 0.6rem 0.85rem;
     margin: 0.55rem 0;
-    background: #edf0fc;
-    color: #222940;
+    background: var(--color-surface);
+    color: var(--color-ink);
 }
 .bubble.reply {
     margin-left: auto;
     border-radius: 1rem 1rem 0.15rem 1rem;
-    background: #ffd4ae;
+    background: var(--color-accent-soft);
 }
 .chat-arrival {
     animation: chat-in 0.25s ease both;
@@ -156,7 +131,7 @@
             #656779 74% 75%,
             #797885 75%
         ), linear-gradient(#adb8de, #f6cfb1);
-    border-radius: 5px;
+    border-radius: var(--radius-tile);
 }
 .deck {
     position: absolute;
@@ -168,7 +143,7 @@
     border: 2px solid #423344;
     border-radius: 10% 12% 40% 45%;
     box-shadow: 0 4px 0 #322b40;
-    transition: transform 0.16s linear;
+    transition: transform 0.16s var(--ease-out-soft);
 }
 .deck i {
     position: absolute;
@@ -214,18 +189,11 @@
     place-items: center;
     width: 52px;
     height: 56px;
-    border-radius: 4px;
-    font:
-        italic 2rem Georgia,
-        serif;
-    color: #fdf9ea;
-    background: #405589;
-}
-.draft-icon.dinner {
-    background: #9e4e38;
-}
-.draft-icon.gig {
-    background: #3d6754;
+    border-radius: var(--radius-tile);
+    font-size: 1.4rem;
+    flex: none;
+    color: var(--color-ink);
+    background: var(--color-paper-deep);
 }
 .draft-row small {
     margin-left: auto;

@@ -122,7 +122,9 @@ Each module stays small, pure and commented, and is listed in the root README's 
 
 **Built with the labs:** the substitution and periodic crackers, Sardinas–Patterson, the Huffman builder, the Hamming decoder, the voting rules and the paradox search.
 
-**Planned:** the rule grammar and interpreter, inference from a worked example, and the translator adapters ([build order](../invent-in-your-words.md#build-order)).
+**Built for inventing in your own words** (Secret Messages): the rule grammar and its checking constructor (`rule-create.ts`), the interpreter and the friend check (`rule-run.ts`, `friend.ts`), inference from a worked example (`infer.ts`), and the 1883 captured instructions (`instructions.ts`).
+
+**Planned:** the translator adapters and the invent screen ([build order](../invent-in-your-words.md#build-order)).
 
 ## Architecture
 

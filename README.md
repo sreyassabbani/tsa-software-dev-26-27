@@ -35,12 +35,13 @@ Start in [`engine/`](engine), then open any lab folder in [`labs/`](labs). Every
 | [`engine/flow.ts`](engine/flow.ts) | Every lab's order of steps, as an explicit state machine |
 | [`engine/lab.ts`](engine/lab.ts) | The contract each lab implements |
 | [`engine/random.ts`](engine/random.ts) | Seeded randomness, so every attack can be replayed exactly |
+| [`engine/translation.ts`](engine/translation.ts) | The only replies a language model may give, checked before the app uses them |
 
 ### Labs & modes (`labs/`)
 
 | Folder | Route | Algorithms judges can inspect |
 | --- | --- | --- |
-| [`labs/secret-messages/`](labs/secret-messages) | `/labs/secret-messages`, `/labs/telegram` | Meetup key delivery, substitution frequency + quadgram hill-climbing (Al-Kindi), Kasiski repeating-key cracker (1863), autokey primer recovery (1925), one-time pad reuse history, crux & archival reveal timelines |
+| [`labs/secret-messages/`](labs/secret-messages) | `/labs/secret-messages`, `/labs/telegram` | Meetup key delivery, substitution frequency + quadgram hill-climbing (Al-Kindi), Kasiski repeating-key cracker (1863), autokey primer recovery (1925), rule grammar and interpreter with a friend check, inference from a hand-scrambled example, captured instructions (Kerckhoffs, 1883), one-time pad reuse history, crux & archival reveal timelines |
 | [`labs/torn-qr/`](labs/torn-qr) | `/labs/torn-qr` | 4-bit codeword encoder, minimum Hamming distance (`d_min`), nearest-neighbor decoder, exhaustive 1-bit (`1947`) and 2-bit (`1960`) flip search, behavioral Hamming(7,4) recognition |
 | [`labs/shorter-messages/`](labs/shorter-messages) | `/labs/shorter-messages` | Sardinas–Patterson unique decodability test + shortest-collision BFS witness finder, bottom-up Huffman tree builder (1952) |
 | [`labs/fair-elections/`](labs/fair-elections) | `/labs/fair-elections` | Ranked-ballot interpreter (Plurality, weighted Borda, IRV, Condorcet/Copeland, Approval), Burlington 2009 8,980-ballot race, smallest-first Condorcet & Arrow spoiler paradox search |

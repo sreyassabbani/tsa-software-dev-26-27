@@ -49,9 +49,20 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 - **What:** the team records narration for each reveal beat.
 - **Done when:** the audio stays synced with the scenes, and the captions match it word for word.
 
-## Free-form invention translator (online, optional)
+## Translator service
 
-- **What:** a server function calls Claude Opus 5.5 with structured output and returns the lab's invention data. Build it only after the four State labs work.
+- **What:** `app/translator/client.ts` fixes the contract and always answers `unavailable: no-model`. Build the server route and adapters in [invent in your own words](docs/invent-in-your-words.md#the-translator-service).
 - **Done when:**
-  - the engine round-trips every translation before the adversary sees it, and the learner confirms it;
-  - with no key or no network, the block workbench works and the screen says why.
+  - `translate` returns only readings that the lab's `createRule` accepts, merged by behavior, and never any model-written text;
+  - `bun run eval:translator` passes on at least one adapter;
+  - with no key or no network, the by-hand way in works and the screen says why.
+
+## Telegram: the screens still use blocks
+
+- **What:** the engine accepts rules from words or a hand-scrambled example (`createRule`, `inferFromExample`, `createInventionFromRule`), but the workbench still builds `CipherStep` blocks.
+- **Done when:** the workbench sends a `Rule`, and `CipherStep`, `createInvention`, `blocks` and `app/labs/secret-messages/draft.ts` are gone.
+
+## Telegram: rules no attack can reach
+
+- **What:** two kinds of rule survive every era although history could read them. A secret step stacked with a step that has no secret (a repeating word, then backwards) is never separated, because the 1883 attack only runs when every secret is small. Numbers written after a repeating word hide it from Kasiski's attack.
+- **Done when:** a test shows both rules broken from 1883 by undoing the known steps and then using the older attack on what remains.

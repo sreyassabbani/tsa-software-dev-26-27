@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { GlyphRow } from "@/components/stage/glyph"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import {
     type Bit,
@@ -118,7 +119,7 @@ export function QrWorkbench({
     )
 
     return (
-        <Screen dock={dock}>
+        <Screen top={<LabTopBar title="Torn QR Codes" detail={era} />} dock={dock}>
             <section aria-labelledby="qr-scheme" className="mt-2">
                 <Kicker id="qr-scheme">Your protection rule</Kicker>
                 {steps.length === 0 ? (
@@ -226,9 +227,12 @@ export function QrWorkbench({
                         </button>
                     ))}
                     <span className="px-1 font-mono text-ink-soft">→</span>
-                    <p className="break-all font-mono text-base tracking-widest">
-                        {formatBits(encoded)}
-                    </p>
+                    <GlyphRow
+                        text={formatBits(encoded)}
+                        size="sm"
+                        label="Encoded bits"
+                        stateAt={(_, index) => (index < 4 ? "idle" : "active")}
+                    />
                 </div>
                 {measurements.length > 0 ? (
                     <p className="mt-2 font-mono text-ink-soft text-xs">

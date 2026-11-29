@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Kicker, Screen } from "@/components/stage/screen"
+import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import {
     arrow,
@@ -42,6 +42,7 @@ export function ElectionLife({ onDone, onRetry }: { onDone: () => void; onRetry:
 
     return (
         <Screen
+            top={<LabTopBar title="Fair Elections" detail="Live vote" />}
             dock={
                 <div className="flex flex-col gap-2">
                     <Button width="full" onClick={onDone}>

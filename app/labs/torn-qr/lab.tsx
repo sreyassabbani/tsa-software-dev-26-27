@@ -4,7 +4,7 @@ import { markLabCompleted, recordToolkitEntry } from "@/app/lib/progress"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
-import { Screen } from "@/components/stage/screen"
+import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import type { AttackOutcome } from "@/engine/adversary"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
@@ -22,6 +22,7 @@ import {
     type QrInvention,
     revealFor
 } from "@/labs/torn-qr"
+import { BitFlipView } from "./bit-strip"
 import { QrLife } from "./life"
 import { QrWorkbench } from "./workbench"
 
@@ -136,6 +137,7 @@ export function TornQrLab() {
                 const spots = ev.flippedIndices.map((i) => `#${i + 1}`).join(", ")
                 return (
                     <Screen
+                        top={<LabTopBar title="Torn QR Codes" detail={String(era)} />}
                         dock={
                             <div className="flex flex-col gap-2">
                                 <Button width="full" onClick={() => dispatch({ type: "repair" })}>
@@ -151,30 +153,33 @@ export function TornQrLab() {
                             </div>
                         }
                     >
-                        <FailurePanel
-                            technique={{
-                                name: outcome.technique.name,
-                                by: outcome.technique.by,
-                                when: outcome.technique.when ?? String(outcome.technique.year)
-                            }}
-                            rows={[
-                                { label: "Data sent", value: ev.input },
-                                { label: "Encoded", value: ev.sent },
-                                { label: `Flipped (${spots})`, value: ev.corrupted },
-                                {
-                                    label: "Decoded as",
-                                    value:
-                                        ev.result === "ambiguous"
-                                            ? "Ambiguous tie"
-                                            : (ev.decodedAs ?? "Wrong word")
+                        <div className="flex flex-col gap-4">
+                            <BitFlipView evidence={ev} />
+                            <FailurePanel
+                                technique={{
+                                    name: outcome.technique.name,
+                                    by: outcome.technique.by,
+                                    when: outcome.technique.when ?? String(outcome.technique.year)
+                                }}
+                                rows={[
+                                    { label: "Data sent", value: ev.input },
+                                    { label: "Encoded", value: ev.sent },
+                                    { label: `Flipped (${spots})`, value: ev.corrupted },
+                                    {
+                                        label: "Decoded as",
+                                        value:
+                                            ev.result === "ambiguous"
+                                                ? "Ambiguous tie"
+                                                : (ev.decodedAs ?? "Wrong word")
+                                    }
+                                ]}
+                                explanation={
+                                    ev.result === "ambiguous"
+                                        ? `Checked ${ev.checked} flip cases. Your rule spotted that a bit flipped, but two valid codewords were equally close so it couldn’t tell which bit broke.`
+                                        : `Checked ${ev.checked} flip cases. Flipping bit ${spots} landed closer to ${ev.decodedAs} than to ${ev.input}, so the decoder “fixed” it into the wrong message.`
                                 }
-                            ]}
-                            explanation={
-                                ev.result === "ambiguous"
-                                    ? `Checked ${ev.checked} flip cases. Your rule spotted that a bit flipped, but two valid codewords were equally close so it couldn’t tell which bit broke.`
-                                    : `Checked ${ev.checked} flip cases. Flipping bit ${spots} landed closer to ${ev.decodedAs} than to ${ev.input}, so the decoder “fixed” it into the wrong message.`
-                            }
-                        />
+                            />
+                        </div>
                     </Screen>
                 )
             }
@@ -182,6 +187,7 @@ export function TornQrLab() {
             const next = outcome.nextThreat
             return (
                 <Screen
+                    top={<LabTopBar title="Torn QR Codes" detail={String(era)} />}
                     dock={
                         <div className="flex flex-col gap-2">
                             {next ? (
@@ -263,6 +269,7 @@ export function TornQrLab() {
             }
             return (
                 <Screen
+                    top={<LabTopBar title="Torn QR Codes" detail="Predecessor" />}
                     dock={
                         <div className="flex flex-col gap-2">
                             <Button width="full" onClick={() => dispatch({ type: "apply" })}>

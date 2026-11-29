@@ -4,7 +4,7 @@ import { markLabCompleted, recordToolkitEntry } from "@/app/lib/progress"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
-import { Screen } from "@/components/stage/screen"
+import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import type { AttackOutcome } from "@/engine/adversary"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
@@ -23,6 +23,7 @@ import {
     type VotingRule
 } from "@/labs/fair-elections"
 import { ElectionLife } from "./life"
+import { PairwiseGrid } from "./pairwise-grid"
 import { ElectionWorkbench } from "./workbench"
 
 type Outcome = AttackOutcome<ElectionInvention, ParadoxEvidence>
@@ -140,6 +141,7 @@ export function FairElectionsLab() {
                     .join(" | ")
                 return (
                     <Screen
+                        top={<LabTopBar title="Fair Elections" detail={String(era)} />}
                         dock={
                             <div className="flex flex-col gap-2">
                                 <Button width="full" onClick={() => dispatch({ type: "repair" })}>
@@ -155,37 +157,45 @@ export function FairElectionsLab() {
                             </div>
                         }
                     >
-                        {ev.kind === "condorcet-failure" ? (
-                            <FailurePanel
-                                technique={{
-                                    name: outcome.technique.name,
-                                    by: outcome.technique.by,
-                                    when: outcome.technique.when ?? String(outcome.technique.year)
-                                }}
-                                rows={[
-                                    { label: "Election", value: ev.electionName },
-                                    { label: "Ballots", value: ballotSummary },
-                                    { label: "Beats-all", value: ev.condorcetWinner },
-                                    { label: "Your rule", value: ev.ruleWinner }
-                                ]}
-                                explanation={`Found after checking ${ev.checked} small elections. ${ev.condorcetWinner} beats every opponent one-on-one, yet your rule picks ${ev.ruleWinner}.`}
+                        <div className="flex flex-col gap-4">
+                            <PairwiseGrid
+                                election={ev.election}
+                                title={`Head-to-head on ${ev.electionName}`}
                             />
-                        ) : (
-                            <FailurePanel
-                                technique={{
-                                    name: outcome.technique.name,
-                                    by: outcome.technique.by,
-                                    when: outcome.technique.when ?? String(outcome.technique.year)
-                                }}
-                                rows={[
-                                    { label: "Election", value: ev.electionName },
-                                    { label: "Ballots", value: ballotSummary },
-                                    { label: "Original winner", value: ev.originalWinner },
-                                    { label: `Drop ${ev.droppedLoser}`, value: ev.newWinner }
-                                ]}
-                                explanation={`Dropping ${ev.droppedLoser} (who didn’t even win) flips the winner from ${ev.originalWinner} to ${ev.newWinner}. Kenneth Arrow proved in 1951 that no ranked voting rule avoids every paradox.`}
-                            />
-                        )}
+                            {ev.kind === "condorcet-failure" ? (
+                                <FailurePanel
+                                    technique={{
+                                        name: outcome.technique.name,
+                                        by: outcome.technique.by,
+                                        when:
+                                            outcome.technique.when ?? String(outcome.technique.year)
+                                    }}
+                                    rows={[
+                                        { label: "Election", value: ev.electionName },
+                                        { label: "Ballots", value: ballotSummary },
+                                        { label: "Beats-all", value: ev.condorcetWinner },
+                                        { label: "Your rule", value: ev.ruleWinner }
+                                    ]}
+                                    explanation={`Found after checking ${ev.checked} small elections. ${ev.condorcetWinner} beats every opponent one-on-one, yet your rule picks ${ev.ruleWinner}.`}
+                                />
+                            ) : (
+                                <FailurePanel
+                                    technique={{
+                                        name: outcome.technique.name,
+                                        by: outcome.technique.by,
+                                        when:
+                                            outcome.technique.when ?? String(outcome.technique.year)
+                                    }}
+                                    rows={[
+                                        { label: "Election", value: ev.electionName },
+                                        { label: "Ballots", value: ballotSummary },
+                                        { label: "Original winner", value: ev.originalWinner },
+                                        { label: `Drop ${ev.droppedLoser}`, value: ev.newWinner }
+                                    ]}
+                                    explanation={`Dropping ${ev.droppedLoser} (who didn’t even win) flips the winner from ${ev.originalWinner} to ${ev.newWinner}. Kenneth Arrow proved in 1951 that no ranked voting rule avoids every paradox.`}
+                                />
+                            )}
+                        </div>
                     </Screen>
                 )
             }
@@ -193,6 +203,7 @@ export function FairElectionsLab() {
             const next = outcome.nextThreat
             return (
                 <Screen
+                    top={<LabTopBar title="Fair Elections" detail={String(era)} />}
                     dock={
                         <div className="flex flex-col gap-2">
                             {next ? (
@@ -262,6 +273,7 @@ export function FairElectionsLab() {
             }
             return (
                 <Screen
+                    top={<LabTopBar title="Fair Elections" detail="Predecessor" />}
                     dock={
                         <div className="flex flex-col gap-2">
                             <Button width="full" onClick={() => dispatch({ type: "apply" })}>

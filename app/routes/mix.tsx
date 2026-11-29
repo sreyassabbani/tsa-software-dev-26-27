@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Kicker, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +19,27 @@ function MixedChallenges() {
     const current = MIXED_CHALLENGES[index]
     const picked = current ? answers[current.id] : undefined
     const score = scoreMixedRun(answers)
+
+    // Keyboard shortcuts: 1-5 select an option; Enter advances after answering.
+    useEffect(() => {
+        if (done || !current) return
+        const onKey = (event: KeyboardEvent) => {
+            if (picked === undefined) {
+                const slot = Number(event.key)
+                if (slot >= 1 && slot <= TOOL_OPTIONS.length) {
+                    const chosen = TOOL_OPTIONS[slot - 1]
+                    if (chosen) {
+                        setAnswers((prev) => ({ ...prev, [current.id]: chosen.id }))
+                    }
+                }
+            } else if (event.key === "Enter") {
+                if (index + 1 >= MIXED_CHALLENGES.length) setDone(true)
+                else setIndex((n) => n + 1)
+            }
+        }
+        window.addEventListener("keydown", onKey)
+        return () => window.removeEventListener("keydown", onKey)
+    }, [done, current, picked, index])
 
     const topNav = (
         <div className="flex items-center justify-between text-sm">
@@ -113,7 +134,7 @@ function MixedChallenges() {
             </section>
 
             <div className="mt-6 flex flex-col gap-2">
-                {TOOL_OPTIONS.map((option) => {
+                {TOOL_OPTIONS.map((option, optIdx) => {
                     const selected = picked === option.id
                     const showCorrect = picked !== undefined && option.id === current.correct
                     return (
@@ -122,7 +143,7 @@ function MixedChallenges() {
                             type="button"
                             disabled={picked !== undefined}
                             onClick={() => setAnswers({ ...answers, [current.id]: option.id })}
-                            className={`min-h-11 rounded-tile border px-4 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
+                            className={`flex min-h-11 items-start justify-between gap-3 rounded-tile border px-4 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
                                 showCorrect
                                     ? "border-pass bg-paper-deep"
                                     : selected
@@ -130,11 +151,16 @@ function MixedChallenges() {
                                       : "border-rule bg-paper hover:bg-paper-deep"
                             }`}
                         >
-                            <span className="block font-medium text-[15px]">
-                                {showCorrect ? "✓ " : selected && !isRight ? "✗ " : ""}
-                                {option.label}
+                            <span>
+                                <span className="block font-medium text-[15px]">
+                                    {showCorrect ? "✓ " : selected && !isRight ? "✗ " : ""}
+                                    {option.label}
+                                </span>
+                                <span className="block text-ink-soft text-xs">{option.hint}</span>
                             </span>
-                            <span className="block text-ink-soft text-xs">{option.hint}</span>
+                            <kbd className="hidden rounded border border-rule px-1.5 py-0.5 font-mono text-[11px] text-ink-soft sm:inline-block">
+                                {optIdx + 1}
+                            </kbd>
                         </button>
                     )
                 })}

@@ -1,0 +1,90 @@
+import { describe, expect, it } from "bun:test"
+import {
+    clearAllDeviceProgress,
+    hasDeviceProgress,
+    loadProgress,
+    markLabCompleted,
+    restoreDeviceProgress,
+    saveMeetupDraft,
+    saveTelegramDraft,
+    USED_PADS_KEY
+} from "./progress"
+
+function memoryStorage(): Storage {
+    const map = new Map<string, string>()
+    return {
+        get length() {
+            return map.size
+        },
+        clear() {
+            map.clear()
+        },
+        getItem(key: string) {
+            return map.get(key) ?? null
+        },
+        key(index: number) {
+            return [...map.keys()][index] ?? null
+        },
+        removeItem(key: string) {
+            map.delete(key)
+        },
+        setItem(key: string, value: string) {
+            map.set(key, value)
+        }
+    }
+}
+
+describe("device progress and Start fresh with Undo", () => {
+    it("clears meetup progress, telegram progress, and used pads, and restores all on Undo", () => {
+        const storage = memoryStorage()
+        expect(hasDeviceProgress(storage)).toBe(false)
+
+        saveMeetupDraft(
+            {
+                scene: "saturday",
+                notes: ["nova", ""],
+                key: [{ signal: "nova", spot: "arcade" }]
+            },
+            storage
+        )
+        saveTelegramDraft(
+            {
+                stage: "inventing",
+                era: 1586,
+                attempts: 1,
+                steps: [{ kind: "shift", by: 5 }]
+            },
+            storage
+        )
+        storage.setItem(USED_PADS_KEY, JSON.stringify(["SECRETKEY"]))
+        expect(hasDeviceProgress(storage)).toBe(true)
+
+        const backup = clearAllDeviceProgress(storage)
+        expect(hasDeviceProgress(storage)).toBe(false)
+        expect(loadProgress(storage)).toEqual({ completedLabs: [] })
+        expect(storage.getItem(USED_PADS_KEY)).toBeNull()
+
+        restoreDeviceProgress(backup, storage)
+        expect(hasDeviceProgress(storage)).toBe(true)
+        expect(loadProgress(storage).meetup?.notes).toEqual(["nova", ""])
+        expect(loadProgress(storage).telegram?.steps).toEqual([{ kind: "shift", by: 5 }])
+        expect(storage.getItem(USED_PADS_KEY)).toBe(JSON.stringify(["SECRETKEY"]))
+    })
+
+    it("clears only the finished lab's draft when marking completion", () => {
+        const storage = memoryStorage()
+        saveMeetupDraft({ scene: "saturday", notes: ["nova", ""], key: [] }, storage)
+        saveTelegramDraft({ stage: "applying", era: 1586, attempts: 1, steps: [] }, storage)
+
+        markLabCompleted("telegram", storage)
+        const afterTelegram = loadProgress(storage)
+        expect(afterTelegram.telegram).toBeUndefined()
+        expect(afterTelegram.meetup?.scene).toBe("saturday")
+        expect(afterTelegram.completedLabs).toEqual(["telegram"])
+
+        markLabCompleted("secret-messages", storage)
+        const afterMeetup = loadProgress(storage)
+        expect(afterMeetup.meetup).toBeUndefined()
+        expect(afterMeetup.completedLabs).toEqual(["telegram", "secret-messages"])
+    })
+})

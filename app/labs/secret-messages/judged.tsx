@@ -1,7 +1,6 @@
 import { Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import type { FlowEvent, FlowState } from "@/engine/flow"
-import { telegram } from "@/labs/secret-messages"
 import { AttackShow } from "./attack-show"
 import type { DraftStep } from "./draft"
 import { type Found, type Judgement, type Outcome, yearText } from "./judge"
@@ -12,12 +11,14 @@ import { Predecessor, WhatBroke } from "./result"
  * cipher that held meets its predecessor, then faces the next era's attack.
  */
 export function Judged({
+    text,
     state,
     steps,
     judged,
     knows,
     dispatch
 }: {
+    text: string
     state: Extract<FlowState<Outcome, Found>, { stage: "judged" }>
     steps: readonly DraftStep[]
     judged: Extract<Judgement, { kind: "judged" }> | undefined
@@ -28,7 +29,7 @@ export function Judged({
     const show = judged ? (
         <AttackShow
             settled
-            text={telegram.text}
+            text={text}
             ciphertext={judged.ciphertext}
             outcome={outcome}
             era={yearText(era)}

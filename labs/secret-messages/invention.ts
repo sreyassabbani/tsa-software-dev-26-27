@@ -53,8 +53,18 @@ export function createInvention(
     let pad: Invention["pad"] = { kind: "none" }
     let probeLength = length
     let jointCycle = 1
+    let currentLength = length
+    let encodedAsSymbols = false
+
     for (const [stepIndex, candidate] of input.entries()) {
-        const result = validateStep(candidate, length)
+        if (encodedAsSymbols) {
+            return {
+                kind: "invalid",
+                reason: "Put multiple symbols last—letter steps only work on A–Z letters.",
+                stepIndex
+            }
+        }
+        const result = validateStep(candidate, currentLength)
         if (result.kind === "invalid") {
             return { ...result, stepIndex }
         }
@@ -68,7 +78,13 @@ export function createInvention(
                 }
             }
             history.add(step.key)
-            pad = { kind: "fresh", letters: length }
+            pad = { kind: "fresh", letters: currentLength }
+        }
+        if (step.kind === "decoys") {
+            currentLength += Math.floor(currentLength / step.every)
+        }
+        if (step.kind === "homophonic") {
+            encodedAsSymbols = true
         }
         if (step.kind === "autokey") {
             probeLength = Math.max(probeLength, step.keyword.length * 2 + 1)

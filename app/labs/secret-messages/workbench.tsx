@@ -11,6 +11,7 @@ import {
     measure,
     minimumLetters
 } from "@/labs/secret-messages"
+import { ByHand } from "./by-hand"
 import { type DraftStep, formatCipherPreview, newStep, type StepKind, toCipherStep } from "./draft"
 import { nextUnusedPad } from "./pad-history"
 import { StepEditor } from "./step-editor"
@@ -145,6 +146,7 @@ export function Workbench({
             <h1 className="editorial-title">Build your cipher</h1>
             <div className="workbench">
                 <section aria-labelledby="cipher">
+                    <ByHand message={messageText} onApply={onChange} />
                     <Kicker id="cipher">Ways to scramble it</Kicker>
                     <div className="mt-3">{controls}</div>
                     {steps.length === 0 ? (

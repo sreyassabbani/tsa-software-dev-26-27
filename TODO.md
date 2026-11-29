@@ -13,6 +13,11 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 
 ## The workbenches give away the answer
 
+**Implementation status, 2026-11-29:** Shorter Messages presets have been removed. Torn QR now starts each added check bit with no selected coverage; its row/column preset was removed. Telegram block labels have been revised. A bounded offline Telegram rule grammar, interpreter, inverse check and example inference now exist in `labs/secret-messages/rules/`. The first by-hand panel can preview its supported readings and apply fixed shifts to the existing attack flow. The block menu has not yet been replaced. These changes do not finish the blank-page invention design below; see [the current batch](docs/software-dev/implementation-batch.md).
+
+- **Finish the by-hand screen.** Preserve unfinished worked examples across reload, accept additional examples to resolve ambiguity, and bridge the remaining supported grammar into the attack/reveal pipeline. The initial panel previews reversal, progressive shifts and partial tables without claiming the full telegram can be attacked through them.
+  - **Done when:** a learner can enter several examples, resolve distinct readings, reload without losing them, and test every supported reversible rule end to end. Unsupported cases remain explicit.
+
 Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then left in place: the fix built a new meetup route and kept the telegram workbench "as a deeper exercise", and the other three labs copied its pattern. Every workbench still offers the historical methods as buttons:
 
 - **Telegram:** "Repeat a keyword", "Extend the key", "Use multiple symbols", "Use a fresh pad", "Insert decoys", "Scramble positions". The repeating-key failure text explains the repair.
@@ -50,6 +55,8 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 - **Done when:** the audio stays synced with the scenes, and the captions match it word for word.
 
 ## Free-form invention translator (online, optional)
+
+**Superseded plan:** the provider-specific sketch below predates [Invent in your own words](docs/invent-in-your-words.md). Build and validate the offline grammar/interpreter first. The network translator and adapter evaluation remain unstarted in the current batch; do not treat model availability or an inferred example as a verified translation.
 
 - **What:** a server function calls Claude Opus 5.5 with structured output and returns the lab's invention data. Build it only after the four State labs work.
 - **Done when:**

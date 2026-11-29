@@ -88,6 +88,8 @@ try {
         await page.getByRole("button", { name: "Row 1, column 1" }).click()
         await page.getByRole("button", { name: "Row 2, column 2" }).press("Space")
         await page.locator(".delivery-destination").getByText("arcade", { exact: true }).waitFor()
+        await page.reload()
+        await page.locator(".delivery-destination").getByText("arcade", { exact: true }).waitFor()
         await page.getByRole("button", { name: /Tell Jules & pass/ }).click()
         const original = await page
             .locator(".party-ticket")
@@ -100,10 +102,16 @@ try {
         await page.getByRole("button", { name: "Use a word instead" }).click()
         await page.getByLabel("Your secret word").fill("nova")
         await page.getByText("Doesn't know this mark", { exact: true }).waitFor()
+        await page.reload()
+        assert.equal(await page.getByLabel("Your secret word").inputValue(), "nova")
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
+        await page.getByText("Saturday → doesn’t know this mark").waitFor()
+        await page.reload()
         await page.getByText("Saturday → doesn’t know this mark").waitFor()
         await page.getByRole("button", { name: "Revise my plan" }).click()
         await page.getByRole("checkbox", { name: /Tell Jules/ }).check()
+        await page.reload()
+        assert.equal(await page.getByRole("checkbox", { name: /Tell Jules/ }).isChecked(), true)
         await page.locator(".delivery-destination").getByText("arcade", { exact: true }).waitFor()
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
         await page
@@ -193,8 +201,8 @@ try {
             await page.setViewportSize({ width, height })
             for (const [path, title] of workbenches) {
                 await page.goto(path)
-                // Telegram resumes the draft created on the first visit.
-                if (path !== "/labs/telegram" || width === 320) {
+                // Every lab now resumes the draft created on the first visit.
+                if (width === 320) {
                     await page.getByRole("button", { name: "Skip", exact: true }).click()
                 }
                 await page.getByRole("heading", { name: title }).waitFor()
@@ -211,6 +219,18 @@ try {
         await page.goto("/labs/telegram")
         await page.getByRole("heading", { name: "Build your cipher" }).waitFor()
         const send = page.getByRole("button", { name: "Send it", exact: true })
+        assert.equal(await send.isEnabled(), false)
+        await page.getByText("Show your idea by hand", { exact: true }).click()
+        const originalExample = await page
+            .locator("#hand-example")
+            .evaluate((input) => input.closest("details").querySelector(".font-mono").textContent)
+        const shiftedExample = [...originalExample]
+            .map((letter) => String.fromCharCode(65 + ((letter.charCodeAt(0) - 65 + 3) % 26)))
+            .join("")
+        await page.getByLabel("Your scrambled letters", { exact: true }).fill(shiftedExample)
+        await page.getByRole("button", { name: "That is my rule — use it" }).click()
+        assert.equal(await send.isEnabled(), true)
+        await page.getByRole("button", { name: /^Shift letters/ }).click()
         assert.equal(await send.isEnabled(), false)
         await page.getByText("6 more ways to scramble", { exact: true }).click()
         await page.getByRole("button", { name: /^Repeat a word as the key/ }).waitFor()
@@ -232,6 +252,33 @@ try {
             .waitFor()
         console.log(
             "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram repair and reset/undo passed."
+        )
+        await page.goto("/labs/torn-qr")
+        await page.getByRole("button", { name: /^Add a check bit/ }).click()
+        await page
+            .getByText("Each check bit needs at least one bit to check.", { exact: true })
+            .waitFor()
+        await page.reload()
+        await page.getByRole("button", { name: "Remove", exact: true }).waitFor()
+        await page
+            .getByText("Each check bit needs at least one bit to check.", { exact: true })
+            .waitFor()
+        await page.goto("/labs/shorter-messages")
+        await page.getByLabel("Code for E", { exact: true }).fill("101")
+        await page.reload()
+        assert.equal(await page.getByLabel("Code for E", { exact: true }).inputValue(), "101")
+        await page.goto("/labs/fair-elections")
+        const pointsRule = page.getByRole("button", { name: /^Points per place/ })
+        await pointsRule.click()
+        await page.getByRole("button", { name: "More points for place 1" }).click()
+        await page.reload()
+        assert.equal(await pointsRule.getAttribute("aria-pressed"), "true")
+        const weights = await page.evaluate(
+            () => JSON.parse(localStorage.getItem("reframe:progress:v1")).fairElections.rule.weights
+        )
+        assert.deepEqual(weights, [3, 1, 0])
+        console.log(
+            "Offline drafts: unfinished QR check, compression code and election weights survive reload"
         )
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")

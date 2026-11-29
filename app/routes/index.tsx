@@ -64,7 +64,7 @@ function Home() {
         >
             <section className="home-lead" aria-labelledby="home-title">
                 <div>
-                    <p className="home-eyebrow">REFRAME · a toolkit for inventing rules</p>
+                    <p className="home-eyebrow">Invent a rule. See what happens.</p>
                     <h1 id="home-title" className="home-title">
                         Could you keep a secret?
                     </h1>
@@ -89,7 +89,10 @@ function Home() {
                     {labs.map((lab) => {
                         const status =
                             (lab.id === "secret-messages" && progress.meetup) ||
-                            (lab.id === "telegram" && progress.telegram)
+                            (lab.id === "telegram" && progress.telegram) ||
+                            (lab.id === "torn-qr" && progress.tornQr) ||
+                            (lab.id === "shorter-messages" && progress.shorterMessages) ||
+                            (lab.id === "fair-elections" && progress.fairElections)
                                 ? "Continue"
                                 : progress.completedLabs.includes(lab.id)
                                   ? "✓ Done"

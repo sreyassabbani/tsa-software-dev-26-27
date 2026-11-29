@@ -39,16 +39,18 @@ export function Meetup() {
             setKey([...saved.key])
             if (saved.attempt) setAttempt({ ...saved.attempt })
             if (saved.scene === "friday") {
-                const value = saved.notes[0]
+                const value = saved.draft ?? saved.notes[0]
                 setDraft(value)
-                setTyping(Boolean(value) && !isStamp(value))
-                setEditing(true)
+                setTyping(saved.typing ?? (Boolean(value) && !isStamp(value)))
+                setEditing(saved.editing ?? true)
+                setTell(saved.tell ?? false)
                 setScene("friday")
             } else if (saved.scene === "saturday") {
-                const value = saved.notes[1] || saved.notes[0]
+                const value = saved.draft ?? (saved.notes[1] || saved.notes[0])
                 setDraft(value)
-                setTyping(Boolean(value) && !isStamp(value))
-                setEditing(false)
+                setTyping(saved.typing ?? (Boolean(value) && !isStamp(value)))
+                setEditing(saved.editing ?? false)
+                setTell(saved.tell ?? false)
                 setScene("saturday")
             } else if (saved.scene === "result" && saved.attempt) {
                 setScene("result")
@@ -64,9 +66,9 @@ export function Meetup() {
             return
         }
         if (scene !== "ticket") {
-            saveMeetupDraft({ scene, notes, key, attempt })
+            saveMeetupDraft({ scene, notes, key, attempt, draft, typing, editing, tell })
         }
-    }, [scene, notes, key, attempt])
+    }, [scene, notes, key, attempt, draft, typing, editing, tell])
 
     const friday = scene === "friday"
     const mark = readSignal(draft)

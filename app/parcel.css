@@ -12,7 +12,8 @@
     gap: 0.6rem 1.25rem;
     padding: 0 0 1.2rem;
     color: var(--color-ink-soft);
-    font-size: 0.8125rem;
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
 }
 .delivery-steps [aria-current="step"] {
     color: var(--color-accent);
@@ -49,8 +50,8 @@
     overflow-wrap: anywhere;
     margin-top: 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.95rem;
-    line-height: 1.5;
+    font-size: var(--text-mono-data);
+    line-height: var(--leading-mono-data);
 }
 .delivery-destination {
     color: var(--color-accent);
@@ -70,7 +71,8 @@
 .ticket-upper,
 .ticket-tear,
 .ticket-label {
-    font-size: 0.8125rem;
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
     font-weight: 650;
 }
 
@@ -97,10 +99,10 @@
 
 .parcel-lede {
     max-width: 37ch;
-    line-height: 1.5;
+    line-height: var(--leading-body);
     color: var(--color-ink-soft);
     margin-top: 1rem;
-    font-size: 1rem;
+    font-size: var(--text-body);
 }
 
 .party-ticket {
@@ -111,19 +113,20 @@
     overflow: hidden;
 }
 .ticket-upper {
-    padding: 9px 18px;
+    padding: 0.625rem 1rem;
     background: var(--color-paper-deep);
     border-bottom: 1px solid var(--color-rule);
 }
 .ticket-body {
-    padding: 15px 20px 13px;
+    padding: 0.875rem 1.25rem 0.75rem;
 }
 .ticket-label {
     color: var(--color-ink-soft);
 }
 .ticket-script {
-    font-size: 1.125rem;
-    margin: 4px 0 10px;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    margin: 0.25rem 0 0.625rem;
 }
 .venue {
     display: flex;
@@ -134,7 +137,7 @@
     min-height: 64px;
     border: 1px dashed var(--color-accent);
     border-radius: var(--radius-tile);
-    padding: 9px 12px;
+    padding: var(--pad-control-y) var(--pad-control-x);
     background: var(--color-accent-soft);
     text-align: left;
     color: var(--color-accent);
@@ -144,19 +147,20 @@
     background: color-mix(in oklab, var(--color-accent) 17%, var(--color-paper));
 }
 .venue strong {
-    font-size: clamp(1.35rem, 2.5vw, 2.25rem);
+    font-size: var(--text-page-title);
     font-weight: 720;
-    line-height: 1.1;
+    line-height: var(--leading-page-title);
     letter-spacing: -0.045em;
     overflow-wrap: anywhere;
 }
 .venue span {
     max-width: 8em;
-    font-size: 0.8125rem;
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
 }
 .ticket-tear {
     border-top: 1px dashed var(--color-control);
-    padding: 8px 20px;
+    padding: 0.5rem 1.25rem;
 }
 .ticket-tear i {
     width: 66px;
@@ -254,7 +258,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    min-height: 44px;
+    min-height: var(--control-min-height);
 }
 .stamp-pad button:before {
     content: "";
@@ -286,16 +290,18 @@
 .alias {
     width: 100%;
     min-height: 64px;
-    padding: 9px 12px;
-    font-size: 1.25rem;
+    padding: var(--pad-control-y) var(--pad-control-x);
+    font-size: var(--text-section-heading);
+    line-height: var(--leading-section-heading);
 }
 .ticket-tools button,
 .parcel-send label {
-    min-height: 44px;
+    min-height: var(--control-min-height);
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 14px;
+    font-size: var(--text-mono-data);
+    line-height: var(--leading-mono-data);
 }
 .ticket-tools button {
     text-decoration: underline;

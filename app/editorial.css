@@ -1,22 +1,23 @@
 .editorial-title,
 .scene-title,
 .parcel-title {
-    font-size: clamp(2rem, 1.6rem + 2.3vw, 3.65rem);
-    font-weight: 730;
-    line-height: 1.04;
-    letter-spacing: -0.055em;
+    font-size: var(--text-page-title);
+    font-weight: 720;
+    line-height: var(--leading-page-title);
+    letter-spacing: -0.045em;
 }
 
 .editorial-sub {
-    font-size: clamp(1.35rem, 1.15rem + 1vw, 1.9rem);
+    font-size: var(--text-section-heading);
     font-weight: 680;
-    line-height: 1.16;
-    letter-spacing: -0.035em;
+    line-height: var(--leading-section-heading);
+    letter-spacing: -0.03em;
 }
 
 .section-label {
-    font-size: 0.8125rem;
+    font-size: var(--text-label);
     font-weight: 650;
+    line-height: var(--leading-label);
     color: var(--color-ink-soft);
 }
 
@@ -28,7 +29,7 @@
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    min-height: 44px;
+    min-height: var(--control-min-height);
     padding: 1rem 0;
     border-bottom: 1px solid var(--color-rule);
     transition: color 140ms ease;
@@ -79,11 +80,12 @@ a.index-row:hover {
     justify-content: space-between;
     gap: 0.5rem;
     width: 100%;
-    min-height: 44px;
-    padding: 0.7rem 0.75rem;
+    min-height: var(--control-min-height);
+    padding: var(--pad-control-y) var(--pad-control-x);
     text-align: left;
     background: var(--color-surface);
-    font-size: 0.875rem;
+    font-size: var(--text-mono-data);
+    line-height: var(--leading-mono-data);
     transition:
         background-color 140ms ease,
         border-color 140ms ease;
@@ -106,13 +108,14 @@ a.index-row:hover {
     display: block;
     margin-top: 0.2rem;
     color: var(--color-ink-soft);
-    font-size: 0.8125rem;
-    line-height: 1.35;
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
 }
 
 .choice-indicator {
     flex: none;
     color: var(--color-ink-soft);
+    font-family: var(--font-mono);
     font-weight: 650;
 }
 
@@ -144,11 +147,12 @@ a.index-row:hover {
 }
 
 .disclosure {
-    min-height: 44px;
-    padding-block: 0.7rem;
+    min-height: var(--control-min-height);
+    padding-block: var(--pad-control-y);
     color: var(--color-ink-soft);
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: var(--text-mono-data);
+    font-weight: 650;
+    line-height: var(--leading-mono-data);
 }
 
 .disclosure:hover {
@@ -158,12 +162,13 @@ a.index-row:hover {
 .field {
     width: 100%;
     min-width: 0;
-    min-height: 44px;
+    min-height: var(--control-min-height);
     border: 1px solid var(--color-control);
     border-radius: var(--radius-tile);
     background-color: var(--color-surface);
-    padding: 0.55rem 0.75rem;
-    font-size: 1rem;
+    padding: var(--pad-control-y) var(--pad-control-x);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--color-ink);
 }
 
@@ -181,7 +186,8 @@ a.index-row:hover {
     grid-template-columns: fit-content(12ch) minmax(2rem, 1fr) auto;
     gap: 0.4rem 0.7rem;
     font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-size: var(--text-mono-data);
+    line-height: var(--leading-mono-data);
 }
 
 .tally-row {

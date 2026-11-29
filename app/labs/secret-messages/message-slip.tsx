@@ -30,7 +30,7 @@ export function MessageSlip({
                         if (own) onChange(telegram.text)
                         setWriting(!own)
                     }}
-                    className="min-h-11 px-1 text-ink-soft text-xs underline underline-offset-4 hover:text-ink"
+                    className="min-h-[var(--control-min-height)] px-1 text-ink-soft text-[length:var(--text-label)] underline underline-offset-4 hover:text-ink"
                 >
                     {own ? "Use the 1917 telegram" : "Write your own"}
                 </button>
@@ -45,7 +45,7 @@ export function MessageSlip({
                         placeholder={`Write at least ${minimumLetters} letters…`}
                         className="field font-mono leading-relaxed"
                     />
-                    <p className="mt-1 font-mono text-ink-soft text-xs">
+                    <p className="mt-1 font-mono text-ink-soft text-[length:var(--text-label)]">
                         {parsed.kind === "valid"
                             ? `${parsed.message.letters.length} letters ready`
                             : `${parsed.count} of ${parsed.minimum} letters needed`}
@@ -54,9 +54,9 @@ export function MessageSlip({
             ) : (
                 <>
                     <div className="paper-tape">
-                        <p className="line-clamp-3 text-[15px] leading-relaxed">{text}</p>
+                        <p className="line-clamp-3 leading-relaxed">{text}</p>
                     </div>
-                    <p className="mt-1 text-ink-soft text-xs">
+                    <p className="mt-1 text-ink-soft text-[length:var(--text-label)]">
                         The start of the{" "}
                         <a
                             href={telegramSource.url}

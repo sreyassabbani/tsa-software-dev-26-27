@@ -99,28 +99,28 @@ export function Judged({
                 </div>
             }
         >
-            <p className="font-mono text-pass text-xs uppercase tracking-wider">
+            <p className="font-mono text-pass text-[length:var(--text-label)] uppercase tracking-wider">
                 ✓ It held in {yearText(era)}
             </p>
             <div className="mt-4">
                 <Predecessor found={found} yours={yours} />
             </div>
             {next?.id === "captured-instructions" ? (
-                <p className="mt-6 text-[15px] text-ink-soft leading-snug">
+                <p className="mt-6 text-ink-soft leading-snug">
                     In {next.when}, {next.by} writes that your instructions should stay safe even if
                     the enemy gets them. From then on, I have a copy.
                 </p>
             ) : next ? (
-                <p className="mt-6 text-[15px] text-ink-soft leading-snug">
+                <p className="mt-6 text-ink-soft leading-snug">
                     In {next.when}, {next.by} publishes a new attack: {next.name.toLowerCase()}.
                 </p>
             ) : found.kind === "recognized" && found.family.id === "one-time-pad" ? (
-                <p className="mt-6 text-[15px] text-ink-soft leading-snug">
+                <p className="mt-6 text-ink-soft leading-snug">
                     Nobody can read this, in any era: a random key as long as the message, used
                     once, leaves nothing to count and nothing that repeats.
                 </p>
             ) : (
-                <p className="mt-6 text-[15px] text-ink-soft leading-snug">
+                <p className="mt-6 text-ink-soft leading-snug">
                     Nothing known by this year can read it.
                 </p>
             )}

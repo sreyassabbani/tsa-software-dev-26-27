@@ -33,7 +33,7 @@ export function TableEditor({
                         <button
                             type="button"
                             aria-label={`Leave ${entry.from} as it is`}
-                            className="min-h-11 min-w-11 text-ink-soft"
+                            className="min-h-[var(--control-min-height)] min-w-[var(--control-min-height)] text-ink-soft"
                             onClick={() =>
                                 change({
                                     ...step,

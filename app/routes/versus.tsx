@@ -102,15 +102,17 @@ function Versus() {
                 <div className="paper-slip mt-8">
                     <Kicker>Locked in</Kicker>
                     <h1 className="editorial-sub mt-2">Hand the phone to your opponent</h1>
-                    <p className="mt-2.5 text-ink-soft text-[15px] leading-relaxed">
+                    <p className="mt-2.5 text-ink-soft leading-relaxed">
                         {challenge.makerName}’s steps are hidden now. Pass this phone over, or copy
                         the code below to play on a second device.
                     </p>
                     <details className="mt-4 border-rule border-t pt-3">
-                        <summary className="cursor-pointer font-mono text-ink-soft text-xs">
+                        <summary className="cursor-pointer font-mono text-ink-soft text-[length:var(--text-label)]">
                             Code for another device
                         </summary>
-                        <p className="mt-2 break-all font-mono text-xs">{shareCode}</p>
+                        <p className="mt-2 break-all font-mono text-[length:var(--text-label)]">
+                            {shareCode}
+                        </p>
                     </details>
                 </div>
             </Screen>
@@ -171,7 +173,7 @@ function Versus() {
                     {liveGuess ? (
                         <div className="mt-4">
                             <p
-                                className={`font-mono text-xs ${
+                                className={`font-mono text-[length:var(--text-label)] ${
                                     liveGuess.exact ? "text-pass" : "text-ink-soft"
                                 }`}
                             >
@@ -179,7 +181,7 @@ function Versus() {
                                     ? "✓ You read it"
                                     : `${liveGuess.matchPercent}% of letters right`}
                             </p>
-                            <p className="mt-1 break-words font-mono text-ink-soft text-xs uppercase leading-relaxed">
+                            <p className="mt-1 break-words font-mono text-ink-soft text-[length:var(--text-label)] uppercase leading-relaxed">
                                 {formatScrambled(telegram.text, liveGuess.plaintext).slice(0, 96)}…
                             </p>
                         </div>
@@ -249,7 +251,7 @@ function Versus() {
                         setError(undefined)
                         setImportOpen((v) => !v)
                     }}
-                    className="min-h-11 text-ink-soft text-xs underline underline-offset-4 hover:text-ink"
+                    className="min-h-[var(--control-min-height)] text-ink-soft text-[length:var(--text-label)] underline underline-offset-4 hover:text-ink"
                 >
                     {importOpen ? "Make your own instead" : "Paste a code"}
                 </button>
@@ -273,7 +275,7 @@ function Versus() {
             ) : (
                 <>
                     <h1 className="editorial-title">How will you scramble it?</h1>
-                    <p className="mt-3 text-[17px] text-ink-soft leading-snug">
+                    <p className="mt-3 text-ink-soft leading-snug">
                         Your friend has to read this message. Your opponent will try to.
                     </p>
                     <Invent
@@ -299,11 +301,11 @@ function Versus() {
                                         Your message
                                     </h2>
                                     <div className="paper-tape mt-2">
-                                        <p className="line-clamp-3 text-[15px] leading-relaxed">
+                                        <p className="line-clamp-3 leading-relaxed">
                                             {telegram.text}
                                         </p>
                                     </div>
-                                    <p className="mt-1 text-ink-soft text-xs">
+                                    <p className="mt-1 text-ink-soft text-[length:var(--text-label)]">
                                         The start of the{" "}
                                         <a
                                             href={telegramSource.url}

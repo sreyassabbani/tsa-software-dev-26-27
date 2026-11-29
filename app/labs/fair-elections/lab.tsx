@@ -1,6 +1,11 @@
 import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useState } from "react"
-import { markLabCompleted, recordToolkitEntry } from "@/app/lib/progress"
+import { useCallback, useEffect, useState } from "react"
+import {
+    loadProgress,
+    markLabCompleted,
+    recordToolkitEntry,
+    saveFairElectionsDraft
+} from "@/app/lib/progress"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
@@ -57,6 +62,58 @@ export function FairElectionsLab() {
     const [lastInvention, setLastInvention] = useState<ElectionInvention>()
     const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
     const [revealPlayed, setRevealPlayed] = useState(false)
+    const [ready, setReady] = useState(false)
+
+    useEffect(() => {
+        const draft = loadProgress().fairElections
+        if (draft) {
+            const invention = createInvention(draft.rule)
+            setRule(draft.rule)
+            setRevealPlayed(draft.revealPlayed ?? false)
+            if (draft.stage === "opening") {
+                setState(startFlow(draft.era))
+            } else if (draft.stage === "applying") {
+                setState({ stage: "applying", attempts: draft.attempts })
+            } else if (draft.stage === "judged" || draft.stage === "revealing") {
+                // Recompute the actual verdict from the validated rule; never trust stored verdict data.
+                const outcome = arsenal.attack(invention, draft.era)
+                const found = recognize(invention, families)
+                setLastInvention(invention)
+                setPending({ outcome, found })
+                setState(
+                    draft.stage === "revealing"
+                        ? {
+                              stage: "revealing",
+                              era: draft.era,
+                              attempts: draft.attempts,
+                              outcome,
+                              found
+                          }
+                        : {
+                              stage: "judged",
+                              era: draft.era,
+                              attempts: draft.attempts,
+                              outcome,
+                              found
+                          }
+                )
+            } else {
+                setState({ stage: "inventing", era: draft.era, attempts: draft.attempts })
+            }
+        }
+        setReady(true)
+    }, [])
+
+    useEffect(() => {
+        if (!ready || state.stage === "finished") return
+        saveFairElectionsDraft({
+            stage: state.stage === "attacking" ? "inventing" : state.stage,
+            era: "era" in state ? state.era : firstEra,
+            attempts: "attempts" in state ? state.attempts : 0,
+            rule,
+            revealPlayed
+        })
+    }, [ready, state, rule, revealPlayed])
 
     const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
         if (event.type === "reveal") setRevealPlayed(false)

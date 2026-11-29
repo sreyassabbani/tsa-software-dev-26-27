@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
-import { yearText } from "@/app/labs/secret-messages/judge"
 import {
     clearAllDeviceProgress,
     type DeviceBackup,
@@ -9,6 +8,7 @@ import {
     loadProgress,
     restoreDeviceProgress
 } from "@/app/lib/progress"
+import { MeetupSample } from "@/components/stage/meetup-sample"
 import { Screen } from "@/components/stage/screen"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { PRODUCT_NAME } from "@/lib/site"
@@ -64,38 +64,21 @@ function Home() {
         >
             <section className="home-lead" aria-labelledby="home-title">
                 <div>
+                    <p className="home-eyebrow">Invent a rule. See what happens.</p>
                     <h1 id="home-title" className="home-title">
-                        Can you keep a telegram secret?
+                        Could you keep a secret?
                     </h1>
                     <p className="home-intro">
-                        Invent your own way to scramble a real 1917 telegram. Then a codebreaker
-                        tries the tricks people actually used, starting with letter counting from
-                        the 800s, and shows you where your cipher gave itself away.
+                        Invent a code. Let someone try to break it. Pass two notes to a friend while
+                        someone else reads them too.
                     </p>
-                    <Link to="/labs/telegram" className={buttonVariants()}>
-                        {progress.telegram ? "Continue Telegram" : "Open Telegram"}
-                        <span aria-hidden="true">→</span>
+                    <Link to="/labs/secret-messages" className={buttonVariants()}>
+                        {progress.meetup
+                            ? "Continue your secret message"
+                            : "Build your secret message"}
                     </Link>
-                    {progress.telegram ? (
-                        <p className="mt-2 font-mono text-ink-soft text-xs">
-                            {yearText(progress.telegram.era)}
-                        </p>
-                    ) : null}
                 </div>
-                <figure className="telegram-sample">
-                    <figcaption>Sample telegram</figcaption>
-                    <div className="sample-message">
-                        <span>Original</span>
-                        <samp>MEET AT DUSK</samp>
-                    </div>
-                    <div className="sample-shift">
-                        <span aria-hidden="true">↓</span> Shift every letter by 3
-                    </div>
-                    <div className="sample-message sample-message-cipher">
-                        <span>What gets sent</span>
-                        <samp>PHHW DW GXVN</samp>
-                    </div>
-                </figure>
+                <MeetupSample />
             </section>
 
             <section id="labs" className="home-section" aria-labelledby="labs-heading">
@@ -105,7 +88,11 @@ function Home() {
                 <ul className="home-lab-list">
                     {labs.map((lab) => {
                         const status =
-                            lab.id === "secret-messages" && progress.meetup
+                            (lab.id === "secret-messages" && progress.meetup) ||
+                            (lab.id === "telegram" && progress.telegram) ||
+                            (lab.id === "torn-qr" && progress.tornQr) ||
+                            (lab.id === "shorter-messages" && progress.shorterMessages) ||
+                            (lab.id === "fair-elections" && progress.fairElections)
                                 ? "Continue"
                                 : progress.completedLabs.includes(lab.id)
                                   ? "✓ Done"
@@ -114,10 +101,10 @@ function Home() {
                             <li key={lab.id}>
                                 <Link to={lab.to} className="index-row lab-link">
                                     <span className="min-w-0 flex-1">
-                                        <span className="block font-semibold text-lg">
+                                        <span className="block text-base font-semibold leading-snug">
                                             {lab.title}
                                         </span>
-                                        <span className="mt-1 block text-ink-soft text-sm">
+                                        <span className="mt-1 block text-sm leading-snug text-ink-soft">
                                             {lab.description}
                                         </span>
                                         {status ? (
@@ -174,6 +161,12 @@ function Home() {
 }
 
 const labs = [
+    {
+        id: "telegram",
+        to: "/labs/telegram",
+        title: "Telegram cipher",
+        description: "Scramble a real telegram and watch a codebreaker test your rule."
+    },
     {
         id: "secret-messages",
         to: "/labs/secret-messages",

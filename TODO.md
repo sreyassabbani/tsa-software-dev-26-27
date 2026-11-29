@@ -13,6 +13,11 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 
 ## The workbenches give away the answer
 
+**Status, 2026-11-29:** Shorter Messages presets have been removed. Torn QR starts each added check bit with nothing selected, and its row-and-column preset was removed. Telegram's block menu has been replaced by a blank page: a sentence, or the first words scrambled by hand, read back by the engine in `labs/secret-messages/rule*.ts`.
+
+- **Finish the by-hand screen.** Done for several examples (each check can ask for one more word, and the words and answer survive a reload) and for sending every rule the engine infers. What is left: a learner can't enter separate examples side by side (up to four were planned), and a letter table assumes unseen letters stay as they are, which the screen says, instead of asking what they become.
+  - **Done when:** the team decides whether growing one example is enough, and whether unseen letters must be filled in before sending; the screen and a test match the decision.
+
 Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then left in place: the fix built a new meetup route and kept the telegram workbench "as a deeper exercise", and the other three labs copied its pattern. Every workbench still offers the historical methods as buttons:
 
 - **Telegram:** fixed. The first screen is a blank page (words, or a few words scrambled by hand). What is left is under "Telegram: names the learner can see too early".
@@ -69,5 +74,13 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 
 ## Telegram: rules no attack can reach
 
-- **What:** two kinds of rule survive every era although history could read them. A secret step stacked with a step that has no secret (a repeating word, then backwards) is never separated, because the 1883 attack only runs when every secret is small. Numbers written after a repeating word hide it from Kasiski's attack.
-- **Done when:** a test shows both rules broken from 1883 by undoing the known steps and then using the older attack on what remains.
+From 1883 the adversary undoes the known steps and aims an older attack at one bigger secret (`labs/secret-messages/stacked.ts`). These rules still survive every era although history could read them:
+
+- a key that carries on with the scrambled letters (only the starting word is really unknown);
+- rows or extra letters done before a long repeating word (14 letters), and extra letters done before a key that carries on with the message after a short word (KEY);
+- letters moved by their place before a key that carries on with the message, or before an unpatterned table;
+- an unpatterned table followed by two steps that are rows or extra letters, when one of them is extra letters;
+- two repeating words whose joint cycle is long (KEY then LEMON), where counting gets a few letters wrong;
+- two different kinds of big secret together, such as a repeating word and then an unpatterned table.
+
+- **Done when:** a test shows each rule broken in some era, and a random key used once still survives them all.

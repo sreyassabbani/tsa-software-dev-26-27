@@ -45,7 +45,7 @@ export function Workbench({
     return (
         <Screen width="wide" top={<LabTopBar title="Telegram" detail={era} />} dock={dock}>
             <h1 className="editorial-title">How will you scramble it?</h1>
-            <p className="mt-3 text-[17px] text-ink-soft leading-snug">
+            <p className="mt-3 text-ink-soft leading-snug">
                 Your friend has to read this message. Anyone else might see it too.
             </p>
             <Invent

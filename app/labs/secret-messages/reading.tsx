@@ -10,10 +10,12 @@ export function WhatGetsSent({ rule, message }: { rule: Rule; message: Message }
     const scrambled = encryptRule(rule, message)
     return (
         <div>
-            <p className="paper-tape break-words text-[15px] uppercase leading-relaxed">
+            <p className="paper-tape break-words uppercase leading-relaxed">
                 {formatScrambled(message.text, scrambled).slice(0, preview)}…
             </p>
-            <p className="mt-1 font-mono text-ink-soft text-xs">{countText(scrambled)}</p>
+            <p className="mt-1 font-mono text-ink-soft text-[length:var(--text-label)]">
+                {countText(scrambled)}
+            </p>
         </div>
     )
 }
@@ -43,7 +45,7 @@ export function Choosing({
                 {readings.map(({ rule, description, friend }, index) => (
                     <li key={JSON.stringify(rule)} className="reading">
                         <p className="section-label">Way {index + 1}</p>
-                        <ol className="flex flex-col gap-1.5 text-[15px] leading-snug">
+                        <ol className="flex flex-col gap-1.5 leading-snug">
                             {description.map((sentence) => (
                                 <li key={sentence}>{sentence}</li>
                             ))}

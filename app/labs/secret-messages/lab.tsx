@@ -74,7 +74,8 @@ export function SecretMessagesLab() {
     const usedPadsRef = useRef(usedPads)
     usedPadsRef.current = usedPads
     const [revealPlayed, setRevealPlayed] = useState(false)
-    const hydrated = useRef(false)
+    // Nothing is saved until the stored draft has been read, so it is never overwritten.
+    const [ready, setReady] = useState(false)
 
     // Hydrate after mount so SSR and first client render match without hydration errors.
     useEffect(() => {
@@ -112,11 +113,11 @@ export function SecretMessagesLab() {
                 setState({ stage: "inventing", era: saved.era, attempts: saved.attempts })
             }
         }
-        hydrated.current = true
+        setReady(true)
     }, [])
 
     useEffect(() => {
-        if (!hydrated.current) return
+        if (!ready) return
         if (state.stage === "finished") {
             markLabCompleted("telegram")
             return
@@ -138,7 +139,7 @@ export function SecretMessagesLab() {
                 revealPlayed
             })
         }
-    }, [state, draft, last, messageText, judged, revealPlayed])
+    }, [ready, state, draft, last, messageText, judged, revealPlayed])
 
     const dispatch = useCallback(
         (event: FlowEvent<Outcome, Found>) => {
@@ -337,20 +338,20 @@ export function SecretMessagesLab() {
                     <h2 className="mt-3 font-semibold text-[26px] leading-tight tracking-tight">
                         Every web address that starts with https
                     </h2>
-                    <p className="mt-3 text-[17px] text-ink-soft leading-snug">
+                    <p className="mt-3 text-ink-soft leading-snug">
                         Those pages reach you scrambled. Today&apos;s methods leave no letter counts
                         or repeats to find, the clues that broke messages here.
                     </p>
-                    <p className="mt-3 text-[17px] text-ink-soft leading-snug">
+                    <p className="mt-3 text-ink-soft leading-snug">
                         They still have the pad&apos;s catch: you and the website need the same
                         secret key, and you&apos;ve never met. In 1976, Whitfield Diffie and Martin
                         Hellman showed how two strangers can agree on one while anyone listens.
                     </p>
-                    <p className="mt-3 text-[17px] leading-snug">
+                    <p className="mt-3 leading-snug">
                         Try it: open any website and tap the address bar. If it starts with https,
                         that page came to you scrambled.
                     </p>
-                    <p className="mt-4 font-mono text-ink-soft text-xs">
+                    <p className="mt-4 font-mono text-ink-soft text-[length:var(--text-label)]">
                         Sources: {modernTls.tls13.label} · {modernTls.aes.label} ·{" "}
                         {modernTls.keyExchange.label}
                     </p>

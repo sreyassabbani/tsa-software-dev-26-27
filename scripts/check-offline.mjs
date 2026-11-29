@@ -40,7 +40,7 @@ try {
 
         page = await context.newPage()
         for (const [path, text] of [
-            ["/", "Can you keep a telegram secret?"],
+            ["/", "Could you keep a secret?"],
             ["/dev", "Component gallery · sample data"],
             ["/offline-check/missing", "Nothing here."]
         ]) {
@@ -60,12 +60,39 @@ try {
         await page.getByRole("link", { name: "Home" }).click()
         await page.waitForURL("/")
         console.log("Offline navigation: missing route → / → /dev → /")
-        await page.getByRole("link", { name: /Secret Messages/ }).click()
+        const sample = page.getByLabel("Sample private key: blue ticket means arcade")
+        await sample.selectOption("red ticket")
+        await page.getByText("Friend has no key for this", { exact: true }).waitFor()
+        await sample.selectOption("blue ticket")
+        await page.getByText("Friend reads: arcade", { exact: true }).waitFor()
+        assert.ok(
+            await page.locator(".meetup-diagram").evaluate(async (img) => {
+                await img.decode()
+                return img.naturalWidth > 0
+            }),
+            "The message diagram must load offline"
+        )
+        for (const image of await page.locator(".home-lab-art").all()) {
+            await image.scrollIntoViewIfNeeded()
+            assert.ok(
+                await image.evaluate(async (img) => {
+                    await img.decode()
+                    return img.naturalWidth > 0
+                }),
+                "Every lab illustration must load offline"
+            )
+        }
+        await page.getByRole("link", { name: "Build your secret message" }).click()
         await page.getByRole("button", { name: /Hide this location/ }).click()
+        await page.getByText("Waiting for your mark", { exact: true }).waitFor()
         await page.getByRole("button", { name: "Row 1, column 1" }).click()
         await page.getByRole("button", { name: "Row 2, column 2" }).press("Space")
+        await page.locator(".delivery-destination").getByText("arcade", { exact: true }).waitFor()
+        await page.reload()
+        await page.locator(".delivery-destination").getByText("arcade", { exact: true }).waitFor()
         await page.getByRole("button", { name: /Tell Jules & pass/ }).click()
         const original = await page
+            .locator(".party-ticket")
             .getByRole("img", { name: /Drawn mark/ })
             .getAttribute("aria-label")
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
@@ -74,10 +101,18 @@ try {
         await page.getByRole("button", { name: "Revise my plan" }).click()
         await page.getByRole("button", { name: "Use a word instead" }).click()
         await page.getByLabel("Your secret word").fill("nova")
+        await page.getByText("Doesn't know this mark", { exact: true }).waitFor()
+        await page.reload()
+        assert.equal(await page.getByLabel("Your secret word").inputValue(), "nova")
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
+        await page.getByText("Saturday → doesn’t know this mark").waitFor()
+        await page.reload()
         await page.getByText("Saturday → doesn’t know this mark").waitFor()
         await page.getByRole("button", { name: "Revise my plan" }).click()
         await page.getByRole("checkbox", { name: /Tell Jules/ }).check()
+        await page.reload()
+        assert.equal(await page.getByRole("checkbox", { name: /Tell Jules/ }).isChecked(), true)
+        await page.locator(".delivery-destination").getByText("arcade", { exact: true }).waitFor()
         await page.getByRole("button", { name: /Pass Saturday/ }).click()
         await page
             .getByText(/The two notes don’t match/)
@@ -167,8 +202,8 @@ try {
             await page.setViewportSize({ width, height })
             for (const [path, title] of workbenches) {
                 await page.goto(path)
-                // Telegram resumes the draft created on the first visit.
-                if (path !== "/versus" && (path !== "/labs/telegram" || width === 320)) {
+                // Every lab resumes the draft created on the first visit; Judge vs. Judge has none.
+                if (path !== "/versus" && width === 320) {
                     await page.getByRole("button", { name: "Skip", exact: true }).click()
                 }
                 await page.getByRole("heading", { name: title }).waitFor()
@@ -230,11 +265,62 @@ try {
         await page.getByRole("link", { name: "Home", exact: true }).click()
         await page.getByRole("button", { name: "Start fresh" }).click()
         await page.getByRole("button", { name: "Undo" }).click()
-        await page.getByRole("link", { name: "Continue Telegram" }).click()
+        await page.getByRole("link", { name: /Telegram cipher/ }).click()
         await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
         assert.equal(await version.inputValue(), "W* *NT*ND TO")
+
+        // A long repeating word needs more words than first shown; each answer is kept.
+        const secret = "QUARTZBLIMP"
+        const scrambled = [..."WEINTENDTOBEGIN"].map((letter, i) =>
+            String.fromCharCode(
+                65 + ((letter.charCodeAt(0) + secret.charCodeAt(i % secret.length) - 130) % 26)
+            )
+        )
+        for (const letters of [10, 15]) {
+            await version.fill(scrambled.slice(0, letters).join(""))
+            await page.getByRole("button", { name: "Check my words" }).click()
+            if (letters === 15) break
+            await page.getByText("Scramble one more word, so the pattern is clear.").waitFor()
+            const given = await page.locator("[data-given]").textContent()
+            await page.reload()
+            assert.equal(await page.locator("[data-given]").textContent(), given)
+            assert.equal(await version.inputValue(), scrambled.slice(0, letters).join(""))
+        }
+        await reading.waitFor()
+        await page.getByText(/matching letter of QUARTZBLIMP/).waitFor()
+        await page.reload()
+        await reading.waitFor()
+        assert.equal(await send.isEnabled(), true)
+        console.log("Offline by hand: examples survive reload until one settles the rule")
         console.log(
             "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram by hand: send, break, repair, edit and reset/undo passed."
+        )
+        await page.goto("/labs/torn-qr")
+        await page.getByRole("button", { name: /^Add a check bit/ }).click()
+        await page
+            .getByText("Each check bit needs at least one bit to check.", { exact: true })
+            .waitFor()
+        await page.reload()
+        await page.getByRole("button", { name: "Remove", exact: true }).waitFor()
+        await page
+            .getByText("Each check bit needs at least one bit to check.", { exact: true })
+            .waitFor()
+        await page.goto("/labs/shorter-messages")
+        await page.getByLabel("Code for E", { exact: true }).fill("101")
+        await page.reload()
+        assert.equal(await page.getByLabel("Code for E", { exact: true }).inputValue(), "101")
+        await page.goto("/labs/fair-elections")
+        const pointsRule = page.getByRole("button", { name: /^Points per place/ })
+        await pointsRule.click()
+        await page.getByRole("button", { name: "More points for place 1" }).click()
+        await page.reload()
+        assert.equal(await pointsRule.getAttribute("aria-pressed"), "true")
+        const weights = await page.evaluate(
+            () => JSON.parse(localStorage.getItem("reframe:progress:v1")).fairElections.rule.weights
+        )
+        assert.deepEqual(weights, [3, 1, 0])
+        console.log(
+            "Offline drafts: unfinished QR check, compression code and election weights survive reload"
         )
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")

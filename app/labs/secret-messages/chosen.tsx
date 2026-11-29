@@ -49,13 +49,15 @@ export function Chosen({
             <p className="mt-2 text-ink-soft text-sm">
                 Your friend undoes these steps to read it. Here they are on your first words.
             </p>
-            <p className="mt-4 mb-1 text-ink-soft text-xs">Your message starts</p>
+            <p className="mt-4 mb-1 text-ink-soft text-[length:var(--text-label)]">
+                Your message starts
+            </p>
             <Trace label="Your message starts" output={message.letters} />
             <ol className="index-list mt-3">
                 {rule.steps.map((step, index) => (
                     <li key={`${index}-${step.kind}`} className="step">
-                        <p className="text-[15px] leading-snug">
-                            <span className="mr-2 font-mono text-ink-soft text-xs">
+                        <p className="leading-snug">
+                            <span className="mr-2 font-mono text-ink-soft text-[length:var(--text-label)]">
                                 {index + 1}
                             </span>
                             {description[index]}

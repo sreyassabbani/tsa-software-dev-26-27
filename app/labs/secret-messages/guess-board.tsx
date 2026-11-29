@@ -29,7 +29,9 @@ export function GuessBoard({
                             spellCheck={false}
                             className="field px-0 text-center font-mono uppercase"
                         />
-                        <span className="font-mono text-ink-soft text-xs">{count}×</span>
+                        <span className="font-mono text-ink-soft text-[length:var(--text-label)]">
+                            {count}×
+                        </span>
                     </label>
                 </li>
             ))}

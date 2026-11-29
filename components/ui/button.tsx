@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-    "inline-flex min-h-11 select-none items-center justify-center gap-2 rounded-tile px-4 py-2 text-center font-semibold text-sm leading-snug outline-none transition-colors duration-150 active:opacity-75 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:pointer-events-none disabled:opacity-40",
+    "inline-flex min-h-[var(--control-min-height)] select-none items-center justify-center gap-2 rounded-tile px-[var(--pad-control-x)] py-[var(--pad-control-y)] text-center font-semibold text-[length:var(--text-body)] leading-[var(--leading-body)] outline-none transition-colors duration-150 active:opacity-75 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:pointer-events-none disabled:opacity-40",
     {
         variants: {
             tone: {

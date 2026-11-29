@@ -43,7 +43,7 @@
     z-index: 10;
     top: 0.5rem;
     left: 0.5rem;
-    padding: 0.7rem 1rem;
+    padding: var(--pad-control-y) var(--pad-control-x);
     background: var(--color-surface);
     color: var(--color-accent);
     translate: 0 -180%;
@@ -66,9 +66,10 @@
 .brand-link {
     padding-inline: 0;
     color: var(--color-ink);
-    font-weight: 750;
+    font-weight: 720;
     letter-spacing: -0.04em;
-    font-size: 1.2rem;
+    font-size: var(--text-section-heading);
+    line-height: var(--leading-section-heading);
 }
 
 .top-bar-context {
@@ -78,13 +79,15 @@
     flex-wrap: wrap;
     gap: 0.125rem 0.7rem;
     color: var(--color-ink-soft);
-    font-size: 0.875rem;
+    font-size: var(--text-mono-data);
+    line-height: var(--leading-mono-data);
     text-align: end;
 }
 
 .top-bar-detail {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
 }
 
 .workbench {
@@ -240,10 +243,11 @@
     align-items: flex-start;
     gap: 0.75rem;
     margin-bottom: 1rem;
-    padding: 0.875rem 1rem;
+    padding: var(--pad-control-y) var(--pad-control-x);
     border-left: 3px solid var(--color-accent);
     background: var(--color-accent-soft);
-    line-height: 1.4;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
 }
 
 .notice > label {

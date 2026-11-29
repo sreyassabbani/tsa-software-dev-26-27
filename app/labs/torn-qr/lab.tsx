@@ -1,6 +1,11 @@
 import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useState } from "react"
-import { markLabCompleted, recordToolkitEntry } from "@/app/lib/progress"
+import { useCallback, useEffect, useState } from "react"
+import {
+    loadProgress,
+    markLabCompleted,
+    recordToolkitEntry,
+    saveTornQrDraft
+} from "@/app/lib/progress"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
@@ -52,6 +57,62 @@ export function TornQrLab() {
     const [lastInvention, setLastInvention] = useState<QrInvention>()
     const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
     const [revealPlayed, setRevealPlayed] = useState(false)
+    const [ready, setReady] = useState(false)
+
+    useEffect(() => {
+        const draft = loadProgress().tornQr
+        if (draft) {
+            const made = createInvention(draft.steps)
+            setSteps(draft.steps)
+            setRevealPlayed(draft.revealPlayed ?? false)
+            if (draft.stage === "opening") {
+                setState(startFlow(draft.era))
+            } else if (draft.stage === "applying") {
+                setState({ stage: "applying", attempts: draft.attempts })
+            } else if (draft.stage === "judged" || draft.stage === "revealing") {
+                if (made.kind === "valid") {
+                    const outcome = arsenal.attack(made.invention, draft.era)
+                    const found = recognize(made.invention, families)
+                    setLastInvention(made.invention)
+                    setPending({ outcome, found })
+                    setState(
+                        draft.stage === "revealing"
+                            ? {
+                                  stage: "revealing",
+                                  era: draft.era,
+                                  attempts: draft.attempts,
+                                  outcome,
+                                  found
+                              }
+                            : {
+                                  stage: "judged",
+                                  era: draft.era,
+                                  attempts: draft.attempts,
+                                  outcome,
+                                  found
+                              }
+                    )
+                } else {
+                    setState({ stage: "inventing", era: draft.era, attempts: draft.attempts })
+                }
+            } else {
+                // An attack may have been interrupted. Resume before it, without showing a verdict.
+                setState({ stage: "inventing", era: draft.era, attempts: draft.attempts })
+            }
+        }
+        setReady(true)
+    }, [])
+
+    useEffect(() => {
+        if (!ready || state.stage === "finished") return
+        saveTornQrDraft({
+            stage: state.stage === "attacking" ? "inventing" : state.stage,
+            era: "era" in state ? state.era : firstEra,
+            attempts: "attempts" in state ? state.attempts : 0,
+            steps,
+            revealPlayed
+        })
+    }, [ready, state, steps, revealPlayed])
 
     const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
         if (event.type === "reveal") setRevealPlayed(false)

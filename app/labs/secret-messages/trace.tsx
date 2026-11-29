@@ -28,14 +28,16 @@ export function Stuck({
     const row = (text: string) => symbolsOf(text).slice(start, start + shown)
     return (
         <div className="stuck">
-            <p className="text-ink-soft text-xs">Before this step</p>
+            <p className="text-ink-soft text-[length:var(--text-label)]">Before this step</p>
             <GlyphRow
                 size="sm"
                 tokens={row(before)}
                 stateAt={(_, i) => (i === place ? "active" : "idle")}
                 label={`Before this step: ${row(before).join(" ")}`}
             />
-            <p className="mt-2 text-ink-soft text-xs">What your friend gets</p>
+            <p className="mt-2 text-ink-soft text-[length:var(--text-label)]">
+                What your friend gets
+            </p>
             <GlyphRow
                 size="sm"
                 tokens={row(after)}

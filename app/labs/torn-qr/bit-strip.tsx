@@ -1,8 +1,10 @@
 import { GlyphRow } from "@/components/stage/glyph"
-import type { FlipEvidence } from "@/labs/torn-qr"
+import { type FlipEvidence, parseBits, type QrRule, traceWord, type Word4 } from "@/labs/torn-qr"
 
 /** Visual bit-flip comparison using the shared GlyphRow primitive. */
-export function BitFlipView({ evidence }: { evidence: FlipEvidence }) {
+export function BitFlipView({ evidence, rule }: { evidence: FlipEvidence; rule: QrRule }) {
+    const trace = traceWord(parseBits(evidence.input) as unknown as Word4, rule)
+    const added = (i: number) => (trace[i]?.added ? "active" : "idle")
     const flipped = new Set(evidence.flippedIndices)
     return (
         <div className="paper-slip flex flex-col gap-3">
@@ -14,7 +16,7 @@ export function BitFlipView({ evidence }: { evidence: FlipEvidence }) {
                     text={evidence.sent}
                     size="sm"
                     label="Sent bits"
-                    stateAt={(_, i) => (i < 4 ? "idle" : "active")}
+                    stateAt={(_, i) => added(i)}
                 />
             </div>
             <div className="flex flex-col gap-1">
@@ -26,7 +28,7 @@ export function BitFlipView({ evidence }: { evidence: FlipEvidence }) {
                     text={evidence.corrupted}
                     size="sm"
                     label="Bits that arrived"
-                    stateAt={(_, i) => (flipped.has(i) ? "fail" : i < 4 ? "idle" : "active")}
+                    stateAt={(_, i) => (flipped.has(i) ? "fail" : added(i))}
                 />
             </div>
             <p className="font-mono text-ink-soft text-xs">

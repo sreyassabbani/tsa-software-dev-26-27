@@ -15,3 +15,6 @@ dist
 
 # misc
 .DS_Store
+
+# translator replies kept between runs
+.translator-cache

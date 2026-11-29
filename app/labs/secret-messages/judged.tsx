@@ -104,7 +104,12 @@ export function Judged({
             <div className="mt-4">
                 <Predecessor found={found} steps={steps} />
             </div>
-            {next ? (
+            {next?.id === "captured-instructions" ? (
+                <p className="mt-6 text-[15px] text-ink-soft leading-snug">
+                    In {next.when}, {next.by} writes that your instructions should stay safe even if
+                    the enemy gets them. From then on, I have a copy.
+                </p>
+            ) : next ? (
                 <p className="mt-6 text-[15px] text-ink-soft leading-snug">
                     In {next.when}, {next.by} publishes a new attack: {next.name.toLowerCase()}.
                 </p>

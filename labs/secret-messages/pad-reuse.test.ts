@@ -32,7 +32,7 @@ describe("one-time pad reuse protection across messages", () => {
         })
         expect(reused).toEqual({
             kind: "invalid",
-            reason: "A one-time pad key cannot be used twice.",
+            reason: "Those random letters have been used before. They can’t be used twice.",
             stepIndex: 0
         })
     })

@@ -69,7 +69,7 @@ test("validates bounds and ordering for transposition, decoys, and homophonic", 
 
 test("recognizes transposition, decoys, and stacked homophonic by behavior", () => {
     const transposition = invent({ kind: "transposition", columns: 5 })
-    expect(transposition.behavior).toEqual({ kind: "transposition" })
+    expect(transposition.behavior).toEqual({ kind: "transposition", columns: 5 })
     expect(recognize(transposition, families)).toMatchObject({ family: { id: "transposition" } })
 
     const homophonic = invent({ kind: "homophonic", spread: "light" })

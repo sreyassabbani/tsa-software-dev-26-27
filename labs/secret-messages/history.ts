@@ -23,6 +23,23 @@ export const givierge = {
     source: "https://cnum.cnam.fr/PDF/cnum_8Y88.pdf#page=96"
 } as const
 
+// Polygraphiae libri sex, printed 1518. Its "recta transpositionis tabula" writes A as B in the
+// first alphabet, as C in the second, as D in the third, and so on.
+// Scan of the Wellcome Library copy: https://archive.org/details/b33552137
+export const trithemius = {
+    by: "Johannes Trithemius",
+    year: 1518,
+    source: "https://archive.org/details/b33552137"
+} as const
+
+// "La cryptographie militaire", Journal des sciences militaires, January and February 1883:
+// a system should stay safe even when the enemy has it.
+export const kerckhoffs = {
+    by: "Auguste Kerckhoffs",
+    year: 1883,
+    source: "https://www.petitcolas.net/kerckhoffs/"
+} as const
+
 export const bellaso = {
     by: "Giovan Battista Bellaso",
     year: 1553,

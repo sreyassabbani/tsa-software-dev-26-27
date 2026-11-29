@@ -8,6 +8,7 @@ import {
     openingEra,
     rossignol,
     scytale,
+    trithemius,
     vigenere
 } from "./history"
 import type { Invention } from "./invention"
@@ -16,10 +17,16 @@ export { arsenal, type Evidence } from "./arsenal"
 export type { Behavior } from "./behavior"
 export type { CipherStep } from "./cipher"
 export { alphabet } from "./cipher"
+export { describeRule } from "./describe"
+export { type DetailKey, detailKeys, detailQuestions } from "./details"
+export { type FriendCheck, friendCheck, friendEvidence } from "./friend"
 export type { HomophonicSpread } from "./homophonic"
 export { homophonicSymbolCount } from "./homophonic"
+export { type Inference, inferFromExample } from "./infer"
+export type { CapturedEvidence } from "./instructions"
 export {
     createInvention,
+    createInventionFromRule,
     decrypt,
     encrypt,
     type Invention,
@@ -27,6 +34,13 @@ export {
     type InventionResult
 } from "./invention"
 export { createMessage, type Message, type MessageResult, minimumLetters } from "./message"
+export { mergeReadings, type Reading } from "./readings"
+export { type Amount, type Replacement, type Rule, type RuleStep, ruleLimits } from "./rule"
+export { ruleFromSteps } from "./rule-convert"
+export { createRule, type RuleContext, type RuleResult } from "./rule-create"
+export { decryptRule, encryptRule } from "./rule-run"
+export { ruleJsonSchema } from "./rule-schema"
+export { type Shape, shapeOf } from "./shape"
 export { telegram, telegramSource } from "./telegram"
 
 export const firstEra = openingEra.year
@@ -95,6 +109,13 @@ export const families = [
             behavior.kind === "aperiodic" && behavior.primerLength !== undefined
     },
     {
+        ...trithemius,
+        id: "trithemius",
+        name: "Trithemius’s climbing shift",
+        matches: ({ behavior }) =>
+            behavior.kind === "periodic" && behavior.period === 26 && behavior.climb === 1
+    },
+    {
         ...bellaso,
         id: "bellaso",
         name: "Bellaso’s repeating-key idea",
@@ -104,7 +125,8 @@ export const families = [
         ...scytale,
         id: "transposition",
         name: "Columnar transposition",
-        matches: ({ behavior }) => behavior.kind === "transposition"
+        matches: ({ behavior }) =>
+            behavior.kind === "transposition" && behavior.columns !== undefined
     },
     {
         ...caesar,
@@ -117,7 +139,8 @@ export const families = [
         ...alKindi,
         id: "substitution",
         name: "Single-alphabet substitution",
-        matches: ({ behavior }) => behavior.kind === "single-alphabet"
+        matches: ({ behavior }) =>
+            behavior.kind === "single-alphabet" || behavior.kind === "symbol-alphabet"
     }
 ] as const satisfies readonly HistoricalFamily[]
 
@@ -158,7 +181,7 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
     } else if (behavior.kind === "periodic") {
         measurements.push({
             id: "period",
-            label: "Keyword repeats every",
+            label: behavior.climb === undefined ? "Keyword repeats every" : "Shifts repeat every",
             value: behavior.period,
             unit: "letters",
             better: "higher"
@@ -171,7 +194,11 @@ export function measure({ behavior, message, pad }: Invention): readonly Measure
             unit: "letters",
             better: "lower"
         })
-    } else if (behavior.kind === "single-alphabet" || behavior.kind === "transposition") {
+    } else if (
+        behavior.kind === "single-alphabet" ||
+        behavior.kind === "symbol-alphabet" ||
+        behavior.kind === "transposition"
+    ) {
         measurements.push({
             id: "alphabets",
             label: "Ways to write each letter",

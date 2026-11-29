@@ -11,6 +11,14 @@ function glyphRows(text: string): readonly string[] {
     return second ? [first, second] : [first]
 }
 
+function mostCounted(ciphertext: string) {
+    // Numbers and marks are counted whole; letters one at a time.
+    const symbols = ciphertext.includes(" ") ? ciphertext.split(" ") : [...ciphertext]
+    return rankCounts(countOccurrences(symbols))
+        .slice(0, 6)
+        .map(({ item, count }) => ({ label: item, count }))
+}
+
 function kasiskiRows(ciphertext: string, chunk: string | undefined): readonly string[] {
     if (!chunk) return glyphRows(ciphertext)
     const index = ciphertext.indexOf(chunk)
@@ -25,9 +33,7 @@ function kasiskiRows(ciphertext: string, chunk: string | undefined): readonly st
 export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<StandardVisual> {
     switch (evidence.kind) {
         case "letter-counting": {
-            const entries = rankCounts(countOccurrences(ciphertext))
-                .slice(0, 6)
-                .map(({ item, count }) => ({ label: item, count }))
+            const entries = mostCounted(ciphertext)
             const { symbol, count, firstGuess } = evidence.frequency
 
             return createTimeline<StandardVisual>("crux", [
@@ -148,6 +154,39 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
                     id: "read",
                     durationMs: 2200,
                     caption: "The decoys never carried a letter.",
+                    visual: {
+                        kind: "glyphs",
+                        rows: glyphRows(evidence.plaintext)
+                    }
+                }
+            ])
+
+        case "captured-instructions":
+            return createTimeline<StandardVisual>("crux", [
+                {
+                    id: "captured",
+                    durationMs: 2600,
+                    caption: "This time I have the instructions you gave your friend.",
+                    visual: {
+                        kind: "title",
+                        kicker: "Kerckhoffs, 1883",
+                        text: "Your instructions"
+                    }
+                },
+                {
+                    id: "tried",
+                    durationMs: 2600,
+                    caption: evidence.used.join(" "),
+                    visual: {
+                        kind: "title",
+                        kicker: "Versions tried",
+                        text: String(evidence.tried)
+                    }
+                },
+                {
+                    id: "read",
+                    durationMs: 2600,
+                    caption: "Following them backwards gives your message.",
                     visual: {
                         kind: "glyphs",
                         rows: glyphRows(evidence.plaintext)

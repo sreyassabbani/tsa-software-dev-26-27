@@ -93,3 +93,16 @@ export function crackSubstitution(
         ).join("")
     }
 }
+
+/**
+ * Numbers or marks standing for letters count the same way. Each symbol is first
+ * given a stand-in letter, in order of appearance, and the evidence shows the symbol.
+ */
+export function crackSymbols(ciphertext: string, seed: number): CountingEvidence {
+    const symbols = ciphertext.includes(" ") ? ciphertext.split(" ") : [...ciphertext]
+    const kinds = [...new Set(symbols)].slice(0, alphabetSize)
+    const standIns = symbols.map((symbol) => alphabet[kinds.indexOf(symbol)] ?? "").join("")
+    const evidence = crackSubstitution(standIns, seed, false)
+    const symbol = kinds[letterIndex(evidence.frequency.symbol)] as string
+    return { ...evidence, frequency: { ...evidence.frequency, symbol } }
+}

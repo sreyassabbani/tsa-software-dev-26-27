@@ -131,17 +131,19 @@ export function AttackShow({
         ? "Counting your letters."
         : evidence?.kind === "letter-counting"
           ? `Your most common symbol is ${evidence.frequency.symbol}. Probably ${evidence.frequency.firstGuess}.`
-          : evidence?.kind === "transposition"
-            ? `Letter counts look just like English. Wrapped across ${evidence.columns} columns, the words line up.`
-            : evidence?.kind === "decoys"
-              ? `Every ${evidence.every + 1}th letter is filler (${evidence.sampleDecoys}). Strip them out and it reads.`
-              : chunk && evidence?.kind === "kasiski"
-                ? `${chunk.chunk} shows up again ${chunk.spacing} letters later. Your key is ${evidence.period} letters long.`
-                : evidence?.kind === "autokey"
-                  ? `Your message is its own key. I guessed the start, ${evidence.primer}, and the rest followed.`
-                  : ciphertext.includes(" ")
-                    ? "The symbol counts look flat—no single symbol gives E away."
-                    : "Nothing I know how to do reads this."
+          : evidence?.kind === "captured-instructions"
+            ? `I have your instructions. ${evidence.used.join(" ")}`
+            : evidence?.kind === "transposition"
+              ? `Letter counts look just like English. Wrapped across ${evidence.columns} columns, the words line up.`
+              : evidence?.kind === "decoys"
+                ? `Every ${evidence.every + 1}th letter is filler (${evidence.sampleDecoys}). Strip them out and it reads.`
+                : chunk && evidence?.kind === "kasiski"
+                  ? `${chunk.chunk} shows up again ${chunk.spacing} letters later. Your key is ${evidence.period} letters long.`
+                  : evidence?.kind === "autokey"
+                    ? `Your message is its own key. I guessed the start, ${evidence.primer}, and the rest followed.`
+                    : ciphertext.includes(" ")
+                      ? "The symbol counts look flat—no single symbol gives E away."
+                      : "Nothing I know how to do reads this."
 
     return (
         <div className="flex flex-col gap-5">

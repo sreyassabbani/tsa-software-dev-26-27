@@ -1,8 +1,18 @@
-import { alKindi, bellaso, caesar, oneTimePad, rossignol, scytale, vigenere } from "./history"
+import {
+    alKindi,
+    bellaso,
+    caesar,
+    oneTimePad,
+    rossignol,
+    scytale,
+    trithemius,
+    vigenere
+} from "./history"
 
 export type FamilyId =
     | "caesar"
     | "substitution"
+    | "trithemius"
     | "bellaso"
     | "autokey"
     | "one-time-pad"
@@ -67,6 +77,28 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
             "Fixed replacement per letter",
             "Same letter, same symbol, every time",
             `Analyzed by ${alKindi.by} (${alKindi.when})`
+        ]
+    },
+    trithemius: {
+        name: "Trithemius’s climbing shift",
+        who: trithemius.by,
+        when: String(trithemius.year),
+        imageSrc: "/images/secret-messages/trithemius-1518.jpg",
+        imageSource: "https://commons.wikimedia.org/wiki/File:Polygraphia_Title_Page.tif",
+        imageAlt: "Title page of Johannes Trithemius's Polygraphiae libri sex",
+        imageCredit:
+            "Johannes Trithemius, Polygraphiae libri sex (1518) · Public domain via Wikimedia Commons",
+        artifactCaption:
+            "A book by Johannes Trithemius, printed in 1518, set out alphabets that each start one letter later than the last.",
+        compareCaption:
+            "Like yours, each letter moves one place further than the letter before it.",
+        legacyText: "No secret word to remember",
+        legacyCaption:
+            "The whole pattern is in the instructions, so anyone who learns them can read along.",
+        theirs: [
+            "A new alphabet for each letter",
+            "Each starts one letter later",
+            `Polygraphiae libri sex (${trithemius.year})`
         ]
     },
     bellaso: {

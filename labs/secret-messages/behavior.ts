@@ -1,4 +1,4 @@
-import { alphabet, alphabetSize, letterIndex, wrap } from "./cipher"
+import { alphabet, alphabetSize, letterIndex, transposeEncrypt, wrap } from "./cipher"
 
 export type Behavior =
     | {
@@ -6,10 +6,19 @@ export type Behavior =
           readonly mapping: string
           readonly shift: number | undefined
       }
-    | { readonly kind: "periodic"; readonly period: number; readonly shiftsOnly: boolean }
+    | {
+          readonly kind: "periodic"
+          readonly period: number
+          readonly shiftsOnly: boolean
+          /** Set when each shift is the one before it plus this much, all the way round. */
+          readonly climb?: number
+      }
     | { readonly kind: "period-unmeasured" }
     | { readonly kind: "aperiodic"; readonly primerLength?: number }
-    | { readonly kind: "transposition" }
+    /** `columns` is set when writing in rows and reading down explains the whole order. */
+    | { readonly kind: "transposition"; readonly columns?: number }
+    /** Each letter always becomes the same number or mark. */
+    | { readonly kind: "symbol-alphabet" }
     | {
           readonly kind: "decoys"
           readonly decoyCount: number
@@ -49,6 +58,39 @@ function sameLetterCounts(a: string, b: string): boolean {
         counts[ib] = (counts[ib] ?? 0) - 1
     }
     return counts.every((diff) => diff === 0)
+}
+
+function columnCount(ramps: readonly string[], outputs: readonly string[]) {
+    for (let columns = 2; columns <= 12; columns++) {
+        if (ramps.every((ramp, i) => transposeEncrypt(ramp, columns) === outputs[i])) return columns
+    }
+}
+
+/** The step between neighbouring shifts, when it is the same all the way round the cycle. */
+function climbOf(rows: readonly string[]): number | undefined {
+    const shifts = rows.map((row) => letterIndex(row[0] as string))
+    const step = wrap((shifts[1] as number) - (shifts[0] as number))
+    const steady = shifts.every(
+        (shift, i) => wrap((shifts[(i + 1) % shifts.length] as number) - shift) === step
+    )
+    return steady ? step : undefined
+}
+
+function oneSymbolEach(
+    ramps: readonly string[],
+    constantOutputs: readonly string[],
+    rampOutputs: readonly string[]
+): Behavior | undefined {
+    const symbols = constantOutputs.map((out) => out.split(" ")[0] as string)
+    const constant = constantOutputs.every((out, i) =>
+        out.split(" ").every((token) => token === symbols[i])
+    )
+    const follows = rampOutputs.every(
+        (out, track) =>
+            out ===
+            Array.from(ramps[track] as string, (letter) => symbols[letterIndex(letter)]).join(" ")
+    )
+    return constant && follows ? { kind: "symbol-alphabet" } : undefined
 }
 
 function measureHomophonic(
@@ -149,8 +191,10 @@ export function measureBehavior(
     const rampOutputs = ramps.map(encrypt)
 
     if (zero.includes(" ")) {
-        const homophonic = measureHomophonic(ramps, constantOutputs, rampOutputs)
-        if (homophonic) return homophonic
+        return (
+            measureHomophonic(ramps, constantOutputs, rampOutputs) ??
+            oneSymbolEach(ramps, constantOutputs, rampOutputs) ?? { kind: "aperiodic" }
+        )
     } else if (zero.length > length) {
         const decoys = measureDecoys(length, ramps, constantOutputs, rampOutputs)
         if (decoys) return decoys
@@ -159,7 +203,10 @@ export function measureBehavior(
         rampOutputs[0] !== ramps[0] &&
         sameLetterCounts(rampOutputs[0] as string, ramps[0] as string)
     ) {
-        return { kind: "transposition" }
+        const columns = columnCount(ramps, rampOutputs)
+        return columns === undefined
+            ? { kind: "transposition" }
+            : { kind: "transposition", columns }
     }
 
     const positionOnly =
@@ -198,10 +245,14 @@ export function measureBehavior(
         return { kind: "single-alphabet", mapping, shift: rotation(mapping) }
     }
     if (period !== undefined) {
+        const cycle = rows.slice(0, period)
+        const shiftsOnly = cycle.every((row) => rotation(row) !== undefined)
+        const climb = shiftsOnly ? climbOf(cycle) : undefined
         return {
             kind: "periodic",
             period,
-            shiftsOnly: rows.slice(0, period).every((row) => rotation(row) !== undefined)
+            shiftsOnly,
+            ...(climb === undefined ? {} : { climb })
         }
     }
     return { kind: "aperiodic" }

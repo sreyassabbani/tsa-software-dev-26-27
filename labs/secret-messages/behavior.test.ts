@@ -78,7 +78,7 @@ test("autokey recognition requires plaintext feedback and the matching rule", ()
     expect(recognize(autokey, families)).toMatchObject({ family: { id: "autokey" } })
     expect(measure(autokey)[1]).toMatchObject({ id: "key-length", value: 7 })
 
-    const combined = invention(...autokey.steps, { kind: "shift", by: 3 })
+    const combined = invention({ kind: "autokey", keyword: "QUEENLY" }, { kind: "shift", by: 3 })
     expect(combined.behavior).toEqual({ kind: "aperiodic" })
     expect(recognize(combined, families)).toEqual({ kind: "unknown" })
 })

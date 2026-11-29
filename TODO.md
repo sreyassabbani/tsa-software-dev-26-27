@@ -64,5 +64,13 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 
 ## Telegram: rules no attack can reach
 
-- **What:** two kinds of rule survive every era although history could read them. A secret step stacked with a step that has no secret (a repeating word, then backwards) is never separated, because the 1883 attack only runs when every secret is small. Numbers written after a repeating word hide it from Kasiski's attack.
-- **Done when:** a test shows both rules broken from 1883 by undoing the known steps and then using the older attack on what remains.
+From 1883 the adversary undoes the known steps and aims an older attack at one bigger secret (`labs/secret-messages/stacked.ts`). These rules still survive every era although history could read them:
+
+- a key that carries on with the scrambled letters (only the starting word is really unknown);
+- rows or extra letters done before a long repeating word (14 letters), and extra letters done before a key that carries on with the message after a short word (KEY);
+- letters moved by their place before a key that carries on with the message, or before an unpatterned table;
+- an unpatterned table followed by two steps that are rows or extra letters, when one of them is extra letters;
+- two repeating words whose joint cycle is long (KEY then LEMON), where counting gets a few letters wrong;
+- two different kinds of big secret together, such as a repeating word and then an unpatterned table.
+
+- **Done when:** a test shows each rule broken in some era, and a random key used once still survives them all.

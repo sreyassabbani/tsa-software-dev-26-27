@@ -13,10 +13,14 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 
 ## The workbenches give away the answer
 
+**Implementation status, 2026-11-29:** Shorter Messages presets have been removed. Torn QR now starts from a blank page (the learner’s words or messages worked by hand), with no blocks. Telegram block labels have been revised. A bounded offline Telegram rule grammar, interpreter, inverse check and example inference now exist in `labs/secret-messages/rules/`. The first by-hand panel can preview its supported readings and apply fixed shifts to the existing attack flow. The block menu has not yet been replaced. These changes do not finish the blank-page invention design below; see [the current batch](docs/software-dev/implementation-batch.md).
+
+- **Finish the by-hand screen.** Preserve unfinished worked examples across reload, accept additional examples to resolve ambiguity, and bridge the remaining supported grammar into the attack/reveal pipeline. The initial panel previews reversal, progressive shifts and partial tables without claiming the full telegram can be attacked through them.
+  - **Done when:** a learner can enter several examples, resolve distinct readings, reload without losing them, and test every supported reversible rule end to end. Unsupported cases remain explicit.
+
 Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then left in place: the fix built a new meetup route and kept the telegram workbench "as a deeper exercise", and the other three labs copied its pattern. Every workbench still offers the historical methods as buttons:
 
 - **Telegram:** "Repeat a keyword", "Extend the key", "Use multiple symbols", "Use a fresh pad", "Insert decoys", "Scramble positions". The repeating-key failure text explains the repair.
-- **Torn QR:** "Repeat every bit", "Check rows and columns" and preset check-bit coverage that builds Hamming(7,4) in three taps.
 - **Shorter Messages:** "Fixed 3-bit codes", "Short codes for common letters" and "Join the rarest letters", which is Huffman's algorithm on a button.
 - **Fair Elections:** a menu of the five named rules (plurality, Borda, runoff, head-to-head, approval).
 - **Pick the tool (`/mix`):** a menu of named tools, scored.
@@ -64,5 +68,13 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 
 ## Telegram: rules no attack can reach
 
-- **What:** two kinds of rule survive every era although history could read them. A secret step stacked with a step that has no secret (a repeating word, then backwards) is never separated, because the 1883 attack only runs when every secret is small. Numbers written after a repeating word hide it from Kasiski's attack.
-- **Done when:** a test shows both rules broken from 1883 by undoing the known steps and then using the older attack on what remains.
+From 1883 the adversary undoes the known steps and aims an older attack at one bigger secret (`labs/secret-messages/stacked.ts`). These rules still survive every era although history could read them:
+
+- a key that carries on with the scrambled letters (only the starting word is really unknown);
+- rows or extra letters done before a long repeating word (14 letters), and extra letters done before a key that carries on with the message after a short word (KEY);
+- letters moved by their place before a key that carries on with the message, or before an unpatterned table;
+- an unpatterned table followed by two steps that are rows or extra letters, when one of them is extra letters;
+- two repeating words whose joint cycle is long (KEY then LEMON), where counting gets a few letters wrong;
+- two different kinds of big secret together, such as a repeating word and then an unpatterned table.
+
+- **Done when:** a test shows each rule broken in some era, and a random key used once still survives them all.

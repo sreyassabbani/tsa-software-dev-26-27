@@ -14,6 +14,7 @@
  */
 import type { LabId, Translation } from "@/engine/translation"
 import type { DetailKey, Rule } from "@/labs/secret-messages"
+import type { QrDetailKey, QrRule } from "@/labs/torn-qr"
 import { demoReply } from "./demo"
 import { labTranslator } from "./labs"
 import { readRequest } from "./request"
@@ -21,7 +22,7 @@ import { readRequest } from "./request"
 /** What each lab reads out of a sentence. Labs without a grammar yet are `unknown`. */
 export type LabReadings = {
     readonly "secret-messages": { readonly reading: Rule; readonly detail: DetailKey }
-    readonly "torn-qr": { readonly reading: unknown; readonly detail: string }
+    readonly "torn-qr": { readonly reading: QrRule; readonly detail: QrDetailKey }
     readonly "fair-elections": { readonly reading: unknown; readonly detail: string }
 }
 

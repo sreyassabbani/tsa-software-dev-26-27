@@ -7,11 +7,6 @@
 export type Bit = 0 | 1
 export type Word4 = readonly [Bit, Bit, Bit, Bit]
 
-export type CodeStep =
-    | { readonly kind: "repeat"; readonly times: number }
-    | { readonly kind: "check-bit"; readonly covers: readonly number[] }
-    | { readonly kind: "grid-parity" }
-
 export const ALL_WORDS: readonly Word4[] = Array.from({ length: 16 }, (_, n) => [
     ((n >> 3) & 1) as Bit,
     ((n >> 2) & 1) as Bit,
@@ -21,6 +16,13 @@ export const ALL_WORDS: readonly Word4[] = Array.from({ length: 16 }, (_, n) => 
 
 export function formatBits(bits: readonly Bit[]): string {
     return bits.join("")
+}
+
+/** Reads typed 1s and 0s, ignoring spaces. Anything else is refused. */
+export function parseBits(text: string): readonly Bit[] | undefined {
+    const compact = text.replace(/\s/g, "")
+    if (!/^[01]*$/.test(compact)) return
+    return [...compact].map((char) => (char === "1" ? 1 : 0))
 }
 
 export function flipBits(bits: readonly Bit[], indices: readonly number[]): readonly Bit[] {
@@ -36,43 +38,9 @@ export function hammingDistance(a: readonly Bit[], b: readonly Bit[]): number {
     return diff
 }
 
-/** Applies a learner's steps to encode one 4-bit word. */
-export function encodeWord(word: Word4, steps: readonly CodeStep[]): readonly Bit[] {
-    let bits: Bit[] = [...word]
-    for (const step of steps) {
-        if (step.kind === "repeat") {
-            const repeated: Bit[] = []
-            for (const bit of bits) {
-                for (let k = 0; k < step.times; k++) repeated.push(bit)
-            }
-            bits = repeated
-        } else if (step.kind === "check-bit") {
-            let parity = 0
-            for (const index of step.covers) {
-                if (index >= 0 && index < word.length) {
-                    parity ^= word[index] as Bit
-                }
-            }
-            bits = [...bits, parity as Bit]
-        } else {
-            // 2×2 layout: row 0 = [0, 1], row 1 = [2, 3], col 0 = [0, 2], col 1 = [1, 3].
-            const r0 = (word[0] ^ word[1]) as Bit
-            const r1 = (word[2] ^ word[3]) as Bit
-            const c0 = (word[0] ^ word[2]) as Bit
-            const c1 = (word[1] ^ word[3]) as Bit
-            bits = [...bits, r0, r1, c0, c1]
-        }
-    }
-    return bits
-}
-
 export type CodeEntry = {
     readonly word: Word4
     readonly codeword: readonly Bit[]
-}
-
-export function buildCodebook(steps: readonly CodeStep[]): readonly CodeEntry[] {
-    return ALL_WORDS.map((word) => ({ word, codeword: encodeWord(word, steps) }))
 }
 
 /** Smallest Hamming distance between any two distinct valid codewords. */

@@ -2,13 +2,7 @@ import { createArsenal, type Technique } from "../../engine/adversary"
 import { firstFailing } from "../../engine/search"
 import { type CodeEntry, decodeWord, flipBits, formatBits } from "./code"
 import { modelV, reedSolomon } from "./history"
-
-export type QrInvention = {
-    readonly steps: readonly import("./code").CodeStep[]
-    readonly codebook: readonly CodeEntry[]
-    readonly codewordLength: number
-    readonly minDistance: number
-}
+import type { QrInvention } from "./invention"
 
 export type FlipEvidence = {
     readonly kind: "single-flip" | "double-flip"

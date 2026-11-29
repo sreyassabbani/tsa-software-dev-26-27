@@ -6,6 +6,7 @@
 import type { LabId, Translation } from "../../engine/translation"
 import type { LabReadings } from "./client"
 import { secretMessages } from "./secret-messages"
+import { tornQr } from "./torn-qr"
 
 export type LabTranslator<Lab extends LabId = LabId> = {
     readonly id: Lab
@@ -28,8 +29,8 @@ export type LabTranslator<Lab extends LabId = LabId> = {
 export type LabTranslators = { readonly [Lab in LabId]?: LabTranslator<Lab> }
 
 export const labTranslators: LabTranslators = {
-    "secret-messages": secretMessages
-    // "torn-qr": tornQr, from "./torn-qr"
+    "secret-messages": secretMessages,
+    "torn-qr": tornQr
     // "fair-elections": fairElections, from "./fair-elections"
 }
 

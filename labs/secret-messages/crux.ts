@@ -186,7 +186,7 @@ export function cruxFor(ciphertext: string, evidence: Evidence): Timeline<Standa
                 {
                     id: "read",
                     durationMs: 2600,
-                    caption: "Following them backwards gives your message.",
+                    caption: "That gives me your message.",
                     visual: {
                         kind: "glyphs",
                         rows: glyphRows(evidence.plaintext)

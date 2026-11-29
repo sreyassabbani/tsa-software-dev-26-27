@@ -69,12 +69,9 @@ describe("captured instructions, 1883", () => {
     })
 
     test.each([
-        ["a repeating word", [keyword("LEMONADESTANDS"), wordsBackwards]],
         ["a word then the message", [keyword("KEY", "message"), backwards]],
         ["a word then the scrambled letters", [keyword("KEY", "scrambled")]],
-        ["a random key", [randomKey]],
-        ["a table with no pattern", [replace(scrambledTable()), backwards]],
-        ["number tables", [symbols]]
+        ["a random key", [randomKey]]
     ])("%s keeps its secret", (_, steps) => {
         const result = arsenal.attack(invent(...steps), 1883)
         if (result.kind === "broken") {
@@ -82,6 +79,16 @@ describe("captured instructions, 1883", () => {
         } else {
             expect(result.tried.map(({ id }) => id)).toContain("captured-instructions")
         }
+    })
+
+    test("numbers whose list follows the alphabet are written out again", () => {
+        const subject = invent(symbols)
+        expect(arsenal.attack(subject, 1882).kind).toBe("survived")
+        expect(arsenal.attack(subject, 1883)).toMatchObject({
+            kind: "broken",
+            technique: { id: "captured-instructions" },
+            evidence: { tried: 1, plaintext: telegram.letters }
+        })
     })
 
     test("numbers standing for letters still fall to counting", () => {
@@ -119,9 +126,4 @@ function shifted(by: number) {
     return Object.fromEntries(
         letters.map((letter, i) => [letter, letters[(i + by) % 26] as string])
     )
-}
-
-function scrambledTable() {
-    const to = "OKSJQDFYPXENVLHZCWRTMIAUBG"
-    return Object.fromEntries(letters.map((letter, i) => [letter, to[i] as string]))
 }

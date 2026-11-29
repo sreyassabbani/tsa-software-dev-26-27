@@ -97,7 +97,7 @@ test("never sends an empty or too long sentence", async () => {
 })
 
 test("says there is no model for a lab nothing reads yet", async () => {
-    expect(await translate("torn-qr", "send it twice")).toEqual({
+    expect(await translate("fair-elections", "most votes wins")).toEqual({
         kind: "unavailable",
         reason: "no-model"
     })

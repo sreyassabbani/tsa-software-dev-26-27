@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test"
 import telegramCases from "../../labs/secret-messages/translator-eval.json"
+import tornQrCases from "../../labs/torn-qr/translator-eval.json"
 import demoCache from "./demo-cache.json"
 import { type EvalCase, expectedOf, expectedReadings, matches, percentile } from "./eval"
 import { maxSentence, normalizeSentence } from "./request"
 import { secretMessages } from "./secret-messages"
+import { tornQr } from "./torn-qr"
 
 const lab = secretMessages as never as Parameters<typeof matches>[0]
 const cases = telegramCases.cases as readonly EvalCase[]
@@ -26,6 +28,21 @@ describe("the telegram eval set", () => {
             }
         }
     })
+})
+
+test("the Torn QR eval set is one the runner can score", () => {
+    const torn = tornQr as never as Parameters<typeof matches>[0]
+    for (const testCase of tornQrCases.cases as readonly EvalCase[]) {
+        expect(testCase.category).toBeString()
+        for (const expected of expectedOf(testCase)) {
+            if (expected.kind !== "readings") continue
+            const accepted = expectedReadings(torn, expected, testCase.text)
+            expect([testCase.text, accepted?.length]).toEqual([
+                testCase.text,
+                expected.readings.length
+            ])
+        }
+    }
 })
 
 describe("the rehearsed sentences", () => {

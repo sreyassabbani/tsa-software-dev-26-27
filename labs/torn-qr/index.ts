@@ -28,20 +28,14 @@ export const firstEra = modelV.year
 export const blocks = [
     {
         id: "repeat",
-        name: "Repeat every bit",
-        summary:
-            "Send each bit 2, 3 or 5 times. The receiver goes with whichever value shows up most."
+        name: "Repeat a bit",
+        summary: "Send one bit more than once and let the receiver go with the majority."
     },
     {
         id: "check-bit",
         name: "Add a check bit",
         summary:
-            "Pick some bits. Add one more that’s 1 if they hold an odd number of 1s. The receiver recounts to spot a flip."
-    },
-    {
-        id: "grid-parity",
-        name: "Check rows and columns",
-        summary: "Lay the 4 bits in a 2×2 square and add a check bit for each row and each column."
+            "Choose which bits this check bit watches. It’s 1 when those bits hold an odd number of 1s, so a flip shows up."
     }
 ] as const satisfies readonly (BlockSpec & { id: CodeStep["kind"] })[]
 

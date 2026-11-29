@@ -15,16 +15,10 @@ import {
     type Word4
 } from "@/labs/torn-qr"
 
-const DEFAULT_COVERS: readonly (readonly number[])[] = [
-    [0, 1, 2, 3],
-    [0, 1, 3],
-    [0, 2, 3],
-    [1, 2, 3]
-]
-
 function stepLabel(step: CodeStep): string {
-    if (step.kind === "repeat") return `Repeat every bit ${step.times}×`
-    if (step.kind === "grid-parity") return "Check rows and columns"
+    if (step.kind === "repeat") return `Repeat a bit ${step.times}×`
+    if (step.kind === "grid-parity") return "Lay the 4 bits in a 2×2 grid"
+    if (step.covers.length === 0) return "Check bit (choose bits)"
     return `Check bit for bits ${step.covers.map((i) => i + 1).join(", ")}`
 }
 
@@ -58,17 +52,7 @@ export function QrWorkbench({
             onChange([...steps, { kind: "repeat", times: 2 }])
             return
         }
-        if (kind === "grid-parity") {
-            if (steps.some((s) => s.kind === "grid-parity")) {
-                onChange(steps.filter((s) => s.kind !== "grid-parity"))
-                return
-            }
-            onChange([...steps, { kind: "grid-parity" }])
-            return
-        }
-        const checkCount = steps.filter((s) => s.kind === "check-bit").length
-        const preset = DEFAULT_COVERS[checkCount % DEFAULT_COVERS.length] ?? [0, 1, 2, 3]
-        onChange([...steps, { kind: "check-bit", covers: preset }])
+        onChange([...steps, { kind: "check-bit", covers: [] }])
     }
 
     const updateStep = (index: number, next: CodeStep) =>

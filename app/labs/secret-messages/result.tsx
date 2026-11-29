@@ -1,6 +1,6 @@
 import { FailurePanel, type FailureRow } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
-import { blocks } from "@/labs/secret-messages"
+import { blocks, homophonicSymbolCount } from "@/labs/secret-messages"
 import { type FamilyId, theirsRows } from "@/labs/secret-messages/reveal"
 import { type DraftStep, toCipherStep } from "./draft"
 import type { Found, Outcome } from "./judge"
@@ -16,6 +16,12 @@ function describe(step: DraftStep): string {
         case "repeating-key":
         case "autokey":
             return `${name}: ${cipher.keyword}`
+        case "transposition":
+            return `${name}: ${cipher.columns} columns`
+        case "decoys":
+            return `${name}: ${cipher.letters} every ${cipher.every} letters`
+        case "homophonic":
+            return `${name}: ${cipher.spread} (${homophonicSymbolCount(cipher.spread)} symbols)`
         case "one-time-pad":
             return `${name}: ${cipher.key.length} random letters`
     }
@@ -86,6 +92,23 @@ export function WhatBroke({ outcome }: { outcome: Extract<Outcome, { kind: "brok
         ]
         explanation =
             "After the primer, your message is its own key. Guess the short primer and every letter you recover gives you the key for a later one, so the whole message unrolls."
+    } else if (evidence.kind === "transposition") {
+        rows = [
+            { label: "Column width", value: `${evidence.columns} columns` },
+            { label: "Then read", value: `${read}…` }
+        ]
+        explanation =
+            "All the original English letters stayed in your ciphertext—only their positions changed. Testing widths from 2 to 12 columns lines real four-letter English chunks right back up."
+    } else if (evidence.kind === "decoys") {
+        rows = [
+            {
+                label: "Decoys stripped",
+                value: `${evidence.removed} letters (${evidence.sampleDecoys}) every ${evidence.every}`
+            },
+            { label: "Then read", value: `${read}…` }
+        ]
+        explanation =
+            "Adding dummy letters on a fixed schedule leaves a small, repeating pool of characters in every Nth slot. Stripping those nulls exposes the message underneath."
     } else {
         const repeat = evidence.repeats[0]
         rows = [

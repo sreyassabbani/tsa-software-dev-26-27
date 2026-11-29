@@ -4,13 +4,16 @@
  * pair instead of typing a 26-letter alphabet, and the pad is generated here,
  * at the edge, because the engine never touches real randomness.
  */
-import { alphabet, type CipherStep } from "@/labs/secret-messages/cipher"
+import { alphabet, type CipherStep, type HomophonicSpread } from "@/labs/secret-messages"
 
 export type DraftStep =
     | { readonly kind: "shift"; readonly by: number }
     | { readonly kind: "substitution"; readonly pairs: readonly (readonly [string, string])[] }
     | { readonly kind: "repeating-key"; readonly keyword: string }
     | { readonly kind: "autokey"; readonly keyword: string }
+    | { readonly kind: "transposition"; readonly columns: number }
+    | { readonly kind: "decoys"; readonly every: number; readonly letters: string }
+    | { readonly kind: "homophonic"; readonly spread: HomophonicSpread }
     | { readonly kind: "one-time-pad"; readonly key: string }
 
 export type StepKind = DraftStep["kind"]
@@ -39,6 +42,12 @@ export function newStep(kind: StepKind, messageLetters: number): DraftStep {
         case "repeating-key":
         case "autokey":
             return { kind, keyword: "" }
+        case "transposition":
+            return { kind, columns: 4 }
+        case "decoys":
+            return { kind, every: 3, letters: "X" }
+        case "homophonic":
+            return { kind, spread: "balanced" }
         case "one-time-pad":
             return { kind, key: freshPad(messageLetters) }
     }
@@ -64,4 +73,14 @@ export function toCipherStep(step: DraftStep): CipherStep {
 export function inLayout(text: string, letters: string): string {
     let index = 0
     return text.replace(/[a-zA-Z]/g, () => letters[index++] ?? "")
+}
+
+/** Shapes ciphertext for display: keeps two-digit symbol runs, groups altered lengths, or keeps punctuation. */
+export function formatCipherPreview(text: string, ciphertext: string): string {
+    if (ciphertext.includes(" ")) return ciphertext
+    const letterCount = text.replace(/[^a-zA-Z]/g, "").length
+    if (ciphertext.length !== letterCount) {
+        return ciphertext.replace(/(.{5})/g, "$1 ").trimEnd()
+    }
+    return inLayout(text, ciphertext)
 }

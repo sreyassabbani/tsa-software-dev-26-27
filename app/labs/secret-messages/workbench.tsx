@@ -4,7 +4,7 @@ import { BlockTray } from "@/components/stage/block-tray"
 import { Kicker, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { blocks, createInvention, type Message } from "@/labs/secret-messages"
-import { type DraftStep, inLayout, newStep, type StepKind, toCipherStep } from "./draft"
+import { type DraftStep, formatCipherPreview, newStep, type StepKind, toCipherStep } from "./draft"
 import { nextUnusedPad } from "./pad-history"
 import { StepEditor } from "./step-editor"
 
@@ -41,26 +41,48 @@ export function Workbench({
     )
     const preview =
         result?.kind === "valid"
-            ? inLayout(message.text, result.invention.ciphertext)
+            ? formatCipherPreview(message.text, result.invention.ciphertext)
             : message.text
+
+    const syncPadLengths = (candidateSteps: readonly DraftStep[]): readonly DraftStep[] => {
+        let len = message.letters.length
+        return candidateSteps.map((step) => {
+            if (step.kind === "one-time-pad" && step.key.length !== len) {
+                return { kind: "one-time-pad", key: nextUnusedPad(len, usedPadKeys) }
+            }
+            if (step.kind === "decoys") {
+                len += Math.floor(len / step.every)
+            }
+            return step
+        })
+    }
 
     const toggle = (id: string) => {
         const kind = id as StepKind
         if (steps.some((step) => step.kind === kind)) {
-            onChange(steps.filter((step) => step.kind !== kind))
+            onChange(syncPadLengths(steps.filter((step) => step.kind !== kind)))
             return
         }
+        const padBaseLength = steps.reduce(
+            (len, step) => (step.kind === "decoys" ? len + Math.floor(len / step.every) : len),
+            message.letters.length
+        )
         const created =
             kind === "one-time-pad"
                 ? ({
                       kind,
-                      key: nextUnusedPad(message.letters.length, usedPadKeys)
+                      key: nextUnusedPad(padBaseLength, usedPadKeys)
                   } satisfies DraftStep)
-                : newStep(kind, message.letters.length)
-        onChange([...steps, created])
+                : newStep(kind, padBaseLength)
+        const homophonicIndex = steps.findIndex((step) => step.kind === "homophonic")
+        const nextSteps =
+            kind !== "homophonic" && homophonicIndex !== -1
+                ? [...steps.slice(0, homophonicIndex), created, ...steps.slice(homophonicIndex)]
+                : [...steps, created]
+        onChange(syncPadLengths(nextSteps))
     }
     const update = (index: number, next: DraftStep) =>
-        onChange(steps.map((step, i) => (i === index ? next : step)))
+        onChange(syncPadLengths(steps.map((step, i) => (i === index ? next : step))))
 
     const blocker =
         steps.length === 0
@@ -112,7 +134,15 @@ export function Workbench({
                 <Kicker id="preview">What gets sent</Kicker>
                 <p className="mt-2 break-words font-mono text-[15px] uppercase leading-relaxed">
                     {preview.slice(0, PREVIEW_CHARS)}
-                    <span className="text-ink-soft">… {message.letters.length} letters in all</span>
+                    <span className="text-ink-soft">
+                        {result?.kind === "valid" && result.invention.ciphertext.includes(" ")
+                            ? `… ${result.invention.ciphertext.split(" ").length} symbols in all`
+                            : `… ${
+                                  result?.kind === "valid"
+                                      ? result.invention.ciphertext.length
+                                      : message.letters.length
+                              } letters in all`}
+                    </span>
                 </p>
             </section>
 

@@ -11,7 +11,9 @@ test("says which bits an extra bit looks at, counting from 1", () => {
     expect(text(extend(check([0, 1, 3])))).toBe(
         "Send your 4 bits in order. Add one bit that is 1 when bits 1, 2 and 4 hold an odd number of 1s, and 0 if not."
     )
-    expect(text(extend(check([0, 1], "even")))).toContain("even number of 1s (no 1s counts as even)")
+    expect(text(extend(check([0, 1], "even")))).toContain(
+        "even number of 1s (no 1s counts as even)"
+    )
     expect(text(extend(check([2])))).toContain("a copy of bit 3")
     expect(text(extend(check([2], "even")))).toContain("the opposite of bit 3")
 })

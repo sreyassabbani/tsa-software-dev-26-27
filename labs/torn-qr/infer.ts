@@ -4,9 +4,9 @@
  */
 import { parseBits } from "./code"
 import { type Example, fitCount, fitPosition, wholePatterns } from "./infer-fit"
+import { mergeQrReadings } from "./readings"
 import { type QrRule, type QrStart, qrLimits } from "./rule"
 import { createQrRule } from "./rule-create"
-import { mergeQrReadings } from "./readings"
 import { allMessages } from "./table"
 
 export type { Example } from "./infer-fit"

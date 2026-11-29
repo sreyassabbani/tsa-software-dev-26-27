@@ -7,7 +7,9 @@ function list(items: readonly string[], joiner = "and"): string {
 }
 
 const names = (covers: readonly number[]) =>
-    covers.length === 1 ? `bit ${(covers[0] as number) + 1}` : `bits ${list(covers.map((i) => `${i + 1}`))}`
+    covers.length === 1
+        ? `bit ${(covers[0] as number) + 1}`
+        : `bits ${list(covers.map((i) => `${i + 1}`))}`
 
 function describeTable(ones: readonly string[]): string {
     if (ones.length === 0) return "Add a 0."

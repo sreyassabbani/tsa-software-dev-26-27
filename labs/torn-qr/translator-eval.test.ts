@@ -26,6 +26,6 @@ test("every expected reading is valid and behaves unlike its neighbors", () => {
 
 test("every expected question exists", () => {
     for (const { expect: wanted } of evals.cases) {
-        if ("detail" in wanted) expect(qrDetailKeys as readonly string[]).toContain(wanted.detail)
+        if ("detail" in wanted) expect(qrDetailKeys as readonly unknown[]).toContain(wanted.detail)
     }
 })

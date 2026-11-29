@@ -1,7 +1,6 @@
 /** The interpreter: runs a rule's steps on one 4-bit message. */
-import { type Bit, type CodeEntry, ALL_WORDS, type Word4 } from "./code"
+import { ALL_WORDS, type Bit, type CodeEntry, formatBits, type Word4 } from "./code"
 import { countWidth, type QrRule, type QrStep } from "./rule"
-import { formatBits } from "./code"
 
 /** One bit as sent. `added` is false only for the first copy of each message bit. */
 export type SentBit = { readonly bit: Bit; readonly added: boolean }
@@ -24,7 +23,9 @@ function applyStep(sent: readonly SentBit[], step: QrStep, word: Word4): readonl
         case "check-bit":
             return [...sent, extra(ones(step.covers) % 2 === (step.when === "odd" ? 1 : 0) ? 1 : 0)]
         case "count": {
-            const digits = ones(step.covers).toString(2).padStart(countWidth(step.covers.length), "0")
+            const digits = ones(step.covers)
+                .toString(2)
+                .padStart(countWidth(step.covers.length), "0")
             return [...sent, ...[...digits].map((digit) => extra(Number(digit)))]
         }
         case "table-bit":

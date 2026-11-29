@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
-import { createQrRule } from "./rule-create"
 import { check, count, repeat, resend, table, threeChecks } from "./rule.fixtures"
+import { createQrRule } from "./rule-create"
 import { checkOnes } from "./table"
 
 const make = (steps: unknown, starts: unknown = "message") => createQrRule({ starts, steps })

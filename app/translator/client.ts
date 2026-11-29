@@ -12,13 +12,14 @@
  * The service isn't built yet, so every call reports that there is no model.
  */
 import type { LabId, Translation } from "@/engine/translation"
+import type { DetailKey as VotingDetailKey, VotingRule } from "@/labs/fair-elections"
 import type { DetailKey, Rule } from "@/labs/secret-messages"
 
 /** What each lab reads out of a sentence. Labs without a grammar yet are `unknown`. */
 export type LabReadings = {
     readonly "secret-messages": { readonly reading: Rule; readonly detail: DetailKey }
     readonly "torn-qr": { readonly reading: unknown; readonly detail: string }
-    readonly "fair-elections": { readonly reading: unknown; readonly detail: string }
+    readonly "fair-elections": { readonly reading: VotingRule; readonly detail: VotingDetailKey }
 }
 
 export type Unavailable = {

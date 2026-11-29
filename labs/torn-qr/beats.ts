@@ -6,11 +6,11 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
         id: "relay",
         durationMs: 4200,
         caption:
-            "Richard Hamming’s computer stores everything as 1s and 0s. When one of them flips by mistake, it can tell something is wrong but not what, so it stops.",
+            "A computer at Bell Labs stores everything as 1s and 0s. When one of them flips by mistake, it can tell something is wrong but not what, so it stops.",
         visual: {
             kind: "title",
             kicker: "Bell Labs · 1947",
-            text: "Hamming’s computer keeps quitting."
+            text: "This computer keeps quitting."
         }
     },
     {
@@ -30,14 +30,14 @@ export function cruxFor(evidence: FlipEvidence): Timeline<StandardVisual> {
     const spots = evidence.flippedIndices.map((i) => `#${i + 1}`).join(" and ")
     const outcomeLine =
         evidence.result === "ambiguous"
-            ? "The receiver can tell a bit changed, but two messages are equally close. It can’t tell which one you sent."
-            : "The receiver “fixes” the wrong bit and reads a different message."
+            ? "Your friend can tell something changed, but two messages are equally close. They can’t tell which one you sent."
+            : "Your friend picks the closest message, and it is the wrong one."
 
     return createTimeline<StandardVisual>("crux", [
         {
             id: "sent",
             durationMs: 2200,
-            caption: "Your 4 bits go out with the bits you added.",
+            caption: "Your message goes out the way your rule says.",
             visual: {
                 kind: "glyphs",
                 rows: [evidence.sent]

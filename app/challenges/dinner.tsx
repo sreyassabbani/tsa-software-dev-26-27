@@ -56,6 +56,9 @@ export function Dinner({
                     </p>
                 ))}
             </div>
+            {editing && speaker === null && (
+                <p className="mb-3">Tap a symbol next to a line to change it.</p>
+            )}
             {editing && speaker !== null && (
                 <fieldset>
                     <legend>Speaker badge</legend>

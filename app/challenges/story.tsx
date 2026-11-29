@@ -163,7 +163,9 @@ export function Weekend({ start = "chat" }: { start?: Page }) {
                                 </p>
                             </details>
                         )}
-                        <Button onClick={() => open("drafts")}>Reopen drafts</Button>
+                        <Button className="mr-2" onClick={() => open("drafts")}>
+                            Reopen drafts
+                        </Button>
                         <Button
                             tone="bare"
                             onClick={() => {

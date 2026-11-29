@@ -23,6 +23,12 @@ function MixedChallenges() {
     useEffect(() => {
         if (done || !current) return
         const onKey = (event: KeyboardEvent) => {
+            if (
+                event.key === "Enter" &&
+                event.target instanceof HTMLElement &&
+                event.target.closest("button, a, input, select, textarea")
+            )
+                return
             if (picked === undefined) {
                 const slot = Number(event.key)
                 if (slot >= 1 && slot <= TOOL_OPTIONS.length) {

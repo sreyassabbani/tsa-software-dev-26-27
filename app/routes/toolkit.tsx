@@ -52,7 +52,7 @@ function Toolkit() {
 
             {undoBackup ? (
                 <div className="paper-slip mt-5 flex items-center justify-between text-sm">
-                    <output>Notebook cleared.</output>
+                    <output>All progress cleared.</output>
                     <Button tone="quiet" onClick={handleUndo}>
                         Undo
                     </Button>
@@ -63,10 +63,10 @@ function Toolkit() {
                 <div className="mt-7 border-rule border-y border-dashed px-4 py-10 text-center">
                     <p className="text-ink-soft text-lg italic">Your first invention goes here</p>
                     <Link
-                        to="/labs/secret-messages"
+                        to="/labs/telegram"
                         className="mt-4 inline-flex min-h-11 items-center text-accent text-sm underline underline-offset-4"
                     >
-                        Open Secret Messages →
+                        Scramble a telegram →
                     </Link>
                 </div>
             ) : (
@@ -96,7 +96,7 @@ function Toolkit() {
             {entries.length > 0 ? (
                 <div className="mt-6 border-rule border-t pt-2">
                     <Button tone="bare" onClick={handleClear}>
-                        Start fresh
+                        Clear all progress
                     </Button>
                 </div>
             ) : null}

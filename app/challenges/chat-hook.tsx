@@ -46,7 +46,9 @@ export function ChatHook({ onOpen }: { onOpen: () => void }) {
                     </p>
                 )}
             </div>
-            <Button onClick={onOpen}>Open weekend drafts →</Button>
+            <Button className="mr-2" onClick={onOpen}>
+                Open weekend drafts →
+            </Button>
             {!reduced && (
                 <Button tone="bare" onClick={() => setPaused(!paused)}>
                     {paused ? "Resume" : "Pause"}

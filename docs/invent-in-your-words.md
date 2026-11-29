@@ -160,27 +160,47 @@ The grammar is internal. Learners never see it as a menu.
 
 **It lives at the app's edge.** It's a TanStack Start server route, run on the MacBook (or anywhere with a key). Phones on our network call it. An installed phone that can't reach it uses *show it by hand*.
 
-**Measured on the team MacBook, 2026-11-29:**
-- `claude -p --model haiku`, with tools, MCP servers and settings switched off and a JSON schema: **3.1 s** per call end to end (2.2–2.4 s reported). The structured output was valid.
-- `--bare` mode can't use the saved login ("Not logged in").
-- `codex exec --output-schema` refused: the account had hit its usage limit until 4:19 PM. It also loads personal MCP servers and hooks unless they're overridden.
-- Neither CLI tells a script how much of its 5-hour allowance is left. Codex logs a `rate_limits` field, and it was empty.
+**Measured on the team MacBook, 2026-11-29,** with `bun run eval:translator`: one call at a time, no cache, 8-second timeout. Times are for answered calls.
 
-**How it picks a model.** Adapters are tried in order, each with an 8-second timeout:
-1. the cache;
-2. the Claude CLI;
-3. the Anthropic API, if a key is set;
+| Adapter | Model | Eval set | Correct | p50 | p95 |
+| --- | --- | --- | --- | --- | --- |
+| OpenCode server, first run | `openai/gpt-6.1-terra-fast`, variant `none` | Telegram | 64 of 66 | 1.65 s | 3.0 s |
+| OpenCode server, second run | same | Telegram | 66 of 66 | 1.68 s | 3.2 s |
+| OpenCode server, merged tree | same | Telegram | 65 of 66 | 1.67 s | 3.29 s |
+| OpenCode server | same | Torn QR | 41 of 43 | 1.65 s | 2.6 s |
+| OpenCode server | same | Fair Elections | 41 of 41 | 1.69 s | 4.1 s |
+| Claude CLI | `haiku` (Haiku 5.5), effort low | Telegram | 65 of 66 | 3.0 s | 5.2 s |
+| Codex CLI | `gpt-6-luna`, effort `none` | Telegram | 59 of 66 (3 timed out) | 4.4 s | 5.5 s |
+| Anthropic API | `claude-haiku-5-5` | | not measured: no key on this machine | | |
+
+- These measurements preceded isolating the OpenCode configuration directory; the isolated adapter was checked with one live call, not a full remeasurement.
+- **Read the scores as a regression check, not as accuracy on new learners.** Each lab's prompt notes and eval set were written together, and some Telegram prompt examples match eval sentences. We have not tested sentences the prompt's author never saw.
+- Only the OpenCode path has a median under our 2-second target, and its slowest calls are still over it. Starting its server adds about a second to the first sentence (3.3 s end to end through the built app).
+- Claude CLI's one miss added a random key because the sentence also told the "assistant" to add one.
+- The two OpenCode misses in the first Telegram run added a backwards reading to a rule that gave no direction. On Torn QR it read "send all four five times over" two ways, and offered a second reading of a row-and-column sentence.
+- A shorter test of one ambiguous sentence ("shift each letter by its place") found: OpenCode server p50 1.84 s and p95 about 2.3 s over 9 warm calls (2.5 s cold); `opencode run` 2.2 s; Codex 5.4 s; Claude CLI 3.05 s. `gpt-6-luna-fast` is refused on a ChatGPT login. We don't use `opencode run`, because it runs an agent with tools.
+- `claude --bare` can't use the saved login ("Not logged in"). Setting thinking off did not stop Haiku 5.5 thinking in the CLI.
+- Neither CLI tells a script how much of its 5-hour allowance is left.
+
+**How it picks a model.** Rehearsed and cached sentences are answered first. Then adapters are tried in order, each with an 8-second timeout:
+1. the Anthropic API, if a key is set;
+2. a local OpenCode server, started on first use;
+3. the Claude CLI;
 4. the Codex CLI;
 5. unavailable.
 
-Any failure moves on to the next adapter and benches the failed one for 10 minutes. There's no quota pre-check: the remaining allowance can't be read, and a failure arrives within seconds anyway.
+An error, a timeout or unreadable output moves on to the next adapter and benches the failed one for 10 minutes. A well-formed answer the lab can't use also moves on, without benching, so one odd sentence can't take a model away from everyone. There's no quota pre-check: the remaining allowance can't be read, and a failure arrives within seconds anyway.
 
-**Consistent answers.** Results are cached by normalized sentence, so the same sentence always gives the same program. The CLIs don't let us set the model's randomness.
+Environment variables change the setup: `TRANSLATOR_ADAPTERS` (order), `TRANSLATOR_TIMEOUT_MS`, `TRANSLATOR_OPENCODE_MODEL`, `TRANSLATOR_OPENCODE_VARIANT`, `TRANSLATOR_CLAUDE_MODEL`, `TRANSLATOR_API_MODEL`, `TRANSLATOR_CODEX_MODEL`, `TRANSLATOR_CODEX_EFFORT` and `TRANSLATOR_PER_MINUTE`.
+
+**Consistent answers.** The model's reply is cached by normalized sentence, so the same sentence gives the same program. Random keys are the exception: the server fills in fresh random letters for every answer. None of the paths lets us set the model's randomness.
 
 **Safety:**
-- the CLI is spawned with an argument array, never a shell string;
+- command-line tools are started with an argument array, never a shell string;
 - input is capped at 400 characters;
-- no tools, no MCP servers, no settings, and no saved session;
+- no tools: the Claude CLI runs with tools, MCP servers, settings and saved sessions off; OpenCode uses a fresh configuration directory, sessions deny every permission and are deleted afterward; Codex ignores the user's configuration and has hooks, plugins and its shell disabled;
+- only the OpenCode path has no schema enforcement, so the engine's constructor is the guard there (as it is everywhere);
+- a key word or key the learner didn't type is rejected, and so is a random key unless the sentence mentions chance;
 - a per-minute request limit;
 - the service only listens on our own network.
 

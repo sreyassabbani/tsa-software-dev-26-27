@@ -1,6 +1,11 @@
 import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useState } from "react"
-import { markLabCompleted, recordToolkitEntry } from "@/app/lib/progress"
+import { useCallback, useEffect, useState } from "react"
+import {
+    loadProgress,
+    markLabCompleted,
+    recordToolkitEntry,
+    saveFairElectionsDraft
+} from "@/app/lib/progress"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
 import { recognize } from "@/engine/recognition"
@@ -19,6 +24,8 @@ import {
 import { chosenRule, startInvent } from "./invent"
 import { type Found, JudgedScreen, type Outcome, RevealScreen } from "./judged"
 import { ElectionLife } from "./life"
+import { resume } from "./resume"
+import { saveInvent } from "./saved"
 import { ElectionWorkbench } from "./workbench"
 
 type State = FlowState<Outcome, Found>
@@ -30,6 +37,31 @@ export function FairElectionsLab() {
     const [lastInvention, setLastInvention] = useState<ElectionInvention>()
     const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
     const [revealPlayed, setRevealPlayed] = useState(false)
+    const [ready, setReady] = useState(false)
+
+    useEffect(() => {
+        const draft = loadProgress().fairElections
+        if (draft) {
+            const resumed = resume(draft)
+            setInvent(resumed.invent)
+            setLastInvention(resumed.invention)
+            setRevealPlayed(draft.revealPlayed ?? false)
+            setState(resumed.state)
+        }
+        setReady(true)
+    }, [])
+
+    useEffect(() => {
+        // Saving before the saved work is loaded would overwrite it.
+        if (!ready || state.stage === "finished") return
+        saveFairElectionsDraft({
+            stage: state.stage,
+            era: "era" in state ? state.era : firstEra,
+            attempts: state.stage === "opening" ? 0 : state.attempts,
+            invent: saveInvent(invent),
+            revealPlayed
+        })
+    }, [ready, state, invent, revealPlayed])
 
     const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
         if (event.type === "reveal") setRevealPlayed(false)

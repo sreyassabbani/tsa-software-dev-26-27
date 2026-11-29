@@ -11,7 +11,7 @@ import type { Words } from "./invent"
 
 export function RuleLines({ lines }: { lines: readonly string[] }) {
     return (
-        <ol className="flex list-decimal flex-col gap-1 pl-5 text-[15px] leading-snug">
+        <ol className="flex list-decimal flex-col gap-1 pl-5 text-(length:--text-body) leading-(--leading-body)">
             {lines.map((line) => (
                 <li key={line}>{line}</li>
             ))}
@@ -27,7 +27,7 @@ function Split({ readings }: { readings: readonly VotingReading[] }) {
     return (
         <div className="flex flex-col gap-2">
             <BallotList election={split.election} title="Ballots where the readings disagree" />
-            <p className="text-[15px]">
+            <p className="text-(length:--text-body)">
                 Reading 1 picks {shortName(evaluateRule(split.election, a.rule).winner)}. Reading 2
                 picks {shortName(evaluateRule(split.election, b.rule).winner)}.
             </p>
@@ -55,7 +55,7 @@ function Choices({
     return (
         <div className="flex flex-col gap-3">
             <h2 className="font-semibold">Your words could be counted {readings.length} ways</h2>
-            <p className="text-[15px] text-ink-soft">
+            <p className="text-(length:--text-body) text-ink-soft">
                 Pick the one you meant, or rewrite your sentence.
             </p>
             <div className="choice-grid">
@@ -64,9 +64,11 @@ function Choices({
                         key={reading.description.join()}
                         className="paper-slip flex flex-col gap-3"
                     >
-                        <h3 className="font-semibold text-sm">Reading {index + 1}</h3>
+                        <h3 className="font-semibold text-(length:--text-mono-data)">
+                            Reading {index + 1}
+                        </h3>
                         <RuleLines lines={reading.description} />
-                        <p className="text-ink-soft text-sm">
+                        <p className="text-ink-soft text-(length:--text-mono-data)">
                             In Burlington it picks{" "}
                             {evaluateRule(BURLINGTON_FINALISTS, reading.rule).winner}.
                         </p>
@@ -100,7 +102,7 @@ export function ReadingsView({ words, onPick }: { words: Words; onPick: (index: 
             return (
                 <div className="paper-slip">
                     <h2 className="font-semibold">{detailQuestions[words.detail]}</h2>
-                    <p className="mt-2 text-[15px] text-ink-soft">
+                    <p className="mt-2 text-(length:--text-body) text-ink-soft">
                         Add your answer to your sentence, then have it read again.
                     </p>
                 </div>
@@ -109,7 +111,7 @@ export function ReadingsView({ words, onPick }: { words: Words; onPick: (index: 
             return (
                 <div className="paper-slip">
                     <h2 className="font-semibold">Describe the steps instead of a name</h2>
-                    <p className="mt-2 text-[15px] text-ink-soft">
+                    <p className="mt-2 text-(length:--text-body) text-ink-soft">
                         You have a pencil and the ballots. What do you do, step by step?
                     </p>
                 </div>
@@ -118,7 +120,7 @@ export function ReadingsView({ words, onPick }: { words: Words; onPick: (index: 
             return (
                 <div className="paper-slip">
                     <h2 className="font-semibold">We couldn’t turn that into a count</h2>
-                    <p className="mt-2 text-[15px] text-ink-soft">
+                    <p className="mt-2 text-(length:--text-body) text-ink-soft">
                         Say what to count on these ballots and how that picks one winner. You can
                         also enter the steps yourself.
                     </p>

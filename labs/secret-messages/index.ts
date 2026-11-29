@@ -50,33 +50,33 @@ export const blocks = [
     { id: "substitution", name: "Swap letters", summary: "Give each letter its own replacement." },
     {
         id: "repeating-key",
-        name: "Repeat a keyword",
+        name: "Repeat a word as the key",
         summary:
             "Pick a word. Each of its letters sets how far to shift one message letter, and the word repeats."
     },
     {
         id: "autokey",
-        name: "Extend the key",
+        name: "Use the message as the rest of the key",
         summary: "Start with a keyword, then use the message itself as the rest of the key."
     },
     {
         id: "transposition",
-        name: "Scramble positions",
+        name: "Rearrange the letters",
         summary: "Write the letters in rows and read them down the columns."
     },
     {
         id: "decoys",
-        name: "Insert decoys",
+        name: "Add dummy letters",
         summary: "Slip extra dummy letters in at a regular spacing."
     },
     {
         id: "homophonic",
-        name: "Use multiple symbols",
+        name: "Give common letters several symbols",
         summary: "Give common letters like E several symbols, so no one symbol shows up too often."
     },
     {
         id: "one-time-pad",
-        name: "Use a fresh pad",
+        name: "Use a one-time key",
         summary: "Shift every letter by its own random amount, from a key you never reuse."
     }
 ] as const satisfies readonly (BlockSpec & { id: import("./cipher").CipherStep["kind"] })[]

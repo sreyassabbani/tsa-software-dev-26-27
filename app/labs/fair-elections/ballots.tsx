@@ -13,8 +13,8 @@ const ballotCount = (count: number) =>
 export function BallotList({ election, title }: { election: Election; title: string }) {
     return (
         <div className="paper-slip">
-            <p className="mb-2 font-semibold text-sm">{title}</p>
-            <ul className="font-mono text-xs">
+            <p className="mb-2 font-semibold text-(length:--text-mono-data)">{title}</p>
+            <ul className="font-mono text-(length:--text-label)">
                 {election.groups.map((group, index) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: two groups may rank alike
                     <li key={index} className="ledger-row">

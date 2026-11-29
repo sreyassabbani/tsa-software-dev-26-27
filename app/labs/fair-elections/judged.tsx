@@ -40,12 +40,12 @@ function Predecessor({
             yours={
                 <>
                     <RuleLines lines={describeVotingRule(invention.rule)} />
-                    <p className="mt-2 font-mono text-sm">
+                    <p className="mt-2 font-mono text-(length:--text-mono-data)">
                         Picks {invention.burlingtonWinner} in reconstructed Burlington
                     </p>
                 </>
             }
-            theirs={<p className="text-ink-soft text-sm">{theirs}</p>}
+            theirs={<p className="text-ink-soft text-(length:--text-mono-data)">{theirs}</p>}
         />
     )
 }
@@ -104,7 +104,7 @@ export function JudgedScreen({
                 </div>
             }
         >
-            <p className="font-mono text-pass text-xs uppercase tracking-wider">
+            <p className="font-mono text-pass text-(length:--text-label) uppercase tracking-wider">
                 ✓ Passed every test so far
             </p>
             <div className="mt-4">

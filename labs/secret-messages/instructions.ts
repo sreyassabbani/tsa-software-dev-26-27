@@ -1,14 +1,16 @@
 /**
  * From 1883 the adversary works the way Kerckhoffs said a designer must assume:
  * it holds the friend's instructions. Only values the friend keeps secret are
- * unknown, and where there are few possible values it tries every one.
+ * unknown. Where there are few possible values it tries every one; where one
+ * secret is bigger, it undoes the other steps and aims an older attack at it.
  */
-import { alphabet, wrap } from "./cipher"
 import { quadgramScorer } from "./english"
-import type { Rule, RuleStep } from "./rule"
-import { ruleLimits } from "./rule"
-import { decryptRule, effectiveTable } from "./rule-run"
+import { choices, countVersions, version } from "./instruction-choices"
+import { type Peeled, peel } from "./peel"
+import type { Rule } from "./rule"
+import { decryptRule } from "./rule-run"
 import type { Shape } from "./shape"
+import { type Reading, readStacked } from "./stacked"
 
 export type CapturedEvidence = {
     readonly kind: "captured-instructions"
@@ -22,87 +24,15 @@ export type CapturedEvidence = {
 /** Enough for several small secrets together, and still under a second on a phone. */
 const searchBudget = 20_000
 
-// Tables that follow from a pattern anyone can guess once told a table is used:
-// the alphabet reversed, keyboard neighbours and neighbouring pairs swapped.
-const keyboard = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
-const neighbour = (by: number) =>
-    [...alphabet].map((letter) => {
-        const row = keyboard.find((keys) => keys.includes(letter)) as string
-        return row[(row.indexOf(letter) + by + row.length) % row.length]
-    })
-const patterns = [
-    [...alphabet].reverse(),
-    neighbour(1),
-    neighbour(-1),
-    [...alphabet].map((_, i) => alphabet[i ^ 1])
-].map((table) => table.join(""))
-
-type Choices = { readonly steps: readonly RuleStep[]; readonly line?: string }
-
-const range = (min: number, max: number) => Array.from({ length: max - min + 1 }, (_, i) => min + i)
-
-const shifts: Choices = {
-    steps: range(1, 25).map((by) => ({ kind: "move", amount: { kind: "fixed", by } })),
-    line: "There were only 25 possible amounts to move by."
-}
-
-/** Every version of one step the adversary has to try, or nothing if its secret is too big. */
-function choices(step: RuleStep): Choices | undefined {
-    switch (step.kind) {
-        case "reverse":
-            return { steps: [step] }
-        case "move":
-            if (step.amount.kind === "fixed") return shifts
-            return step.amount.kind === "position" ? { steps: [step] } : undefined
-        case "replace": {
-            const table = effectiveTable(step)
-            if (patterns.includes(table.join(""))) return { steps: [step] }
-            const by = alphabet.indexOf(table[0] as string)
-            const rotated = table.every((to, i) => to === alphabet[wrap(i + by)])
-            return by >= 0 && rotated ? shifts : undefined
-        }
-        case "columns": {
-            const { min, max } = ruleLimits.columns
-            return {
-                steps: range(min, max).map((columns) => ({ kind: "columns", columns })),
-                line: `There were only ${max - min + 1} possible row lengths.`
-            }
-        }
-        case "decoys": {
-            const { min, max } = ruleLimits.decoyEvery
-            return {
-                steps: range(min, max).map((every) => ({ ...step, every })),
-                line: `There were only ${max - min + 1} possible gaps between your extra letters.`
-            }
-        }
-        case "several-symbols":
-            return
-    }
-}
-
-export function readWithInstructions(
-    rule: Rule,
-    scrambled: string,
-    shape: Shape
-): CapturedEvidence | undefined {
-    const options: Choices[] = []
-    let total = 1
-    for (const step of rule.steps) {
-        const found = choices(step)
-        if (!found) return
-        options.push(found)
-        total *= found.steps.length
-        if (total > searchBudget) return
-    }
+/** Every secret is small: try each combination and keep the most English reading. */
+function readEveryVersion(rule: Rule, scrambled: string, shape: Shape): Reading | undefined {
+    const options = rule.steps.map(choices).flatMap((found) => (found ? [found] : []))
+    const total = countVersions(options)
+    if (options.length < rule.steps.length || total > searchBudget) return
     let best = ""
     let bestScore = Number.NEGATIVE_INFINITY
     for (let n = 0; n < total; n++) {
-        let rest = n
-        const steps = options.map(({ steps }) => {
-            const step = steps[rest % steps.length] as RuleStep
-            rest = Math.floor(rest / steps.length)
-            return step
-        })
+        const steps = version(options, n)
         const plaintext = decryptRule({ steps } as unknown as Rule, scrambled, shape)
         // An average, so a reading isn't preferred merely for keeping more letters.
         const score = quadgramScorer(plaintext)() / Math.max(1, plaintext.length - 3)
@@ -113,9 +43,28 @@ export function readWithInstructions(
     }
     const lines = [...new Set(options.flatMap(({ line }) => (line ? [line] : [])))]
     return {
-        kind: "captured-instructions",
         used: lines.length > 0 ? lines : ["Your instructions had no secret in them."],
         tried: total,
         plaintext: best
     }
+}
+
+/**
+ * `era` limits which older attack may finish the job: guessing a starting key
+ * waits until that was published.
+ */
+export function readWithInstructions(
+    rule: Rule,
+    scrambled: string,
+    shape: Shape,
+    seed: number,
+    era: "1883" | "1925" = "1883"
+): CapturedEvidence | undefined {
+    const peeled: Peeled | undefined = peel(rule)
+    const needsLater = peeled?.secret === "starting-key"
+    if (needsLater !== (era === "1925")) return
+    const reading = peeled
+        ? readStacked(peeled, scrambled, shape, seed)
+        : readEveryVersion(rule, scrambled, shape)
+    return reading && { kind: "captured-instructions", ...reading }
 }

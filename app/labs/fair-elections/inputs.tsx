@@ -73,13 +73,13 @@ export function StepsInput({ invent, onChange }: InputProps) {
     return (
         <div className="flex flex-col gap-3">
             {invent.words.kind === "unavailable" ? (
-                <output className="paper-slip block text-[15px]">
+                <output className="paper-slip block text-(length:--text-body)">
                     Reading a typed rule needs our translator, and it can’t be reached. Enter your
                     steps below.
                 </output>
             ) : null}
             {invent.text ? (
-                <p className="text-[15px]">
+                <p className="text-(length:--text-body)">
                     Your sentence: <q>{invent.text}</q>
                 </p>
             ) : null}

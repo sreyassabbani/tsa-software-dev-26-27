@@ -36,6 +36,7 @@ export { arrow, borda, burlingtonSource, condorcet, coombs } from "./history"
 export { knownRules } from "./known-rules"
 export { behaviorKey, mergeVotingReadings, type VotingReading, whereTheySplit } from "./readings"
 export type { Count, DirectCount, Removal, TieBreak, VotingRule } from "./rule"
+export { tieBreaks } from "./rule"
 export { createVotingRule, type RuleResult } from "./rule-create"
 export { votingRuleJsonSchema } from "./rule-schema"
 

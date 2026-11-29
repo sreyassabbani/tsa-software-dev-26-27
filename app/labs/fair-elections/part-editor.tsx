@@ -9,7 +9,7 @@ function Fields({ part, onChange }: { part: DraftPart; onChange: (part: DraftPar
     }
     if (part.kind === "last-places") {
         return (
-            <p className="text-[15px]">
+            <p className="text-(length:--text-body)">
                 Count the ballots that put each candidate last. The fewest wins.
             </p>
         )
@@ -17,7 +17,7 @@ function Fields({ part, onChange }: { part: DraftPart; onChange: (part: DraftPar
     if (part.kind === "one-on-one") {
         return (
             <>
-                <p className="text-[15px]">
+                <p className="text-(length:--text-body)">
                     Every two candidates are compared: whoever more ballots rank higher wins that
                     matchup.
                 </p>
@@ -47,7 +47,7 @@ function Fields({ part, onChange }: { part: DraftPart; onChange: (part: DraftPar
                 onChange={(remove) => onChange({ ...part, remove })}
             />
             {part.remove === "loses-one-on-one" ? (
-                <p className="text-[15px]">
+                <p className="text-(length:--text-body)">
                     The two who are 1st on the fewest ballots meet one-on-one. The loser leaves.
                 </p>
             ) : null}

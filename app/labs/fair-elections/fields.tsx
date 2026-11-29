@@ -17,7 +17,7 @@ export function Select<Value extends string>({
     const id = useId()
     return (
         <div className="flex flex-col gap-1">
-            <label htmlFor={id} className="font-semibold text-sm">
+            <label htmlFor={id} className="font-semibold text-(length:--text-mono-data)">
                 {label}
             </label>
             <select
@@ -46,11 +46,16 @@ export function Places({
 }) {
     return (
         <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 font-semibold text-sm">Points for each place</legend>
+            <legend className="mb-1 font-semibold text-(length:--text-mono-data)">
+                Points for each place
+            </legend>
             <div className="flex flex-wrap gap-2">
                 {points.map((value, index) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: a box is its place on the ballot
-                    <label key={index} className="flex w-20 flex-col gap-1 text-sm">
+                    <label
+                        // biome-ignore lint/suspicious/noArrayIndexKey: a box is its place on the ballot
+                        key={index}
+                        className="flex w-20 flex-col gap-1 text-(length:--text-mono-data)"
+                    >
                         {placeName(index)}
                         <input
                             className="field font-mono"

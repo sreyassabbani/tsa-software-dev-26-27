@@ -43,12 +43,12 @@ export function PairwiseGrid({ election, title }: { election: Election; title?: 
 
     return (
         <div className="paper-slip">
-            {title ? <p className="font-semibold text-sm">{title}</p> : null}
-            <p className="mt-1 mb-2 text-ink-soft text-xs">
+            {title ? <p className="font-semibold text-(length:--text-mono-data)">{title}</p> : null}
+            <p className="mt-1 mb-2 text-ink-soft text-(length:--text-label)">
                 One-on-one means comparing two candidates: the numbers are how many ballots rank
                 each one higher.
             </p>
-            <ul className="font-mono text-xs">
+            <ul className="font-mono text-(length:--text-label)">
                 {pairs.map((p) => (
                     <li key={p.key} className="ledger-row">
                         <span>

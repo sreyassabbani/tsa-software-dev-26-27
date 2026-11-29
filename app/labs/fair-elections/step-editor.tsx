@@ -17,7 +17,7 @@ function Status({ draft }: { draft: Draft }) {
         )
     }
     return (
-        <p className="text-[15px]">
+        <p className="text-(length:--text-body)">
             {made.kind === "invalid"
                 ? made.reason
                 : "A second part is only used when nobody wins every matchup. Remove it."}
@@ -47,7 +47,7 @@ export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
             ))}
             {canAdd ? (
                 <div className="flex flex-col gap-2">
-                    <p className="font-semibold text-sm">
+                    <p className="font-semibold text-(length:--text-mono-data)">
                         {fallback ? "If nobody wins them all, use:" : "Start with one part:"}
                     </p>
                     <div className="choice-grid">

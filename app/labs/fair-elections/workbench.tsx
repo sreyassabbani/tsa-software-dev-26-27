@@ -30,7 +30,7 @@ export function ElectionWorkbench({ invent, era, onChange, onTest }: Props) {
             <h1 className="editorial-title">
                 How should the group pick one winner from these ranked ballots?
             </h1>
-            <p className="mt-3 max-w-prose text-[15px] text-ink-soft leading-relaxed">
+            <p className="mt-3 max-w-prose text-(length:--text-body) text-ink-soft leading-(--leading-body)">
                 A ranked ballot lists candidates in a voter’s order: 1st choice, then 2nd, then 3rd.
                 Some voters stop early.
             </p>
@@ -57,7 +57,7 @@ export function ElectionWorkbench({ invent, era, onChange, onTest }: Props) {
                                         election={BURLINGTON_FINALISTS}
                                         title="The three finalists on 8,980 voters’ ballots"
                                     />
-                                    <p className="text-ink-soft text-xs">
+                                    <p className="text-ink-soft text-(length:--text-label)">
                                         Reconstructed from the official counts. Source:{" "}
                                         {burlingtonSource.label}
                                     </p>

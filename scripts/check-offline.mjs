@@ -40,7 +40,7 @@ try {
 
         page = await context.newPage()
         for (const [path, text] of [
-            ["/", "Invent it. Watch it get attacked. Meet who invented it first."],
+            ["/", "Could you keep a secret?"],
             ["/dev", "Component gallery · sample data"],
             ["/offline-check/missing", "Nothing here."]
         ]) {
@@ -60,7 +60,29 @@ try {
         await page.getByRole("link", { name: "Home" }).click()
         await page.waitForURL("/")
         console.log("Offline navigation: missing route → / → /dev → /")
-        await page.getByRole("link", { name: /Secret Messages/ }).click()
+        const sample = page.getByLabel("Sample private key: blue ticket means arcade")
+        await sample.selectOption("red ticket")
+        await page.getByText("Friend has no key for this", { exact: true }).waitFor()
+        await sample.selectOption("blue ticket")
+        await page.getByText("Friend reads: arcade", { exact: true }).waitFor()
+        assert.ok(
+            await page.locator(".meetup-diagram").evaluate(async (img) => {
+                await img.decode()
+                return img.naturalWidth > 0
+            }),
+            "The message diagram must load offline"
+        )
+        for (const image of await page.locator(".home-lab-art").all()) {
+            await image.scrollIntoViewIfNeeded()
+            assert.ok(
+                await image.evaluate(async (img) => {
+                    await img.decode()
+                    return img.naturalWidth > 0
+                }),
+                "Every lab illustration must load offline"
+            )
+        }
+        await page.getByRole("link", { name: "Build your secret message" }).click()
         await page.getByRole("button", { name: /Hide this location/ }).click()
         await page.getByRole("button", { name: "Row 1, column 1" }).click()
         await page.getByRole("button", { name: "Row 2, column 2" }).press("Space")

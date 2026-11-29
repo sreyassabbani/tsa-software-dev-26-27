@@ -9,6 +9,7 @@ import {
     loadProgress,
     restoreDeviceProgress
 } from "@/app/lib/progress"
+import { MeetupSample } from "@/components/stage/meetup-sample"
 import { Kicker, Screen } from "@/components/stage/screen"
 import { PRODUCT_NAME } from "@/lib/site"
 
@@ -65,39 +66,24 @@ function Home() {
             }
         >
             <section className="mt-6">
-                <h1 className="editorial-title">
-                    Invent it. Watch it get attacked. Meet who invented it first.
-                </h1>
+                <h1 className="editorial-title home-title">Could you keep a secret?</h1>
                 <p className="mt-3 max-w-[36ch] text-[16px] text-ink-soft leading-relaxed">
-                    Build your own rule before anyone teaches you the textbook name.
+                    Invent a code. Let someone try to break it.
                 </p>
+                <MeetupSample />
+                <Link to="/labs/secret-messages" className="home-primary">
+                    {meetupInProgress
+                        ? "Continue your secret message"
+                        : "Build your secret message"}
+                </Link>
+                {meetupCompleted ? (
+                    <p className="mt-2 text-pass text-sm">Secret Messages completed; play again</p>
+                ) : null}
             </section>
 
             <section className="mt-8" aria-labelledby="labs">
-                <Kicker id="labs">Four problems</Kicker>
+                <Kicker id="labs">More things to invent</Kicker>
                 <div className="index-list mt-3">
-                    <Link
-                        to="/labs/secret-messages"
-                        className="index-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                        <span className="index-stamp ciphers" aria-hidden="true">
-                            01
-                        </span>
-                        <span className="min-w-0 flex-1">
-                            <span className="flex items-baseline justify-between gap-2">
-                                <span className="font-semibold text-[18px]">Secret Messages</span>
-                                {meetupInProgress ? (
-                                    <span className="font-mono text-accent text-xs">Continue</span>
-                                ) : meetupCompleted ? (
-                                    <span className="font-mono text-pass text-xs">✓ Done</span>
-                                ) : null}
-                            </span>
-                            <span className="mt-0.5 block text-ink-soft text-sm leading-snug">
-                                Pass two notes. Keep the meetup between friends.
-                            </span>
-                        </span>
-                    </Link>
-
                     {telegramInProgress || telegramCompleted ? (
                         <Link
                             to="/labs/telegram"
@@ -128,11 +114,8 @@ function Home() {
 
                     <Link
                         to="/labs/torn-qr"
-                        className="index-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="index-row home-lab-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                        <span className="index-stamp qr" aria-hidden="true">
-                            02
-                        </span>
                         <span className="min-w-0 flex-1">
                             <span className="flex items-baseline justify-between gap-2">
                                 <span className="font-semibold text-[18px]">Torn QR Codes</span>
@@ -144,15 +127,20 @@ function Home() {
                                 Scribble on a code and it still scans. Make 4 bits survive a flip.
                             </span>
                         </span>
+                        <img
+                            className="home-lab-art"
+                            src="/images/bits.png"
+                            width="96"
+                            height="96"
+                            alt=""
+                            loading="lazy"
+                        />
                     </Link>
 
                     <Link
                         to="/labs/shorter-messages"
-                        className="index-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="index-row home-lab-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                        <span className="index-stamp wire" aria-hidden="true">
-                            03
-                        </span>
                         <span className="min-w-0 flex-1">
                             <span className="flex items-baseline justify-between gap-2">
                                 <span className="font-semibold text-[18px]">Shorter Messages</span>
@@ -164,15 +152,20 @@ function Home() {
                                 Cut the bits on a telegraph wire with no pauses between letters.
                             </span>
                         </span>
+                        <img
+                            className="home-lab-art"
+                            src="/images/prefix-tree.png"
+                            width="96"
+                            height="96"
+                            alt=""
+                            loading="lazy"
+                        />
                     </Link>
 
                     <Link
                         to="/labs/fair-elections"
-                        className="index-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="index-row home-lab-row outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                        <span className="index-stamp ballot" aria-hidden="true">
-                            04
-                        </span>
                         <span className="min-w-0 flex-1">
                             <span className="flex items-baseline justify-between gap-2">
                                 <span className="font-semibold text-[18px]">Fair Elections</span>
@@ -184,6 +177,14 @@ function Home() {
                                 8,980 real ballots, three different winners. Pick a rule.
                             </span>
                         </span>
+                        <img
+                            className="home-lab-art"
+                            src="/images/ballots.png"
+                            width="96"
+                            height="96"
+                            alt=""
+                            loading="lazy"
+                        />
                     </Link>
                 </div>
 

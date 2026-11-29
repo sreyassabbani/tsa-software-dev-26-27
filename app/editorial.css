@@ -20,6 +20,95 @@
 }
 
 /* Open hairline index rows instead of stacked SaaS boxes. */
+.home-title {
+    font-size: clamp(2.5rem, 11vw, 3rem);
+    max-width: 12ch;
+}
+
+.home-lab-row {
+    align-items: center;
+}
+.home-lab-art {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+@media (max-width: 360px) {
+    .home-lab-art {
+        width: 64px;
+        height: 64px;
+    }
+}
+
+.meetup-sample {
+    margin-top: 1.5rem;
+}
+.meetup-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+}
+.sample-label {
+    display: block;
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: var(--color-ink-soft);
+}
+.sample-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+.sample-controls select {
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    padding: 0.5rem;
+    background: var(--color-paper);
+    font-size: 0.875rem;
+}
+.sample-controls select:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+.sample-controls output {
+    font: 500 0.8rem / 1.5 var(--font-mono);
+    color: var(--color-accent);
+}
+.sample-caption {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+}
+.home-primary {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 48px;
+    margin-top: 1.25rem;
+    padding: 0.75rem;
+    border-radius: 5px;
+    background: #2b3f74;
+    color: var(--color-paper);
+    font-weight: 600;
+    text-align: center;
+}
+.home-primary:hover {
+    background: var(--color-ink);
+}
+.home-primary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+}
+
 .index-list {
     border-top: 1px solid var(--color-rule);
 }

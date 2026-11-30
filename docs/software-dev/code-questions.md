@@ -93,6 +93,6 @@ Coding Explanation is worth 30 points, the largest line on the form, and judges 
 ## Questions about the whole codebase
 
 - **"Did you write this?"** Say what's true. We designed the rules, the architecture and the tests. We used AI coding agents to write much of the code under [AGENTS.md](../../AGENTS.md), and we read and drill every core file. Then invite them to pick a file.
-- **"How do you know it's correct?"** Every engine module has a test beside it (`bun test`: about 600). `scripts/check-offline.mjs` drives the whole dinner lab in a real browser with the network off. See [test-report.md](test-report.md).
+- **"How do you know it's correct?"** Every engine module has a test beside it (`bun test`: about 610). `scripts/check-offline.mjs` drives the whole dinner lab in a real browser with the network off. See [test-report.md](test-report.md).
 - **"Why TypeScript with no framework in `engine/`?"** So the engine can be tested and explained without a browser, and so the same code runs on the phone and the server.
 - **"What would you do next?"** A second flagship lab (secret messages, #47), and measuring learning, not just use.

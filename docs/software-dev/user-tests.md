@@ -5,7 +5,7 @@ Sessions with people outside the team, run the way #36 describes. Judges are par
 ## Before you start
 
 - **Build:** the current `main`, installed on a phone (`devenv shell -- bun run phone`) or the dev server. Write the commit hash on each sheet.
-- **Reset:** clear the app's saved progress between people, so each person starts on the home page. Use a fresh private tab, or the profile page's Start over button once it ships.
+- **Reset:** clear the app's saved progress between people, so each person starts on the home page. Open `/you`, tap **Start over**, then **Clear progress**.
 - **Consent, said out loud:** "We're testing the app, not you. You can stop any time. We won't write down your name."
 - **Don't help.** If they ask "what do I do?", say "What would you try?" Only step in after 30 seconds of being stuck, and write down that you did.
 - **Bring:** this sheet, a pen, a timer.

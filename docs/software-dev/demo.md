@@ -64,7 +64,7 @@ Reinstall after every change we want in the demo. An update reaches an installed
 | Torn QR | For `1011` enter `10111011`. For `0110` enter `01100110`. | The reader shows two copies. A single flipped bit leaves the friend unable to tell what was sent. |
 | Dinner lab | Tap **I'd rather work it out step by step**, give points by choice with 2 for 1st and 1 for 2nd, and choose **Earlier in the alphabet wins** for ties. | The rule picks Thai on the seven votes. Then a group of five where it picks Tacos although 3 of 5 prefer Pizza. |
 
-**Reset between judges: not built yet.** The dinner trail is saved on the device, so the next judge would see the last judge's cards. The profile page's Start over button is in progress (see [plan.md](../plan.md)). Until it ships, the reset is to remove the Home Screen app and install it again, or on the MacBook to use a fresh private window. Check the reset before every panel.
+**Reset between judges.** The dinner trail is saved on the device, so without a reset the next judge sees the last judge's cards. Open `/you`, tap **Start over**, then **Clear progress**, and open the dinner lab again. It should start on the problem with an empty box. **Undo** brings the progress back if you cleared it by mistake. Check the reset before every panel.
 
 ## Record the physical rehearsal
 
@@ -110,7 +110,6 @@ Record the reset steps actually used, the device fallback that worked, and where
 
 ## Before we can demo, still missing
 
-- A way to reset the dinner trail between judges without reinstalling (the Start over button above).
 - A timed first-time run of the dinner lab by someone outside the team ([user-tests.md](user-tests.md)).
 - Testing the install and airplane mode on a real iPhone.
 - Timing the slowest crack on the oldest phone we'll bring.

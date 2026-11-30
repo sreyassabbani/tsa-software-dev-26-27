@@ -114,7 +114,7 @@ The national rating form assigns 100 points to the project and 60 to the present
   - **a MacBook** on battery. It serves the translator, runs the app if both devices fail, and has the code open for questions;
   - the printed binder: Plan of Work Log, the signed Copyright Checklist, the architecture diagram and the [test report](test-report.md).
 - **Network:** we bring our own (a hotspot or travel router), and the installed app needs no network if it drops. The full checklist is in [demo.md](demo.md).
-- **Reset before each panel:** clear the dinner lab's saved trail so the judge starts on the problem card.
+- **Reset before each panel:** `/you` → **Start over** → **Clear progress**, so the judge starts on the problem card ([demo.md](demo.md#between-judges-and-between-rounds)).
 - **Measure the setup at home** against 2'×2'×2'.
 - **Attire:** TSA competition attire. A violation costs 20%.
 

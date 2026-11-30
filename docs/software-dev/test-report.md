@@ -14,7 +14,7 @@ devenv shell -- bun scripts/eval-translator.ts   # translator accuracy (needs a 
 
 ## 1. Unit and invariant tests (`bun test engine labs app`)
 
-**604 tests in 99 files: 602 passed, 2 skipped, 0 failed** (about 3 seconds).
+**612 tests in 100 files: 610 passed, 2 skipped, 0 failed** (about 3 seconds).
 
 | Folder | Tests | What they prove |
 | --- | ---: | --- |
@@ -26,8 +26,8 @@ devenv shell -- bun scripts/eval-translator.ts   # translator accuracy (needs a 
 | `labs/school-match/`, `secrets-in-public/`, `ranking-web/`, `versus/` | 17 | Each lab's core algorithm and its attack. |
 | `labs/pathways/` | 7 | A door may not name its method; sources must be links. |
 | `app/translator/` | 66 | Only replies the rule language allows get through; rate limits; caching; adapter isolation. **2 tests skip on Windows** because they spawn POSIX shell scripts (they run on the judging MacBook). |
-| `app/labs/` | 108 | Saved progress survives reloads and rejects corrupted saves; the dinner trail and its playback frames. |
-| `app/lib/` | 10 | Device progress loading and reset. |
+| `app/labs/` | 110 | Saved progress survives reloads and rejects corrupted saves; the dinner trail and its playback frames. |
+| `app/lib/` | 16 | Device progress loading, Start over with Undo, and the learner record. |
 
 ## 2. End-to-end, offline (`bun run check:offline`)
 

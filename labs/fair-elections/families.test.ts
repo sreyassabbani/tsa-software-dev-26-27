@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { recognize } from "../../engine/recognition"
 import { families } from "./families"
+import { westminster } from "./history"
 import { createInvention } from "./index"
 import { knownRule, knownRules } from "./known-rules"
 import type { VotingRule } from "./rule"
@@ -47,5 +48,9 @@ describe("recognition by behavior", () => {
         }
         const sources = families.map((family) => family.source)
         expect(new Set(sources).size).toBe(sources.length)
+    })
+
+    it("dates plurality's Westminster claim to 1950, when every seat became single-member", () => {
+        expect(westminster.year).toBe(1950)
     })
 })

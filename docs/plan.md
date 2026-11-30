@@ -69,7 +69,11 @@ Everything in the first group can start today. Pick an issue that nobody is assi
 | #30 | Build the Music lab | `labs/` and `app/labs/` folders named in the issue | now | open |
 | #31 | Build the Cooking lab | same | now | open |
 | #32 | Build the Clubs lab | same | now | open |
-| #33 | More doors: sports, money, health, work, travel | `docs/pathways/more-doors.md`, `planned.ts` | now | agent (GPT-6.2 Sol) |
+| #33 | Screen more everyday doors | `docs/pathways/more-doors.md`, `planned.ts` | done | agent (GPT-6.2 Sol) |
+| [#37](https://github.com/sreyassabbani/tsa-sd-26-27/issues/37) | Build the [Apartment hunting lab](pathways/more-doors.md#apartment-hunting) | `apartment-offers` lab, route and translator | now | open |
+| [#38](https://github.com/sreyassabbani/tsa-sd-26-27/issues/38) | Build the [Keeping warm lab](pathways/more-doors.md#keeping-warm) | `room-temperature` lab, route and translator | now | open |
+| [#39](https://github.com/sreyassabbani/tsa-sd-26-27/issues/39) | Build the [New treatments lab](pathways/more-doors.md#new-treatments) | `treatment-comparison` lab, route and translator | now | open |
+| [#40](https://github.com/sreyassabbani/tsa-sd-26-27/issues/40) | Build the [Lab tests lab](pathways/more-doors.md#lab-tests) | `sample-testing` lab, route and translator | now | open |
 | #34 | Shared branch screen for every lab | `components/stage/branches.tsx` | now | open |
 | #35 | Rewrite the built labs' doors and openers (one lab per person) | `built.ts` door text, each lab's opener | now | open |
 | #36 | Try the home page with five adults outside the team | `docs/software-dev/user-tests.md` | now | people only |

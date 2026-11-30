@@ -46,5 +46,66 @@ export const planned: readonly Pathway[] = [
             url: "https://cse.unl.edu/~choueiry/Documents/brelaz.pdf",
             checked: "read"
         }
+    },
+    {
+        id: "apartment-offers",
+        stage: "door-only",
+        door: {
+            place: "Apartment hunting",
+            problem: "Four apartments to see. Each offer expires before your next viewing."
+        },
+        lab: { kind: "planned", issue: 37 },
+        idea: "Secretary problem",
+        ideaSource: {
+            label: "D. V. Lindley, Dynamic Programming and Decision Theory (1961), pp. 47–49",
+            url: "https://changyaochen.github.io/assets/pdfs/lindley-dp.pdf",
+            checked: "read"
+        }
+    },
+    {
+        id: "room-temperature",
+        stage: "door-only",
+        door: {
+            place: "Keeping warm",
+            problem: "Can you warm a room to 70°F without making it too hot?"
+        },
+        lab: { kind: "planned", issue: 38 },
+        idea: "Proportional-plus-rate control",
+        ideaSource: {
+            label: "Nicolai Minorsky, Automatic Steering Device, U.S. Patent 1,436,280 (1922)",
+            url: "https://patents.google.com/patent/US1436280A/en",
+            checked: "read"
+        }
+    },
+    {
+        id: "treatment-comparison",
+        stage: "door-only",
+        door: {
+            place: "New treatments",
+            problem: "People felt better after a new treatment. How would you tell if it helped?"
+        },
+        lab: { kind: "planned", issue: 39 },
+        idea: "Restricted randomization",
+        ideaSource: {
+            label: "R. A. Fisher, Statistical Methods for Research Workers (1925), example 45",
+            url: "https://www.yorku.ca/pclassic/Fisher/Methods/chap8.htm",
+            checked: "read"
+        }
+    },
+    {
+        id: "sample-testing",
+        stage: "door-only",
+        door: {
+            place: "Lab tests",
+            problem:
+                "A lab has 100 samples. Can it find every flagged one with fewer than 100 tests?"
+        },
+        lab: { kind: "planned", issue: 40 },
+        idea: "Dorfman group testing",
+        ideaSource: {
+            label: "Robert Dorfman, The Detection of Defective Members of Large Populations (1943)",
+            url: "https://jhanley.biostat.mcgill.ca/bios601/Likelihood/Dorfman1943PooledTests.pdf",
+            checked: "read"
+        }
     }
 ]

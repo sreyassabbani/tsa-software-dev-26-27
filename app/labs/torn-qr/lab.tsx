@@ -1,30 +1,28 @@
 import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useEffect, useState } from "react"
-import { loadProgress, markLabCompleted, saveTornQrDraft } from "@/app/lib/progress"
-import { PredecessorCard } from "@/components/stage/predecessor-card"
+import { useCallback, useState } from "react"
+import { markLabCompleted } from "@/app/lib/progress"
 import { ScenePlayer } from "@/components/stage/scene-player"
-import { LabTopBar, Screen } from "@/components/stage/screen"
-import { Button } from "@/components/ui/button"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
 import { recognize } from "@/engine/recognition"
 import {
     arsenal,
     createInvention,
-    cruxFor,
     families,
     firstEra,
     open,
-    type QrFamilyId,
     type QrInvention,
-    type QrRule,
-    revealFor
+    type QrRule
 } from "@/labs/torn-qr"
+import { AttackingView } from "./attacking"
 import { QrInvent } from "./invent"
 import { blankDraft, yourRows } from "./invent-state"
-import { Broken, type Found, type Outcome, predecessorOf, Survived, Yours } from "./judged"
+import type { Found, Outcome } from "./judged"
+import { JudgedView } from "./judged-view"
 import { QrLife } from "./life"
-import { resume } from "./saved-draft"
+import { RevealingView } from "./revealing"
+import type { Resumed, TornQrDraft } from "./saved-draft"
 import { recordCodeInToolkit } from "./toolkit-entry"
+import { useSavedDraft } from "./use-saved-draft"
 
 type State = FlowState<Outcome, Found>
 
@@ -41,34 +39,14 @@ export function TornQrLab() {
     const [invention, setInvention] = useState<QrInvention>()
     const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
     const [revealPlayed, setRevealPlayed] = useState(false)
-    const [ready, setReady] = useState(false)
 
-    useEffect(() => {
-        const saved = loadProgress().tornQr
-        if (saved) {
-            const resumed = resume(saved)
-            setDraft(saved.invent)
-            setRevealPlayed(saved.revealPlayed ?? false)
-            setInvention(resumed.invention)
-            setState(resumed.state)
-        }
-        setReady(true)
+    const onResume = useCallback((saved: TornQrDraft, resumed: Resumed) => {
+        setDraft(saved.invent)
+        setRevealPlayed(saved.revealPlayed ?? false)
+        setInvention(resumed.invention)
+        setState(resumed.state)
     }, [])
-
-    // Nothing is written until the saved draft has been read, so loading can't replace it.
-    useEffect(() => {
-        if (!ready || state.stage === "finished") return
-        const attacking = state.stage === "attacking"
-        saveTornQrDraft({
-            stage: attacking ? "inventing" : state.stage,
-            era: "era" in state ? state.era : firstEra,
-            attempts: "attempts" in state ? state.attempts : 0,
-            invent: draft,
-            // A verdict still on its way hasn't been seen.
-            sent: attacking ? undefined : invention?.rule,
-            revealPlayed
-        })
-    }, [ready, state, draft, invention, revealPlayed])
+    useSavedDraft({ state, draft, invention, revealPlayed }, onResume)
 
     const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
         if (event.type === "reveal") setRevealPlayed(false)
@@ -120,80 +98,39 @@ export function TornQrLab() {
                 />
             )
         case "attacking":
-            if (pending?.outcome.kind !== "broken") return null
             return (
-                <ScenePlayer
-                    timeline={cruxFor(pending.outcome.evidence)}
-                    onClose={() => dispatch({ type: "judge", ...pending })}
+                <AttackingView
+                    outcome={pending?.outcome}
+                    onClose={() => pending && dispatch({ type: "judge", ...pending })}
                 />
             )
-        case "judged": {
-            const { outcome, found } = state
+        case "judged":
             if (!invention) return null
-            return outcome.kind === "broken" ? (
-                <Broken
-                    outcome={outcome}
-                    invention={invention}
-                    era={era}
-                    onRepair={() => dispatch({ type: "repair" })}
-                    onReveal={() => reveal(outcome, found)}
-                />
-            ) : (
-                <Survived
-                    outcome={outcome}
-                    found={found}
+            return (
+                <JudgedView
+                    outcome={state.outcome}
+                    found={state.found}
                     invention={invention}
                     lines={lines}
                     era={era}
+                    onRepair={() => dispatch({ type: "repair" })}
                     onNext={(year) =>
                         attack(invention.rule, year, { type: "advanceEra", era: year })
                     }
-                    onReveal={() => reveal(outcome, found)}
+                    onReveal={() => reveal(state.outcome, state.found)}
                 />
             )
-        }
         case "revealing":
-            if (state.found.kind === "recognized" && !revealPlayed) {
-                return (
-                    <ScenePlayer
-                        timeline={revealFor(state.found.family.id as QrFamilyId, lines)}
-                        onClose={() => setRevealPlayed(true)}
-                    />
-                )
-            }
             return (
-                <Screen
-                    top={<LabTopBar title="Torn QR Codes" detail="Predecessor" />}
-                    dock={
-                        <div className="flex flex-col gap-2">
-                            <Button width="full" onClick={() => dispatch({ type: "apply" })}>
-                                Where it runs today
-                            </Button>
-                            {state.found.kind === "recognized" ? (
-                                <Button
-                                    tone="bare"
-                                    width="full"
-                                    onClick={() => setRevealPlayed(false)}
-                                >
-                                    Watch again
-                                </Button>
-                            ) : null}
-                        </div>
-                    }
-                >
-                    <PredecessorCard
-                        predecessor={predecessorOf(state.found)}
-                        yours={<Yours lines={lines} />}
-                        theirs={
-                            invention ? (
-                                <p className="text-ink-soft text-[length:var(--text-mono-data)]">
-                                    Same shape as yours: {invention.codewordLength} bits sent for
-                                    every 4.
-                                </p>
-                            ) : undefined
-                        }
-                    />
-                </Screen>
+                <RevealingView
+                    found={state.found}
+                    lines={lines}
+                    invention={invention}
+                    played={revealPlayed}
+                    onPlayed={() => setRevealPlayed(true)}
+                    onReplay={() => setRevealPlayed(false)}
+                    onApply={() => dispatch({ type: "apply" })}
+                />
             )
         case "applying":
             if (!invention) return null

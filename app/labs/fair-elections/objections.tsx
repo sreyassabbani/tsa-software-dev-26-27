@@ -72,6 +72,7 @@ export function VotingChecks({ rule, checks }: { rule: VotingRule; checks: reado
     )
 }
 
+/** Plain counts a person can check on the cards above, not a named comparison method. */
 function CompareEachPlace({
     evidence
 }: {
@@ -79,21 +80,19 @@ function CompareEachPlace({
 }) {
     const place = evidence.condorcetWinner
     const matrix = pairwiseMatrix(evidence.election)
+    const total = evidence.election.groups.reduce((sum, group) => sum + group.count, 0)
     return (
-        <dl className="grid gap-1 border-rule border-l-2 pl-3 text-sm">
+        <div className="grid gap-1 border-rule border-l-2 pl-3">
+            <p className="font-semibold">Your rule picks {evidence.ruleWinner}.</p>
             {evidence.election.candidates
                 .filter((other) => other !== place)
                 .map((other) => (
-                    <div key={other} className="flex flex-wrap items-baseline gap-2">
-                        <dt>
-                            {place} vs. {other}
-                        </dt>
-                        <dd className="font-mono">
-                            {matrix.get(place)?.get(other)}–{matrix.get(other)?.get(place)}
-                        </dd>
-                    </div>
+                    <p key={other}>
+                        {matrix.get(place)?.get(other)} of these {total} friends would rather have{" "}
+                        {place} than {other}.
+                    </p>
                 ))}
-        </dl>
+        </div>
     )
 }
 
@@ -116,6 +115,12 @@ export function VotingObjection({
             judgment={
                 ready && (!spoiler || secondReady) && !judged ? (
                     <div>
+                        {spoiler && (
+                            <p className="mb-3 border-rule border-l-2 pl-3 font-semibold">
+                                With {objection.droppedLoser} on the list, your rule picks{" "}
+                                {objection.originalWinner}. Without it, {objection.newWinner}.
+                            </p>
+                        )}
                         <h2 className="editorial-sub">Is that fair?</h2>
                         <div className="mt-3 flex flex-wrap gap-2">
                             <Button tone="quiet" onClick={onJudge}>
@@ -133,7 +138,7 @@ export function VotingObjection({
                     <p className="border-rule border-l-2 pl-3">
                         {spoiler
                             ? `${objection.droppedLoser} was losing. Taking it off the same ballots changed the winner from ${objection.originalWinner} to ${objection.newWinner}.`
-                            : `Most friends prefer ${objection.condorcetWinner} in each comparison. Your count gives dinner to ${objection.ruleWinner}.`}
+                            : `More friends would rather have ${objection.condorcetWinner} than any other single place, yet your count gives dinner to ${objection.ruleWinner}.`}
                     </p>
                 ) : null
             }

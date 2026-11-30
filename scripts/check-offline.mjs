@@ -700,10 +700,9 @@ async function checkSecretNote(page) {
     const leave = page.getByRole("button", { name: "Leave them as they are" })
     if (await leave.count()) await leave.click()
     await tap("Can Maya get my note back?")
-    const stuck = page.getByText(
-        "Maya gets stuck at step 1. She sees * where you wrote E. It could stand for A, E or I."
-    )
+    const stuck = page.getByRole("heading", { name: "Maya gets stuck at step 1." })
     await stuck.waitFor()
+    await page.getByText("She sees * where you wrote E. It could stand for A, E or I.").waitFor()
     await page.reload()
     await stuck.waitFor()
     await tap("Can I change how I scramble it?")
@@ -732,6 +731,10 @@ async function checkSecretNote(page) {
     await tap("Can you try the same things again?")
     await page.getByText("I couldn't read it this time.").waitFor()
     await page.getByRole("row", { name: /Counting symbols · 1586/ }).waitFor()
+    // The replay table fits the narrowest phone without sideways scrolling.
+    await page.setViewportSize({ width: 320, height: 700 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    await page.setViewportSize({ width: 390, height: 700 })
     await page.reload()
     await page.getByText("I couldn't read it this time.").waitFor()
     await tap("Could you read it in 1863?")

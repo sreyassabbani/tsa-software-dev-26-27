@@ -20,6 +20,13 @@ describe("Ranking the Web engine", () => {
         if (out.kind !== "broken") return
         expect(out.evidence.kind).toBe("spam-ring")
         expect(spamRingWeb.spamPages).toContain(out.evidence.winner)
+        // Regression: the caption said "Three fake pages" while the ring had four.
+        const fakes = spamRingWeb.spamPages.filter((page) => page !== out.evidence.winner)
+        const caption = cruxFor(out.evidence).scenes[0]?.caption
+        expect(caption).toBe(`${fakes.length} fake pages all pointed at ${out.evidence.winner}.`)
+        expect(fakes.every((page) => spamRingWeb.links[page]?.includes(out.evidence.winner))).toBe(
+            true
+        )
     })
 
     test("splitting votes without random jumps falls into the closed-loop trap", () => {

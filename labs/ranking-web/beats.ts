@@ -25,11 +25,13 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
 
 export function cruxFor(evidence: RankEvidence): Timeline<StandardVisual> {
     if (evidence.kind === "spam-ring") {
+        // Counted from the attack's own web, so the caption can't drift from the graph.
+        const fakes = evidence.graph.spamPages.filter((page) => page !== evidence.winner).length
         return createTimeline<StandardVisual>("crux", [
             {
                 id: "ring",
                 durationMs: 4000,
-                caption: `Three fake pages all pointed at ${evidence.winner}.`,
+                caption: `${fakes} fake pages all pointed at ${evidence.winner}.`,
                 visual: {
                     kind: "title",
                     kicker: "Fake links",

@@ -43,7 +43,7 @@ export function RankingJudged({
         ]
         const explanation =
             outcome.evidence.kind === "spam-ring"
-                ? `Three fake pages pointed only at ${outcome.evidence.winner}, beating ${outcome.evidence.graph.trustedTop} even though no trusted page linked to it.`
+                ? `${outcome.evidence.graph.spamPages.filter((page) => page !== outcome.evidence.winner).length} fake pages pointed only at ${outcome.evidence.winner}, beating ${outcome.evidence.graph.trustedTop} even though no trusted page linked to it.`
                 : `${outcome.evidence.winner} and its partner only link back and forth, trapping the score inside a dead-end loop.`
         return (
             <Screen

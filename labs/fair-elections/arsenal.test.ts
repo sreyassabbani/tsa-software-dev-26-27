@@ -1,14 +1,23 @@
 import { describe, expect, it } from "bun:test"
-import { BEAT_BUDGET_MS } from "../../engine/timeline"
+import { BEAT_BUDGET_MS, type StandardVisual, type Timeline } from "../../engine/timeline"
 import { arsenal } from "./arsenal"
 import { condorcetWinner, withoutCandidate } from "./ballots"
 import { cruxFor, open, revealFor } from "./beats"
+import { describeVotingRule } from "./describe"
+import { detailQuestions } from "./details"
+import { draftOptions } from "./draft"
 import { evaluateRule } from "./evaluate"
 import { families } from "./families"
 import { createInvention } from "./index"
 import { knownRule, knownRules } from "./known-rules"
+import { methodNames } from "./method-names.fixtures"
 import type { VotingRule } from "./rule"
 import { unlisted, withEveryTieBreak } from "./rules.fixtures"
+
+/** Every caption and on-screen word of a timeline. */
+function beforeReveal(timeline: Timeline<StandardVisual>): string {
+    return JSON.stringify(timeline.scenes.map(({ caption, visual }) => [caption, visual]))
+}
 
 /** The attack must break the rule, and its evidence must be true. */
 function broken(rule: VotingRule, era: number) {
@@ -63,8 +72,30 @@ describe("the adversary", () => {
 
     it("names no method before the reveal", () => {
         for (const technique of arsenal.techniques) {
-            expect(`${technique.name} ${technique.by}`).not.toMatch(/condorcet|borda/i)
+            expect(`${technique.name} ${technique.by}`).not.toMatch(methodNames)
         }
+        // Everything the learner can read once a rule is broken, before "Who invented this?".
+        for (const rule of [knownRules.plurality, knownRules.borda, knownRules.irv]) {
+            const evidence = broken(rule, 1951)
+            expect(beforeReveal(cruxFor(evidence))).not.toMatch(methodNames)
+        }
+        const spoiled = broken(knownRules.condorcet, 1951)
+        expect(beforeReveal(cruxFor(spoiled))).not.toMatch(methodNames)
+        expect(beforeReveal(open)).not.toMatch(methodNames)
+    })
+
+    it("names no method in the words, parts and descriptions a learner reads first", () => {
+        const rules = [
+            ...Object.values(knownRules),
+            ...Object.values(unlisted).map((c) => knownRule(c))
+        ]
+        const words = [
+            ...rules.flatMap(describeVotingRule),
+            ...draftOptions.map((option) => option.label),
+            ...Object.values(detailQuestions),
+            ...families.map(({ id }) => describeVotingRule(knownRules[id]).join(" "))
+        ]
+        for (const text of words) expect(text).not.toMatch(methodNames)
     })
 
     it("keeps open, crux and reveal inside their time budgets", () => {

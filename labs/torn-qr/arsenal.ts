@@ -1,7 +1,7 @@
 import { createArsenal, type Technique } from "../../engine/adversary"
 import { firstFailing } from "../../engine/search"
 import { type CodeEntry, decodeWord, flipBits, formatBits } from "./code"
-import { modelV, reedSolomon } from "./history"
+import { bigSmudge, modelV } from "./history"
 import type { QrInvention } from "./invention"
 
 export type FlipEvidence = {
@@ -84,9 +84,9 @@ const singleFlipTechnique = {
 } satisfies Technique<QrInvention, FlipEvidence> & typeof modelV
 
 const doubleFlipTechnique = {
-    ...reedSolomon,
+    ...bigSmudge,
     id: "double-flip",
-    name: "Flipping two bits at once",
+    name: "Flipping two bits",
     attempt(invention) {
         return testNoise(
             invention,
@@ -94,7 +94,7 @@ const doubleFlipTechnique = {
             doubleFlipCases(invention.codebook, invention.codewordLength)
         )
     }
-} satisfies Technique<QrInvention, FlipEvidence> & typeof reedSolomon
+} satisfies Technique<QrInvention, FlipEvidence> & typeof bigSmudge
 
 export const arsenal = createArsenal<QrInvention, FlipEvidence>([
     singleFlipTechnique,

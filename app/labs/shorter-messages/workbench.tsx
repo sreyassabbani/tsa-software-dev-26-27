@@ -8,6 +8,7 @@ import {
     measure,
     SAMPLE_COUNTS,
     SAMPLE_LETTERS,
+    SAMPLE_NOTE,
     SYMBOLS
 } from "@/labs/shorter-messages"
 
@@ -31,7 +32,7 @@ export function CompressionWorkbench({
     // back, it would look like the learner had already beaten it.
     const measurements =
         result.kind === "valid"
-            ? measure(result.invention).filter(({ id }) => id !== "huffman-bound")
+            ? measure(result.invention).filter(({ id }) => id !== "bit-limit")
             : []
     const previewBits = useMemo(() => {
         if (result.kind !== "valid") return ""
@@ -50,7 +51,11 @@ export function CompressionWorkbench({
 
     const dock = (
         <div className="workbench-actions">
-            {blocker ? <output className="text-ink-soft text-sm">{blocker}</output> : null}
+            {blocker ? (
+                <output aria-live="polite" className="text-ink-soft text-sm">
+                    {blocker}
+                </output>
+            ) : null}
             <Button width="full" disabled={blocker !== undefined} onClick={onTest}>
                 Send it
             </Button>
@@ -103,6 +108,9 @@ export function CompressionWorkbench({
                                     … and so on, for {SAMPLE_LETTERS.length} letters
                                 </span>
                             ) : null}
+                        </p>
+                        <p className="mt-2 break-words font-mono text-ink-soft text-xs">
+                            {SAMPLE_NOTE}
                         </p>
                         {measurements.length > 0 ? (
                             <p className="mt-2 font-mono text-ink-soft text-xs">

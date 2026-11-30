@@ -38,7 +38,7 @@ function SegmentedReading({
     )
 }
 
-/** Visualizes either a bitstring collision or the gap to Huffman's minimum. */
+/** Visualizes either a bitstring collision or the gap to the fewest bits any code could use. */
 export function CompressionVisual({
     evidence,
     table

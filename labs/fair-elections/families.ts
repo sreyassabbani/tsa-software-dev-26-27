@@ -4,7 +4,7 @@ import type { ElectionInvention } from "./arsenal"
 import type { Election } from "./ballots"
 import { lettered } from "./elections"
 import { evaluateRule } from "./evaluate"
-import { arrow, borda, burlingtonSource, condorcet, coombs } from "./history"
+import { borda, bramsFishburn, condorcet, coombs, ware, westminster } from "./history"
 import { knownRules } from "./known-rules"
 import type { VotingRule } from "./rule"
 
@@ -92,25 +92,10 @@ function family(
 }
 
 export const families: readonly ElectionFamily[] = [
-    family("plurality", {
-        name: "Plurality voting",
-        by: "First-past-the-post",
-        year: 1700,
-        source: burlingtonSource.source
-    }),
+    family("plurality", { name: "Plurality voting", ...westminster }),
     family("condorcet", { name: "Head-to-head voting", ...condorcet }),
-    family("irv", {
-        name: "Instant-runoff voting",
-        by: "William Ware (1871) / RCV",
-        year: 1871,
-        source: burlingtonSource.source
-    }),
+    family("irv", { name: "Instant-runoff voting", ...ware }),
     family("coombs", { name: "Coombs’s method", ...coombs }),
     family("borda", { name: "Borda count", ...borda }),
-    family("approval", {
-        name: "Approval voting",
-        by: "Brams & Fishburn",
-        year: 1978,
-        source: arrow.source
-    })
+    family("approval", { name: "Approval voting", ...bramsFishburn })
 ]

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { recognize } from "../../engine/recognition"
 import { families } from "./families"
+import { westminster } from "./history"
 import { createInvention } from "./index"
 import { knownRule, knownRules } from "./known-rules"
 import type { VotingRule } from "./rule"
@@ -38,7 +39,18 @@ describe("recognition by behavior", () => {
         expect(named(points(5, 4, 0))).toBe("unknown")
     })
 
-    it("gives a source for every family", () => {
-        for (const family of families) expect(family.source).toStartWith("https://")
+    it("gives each family its own source, never a homepage", () => {
+        for (const family of families) {
+            expect(family.source).toStartWith("https://")
+            // A bare host ("https://example.org/") is a homepage, not a source for a claim.
+            expect(new URL(family.source).pathname.length).toBeGreaterThan(1)
+            expect(family.source).not.toContain("burlingtonvt.gov")
+        }
+        const sources = families.map((family) => family.source)
+        expect(new Set(sources).size).toBe(sources.length)
+    })
+
+    it("dates plurality's Westminster claim to 1950, when every seat became single-member", () => {
+        expect(westminster.year).toBe(1950)
     })
 })

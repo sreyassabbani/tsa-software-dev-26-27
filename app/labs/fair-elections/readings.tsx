@@ -69,7 +69,7 @@ function Choices({
                         </h3>
                         <RuleLines lines={reading.description} />
                         <p className="text-ink-soft text-(length:--text-mono-data)">
-                            In Burlington it picks{" "}
+                            On the reconstructed Burlington ballots it picks{" "}
                             {evaluateRule(BURLINGTON_FINALISTS, reading.rule).winner}.
                         </p>
                         <Button

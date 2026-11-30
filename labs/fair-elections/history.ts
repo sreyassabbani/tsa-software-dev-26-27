@@ -38,6 +38,37 @@ export const burlingtonSource = {
     by: "City of Burlington, Vermont",
     year: 2009,
     when: "March 3, 2009",
-    source: "https://www.burlingtonvt.gov/",
-    label: "Burlington, VT 2009 mayoral election results (8,980 valid ballots; one-on-one counts via UVM / PrefLib)"
+    // Round counts, and Laatu's unofficial one-on-one counts, as posted on an advocacy site.
+    // The official tally (burlingtonvotes.org/20090303) could not be reached to check them.
+    source: "https://www.rangevoting.org/Burlington.html",
+    sourceLabel: "Round counts and unofficial one-on-one counts (Laatu), via RangeVoting.org",
+    // The 8,980 real ballots, which we do not use: PrefLib dataset 00005.
+    ballotsSource: "https://preflib.github.io/PrefLib-Jekyll/dataset/00005",
+    label: "Ballots reconstructed from the published 2009 round counts, not the original ballots."
+} as const
+
+/** Westminster elections: the one claim about plurality's age we can cite. */
+export const westminster = {
+    by: "UK general elections, one seat per district",
+    year: 1950,
+    when: "since 1950",
+    source: "https://consoc.org.uk/wp-content/uploads/2019/04/David-Klemperer-Electoral-Systems-and-Electoral-Reform-in-the-UK-in-Historical-Perspective.pdf",
+    label: "Klemperer (2019), Electoral Systems and Electoral Reform in the UK in Historical Perspective"
+} as const
+
+/** Appendix M of Hare's 1873 edition is Ware's; the scan's preface cites the Harvard experiments. */
+export const ware = {
+    by: "William R. Ware (Appendix M in Hare's book)",
+    year: 1873,
+    when: "1873",
+    source: "https://archive.org/details/electionofrepres00hareuoft",
+    label: "Hare (1873), The Election of Representatives, 4th ed., Appendix M by W. R. Ware, pp. 350-355"
+} as const
+
+export const bramsFishburn = {
+    by: "Steven J. Brams & Peter C. Fishburn",
+    year: 1978,
+    when: "1978",
+    source: "https://doi.org/10.2307/1955105",
+    label: "Brams & Fishburn (1978), Approval Voting, American Political Science Review 72(3), 831-847"
 } as const

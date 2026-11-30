@@ -1,11 +1,6 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useEffect, useState } from "react"
-import {
-    loadProgress,
-    markLabCompleted,
-    recordToolkitEntry,
-    saveFairElectionsDraft
-} from "@/app/lib/progress"
+import { loadProgress, markLabCompleted, saveFairElectionsDraft } from "@/app/lib/progress"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
 import { recognize } from "@/engine/recognition"
@@ -26,6 +21,7 @@ import { type Found, JudgedScreen, type Outcome, RevealScreen } from "./judged"
 import { ElectionLife } from "./life"
 import { readDraft } from "./read-draft"
 import { resume, saveInvent } from "./saved-draft"
+import { recordRuleInToolkit } from "./toolkit-entry"
 import { ElectionWorkbench } from "./workbench"
 
 type State = FlowState<Outcome, Found>
@@ -83,24 +79,6 @@ export function FairElectionsLab() {
             setLastInvention(invention)
             setPending({ outcome, found })
 
-            recordToolkitEntry({
-                id: `fair-elections:${found.kind === "recognized" ? found.family.id : "custom"}`,
-                labId: "fair-elections",
-                labTitle: "Fair Elections",
-                summary: [
-                    ...describeVotingRule(rule),
-                    `Picks ${invention.burlingtonWinner} in reconstructed Burlington`
-                ].join(" "),
-                predecessor:
-                    found.kind === "recognized"
-                        ? `${found.family.name} (${found.family.year})`
-                        : "Custom voting rule",
-                status:
-                    outcome.kind === "broken"
-                        ? `Broken by ${outcome.technique.name.toLowerCase()} (${outcome.technique.year})`
-                        : `Held in ${era}`
-            })
-
             if (advanceEvent) dispatch(advanceEvent)
             else dispatch({ type: "submit" })
             if (outcome.kind === "survived") {
@@ -111,6 +89,19 @@ export function FairElectionsLab() {
     )
 
     const era = "era" in state ? state.era : firstEra
+
+    // The toolkit keeps what history called the rule, so it is written only at the reveal.
+    const reveal = () => {
+        if (state.stage === "judged" && lastInvention) {
+            recordRuleInToolkit({
+                invention: lastInvention,
+                outcome: state.outcome,
+                found: state.found,
+                era: state.era
+            })
+        }
+        dispatch({ type: "reveal" })
+    }
 
     switch (state.stage) {
         case "opening":
@@ -149,7 +140,7 @@ export function FairElectionsLab() {
                     found={state.found}
                     era={String(era)}
                     onRepair={() => dispatch({ type: "repair" })}
-                    onReveal={() => dispatch({ type: "reveal" })}
+                    onReveal={reveal}
                     onNext={(year) => runAttack(year, { type: "advanceEra", era: year })}
                 />
             )

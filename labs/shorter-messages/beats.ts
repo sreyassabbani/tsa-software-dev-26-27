@@ -77,7 +77,7 @@ export function cruxFor(evidence: CompressionEvidence): Timeline<StandardVisual>
             id: "yours",
             durationMs: 2400,
             caption:
-                "Every message reads only one way. This is how long the whole test passage comes out.",
+                "Every message reads only one way. This is how long the whole sample passage comes out.",
             visual: {
                 kind: "title",
                 kicker: "Your code",
@@ -122,13 +122,13 @@ const reveals: Record<
     huffman: {
         kicker: "David Huffman · 1952",
         title: "Huffman coding",
-        story: "As an MIT student, he wrote a term paper so he could skip the final exam, and solved a problem his professor couldn’t.",
+        story: "In 1951 he was a graduate student at MIT. His information theory class offered a choice between a final exam and a term paper on the most efficient binary code. He wrote the paper, and his answer became his method.",
         theirs: [
             "Join the two rarest letters",
             "Repeat until everything is joined",
-            "Proved nothing shorter exists"
+            "Proved no other such code is shorter"
         ],
-        lesson: "Joining the rarest letters first pushes them deep and leaves common letters with the shortest codes. No letter-by-letter code can send the same text in fewer bits."
+        lesson: "Joining the rarest letters first pushes them deep and leaves common letters with the shortest codes. Huffman proved that no other code of this kind can send the same text in fewer bits."
     },
     "fixed-length": {
         kicker: "Fixed-width code (like ASCII)",
@@ -151,7 +151,7 @@ const reveals: Record<
     "frequency-ordered": {
         kicker: "Morse & Vail · 1844",
         title: "Frequency-ordered code",
-        story: "Alfred Vail went to a print shop and counted the metal letters in its type case. E had the most, so E got the shortest code: one dot.",
+        story: "Samuel Morse and Alfred Vail gave the most common English letters the shortest symbols. E, the commonest, got a single dot.",
         theirs: [
             "Short codes for E, T, A",
             "Longer codes for rare letters",

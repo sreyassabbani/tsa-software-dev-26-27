@@ -1,5 +1,5 @@
 import { createArsenal, type Technique } from "../../engine/adversary"
-import { huffman, sardinasPatterson } from "./history"
+import { bitLimit, sardinasPatterson } from "./history"
 import { buildHuffmanCodes } from "./huffman"
 import {
     type CodeTable,
@@ -56,9 +56,11 @@ const ambiguityTechnique = {
 } satisfies Technique<CompressionInvention, CompressionEvidence>
 
 const optimalityTechnique = {
-    ...huffman,
     id: "optimality",
-    name: "Comparing with the shortest possible code",
+    name: "a length check",
+    by: bitLimit.by,
+    year: bitLimit.year,
+    when: bitLimit.when,
     attempt(invention) {
         if (invention.totalBits <= invention.optimalBits) {
             return { kind: "held" }

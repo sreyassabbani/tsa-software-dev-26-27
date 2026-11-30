@@ -7,7 +7,7 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
         id: "burlington",
         durationMs: 4400,
         caption:
-            "The city elected its mayor with ranked ballots: each voter listed candidates in order, 1st, 2nd, 3rd.",
+            "The city elected its mayor with ranked ballots: each voter listed candidates in order, 1st, 2nd, 3rd. The ballots here are reconstructed from its published counts.",
         visual: {
             kind: "title",
             kicker: "Burlington, Vermont · 2009",
@@ -122,31 +122,31 @@ const reveals: Record<
     plurality: {
         kicker: "First-past-the-post",
         title: "Plurality voting",
-        story: "Count only each voter’s 1st choice. Most US elections work this way. Everything below 1st is ignored.",
+        story: "Count only each voter’s 1st choice. UK general elections have used it, one seat per district, since 1950. Everything below 1st is ignored.",
         theirs: ["1st choice counts", "2nd and 3rd ignored", "Similar candidates split the vote"],
-        lesson: "In Burlington, Kurt Wright had the most 1st choices: 2,951. But more voters preferred Montroll to Wright, and more preferred Kiss to Wright."
+        lesson: "In Burlington’s published counts, Kurt Wright had the most 1st choices: 2,951. But more voters preferred Montroll to Wright, and more preferred Kiss to Wright."
     },
     borda: {
         kicker: "Jean-Charles de Borda · 1770",
         title: "Borda count",
-        story: "A French naval officer, he suggested points for every place, so a candidate who’s everyone’s 2nd choice still counts for something.",
+        story: "He suggested points for every place, so a candidate who’s everyone’s 2nd choice still counts for something.",
         theirs: [
             "Points for every place",
             "Rewards being widely liked",
             "A losing candidate can shift the totals"
         ],
-        lesson: "Borda’s count picks Andy Montroll in Burlington. But adding or removing a candidate who can’t win can still change who does."
+        lesson: "On the reconstructed Burlington ballots, Borda’s count picks Andy Montroll. But adding or removing a candidate who can’t win can still change who does."
     },
     irv: {
-        kicker: "Instant-runoff voting (RCV)",
+        kicker: "William R. Ware · 1873",
         title: "Instant-runoff voting",
-        story: "Drop whoever has the fewest 1st choices, move those ballots to each voter’s next choice, and recount until someone has a majority. Burlington used it in 2009. Maine, Alaska and Australia use it too.",
+        story: "Drop whoever has the fewest 1st choices, move those ballots to each voter’s next choice, and recount until someone has a majority. Burlington used it in 2009.",
         theirs: [
             "Drop the fewest 1st choices",
             "Move those ballots on",
             "Can knock out a widely liked candidate early"
         ],
-        lesson: "Montroll was knocked out in round 2, even though more voters preferred him to Kiss and to Wright."
+        lesson: "Montroll was knocked out with three candidates left, even though more voters preferred him to Kiss and to Wright."
     },
     condorcet: {
         kicker: "Marquis de Condorcet · 1785",

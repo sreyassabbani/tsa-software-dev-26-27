@@ -1,7 +1,9 @@
 import { FailurePanel } from "@/components/stage/failure-panel"
+import { BURLINGTON_ELECTION_NAME } from "@/labs/fair-elections"
 import { BallotList, shortName } from "./ballots"
 import type { Outcome } from "./judged"
 import { PairwiseGrid } from "./pairwise-grid"
+import { SourceNote } from "./source-note"
 
 /** The smallest unfair result found: ballots and winners only, never a repair. */
 export function Failure({ outcome }: { outcome: Extract<Outcome, { kind: "broken" }> }) {
@@ -29,8 +31,7 @@ export function Failure({ outcome }: { outcome: Extract<Outcome, { kind: "broken
                   ],
                   explanation: `${shortName(evidence.droppedLoser)} wasn’t winning. Taking ${shortName(evidence.droppedLoser)} off every ballot changes the winner from ${shortName(evidence.originalWinner)} to ${shortName(evidence.newWinner)}.`
               }
-    // Only the Burlington profile has this many kinds of ballot.
-    const long = evidence.election.groups.length > 5
+    const reconstructed = evidence.electionName === BURLINGTON_ELECTION_NAME
     return (
         <div className="flex flex-col gap-4">
             <FailurePanel
@@ -44,9 +45,10 @@ export function Failure({ outcome }: { outcome: Extract<Outcome, { kind: "broken
             />
             <BallotList
                 election={evidence.election}
-                title={long ? "The reconstructed ballots" : "The ballots"}
+                title={reconstructed ? "The reconstructed ballots" : "The ballots"}
             />
             <PairwiseGrid election={evidence.election} title="Who beats whom, one-on-one" />
+            {reconstructed ? <SourceNote /> : null}
         </div>
     )
 }

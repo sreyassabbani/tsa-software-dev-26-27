@@ -33,7 +33,8 @@ export type ParadoxEvidence =
 // Shown before the reveal, so the attacker is described without naming a method.
 const condorcetTechnique = {
     ...condorcet,
-    by: "a French mathematician",
+    by: "Paris",
+    when: "1785",
     id: "condorcet-paradox",
     name: "a one-on-one check",
     attempt(invention) {

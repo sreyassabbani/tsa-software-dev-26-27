@@ -6,6 +6,7 @@ import {
     createInvention,
     cruxFor,
     decodeWord,
+    describeQrRule,
     families,
     firstEra,
     flipBits,
@@ -13,7 +14,8 @@ import {
     measure,
     open,
     type QrRule,
-    revealFor
+    revealFor,
+    revealSources
 } from "./index"
 import { check, extend, repeat, resend, rule, table, threeChecks } from "./rule.fixtures"
 import { allMessages, checkOnes } from "./table"
@@ -129,8 +131,35 @@ describe("Torn QR Codes engine", () => {
         expect(rev.totalMs).toBeLessThanOrEqual(BEAT_BUDGET_MS.reveal)
     })
 
-    it("names no method before the reveal", () => {
-        const words = open.scenes.map((s) => `${s.caption} ${JSON.stringify(s.visual)}`).join(" ")
-        expect(words).not.toMatch(/hamming|parity|repetition|checksum/i)
+    it("names no method or inventor of a defense before the reveal", () => {
+        const flip = (made: QrRule, era: number) => {
+            const outcome = arsenal.attack(mustBuild(made), era)
+            if (outcome.kind !== "broken") throw new Error("Expected break")
+            return outcome.evidence
+        }
+        const crux = [
+            flip(extend(check([0, 1, 2, 3])), 1947),
+            flip(extend(repeat(3)), 1960)
+        ].flatMap((evidence) => cruxFor(evidence).scenes)
+        const seen = [...open.scenes, ...crux].map(
+            (s) => `${s.caption} ${JSON.stringify(s.visual)}`
+        )
+        for (const t of arsenal.techniques) seen.push(t.name, t.by, t.when ?? String(t.year))
+        const rules = [extend(repeat(3)), extend(resend(2, "backwards")), extend(...threeChecks)]
+        for (const made of rules) seen.push(...describeQrRule(made))
+        const names = families.flatMap((f) => [f.name, f.by])
+        const terms = /hamming|reed|solomon|parity|repetition|redundancy|majority|checksum/i
+        for (const text of seen) {
+            expect(text).not.toMatch(terms)
+            for (const name of names) expect(text).not.toContain(name)
+        }
+    })
+
+    it("gives every reveal a source, and every family one too", () => {
+        for (const family of families) expect(family.source).toMatch(/^https:\/\//)
+        for (const family of families) {
+            expect(revealSources(family.id).length).toBeGreaterThan(0)
+            for (const url of revealSources(family.id)) expect(url).toMatch(/^https:\/\//)
+        }
     })
 })

@@ -81,7 +81,7 @@ export function Places({
                     disabled={points.length <= 1}
                     onClick={() => onChange(points.slice(0, -1))}
                 >
-                    Drop the last place
+                    Remove a place
                 </Button>
             </div>
         </fieldset>

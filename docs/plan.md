@@ -1,110 +1,80 @@
-# Reframe: where we are and where it's going
+# Plan
 
-## What we're building
+What we're building now, what's cut, and which issues can run at the same time. Updated 2026-11-29. The previous plan is in git history.
 
-Reframe is a set of labs. Each lab gives you a real problem someone in history had to solve, and a blank page. You describe your own solution in your own words, or work a small example by hand.
+## What changed
 
-The engine then:
-1. **Reads it back** exactly as written. If your words could mean two things, it shows both side by side and you pick one.
-2. **Checks your friend could follow it.**
-3. **Attacks it** with only what people knew in each era, and shows the exact case that broke it.
-4. **Lets you repair it** and try again.
-5. **Names your method and its inventor** once it recognizes what your method does, with their words beside yours.
+The home page used to lead with the theory (people know things they can't use) and with codes. A stranger couldn't tell what the app does. The theory stays in the pitch as the problem statement. The product now starts from something you already do.
 
-Challenges train the other half: noticing when an idea applies, in situations with no label.
+A **pathway** works in this order:
 
-A fast language model only turns words into the engine's small rule language. The engine checks everything it returns, and model text never reaches the screen. The by-hand path works with no network at all.
+1. **A door** from ordinary life: cooking, music, sports, friends, gardening, texting. Each door has one plain problem, such as "Five friends, four restaurants, and nobody agrees."
+2. **A lab** behind the door, where you invent your own method from a blank page. The engine attacks it, you repair it, and the reveal tells you who came up with it first.
+3. **Branches**: other places where the method you just made works too. Where we can, the engine runs *your* method on the new problem, before telling you it's the same idea.
 
-The direction from here: take this machinery beyond cryptography and information into physics, chemistry, math and other areas, and make the landing page say that plainly.
+The branches are where the knowledge stops being inert. We show that happening instead of claiming it.
 
-## Done and on main (`f4c64d8`, pushed; 456 tests, CI and offline check pass)
+**Who it's for:** anyone who wants to understand how things around them work, from teens to retirees. In the pitch we describe one person a judge can picture, not a whole market.
 
-- **Telegram:**
-  - blank-page invent screen, plus the hand-scrambled path;
-  - two readings side by side, the friend check, and editing your own steps;
-  - the 1883 era: the attacker holds your instructions and attacks the one real secret;
-  - Judge vs. Judge rebuilt on the same rules.
-  - The block menu and Aarav's duplicate engine are both gone.
-- **Torn QR:**
-  - blank page;
-  - inference from a few hand-written messages;
-  - the "two messages look the same" friend check;
-  - recognition by which bits each sent bit depends on.
-- **Fair Elections:**
-  - a counting-procedure grammar, with Coombs (1964) now recognized;
-  - two readings, plus the ballots where they disagree;
-  - evidence-only failures.
-  - The named-rule menu is gone.
-- **Shorter Messages:** presets removed.
-- **Aarav's work:** draft recovery after reload in every lab, the shared type scale, and the meetup sample.
-- **Earlier today:**
-  - the reader-first copy pass;
-  - scene pacing and the speed control;
-  - docs consolidated;
-  - the translator speed test (Terra Fast through a local OpenCode server is the only path under 2 s).
+**The name stays Reframe.** The headline and the doors explain the app; the name doesn't have to.
 
-## Finished but not merged
+## Pathways
 
-| Work | Branch | State |
-|---|---|---|
-| **Translator service** | `t3/translator-service-stage-2a`, 9 commits, includes main | Has the route, the adapters (API key → OpenCode server → Claude → Codex), the cache and an eval set per lab. Typical time 1.65 s. Telegram scored 66/66, Torn QR 41/43, Fair Elections 41/41. Its final CI run after the last merge is still to do. |
-| **Inventors' own words** | `t3/research-primary-sources` | 18 of 21 methods quoted from scans of the original sources. Not yet shown in the reveals. |
-| **Landing page, first try** | `t3/landing-page-implementation` | Rejected. The second-pass brief is written, but the work hadn't started. |
+The contract is [`labs/pathways/pathway.ts`](../labs/pathways/pathway.ts). `checkPathway` rejects a door that names its method, a complete pathway with fewer than two branches, and sources that aren't links. Content lives in three files, so different people can edit them at once:
 
-## Stopped partway, uncommitted
+| File | What it holds | Owner |
+| --- | --- | --- |
+| `labs/pathways/built.ts` | doors into labs that exist | #23 |
+| `labs/pathways/branches.ts` | branches for built labs | #24 |
+| `labs/pathways/planned.ts` | doors into labs we haven't built | #25 |
 
-| Work | State |
-|---|---|
-| **Telegram rules that survive every era** (plus removing names like "Spartan scytale" and "Primer" before the reveal) | 25 files changed and a timing script. How complete it is is unknown until it resumes. Now on GPT-6.1 Terra. |
-| **Audit of every other screen** | 15 files changed: Challenges, Shorter Messages, Torn QR, `/mix`, `/toolkit`. Now on GPT-6.1 Terra. |
-| **Topic planner** | Had just started; nothing written yet. |
+The test for a connection: **the learner's own method, unchanged, solves both problems.** "Recipes have numbers, so cooking is math" fails. These pass, and seed #25:
 
-## Proposed plan
+| Door | Problem | Method | Also used for |
+| --- | --- | --- | --- |
+| Cooking | Six dishes, one oven, dinner at 6 | critical path | DuPont's critical path method (1957), the Navy's PERT (1958) |
+| Friends | Five friends, four restaurants | a voting rule | Fair Elections (built) |
+| Music | Spread 3 claps evenly over 8 beats | Euclid's algorithm | Cuban tresillo; particle accelerator timing (Toussaint 2005, Bjorklund 2003) |
+| Sports | Your team never played theirs | ranking from results | Ranking the Web (built); Keener (1993) ranked football teams |
+| Gardening | Some plants can't share a bed | graph coloring | exam timetables, radio frequencies |
+| Roommates | Three rooms, one rent | fair division | Su, "Rental Harmony" (1999) |
+| Texting | A note only your friend can read | a cipher | Secret Messages and Telegram (built) |
 
-**Phase 0: restart what's paused, after your edits**
-- The translator finishes its checks, and I merge it.
-- The survivors agent and the audit agent finish (Terra).
-- Landing page, second pass (Sol, high reasoning).
-- Topic planner (see below).
+Every source in this table still has to be checked before it reaches a screen (AGENTS.md rule 6).
 
-**Phase 1: honesty and integration**
-- Show the inventors' own words in every reveal.
-- Fix the bad citations and unsourced dates.
-- Clear the remaining names shown before the reveal, and settle `/mix`.
-- Add rehearsed demo sentences per lab, so the demo works with no network.
+**No free-text "what are you into?" box for now.** The doors cover the same ground with a tap, work offline, and can't send someone to the wrong place on their first screen. If we add one later, the model may only pick one of the existing doors, never write a new one.
 
-**Phase 2: a shared kit for building labs.** Three labs now repeat the same pattern:
-- the rule language with its checker, readings and friend check;
-- inference from examples;
-- the ask, readings and notice screens;
-- saved drafts.
+## The home page
 
-Pulling that into `engine/` and `components/stage/` makes each new lab mostly content. It also gives judges one clean thing to explain for the Coding Explanation score.
+1. Heading and one plain sentence about what you'll do.
+2. A grid of doors. Planned doors show as "coming", not as links.
+3. Every lab below, grouped by where you'd meet it in life. Breadth is the point; a flat list isn't.
+4. The Telegram diagram lives in the Texting door.
 
-**Phase 3: new topics.** The topic planner writes `docs/topics/`:
-- **a screen of about 30 candidates** across physics, chemistry, math, medicine, statistics, computing, navigation and economics. Each passes or fails a 9-point test drawn from the roadmap. The main points: a real dated problem; many ways to answer from a blank page, where a menu would give it away; a small rule language the engine can run honestly; an era-locked attacker that finds a concrete case breaking your method; recognition by what your method does; a repair arc; where it runs today; about six minutes, offline.
-- **8–12 full topic plans.** Each covers the problem, the blank page, the rule language with typical teen phrasings, the friend check, the attacker by era, the historical methods it recognizes, the repair arc, the by-hand path, risks, build cost, and a check that nothing gives the answer away.
-- **a ranked list and the recommended next three.**
-- **Examples it will judge:**
-  - a crown of pure gold (Archimedes);
-  - longitude at sea;
-  - cholera's source (Snow, 1854);
-  - testing a treatment (Lind, 1747);
-  - polling (1936);
-  - dividing a cake fairly;
-  - matching students to schools;
-  - the fake coin;
-  - arranging the elements;
-  - the speed of light.
-- **A rule it applies:** physics topics where the "answer" is a law or formula usually fail, because there's nothing open-ended to invent. It will say so rather than force them.
+The fanned-out picture (one idea, many places) belongs at the end of each lab, where the branches are.
 
-You pick from its list, then we build the first non-crypto lab on the Phase 2 kit.
+## Cut
 
-**Phase 4: demo hardening**
-- serving at the judging table;
-- iPhone install and timing;
-- the demo opener;
-- the AI Reflection write-up, from the eval numbers;
-- narration and adversary art (team tasks).
+- **The practice path:** meetup, recap, festival, mixed cases, the learning record and the Toolkit page. #23 takes them off the home page; #28 deletes the code.
+- **Lessons generated per interest** stay rejected. Pathways are written by hand.
 
-**Later, for Nationals:** class mode, which groups every student's sentence by what it does.
+## Who does what
+
+Everything in the first group can start today. Pick an issue that nobody is assigned to, and follow [AGENTS.md › Picking up work](../AGENTS.md#picking-up-work).
+
+| Issue | Work | Owns | Can start | Taken by |
+| --- | --- | --- | --- | --- |
+| #23 | Home page doors and grouped labs | home route, `built.ts` | now | agent (GPT-6.1 Terra) |
+| #24 | Branches for every built lab | `branches.ts`, `docs/pathways/branches.md` | now | agent (GPT-6.2 Sol) |
+| #25 | Choose and design new everyday labs | `planned.ts`, `docs/pathways/new-labs.md` | now | agent (GPT-6.2 Sol) |
+| #26 | Fair Elections runs your rule on a branch | Fair Elections ending | now, with sample data | open |
+| #27 | Fair Elections opens on friends choosing a restaurant | Fair Elections opener | now | open |
+| #29 | Pitch and demo docs around doors | presentation, demo, judging docs | now | open |
+| #28 | Delete the practice path code | `labs/mixed-challenges/`, practice routes | audit now, delete after #23 | open |
+| #18, #19 | Rehearsal on real devices; intraschool packet | | now | open |
+
+**Next, once #25 lands:** a build issue for each chosen lab (music and cooking first), filed by #25. Each new lab is mostly content on the shared invent flow. One open design question: in a lab like cooking, the engine doesn't *break* your plan, it finds a better one, so the attacker needs a slightly different job there.
+
+## The demo
+
+Proposed, not final: the **Friends** door into Fair Elections, ending with the branch (#26), then the **Music** door once it exists. Telegram and Torn QR stay ready as backups. #29 writes the seven minutes once this is settled.

@@ -43,6 +43,18 @@ devenv shell -- bun run phone   # build, then serve it over HTTPS on our tailnet
 9. **Debt goes in [TODO.md](TODO.md)** with an acceptance test, never as a silent TODO in code.
 10. **Never hand the learner the answer.** No control, label, block description, preset or button may name a historical method or perform one in a single tap ("Use a fresh pad", "Join the rarest letters", "Head-to-head matchups"). Learners get raw moves (change a letter, add a bit, give a code) and build the method themselves; the method's name appears only in the reveal, after they've made it. Failure screens show the evidence, not the fix. Check every lab's first screen against this before shipping.
 
+11. **No internal names on screen.** Words that exist only inside our code or docs ("meetup", "recap", "path", "practice", "festival", "workbench", a stage or lab-design term) never appear in the UI. Before shipping a string, ask whether a stranger who has never seen the repo would know what it means. If not, say the plain thing instead ("a note only your friend can read", not "the meetup").
+12. **Pathways come from life, not from topics.** The home page starts from things people already do (cooking, music, sports). Each door leads into one lab, and each lab ends with branches where the learner's own method works somewhere else. The contract is `labs/pathways/pathway.ts`; `checkPathway` must pass for everything shipped.
+
+## Picking up work
+
+Open work lives in [GitHub issues](https://github.com/sreyassabbani/tsa-sd-26-27/issues), and [docs/plan.md](docs/plan.md) says which issues can run at the same time. If you're a person or an agent about to start one:
+
+1. Check that nobody is assigned. If someone is, pick a different issue.
+2. Assign yourself (`gh issue edit <n> --add-assignee @me`) and leave a one-line comment saying you've started, so nobody duplicates the work.
+3. Edit only the paths the issue says you own. If you need to touch someone else's, comment on their issue first.
+4. Close the issue with a comment that links the commit and says how you checked the "done when" line.
+
 ## Commits
 
 Start with the subsystem: `engine: add era-locked arsenal`, `stage: scene player`, `docs: judging rounds`. Add a body only when the reason or a tradeoff matters.

@@ -1,6 +1,6 @@
 # Lab track: rehearsed paths
 
-The three lab paths we rehearse for judging, from the [lab-track handoff](parallel-work.md#lab-track--workbench-polish). All of them work with the network off. The tests named here keep each path true. Rehearsed 2026-11-29 at 390×844 in headless Chromium. They still need a run on the judging phone.
+The three lab paths we rehearse for judging, from the earlier lab-track handoff. All of them work with the network off. The tests named here keep each path true. Rehearsed 2026-11-29 at 390×844 in headless Chromium. They still need a run on the judging phone.
 
 ## Fair Elections: a learner's own points rule
 

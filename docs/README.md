@@ -1,5 +1,6 @@
 # Docs
 
+- [plan.md](plan.md): what we're building now, what's cut, and which issues can run at the same time. Start here if you're picking up work.
 - [roadmap.md](roadmap.md): the concept, the labs, who it's for, prior art and the release plan.
 - [invent-in-your-words.md](invent-in-your-words.md): how learners invent without a menu: the ideas behind it, the translator, edge cases and the build order.
 - [software-dev/README.md](software-dev/README.md): how the event is judged, line by line against the rating form. Start here.

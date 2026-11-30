@@ -46,6 +46,9 @@ devenv shell -- bun run phone   # build, then serve it over HTTPS on our tailnet
 11. **No internal names on screen.** Words that exist only inside our code or docs ("meetup", "recap", "path", "practice", "festival", "workbench", a stage or lab-design term) never appear in the UI. Before shipping a string, ask whether a stranger who has never seen the repo would know what it means. If not, say the plain thing instead ("a note only your friend can read", not "the meetup").
 12. **Pathways come from life, not from topics.** The home page starts from things people already do (cooking, music, sports). Each door leads into one lab, and each lab ends with branches where the learner's own method works somewhere else. The contract is `labs/pathways/pathway.ts`; `checkPathway` must pass for everything shipped.
 
+13. **Screens tell one story.** A button is the learner's own question ("Show me where my rule shows up in real life"), and the next screen opens by answering it ("Here's one."). Every screen's first sentence connects to what the learner just did, in their terms ("the group above", "your sentence"), never in ours: no "rule", "reading", "check", "objection" or "branch" as labels, and no slogan headings. Read the strings in order before shipping; [the dinner script](docs/software-dev/dinner-script.md) is the model.
+14. **Never choose an interest for the learner.** Rule 10 keeps us from handing over a method; this keeps us from handing over a topic. The start page offers several open questions of equal weight and lets the learner pick. No single problem is the frame for the whole app.
+
 ## Picking up work
 
 Open work lives in [GitHub issues](https://github.com/sreyassabbani/tsa-sd-26-27/issues), and [docs/plan.md](docs/plan.md) says which issues can run at the same time. If you're a person or an agent about to start one:

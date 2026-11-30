@@ -11,6 +11,7 @@
         "fmt": "biome format --write .",
         "check": "biome check .",
         "check:offline": "vite build && node scripts/check-offline.mjs",
+        "record:demo": "vite build && node scripts/record-demo.mjs",
         "phone": "vite build && node scripts/phone.mjs",
         "serve": "vite build && node scripts/serve.mjs",
         "eval:translator": "bun scripts/eval-translator.ts",

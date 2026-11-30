@@ -88,3 +88,35 @@ The architecture diagram should follow one choice on the screen through that pat
 Report the evidence at its proper scale. A deterministic attack test can show the engine finds a known failure. A timed offline rehearsal can show the demo works on the device we intend to bring. A viewer's explanation on an unfamiliar case can show what they noticed on that attempt. Any claim about durable learning requires evidence beyond those examples.
 
 ## Demo cut and school submission
+
+### Demo recording
+
+`bun run record:demo` builds the app, serves it with the built-in readings (no model, no network), and walks the dinner question in a 390×844 Chromium window at a pace a viewer can read. It types "whichever place gets the most first choices", breaks the tie alphabetically, watches the steps play, calls the result not fair, changes the sentence to "give 2 points for first, 1 for second", tries it on other groups, keeps it, meets Borda, and ends on the 2016 Cy Young vote by picking Verlander. The video is saved to `recordings/dinner-demo.webm`, which is gitignored; the script prints the path. A test run on November 30, 2026 produced a 73-second video. `DEMO_PACE=0` runs it at full speed when a selector needs fixing, and a failed run leaves `recordings/failure.png`.
+
+The script only captures the screen. The team still has to:
+
+- check the school's required format, length and file type, and convert from WebM if needed;
+- record narration, or add captions, over the steps;
+- trim pauses and cut to the time limit;
+- record the Telegram run (the learner's sentence, the attack's evidence, the revision), which the script does not cover;
+- upload the final cut wherever the school asks. Never commit video files.
+
+### Packet checklist
+
+Checked against the repo on November 30, 2026. Only items the repo shows are marked done.
+
+- [x] Opening paragraph, ready to paste (Overview, above).
+- [ ] Three board-ready diagrams. Two are drafted (the shirt quote, Telegram); the heading promises three.
+- [ ] Whiteboard photos of the two drawings in the photo checklist. No photos are in the repo.
+- [x] The seven ideas the product is built on, written out (above).
+- [x] Design-change story: the first build handed learners the answer (above).
+- [ ] The two annotated frames of the old Telegram workbench beside the new invent screen. No screenshots are in the repo.
+- [ ] Architecture diagram that follows one choice through the code, with its test beside it. Described above; not drawn.
+- [ ] Proposed adaptive sequencing marked as planned work. The section calls it "a possible next step" but does not yet say plainly that it is not built.
+- [x] AI reflection drafted from the checked-in translator eval: [ai-reflection.md](ai-reflection.md). The team still reviews it.
+- [ ] Telegram run recorded with the learner's sentence and the actual evidence.
+- [x] Script that records the dinner question (Fair Elections) end to end: `bun run record:demo`.
+- [ ] School's required format and timing checked before export.
+- [ ] Narration recorded, or approved artwork added.
+- [ ] Paper prototypes photographed and labeled as paper prototypes.
+- [ ] Google Doc assembled and exported.

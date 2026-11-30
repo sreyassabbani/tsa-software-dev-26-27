@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 
-export function usePlayback(length: number) {
+export function usePlayback(length: number, onReady?: (ready: boolean) => void) {
     const [frame, setFrame] = useState(0)
     const [playing, setPlaying] = useState(true)
     const end = length - 1
@@ -12,6 +12,7 @@ export function usePlayback(length: number) {
         const timer = window.setTimeout(() => setFrame(current + 1), 760)
         return () => window.clearTimeout(timer)
     }, [current, end, playing])
+    useEffect(() => onReady?.(current === end), [current, end, onReady])
     const go = (index: number) => {
         setPlaying(false)
         setFrame(Math.max(0, Math.min(index, end)))

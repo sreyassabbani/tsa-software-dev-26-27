@@ -388,7 +388,10 @@ try {
         await page.getByRole("heading", { name: "Torn QR prop" }).waitFor()
         const printReload = await page.reload()
         assert.ok(printReload?.fromServiceWorker(), "Expected offline reload for /print/torn-qr")
-        const qrImages = await page.locator('img[src="/print/torn-qr-still-readable.svg"]').all()
+        // `all()` doesn't wait, so counting straight after a reload could see half a page.
+        const qrImage = page.locator('img[src="/print/torn-qr-still-readable.svg"]')
+        await qrImage.nth(1).waitFor()
+        const qrImages = await qrImage.all()
         assert.equal(qrImages.length, 2, "Expected two printable Torn QR copies")
         for (const image of qrImages) {
             assert.ok(

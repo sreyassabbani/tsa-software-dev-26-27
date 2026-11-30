@@ -59,11 +59,6 @@ Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then l
 - **What:** the server route and checked readings are in place for Telegram, Torn QR, and Fair Elections. The LAN and phone commands serve the endpoint from the production build. Rehearsed sentences work with its built-in readings, and the host can opt into a configured live adapter. [Translator design and eval results](docs/invent-in-your-words.md#the-translator-service).
 - **Done when:** a physical phone can translate a rehearsed sentence over the judging network. Disconnect and use the by-hand path. Repeat the model eval under the final adapter settings before reporting those settings' accuracy or latency. [Production LAN setup #20](https://github.com/sreyassabbani/tsa-sd-26-27/issues/20).
 
-## Telegram: leftovers from the block menu
-
-- **What:** the screens send a `Rule`, but the engine still exports `createInvention` and `CipherStep`, now used only by tests and by the migration of old saved drafts (`ruleFromSteps`). The engine's `Lab` contract also still requires `blocks`.
-- **Done when:** `createInvention` is gone, and the old step type lives only beside the draft migration.
-
 ## Telegram: rules no attack can reach
 
 From 1883 the adversary undoes known steps and attacks a remaining secret. Several formerly surviving examples now fall, but the following still need work:

@@ -19,36 +19,36 @@ function pointLines(points: readonly number[]): string[] {
     return [`On each ballot, ${list(places)}.`, "Any other place gets nothing."]
 }
 
-const lastNote = "A ballot that leaves candidates off puts each of them last."
+const lastNote = "A ballot that leaves places off puts each of them last."
 
 function removalLines(remove: Removal): string[] {
     if (remove.kind === "fewest-first") {
-        return ["Each round, remove the candidate who is 1st on the fewest ballots."]
+        return ["Each round, remove the place that is 1st on the fewest ballots."]
     }
     if (remove.kind === "most-last") {
-        return ["Each round, remove the candidate who is last on the most ballots.", lastNote]
+        return ["Each round, remove the place that is last on the most ballots.", lastNote]
     }
     if (remove.kind === "fewest-points") {
         return [
             ...pointLines(remove.points),
-            "Each round, remove the candidate with the fewest points."
+            "Each round, remove the place with the fewest points."
         ]
     }
     return [
-        "Each round, take the two candidates who are 1st on the fewest ballots.",
+        "Each round, take the two places who are 1st on the fewest ballots.",
         "Compare those two one-on-one and remove the loser."
     ]
 }
 
 const matchups =
-    "Compare every two candidates one-on-one: whoever more ballots rank higher wins that matchup."
+    "Compare every two places one-on-one: whoever more ballots rank higher wins that matchup."
 
 function countLines(count: Count): string[] {
     if (count.kind === "points") {
         return [...pointLines(count.points), "Add up all the ballots. The most points wins."]
     }
     if (count.kind === "fewest-last") {
-        return ["Count how many ballots put each candidate last. The fewest wins.", lastNote]
+        return ["Count how many ballots put each place last. The fewest wins.", lastNote]
     }
     if (count.kind === "one-on-one-wins") {
         return [
@@ -61,13 +61,13 @@ function countLines(count: Count): string[] {
             ...removalLines(count.remove),
             "After a removal, each ballot closes the gap: its next choice moves up.",
             count.until === "majority"
-                ? "Stop when one candidate is 1st on more than half of the ballots still in use."
-                : "Stop when only one candidate is left."
+                ? "Stop when one place is 1st on more than half of the ballots still in use."
+                : "Stop when only one place is left."
         ]
     }
     return [
         matchups,
-        "A candidate who wins all of their matchups wins.",
+        "A place that wins all of its matchups wins.",
         "If nobody does:",
         ...countLines(count.otherwise)
     ]

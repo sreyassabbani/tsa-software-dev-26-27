@@ -73,7 +73,7 @@ Everything in the first group can start today. Pick an issue that nobody is assi
 | #28 | Delete the practice path code | `labs/mixed-challenges/`, practice routes | audit now, delete after #23 | open |
 | #18, #19 | Rehearsal on real devices; intraschool packet | | now | open |
 
-**Next, once #25 lands:** a build issue for each chosen lab (music and cooking first), filed by #25. Each new lab is mostly content on the shared invent flow. One open design question: in a lab like cooking, the engine doesn't *break* your plan, it finds a better one, so the attacker needs a slightly different job there.
+**Next, once #25 lands:** build [Music (#30)](https://github.com/sreyassabbani/tsa-sd-26-27/issues/30), [Cooking (#31)](https://github.com/sreyassabbani/tsa-sd-26-27/issues/31) and [Clubs (#32)](https://github.com/sreyassabbani/tsa-sd-26-27/issues/32). The [designs](pathways/new-labs.md) record which seeds advanced and specify the shared invent flow and the branch fixtures. Cooking compares the learner’s schedule with a faster feasible plan and shows the exact time lost.
 
 ## The demo
 

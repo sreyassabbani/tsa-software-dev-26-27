@@ -102,6 +102,7 @@ function PlaybackRun({
             {showSteps ? <RuleSteps steps={steps} active={frame.step} /> : null}
             <div className={showSteps ? "grid min-w-0 gap-3" : "grid min-w-0 gap-3 md:col-span-2"}>
                 <BallotCards
+                    compact
                     label={label}
                     ballots={electionCards(election)}
                     mark={(ballot, choice) => markBallot(frame, ballot, choice)}
@@ -144,7 +145,7 @@ export function CompareReadings({
         return (
             <div className="grid gap-3">
                 <h2 className="font-semibold">Reading {number}</h2>
-                <RuleSteps steps={run.steps} active={frame.step} split={split} />
+                <RuleSteps steps={run.steps} active={frame.step} split={split} compare />
                 <CountTally frame={frame} />
                 {index === run.frames.length - 1 ? (
                     <p className="font-semibold">Picks {run.winner}.</p>
@@ -157,7 +158,7 @@ export function CompareReadings({
     }
     return (
         <div className="grid gap-5">
-            <BallotCards label={label} ballots={electionCards(election)} />
+            <BallotCards compact label={label} ballots={electionCards(election)} />
             <TwoReadings left={side(a, rules[0], 1)} right={side(b, rules[1], 2)} />
             <PlaybackControls playback={playback} />
         </div>

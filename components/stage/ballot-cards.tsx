@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
+import { cn } from "@/lib/utils"
 
 export type BallotCard = {
+    readonly id?: string
     readonly label: string
     readonly choices: readonly string[]
 }
@@ -13,25 +15,42 @@ export type BallotMark =
 export function BallotCards({
     label,
     ballots,
+    compact = false,
     mark
 }: {
     label: string
     ballots: readonly BallotCard[]
+    compact?: boolean
     mark?: (ballot: BallotCard, choice: string) => BallotMark
 }) {
     return (
         <figure className="min-w-0">
             <figcaption className="mb-2 text-sm text-ink-soft">{label}</figcaption>
-            <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.8rem),1fr))] gap-2">
+            <ul
+                className={cn(
+                    "grid gap-2",
+                    compact
+                        ? "grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))]"
+                        : "grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]"
+                )}
+            >
                 {ballots.map((ballot) => (
                     <li
-                        key={ballot.label}
-                        className="rounded-tile border border-rule bg-surface p-2.5"
+                        key={ballot.id ?? ballot.label}
+                        className={cn(
+                            "min-w-0 rounded-tile border border-rule bg-surface",
+                            compact ? "p-1.5 sm:p-2" : "p-2.5"
+                        )}
                     >
                         <p className="mb-1 border-rule border-b pb-1 text-sm font-semibold">
                             {ballot.label}
                         </p>
-                        <ol className="space-y-0.5 text-sm leading-tight">
+                        <ol
+                            className={cn(
+                                "space-y-0.5 leading-tight",
+                                compact ? "text-[0.8125rem]" : "text-sm"
+                            )}
+                        >
                             {ballot.choices.map((choice, index) => {
                                 const state = mark?.(ballot, choice)
                                 return (
@@ -40,7 +59,7 @@ export function BallotCards({
                                         className={
                                             state?.kind === "dropped"
                                                 ? "flex gap-1 text-ink-soft line-through motion-safe:transition-colors"
-                                                : "flex items-baseline gap-1"
+                                                : "flex flex-wrap items-baseline gap-x-1"
                                         }
                                     >
                                         <span

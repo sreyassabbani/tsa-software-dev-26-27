@@ -15,16 +15,11 @@ export const dinnerCards = friends.map(({ name, ranking }) => ({ label: name, ch
 
 export function electionCards(election: Election): readonly BallotCard[] {
     if (election === dinner) return dinnerCards
-    return election.groups
-        .map(({ ranking, count }, index) => ({
-            label: count === 1 ? `Ballot ${index + 1}` : `${count} ballots`,
-            choices: ranking
-        }))
-        .map((ballot, index, cards) =>
-            cards.filter((other) => other.label === ballot.label).length > 1
-                ? { ...ballot, label: `${ballot.label} · group ${index + 1}` }
-                : ballot
-        )
+    return election.groups.map(({ ranking, count }, index) => ({
+        id: String(index),
+        label: count === 1 ? `Ballot ${index + 1}` : `${count} ballots`,
+        choices: ranking
+    }))
 }
 
 export const measureNames: Record<Measure, string> = {
@@ -72,10 +67,10 @@ export function countPlayback(election: Election, rule: VotingRule) {
         const pairs = election.candidates.flatMap((a, i) =>
             election.candidates.slice(i + 1).map((b): [string, string] => [a, b])
         )
-        const first = { round: rounds[0], matches: comparisons(election, pairs) }
-        push(0, first)
-        push(1, first)
-        if (rounds.length > 1) push(2, first)
+        const matches = comparisons(election, pairs)
+        push(0, { matches })
+        push(1, { round: rounds[0], matches })
+        if (rounds.length > 1) push(2, { round: rounds[0] })
     }
 
     const scoring =
@@ -124,7 +119,8 @@ export function countPlayback(election: Election, rule: VotingRule) {
                   }
                 : data
         for (let step = prefix; step < steps.length - 1; step++) {
-            push(step, step === prefix ? firstFrame : data)
+            const assigningPoints = points && step < prefix + 2
+            push(step, assigningPoints ? { points } : step === prefix ? firstFrame : data)
         }
     }
 
@@ -140,7 +136,11 @@ export function markBallot(frame: Frame, ballot: BallotCard, choice: string): Ba
     if (frame.points?.[place]) return { kind: "counted", value: `+${frame.points[place]}` }
     if (frame.round?.measure === "first-choices" && place === 0)
         return { kind: "counted", value: "+1" }
-    if (frame.round?.measure === "last-places" && place === ranking.length - 1) {
+    if (
+        frame.round?.measure === "last-places" &&
+        ranking.length === frame.round.scores.length &&
+        place === ranking.length - 1
+    ) {
         return { kind: "counted", value: "Last" }
     }
     return { kind: "plain" }

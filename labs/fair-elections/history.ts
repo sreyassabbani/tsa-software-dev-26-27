@@ -80,3 +80,31 @@ export const cyYoung2016Source = {
     source: "https://bbwaa.com/16-al-cy/",
     label: "BBWAA: 2016 American League Cy Young Award ballots"
 } as const
+
+export const bordaExcerpt = {
+    ...borda,
+    quote: "… multiplying the first votes by 3, the second votes by 2, & the third by 1 …",
+    source: "https://probabilityandfinance.com/pulskamp/Borda/voting.pdf",
+    label: "Read the English translation"
+} as const
+
+export const wareExcerpt = {
+    ...ware,
+    by: "William R. Ware",
+    quote: "If now the candidates having the fewest votes … should withdraw … their followers would naturally transfer their support",
+    label: "Read Appendix M, p. 356"
+} as const
+
+export const condorcetExcerpt = {
+    by: condorcet.by,
+    year: 1793,
+    quote: "Each voter should express their full preference by comparing all the candidates two at a time.",
+    source: "https://fr.wikisource.org/wiki/Plan_de_constitution%2C_pr%C3%A9sent%C3%A9_%C3%A0_la_Convention_nationale_les_15_et_16_f%C3%A9vrier_1793/Exposition_des_principes_et_des_motifs_du_plan_de_constitution",
+    label: "Read the original French"
+} as const
+
+export const approvalExcerpt = {
+    ...bramsFishburn,
+    quote: "… voters can vote for (“approve of”) as many candidates as they wish in an election.",
+    label: "Read the original article"
+} as const

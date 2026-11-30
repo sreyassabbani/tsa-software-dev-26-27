@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export function usePlayback(length: number, onReady?: (ready: boolean) => void) {
     const [frame, setFrame] = useState(0)
@@ -55,11 +56,13 @@ export function PlaybackControls({ playback }: { playback: ReturnType<typeof use
 export function RuleSteps({
     steps,
     active,
-    split
+    split,
+    compare = false
 }: {
     steps: readonly string[]
     active?: number
     split?: number
+    compare?: boolean
 }) {
     return (
         <ol className="space-y-1">
@@ -67,7 +70,12 @@ export function RuleSteps({
                 <li
                     key={step}
                     aria-current={active === index ? "step" : undefined}
-                    className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-tile border border-transparent p-1.5 text-sm leading-snug aria-[current=step]:border-rule aria-[current=step]:bg-surface"
+                    className={cn(
+                        "grid grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-tile border border-transparent p-1.5 text-sm leading-snug aria-[current=step]:border-rule aria-[current=step]:bg-surface",
+                        compare && active !== index && split !== index && "max-sm:hidden",
+                        split === index &&
+                            "border-accent bg-accent-soft aria-[current=step]:border-accent aria-[current=step]:bg-accent-soft"
+                    )}
                 >
                     <span className="font-mono text-xs leading-5">{index + 1}.</span>
                     <span>

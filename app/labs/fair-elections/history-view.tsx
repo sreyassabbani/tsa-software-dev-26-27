@@ -13,30 +13,48 @@ import {
 } from "@/labs/fair-elections"
 import { type Check, runChecks } from "@/labs/fair-elections/checks"
 import { CY_YOUNG_2016, cyYoung2016Writers } from "@/labs/fair-elections/cy-young-2016"
-import { borda, cyYoung2016Source, ware } from "@/labs/fair-elections/history"
+import {
+    approvalExcerpt,
+    bordaExcerpt,
+    condorcetExcerpt,
+    cyYoung2016Source,
+    wareExcerpt
+} from "@/labs/fair-elections/history"
 
-const bordaWords = {
-    ...borda,
-    quote: "… multiplying the first votes by 3, the second votes by 2, and the third by 1 …",
-    original: "https://probabilityandfinance.com/pulskamp/Borda/voting.pdf",
-    note: "English translation"
-}
-
-const wareWords = {
-    ...ware,
-    quote: "If now the candidates having the fewest votes … should withdraw … their followers would naturally transfer their support",
-    original: ware.source,
-    note: "Appendix M, p. 356"
-}
-
-const condorcetWords = {
-    by: "Marquis de Condorcet",
-    year: 1793,
-    quote: "Each voter should express their full preference by comparing all the candidates two at a time.",
-    original:
-        "https://fr.wikisource.org/wiki/Plan_de_constitution%2C_pr%C3%A9sent%C3%A9_%C3%A0_la_Convention_nationale_les_15_et_16_f%C3%A9vrier_1793/Exposition_des_principes_et_des_motifs_du_plan_de_constitution",
-    note: "Translated from the French"
-}
+const historyByFamily = {
+    borda: {
+        excerpt: bordaExcerpt,
+        connection: "Your points work like the Borda count on these ballots."
+    },
+    plurality: {
+        excerpt: bordaExcerpt,
+        connection:
+            "Counting just first choices is called plurality voting. Borda also gave the lower places weight."
+    },
+    irv: {
+        excerpt: wareExcerpt,
+        connection:
+            "Dropping the lowest place and moving its votes forward is part of instant-runoff voting."
+    },
+    condorcet: {
+        excerpt: condorcetExcerpt,
+        connection: "Your one-on-one comparisons use the idea Condorcet described."
+    },
+    approval: {
+        excerpt: approvalExcerpt,
+        connection:
+            "Your points count every choice above a cutoff. In approval voting, each voter decides how many choices to count."
+    },
+    coombs: {
+        excerpt: wareExcerpt,
+        connection:
+            "Your rule drops the place with the most last choices. That’s part of Coombs’s method. Ware also studied what happens when you drop a choice and count again."
+    },
+    custom: {
+        excerpt: bordaExcerpt,
+        connection: "Borda used rankings to make a different way to count the same ballots."
+    }
+} as const
 
 const matchedFamily = (rule: VotingRule) => {
     const invention = createInvention(rule)
@@ -68,30 +86,19 @@ export function HistoryReveal({
     onContinue: () => void
 }) {
     const family = matchedFamily(rule)
-    const historical =
-        family?.id === "condorcet" ? condorcetWords : family?.id === "irv" ? wareWords : bordaWords
-    const label =
-        family?.id === "borda"
-            ? "Your count works like Borda’s on these ballots."
-            : family?.id === "plurality"
-              ? "Counting just first choices is called plurality voting. Borda also worked with ranked ballots and gave the lower places weight."
-              : family?.id === "irv"
-                ? "Dropping the lowest place and moving its votes forward is part of instant-runoff voting."
-                : family?.id === "condorcet"
-                  ? "Your one-on-one comparisons use the idea Condorcet described."
-                  : "Borda used rankings to make a different way to count the same ballots."
+    const { excerpt, connection } = historyByFamily[family?.id ?? "custom"]
     return (
         <>
             <h1 className="editorial-title" tabIndex={-1}>
                 People have tried this before
             </h1>
-            <p className="max-w-prose">{label}</p>
+            <p className="max-w-prose">{connection}</p>
             <RuleReveal
                 yours={
                     <>
                         <h2 className="mb-2 font-semibold">Your rule</h2>
                         {text ? (
-                            <blockquote className="text-ink-soft">
+                            <blockquote className="whitespace-pre-line text-ink-soft">
                                 <q>{text}</q>
                             </blockquote>
                         ) : (
@@ -102,16 +109,16 @@ export function HistoryReveal({
                 theirs={
                     <>
                         <h2 className="mb-2 font-semibold">
-                            {historical.by} · {historical.year}
+                            {excerpt.by} · {excerpt.year}
                         </h2>
                         <blockquote className="text-ink-soft">
-                            <q>{historical.quote}</q>
+                            <q>{excerpt.quote}</q>
                         </blockquote>
                         <a
                             className="mt-2 inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
-                            href={historical.original}
+                            href={excerpt.source}
                         >
-                            {historical.note}
+                            {excerpt.label}
                         </a>
                     </>
                 }

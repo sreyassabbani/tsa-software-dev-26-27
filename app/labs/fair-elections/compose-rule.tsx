@@ -39,7 +39,7 @@ export function ComposeRule({
                 <p className="mb-3 text-ink-soft">
                     Each friend ranked the places in order of preference.
                 </p>
-                <BallotCards label={dinnerSampleLabel} ballots={dinnerCards} />
+                <BallotCards compact label={dinnerSampleLabel} ballots={dinnerCards} />
             </VisibleProblem>
             <div className="mt-6 w-full max-w-xl">
                 {byHand ? (

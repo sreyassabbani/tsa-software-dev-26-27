@@ -40,7 +40,7 @@ export function findObjection(
 
 function checkLabel(check: Check) {
     return check.kind === "condorcet-failure"
-        ? "Pick the place that beats each other place"
+        ? "Winner of the one-on-one comparisons"
         : `Same winner without ${check.droppedLoser}`
 }
 
@@ -84,7 +84,7 @@ function CompareEachPlace({
                 .map((other) => (
                     <div key={other} className="flex flex-wrap items-baseline gap-2">
                         <dt>
-                            {place} over {other}
+                            {place} vs. {other}
                         </dt>
                         <dd className="font-mono">
                             {matrix.get(place)?.get(other)}–{matrix.get(other)?.get(place)}
@@ -131,7 +131,7 @@ export function VotingObjection({
                     <p className="border-rule border-l-2 pl-3">
                         {spoiler
                             ? `${objection.droppedLoser} was losing. Taking it off the same ballots changed the winner from ${objection.originalWinner} to ${objection.newWinner}.`
-                            : `More friends put ${objection.condorcetWinner} ahead of each of its rivals, one at a time. Your count still gave dinner to ${objection.ruleWinner}.`}
+                            : `Most friends prefer ${objection.condorcetWinner} in each comparison. Your count gives dinner to ${objection.ruleWinner}.`}
                     </p>
                 ) : null
             }

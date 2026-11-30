@@ -1,3 +1,7 @@
+.screen.dinner-lab[data-width="wide"] {
+    --measure: 62rem;
+}
+
 @media (prefers-color-scheme: dark) {
     :root:has(.dinner-lab) {
         color-scheme: dark;

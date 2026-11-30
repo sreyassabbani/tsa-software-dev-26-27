@@ -139,11 +139,15 @@ function Home() {
 
             <SuggestedNext suggestion={suggestNextProblem(progress)} />
 
-            <section id="labs" className="home-section" aria-labelledby="labs-heading">
-                <h2 id="labs-heading" className="editorial-sub">
+            <section
+                id="labs"
+                className="home-section home-labs-shelf"
+                aria-labelledby="labs-heading"
+            >
+                <h2 id="labs-heading" className="editorial-sub shrink-0">
                     Labs
                 </h2>
-                <ul className="home-lab-list">
+                <ul className="home-labs-row">
                     {labs.map((lab) => {
                         const status =
                             (lab.id === "secret-messages" && progress.meetup) ||
@@ -157,23 +161,14 @@ function Home() {
                                   : undefined
                         return (
                             <li key={lab.id}>
-                                <Link to={lab.to} className="index-row lab-link">
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block text-base font-semibold leading-snug">
-                                            {lab.title}
+                                <Link to={lab.to} className="home-lab-chip">
+                                    <span>{lab.title}</span>
+                                    {status ? (
+                                        <span className="text-xs font-medium text-ink-soft">
+                                            · {status}
                                         </span>
-                                        <span className="mt-1 block text-sm leading-snug text-ink-soft">
-                                            {lab.description}
-                                        </span>
-                                        {status ? (
-                                            <span className="mt-1 block text-accent text-sm">
-                                                {status}
-                                            </span>
-                                        ) : null}
-                                    </span>
-                                    <span className="lab-arrow" aria-hidden="true">
-                                        ↗
-                                    </span>
+                                    ) : null}
+                                    <span aria-hidden="true">→</span>
                                 </Link>
                             </li>
                         )
@@ -181,32 +176,35 @@ function Home() {
                 </ul>
             </section>
 
-            <section className="home-section home-more" aria-labelledby="practice-heading">
+            <section className="home-section home-more-section" aria-labelledby="practice-heading">
                 <h2 id="practice-heading" className="editorial-sub">
                     More to try
                 </h2>
-                <div className="flex flex-wrap gap-x-5 gap-y-1">
-                    <Link className="nav-link" to="/review">
-                        Learning record <span aria-hidden="true">→</span>
+                <div className="home-more-grid">
+                    <Link className="home-more-featured" to="/challenges">
+                        <span>Weekend challenges</span>
+                        <span aria-hidden="true">→</span>
                     </Link>
-                    <Link className="nav-link" to="/classroom">
-                        Classroom <span aria-hidden="true">→</span>
-                    </Link>
-                    <Link className="nav-link" to="/challenges">
-                        Weekend challenges <span aria-hidden="true">→</span>
-                    </Link>
-                    <Link className="nav-link" to="/versus">
-                        Judge vs. Judge <span aria-hidden="true">→</span>
-                    </Link>
-                    <Link className="nav-link" to="/labs/school-match">
-                        Who Gets Which School <span aria-hidden="true">→</span>
-                    </Link>
-                    <Link className="nav-link" to="/labs/secrets-in-public">
-                        Secrets in Public <span aria-hidden="true">→</span>
-                    </Link>
-                    <Link className="nav-link" to="/labs/ranking-web">
-                        Ranking the Web <span aria-hidden="true">→</span>
-                    </Link>
+                    <ul className="home-more-column">
+                        {moreLinksLeft.map(({ to, label }) => (
+                            <li key={to}>
+                                <Link className="home-more-row" to={to}>
+                                    <span>{label}</span>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                    <ul className="home-more-column">
+                        {moreLinksRight.map(({ to, label }) => (
+                            <li key={to}>
+                                <Link className="home-more-row" to={to}>
+                                    <span>{label}</span>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </section>
 
@@ -233,36 +231,42 @@ function Home() {
     )
 }
 
+const moreLinksLeft = [
+    { to: "/review", label: "Learning record" },
+    { to: "/versus", label: "Judge vs. Judge" },
+    { to: "/labs/ranking-web", label: "Ranking the Web" }
+] as const
+
+const moreLinksRight = [
+    { to: "/classroom", label: "Classroom" },
+    { to: "/labs/school-match", label: "Who Gets Which School" },
+    { to: "/labs/secrets-in-public", label: "Secrets in Public" }
+] as const
+
 const labs = [
     {
         id: "telegram",
         to: "/labs/telegram",
-        title: "Telegram cipher",
-        description: "Scramble a real telegram and watch a codebreaker test your rule."
+        title: "Telegram cipher"
     },
     {
         id: "secret-messages",
         to: "/labs/secret-messages",
-        title: "Secret Messages",
-        description: "Tell a friend where to meet in two notes, while someone else reads them too."
+        title: "Secret Messages"
     },
     {
         id: "fair-elections",
         to: "/labs/fair-elections",
-        title: "Fair Elections",
-        description: "See how changing the count changes who wins the same ranked ballots."
+        title: "Fair Elections"
     },
     {
         id: "torn-qr",
         to: "/labs/torn-qr",
-        title: "Torn QR Codes",
-        description: "A QR code still scans with a smudge on it. Work out how."
+        title: "Torn QR Codes"
     },
     {
         id: "shorter-messages",
         to: "/labs/shorter-messages",
-        title: "Shorter Messages",
-        description:
-            "Give common letters shorter codes, without the receiver losing track of where each letter ends."
+        title: "Shorter Messages"
     }
 ] as const

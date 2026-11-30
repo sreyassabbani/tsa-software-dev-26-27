@@ -9,7 +9,7 @@ export function LearnerPath({ path }: { path: ReturnType<typeof learnerPath> }) 
             <h2 id="practice-path" className="editorial-sub">
                 Your practice path
             </h2>
-            <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                 {lessonSteps.map(({ id, title, task }) => {
                     const Icon = icons[id]
                     const complete = path.done[id]
@@ -18,17 +18,17 @@ export function LearnerPath({ path }: { path: ReturnType<typeof learnerPath> }) 
                         <li
                             key={id}
                             aria-current={current ? "step" : undefined}
-                            className="sheet flex items-start gap-2"
+                            className={`path-step ${current ? "path-step-current" : ""}`}
                         >
                             <Icon
                                 aria-hidden="true"
                                 className="mt-0.5 size-5 shrink-0 text-accent"
                             />
-                            <div>
-                                <h3 className="font-semibold">{title}</h3>
-                                <p className="text-sm text-ink-soft">{task}</p>
+                            <div className="min-w-0">
+                                <h3 className="font-semibold leading-snug">{title}</h3>
+                                <p className="text-sm leading-snug text-ink-soft">{task}</p>
                                 {complete ? (
-                                    <p className="mt-1 flex items-center gap-1 text-sm">
+                                    <p className="mt-1 flex items-center gap-1 text-sm font-medium">
                                         <Check aria-hidden="true" className="size-4 text-pass" />
                                         Complete
                                     </p>

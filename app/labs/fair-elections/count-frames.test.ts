@@ -7,6 +7,8 @@ test("points appear on the ballots before the checked totals are shown", () => {
     const { frames, winner } = countPlayback(dinner, knownRules.borda)
     const [ballot] = dinnerCards
     const [points, , totals] = frames
+    if (!points || !totals || !ballot)
+        throw new Error("expected at least three frames and one ballot")
     expect(markBallot(points, ballot, "Pizza")).toEqual({ kind: "counted", value: "+2" })
     expect(points.round).toBeUndefined()
     expect(totals.round).toEqual(evaluateRule(dinner, knownRules.borda).rounds[0])

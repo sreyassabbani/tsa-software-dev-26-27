@@ -2,6 +2,7 @@ import { readFairElectionsDraft } from "@/app/labs/fair-elections/read-draft"
 import type { FairElectionsDraft } from "@/app/labs/fair-elections/saved-draft"
 import { readTelegramDraft } from "@/app/labs/secret-messages/read-draft"
 import type { TelegramDraft } from "@/app/labs/secret-messages/saved-draft"
+import type { LabDraftStage } from "@/app/labs/shared/saved-stage"
 import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
 import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
 import {
@@ -36,13 +37,7 @@ export type MeetupDraft = {
     readonly tell?: boolean
 }
 
-export type LabDraftStage =
-    | "opening"
-    | "inventing"
-    | "attacking"
-    | "judged"
-    | "revealing"
-    | "applying"
+export type { LabDraftStage }
 type ResumableStage = LabDraftStage
 
 export type { FairElectionsDraft, TelegramDraft, TornQrDraft }

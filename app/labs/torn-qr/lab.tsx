@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useState } from "react"
+import { AttackingView } from "@/app/labs/shared/attacking-view"
 import { markLabCompleted } from "@/app/lib/progress"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
@@ -7,13 +8,13 @@ import { recognize } from "@/engine/recognition"
 import {
     arsenal,
     createInvention,
+    cruxFor,
     families,
     firstEra,
     open,
     type QrInvention,
     type QrRule
 } from "@/labs/torn-qr"
-import { AttackingView } from "./attacking"
 import { QrInvent } from "./invent"
 import { blankDraft, yourRows } from "./invent-state"
 import type { Found, Outcome } from "./judged"
@@ -101,6 +102,7 @@ export function TornQrLab() {
             return (
                 <AttackingView
                     outcome={pending?.outcome}
+                    cruxFor={cruxFor}
                     onClose={() => pending && dispatch({ type: "judge", ...pending })}
                 />
             )

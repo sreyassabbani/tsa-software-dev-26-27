@@ -3,6 +3,7 @@
  * through the engine's constructor again, drafts made with the old block screen
  * are turned into rules, and no verdict is ever made up here.
  */
+import { LAB_DRAFT_STAGES } from "@/app/labs/shared/saved-stage"
 import { detailQuestions } from "@/labs/secret-messages/details"
 import {
     alKindi,
@@ -106,14 +107,7 @@ export function restoreSent(saved: unknown, letters: number): Sent | undefined {
 const eras: readonly number[] = [openingEra, alKindi, phelippes, kasiski, kerckhoffs, givierge].map(
     ({ year }) => year
 )
-const stages: readonly SavedStage[] = [
-    "opening",
-    "inventing",
-    "attacking",
-    "judged",
-    "revealing",
-    "applying"
-]
+const stages: readonly SavedStage[] = LAB_DRAFT_STAGES
 
 /** A stored verdict counts only beside the very rule and message it was reached on. */
 function readVerdict(value: unknown, invent: InventDraft, text: string): TelegramDraft["judged"] {

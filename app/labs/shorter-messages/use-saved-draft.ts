@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useSavedDraft as useLabSavedDraft } from "@/app/labs/shared/use-saved-draft"
 import {
     loadProgress,
     type ShorterMessagesDraft,
@@ -7,6 +7,8 @@ import {
 import type { FlowState } from "@/engine/flow"
 import { type CodeTable, firstEra } from "@/labs/shorter-messages"
 import type { CompressionFound, CompressionOutcome } from "@/labs/shorter-messages/verdict"
+
+const loadShorterMessages = () => loadProgress().shorterMessages
 
 /**
  * Reads the saved draft once, then saves every change. Nothing is written until the read has
@@ -18,22 +20,19 @@ export function useSavedDraft(
     revealPlayed: boolean,
     onResume: (draft: ShorterMessagesDraft) => void
 ): void {
-    const [ready, setReady] = useState(false)
-
-    useEffect(() => {
-        const draft = loadProgress().shorterMessages
-        if (draft) onResume(draft)
-        setReady(true)
-    }, [onResume])
-
-    useEffect(() => {
-        if (!ready || state.stage === "finished") return
-        saveShorterMessagesDraft({
-            stage: state.stage === "attacking" ? "inventing" : state.stage,
-            era: "era" in state ? state.era : firstEra,
-            attempts: "attempts" in state ? state.attempts : 0,
-            table,
-            revealPlayed
-        })
-    }, [ready, state, table, revealPlayed])
+    useLabSavedDraft({
+        load: loadShorterMessages,
+        onResume,
+        save: saveShorterMessagesDraft,
+        output:
+            state.stage === "finished"
+                ? undefined
+                : {
+                      stage: state.stage === "attacking" ? "inventing" : state.stage,
+                      era: "era" in state ? state.era : firstEra,
+                      attempts: "attempts" in state ? state.attempts : 0,
+                      table,
+                      revealPlayed
+                  }
+    })
 }

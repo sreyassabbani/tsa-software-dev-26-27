@@ -3,6 +3,7 @@
  * engine's constructor again. Anything unreadable, including drafts saved by the
  * earlier block screen, drops the whole draft.
  */
+import { LAB_DRAFT_STAGES } from "@/app/labs/shared/saved-stage"
 import type { NotACipher } from "@/engine/translation"
 import { type QrDetailKey, qrDetailKeys } from "@/labs/torn-qr/details"
 import { exampleMessages } from "@/labs/torn-qr/infer"
@@ -100,14 +101,7 @@ function invent(value: unknown): InventDraft {
 export function readTornQrDraft(value: unknown): TornQrDraft | undefined {
     try {
         const data = record(value)
-        const stages: readonly SavedStage[] = [
-            "opening",
-            "inventing",
-            "attacking",
-            "judged",
-            "revealing",
-            "applying"
-        ]
+        const stages: readonly SavedStage[] = LAB_DRAFT_STAGES
         const { era, attempts, revealPlayed } = data
         check(isEra(era) && Number.isSafeInteger(attempts) && (attempts as number) >= 0)
         check(revealPlayed === undefined || typeof revealPlayed === "boolean")

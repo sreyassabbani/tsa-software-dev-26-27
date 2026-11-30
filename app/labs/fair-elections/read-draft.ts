@@ -3,6 +3,7 @@
  * engine's constructor again. Anything unreadable, including drafts saved by the
  * old menu of named rules, drops the whole draft.
  */
+import { LAB_DRAFT_STAGES } from "@/app/labs/shared/saved-stage"
 import {
     createVotingRule,
     type Draft,
@@ -71,14 +72,7 @@ function restoreInvent(value: unknown): Invent | undefined {
     }
 }
 
-const stages: readonly SavedStage[] = [
-    "opening",
-    "inventing",
-    "attacking",
-    "judged",
-    "revealing",
-    "applying"
-]
+const stages: readonly SavedStage[] = LAB_DRAFT_STAGES
 
 export type ReadDraft = {
     readonly saved: FairElectionsDraft

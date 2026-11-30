@@ -1,5 +1,5 @@
 /** The two ways in: say it in words, or write out what gets sent for a few messages. */
-import { useEffect, useState } from "react"
+import { BlankPageHint } from "@/app/labs/shared/blank-page-hint"
 import { Button } from "@/components/ui/button"
 import {
     askedMessage,
@@ -8,23 +8,6 @@ import {
     writeAnother,
     writeSentence
 } from "./invent-state"
-
-const stuckAfterMs = 30_000
-
-/** One step from a blank page, never toward any particular answer. */
-function Hint({ blank }: { blank: boolean }) {
-    const [due, setDue] = useState(false)
-    useEffect(() => {
-        if (!blank) return
-        const timer = setTimeout(() => setDue(true), stuckAfterMs)
-        return () => clearTimeout(timer)
-    }, [blank])
-    return blank && due ? (
-        <output className="text-ink-soft text-[length:var(--text-mono-data)]">
-            What would you send for 1011?
-        </output>
-    ) : null
-}
 
 type AskProps = {
     draft: InventDraft
@@ -62,7 +45,11 @@ function InWords({ draft, reading, onChange, onRead, onCancel }: AskProps) {
                     You added: {draft.answers.map(({ text }) => text).join("; ")}
                 </p>
             ) : null}
-            <Hint blank={draft.shown.kind === "asking" && !draft.sentence} />
+            <BlankPageHint
+                blank={draft.shown.kind === "asking" && !draft.sentence}
+                text="What would you send for 1011?"
+                className="text-ink-soft text-[length:var(--text-mono-data)]"
+            />
             <Button
                 tone={primary}
                 width="full"
@@ -133,7 +120,11 @@ function ByHand({ draft, onChange, onWrite, onRemove }: AskProps) {
                             className="field mt-1 block font-mono"
                         />
                     </label>
-                    <Hint blank={draft.examples.length === 0 && !draft.entry} />
+                    <BlankPageHint
+                        blank={draft.examples.length === 0 && !draft.entry}
+                        text="What would you send for 1011?"
+                        className="text-ink-soft text-[length:var(--text-mono-data)]"
+                    />
                     <Button type="submit" width="full" disabled={!draft.entry.trim()}>
                         Check it
                     </Button>

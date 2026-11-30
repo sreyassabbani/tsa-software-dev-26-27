@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useState } from "react"
+import { AttackingView } from "@/app/labs/shared/attacking-view"
 import { type FairElectionsDraft, markLabCompleted } from "@/app/lib/progress"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
@@ -7,12 +8,12 @@ import { recognize } from "@/engine/recognition"
 import {
     arsenal,
     createInvention,
+    cruxFor,
     type ElectionInvention,
     families,
     firstEra,
     open
 } from "@/labs/fair-elections"
-import { AttackingView } from "./attacking"
 import { chosenRule, startInvent } from "./invent"
 import { type Found, JudgedScreen, type Outcome } from "./judged"
 import { ElectionLife } from "./life"
@@ -102,6 +103,7 @@ export function FairElectionsLab() {
             return (
                 <AttackingView
                     outcome={pending?.outcome}
+                    cruxFor={cruxFor}
                     onClose={() => pending && dispatch({ type: "judge", ...pending })}
                 />
             )

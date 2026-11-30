@@ -1,23 +1,8 @@
 /** The two ways in: say it in words, or work the first few words by hand. */
-import { useEffect, useState } from "react"
+import { BlankPageHint } from "@/app/labs/shared/blank-page-hint"
 import { Button } from "@/components/ui/button"
 import type { Message } from "@/labs/secret-messages"
 import { type InventDraft, openingWords, sentenceLimit, writeSentence } from "./invent-state"
-
-const stuckAfterMs = 30_000
-
-/** One step from a blank page, never toward any particular answer. */
-function Hint({ blank }: { blank: boolean }) {
-    const [due, setDue] = useState(false)
-    useEffect(() => {
-        if (!blank) return
-        const timer = setTimeout(() => setDue(true), stuckAfterMs)
-        return () => clearTimeout(timer)
-    }, [blank])
-    return blank && due ? (
-        <output className="text-ink-soft text-sm">What would you do to one letter?</output>
-    ) : null
-}
 
 export function Ask({
     draft,
@@ -65,7 +50,7 @@ export function Ask({
                         You added: {draft.answers.map(({ text }) => text).join("; ")}
                     </p>
                 ) : null}
-                <Hint blank={blank} />
+                <BlankPageHint blank={blank} text="What would you do to one letter?" />
                 <Button
                     tone={read}
                     width="full"
@@ -116,7 +101,7 @@ export function Ask({
                     className="field mt-1 font-mono uppercase leading-relaxed"
                 />
             </label>
-            <Hint blank={blank} />
+            <BlankPageHint blank={blank} text="What would you do to one letter?" />
             <Button type="submit" tone={read} width="full" disabled={!draft.example.trim()}>
                 Check my words
             </Button>

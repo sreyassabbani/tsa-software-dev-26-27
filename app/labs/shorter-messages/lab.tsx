@@ -1,16 +1,22 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useState } from "react"
+import { AttackingView } from "@/app/labs/shared/attacking-view"
 import { markLabCompleted, type ShorterMessagesDraft } from "@/app/lib/progress"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
-import { type CodeTable, type CompressionInvention, firstEra, open } from "@/labs/shorter-messages"
+import {
+    type CodeTable,
+    type CompressionInvention,
+    cruxFor,
+    firstEra,
+    open
+} from "@/labs/shorter-messages"
 import {
     type CompressionFound,
     type CompressionOutcome,
     judge,
     knowsAt
 } from "@/labs/shorter-messages/verdict"
-import { AttackingView } from "./attacking"
 import { BrokenView } from "./broken-view"
 import { CompressionLife } from "./life"
 import { resumeDraft } from "./resume"
@@ -94,6 +100,7 @@ export function ShorterMessagesLab() {
             return (
                 <AttackingView
                     outcome={pending?.outcome}
+                    cruxFor={cruxFor}
                     onClose={() => pending && dispatch({ type: "judge", ...pending })}
                 />
             )

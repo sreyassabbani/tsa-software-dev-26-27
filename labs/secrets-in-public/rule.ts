@@ -1,7 +1,7 @@
 /**
  * A key-sharing rule as plain data (how each person mixes in their secret, and
  * how big the clock is), and a run of that rule between Maya and Sam. The run
- * records what each person sends in public, which is all Snag gets to see.
+ * records what each person sends in public, which is what Snag's attacks work from.
  */
 import { modPow } from "./math"
 

@@ -1,6 +1,6 @@
 /**
- * Snag's attacks on a key-sharing rule. Snag reads only the public numbers and
- * what Maya and Sam sent, never their secrets, and tries to rebuild Maya's secret:
+ * Snag's attacks on a key-sharing rule. They read only the public numbers and
+ * what Maya and Sam sent, never their secrets, and try to rebuild Maya's secret:
  * first by undoing the public step, later by trying every power on a small clock.
  * Each attack returns the secret and key it recovered, so the break is shown, not claimed.
  */

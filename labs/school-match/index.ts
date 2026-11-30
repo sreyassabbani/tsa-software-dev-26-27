@@ -35,8 +35,8 @@ type MatchFamily = Family<MatchInvention> & {
     readonly source: string
 }
 
-// Only six rules can be built, so each family reads the learner's two choices
-// directly, and every rule lands in exactly one family.
+// Only five valid rules can be built, so each family reads the learner's two
+// choices directly, and every valid rule lands in exactly one family.
 export const families = [
     {
         id: "student-deferred",

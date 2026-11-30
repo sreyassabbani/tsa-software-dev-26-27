@@ -58,8 +58,8 @@ export function cruxFor(evidence: KeyEvidence): Timeline<StandardVisual> {
     ])
 }
 
-// Every family gets a reveal, including the ones that break, so a learner whose
-// secret was read still learns what history did instead.
+// Keyed by every family id, so the type checker refuses a family without a scene
+// and no rule can reach the reveal with nothing to show.
 const reveals: Record<
     KeyFamilyId,
     {

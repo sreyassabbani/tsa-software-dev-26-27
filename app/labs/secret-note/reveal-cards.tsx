@@ -120,11 +120,9 @@ export function ElsewhereCard({
         return (
             <>
                 <Opening>{elsewhere.none}</Opening>
-                <p>{elsewhere.tls.body}</p>
-                <More label={elsewhere.how}>
-                    <p>{elsewhere.tls.more}</p>
-                    <Sources links={[elsewhere.tls.source]} />
-                </More>
+                <p className="text-ink-soft text-sm">{elsewhere.tls.body}</p>
+                <p>{elsewhere.tls.more}</p>
+                <Sources links={[elsewhere.tls.source]} />
                 <Choices choices={restart} />
             </>
         )

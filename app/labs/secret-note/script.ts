@@ -414,7 +414,7 @@ export const elsewhere = {
         read: "Can I read my directions back?"
     },
     yours: "With your steps",
-    readBack: (words: string) => `Yes. I undid your steps and got ${quoted(words)}.`,
+    readBack: (words: string) => `Yes. I undid your steps and got “${words}.”`,
     none: "I don't have a real example that does quite what your note does.",
     tls: {
         body: "Here's a place with the same problem.",

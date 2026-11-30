@@ -1,9 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { AdversaryLine, AdversaryMark } from "@/components/stage/adversary"
+import { BallotCards, VisibleProblem } from "@/components/stage/ballot-cards"
+import { DetailPrompt, RulePrompt } from "@/components/stage/decision-prompt"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { GlyphRow, type GlyphState } from "@/components/stage/glyph"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
+import { Objection, PinnedChecks, RuleReveal, RuleTransfer } from "@/components/stage/rule-evidence"
+import {
+    PlaybackControls,
+    RuleSteps,
+    TwoReadings,
+    usePlayback
+} from "@/components/stage/rule-playback"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Tally } from "@/components/stage/tally"
@@ -104,6 +113,80 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
             <Kicker>{title}</Kicker>
             <div className="mt-4 flex flex-col gap-4">{children}</div>
         </section>
+    )
+}
+
+function DecisionSamples() {
+    const [text, setText] = useState("")
+    const [answer, setAnswer] = useState("")
+    const playback = usePlayback(2)
+    const ballots = [{ label: "Sample friend", choices: ["Pizza", "Thai"] }]
+    const steps = ["Count the marks.", "Pick the largest total."]
+    return (
+        <>
+            <Section title="Problem and sentence box">
+                <VisibleProblem title="Sample dinner">
+                    <BallotCards label="Sample ballots" ballots={ballots} />
+                </VisibleProblem>
+                <RulePrompt
+                    text={text}
+                    maxLength={400}
+                    onChange={setText}
+                    onRead={setAnswer}
+                    onByHand={() => setAnswer("Enter steps by hand")}
+                />
+                {answer ? <output>{answer}</output> : null}
+            </Section>
+            <Section title="Read-back and two readings">
+                <TwoReadings
+                    left={<RuleSteps steps={steps} active={playback.current} split={1} />}
+                    right={
+                        <RuleSteps
+                            steps={["Count the marks.", "Pick the smallest total."]}
+                            active={playback.current}
+                            split={1}
+                        />
+                    }
+                />
+                <PlaybackControls playback={playback} />
+            </Section>
+            <Section title="Missing detail">
+                <DetailPrompt
+                    question="Sample question: When should counting stop?"
+                    maxLength={200}
+                    onAnswer={setAnswer}
+                />
+            </Section>
+            <Section title="Objection and pinned checks">
+                <Objection judgment={<p>Is that fair?</p>}>
+                    <BallotCards
+                        label="Sample ballots"
+                        ballots={ballots}
+                        mark={(_, choice) =>
+                            choice === "Thai"
+                                ? { kind: "dropped" }
+                                : { kind: "counted", value: "+1" }
+                        }
+                    />
+                </Objection>
+                <PinnedChecks
+                    checks={[
+                        {
+                            id: "sample",
+                            label: "Sample check",
+                            passed: true,
+                            evidence: "The same place wins."
+                        }
+                    ]}
+                />
+            </Section>
+            <Section title="Reveal and transfer">
+                <RuleReveal yours={<p>Your rule</p>} theirs={<p>A sample historical rule</p>} />
+                <RuleTransfer yours={<p>Your winner</p>} official={<p>The published winner</p>}>
+                    <p>Sample question: What changed?</p>
+                </RuleTransfer>
+            </Section>
+        </>
     )
 }
 
@@ -233,6 +316,8 @@ function Gallery() {
                     </Button>
                 </div>
             </Section>
+
+            <DecisionSamples />
 
             {playing ? (
                 <ScenePlayer

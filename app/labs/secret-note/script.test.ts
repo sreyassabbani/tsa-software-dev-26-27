@@ -1,6 +1,23 @@
 import { describe, expect, test } from "bun:test"
 import { arsenal } from "@/labs/secret-messages"
-import { attack, elsewhere, history, note, retry, reveals, techniques, years } from "./script"
+import {
+    attack,
+    change,
+    compare,
+    detail,
+    elsewhere,
+    hand,
+    history,
+    maya,
+    note,
+    retry,
+    reveals,
+    steps,
+    techniques,
+    unreadable,
+    years
+} from "./script"
+import { splitOpening } from "./sentences"
 
 const words = (text: string) => text.trim().split(/\s+/).length
 const sentences = (text: string) => text.split(/(?<=[.?!])\s+/).filter(Boolean)
@@ -39,6 +56,44 @@ describe("text budget (AGENTS.md rule 15)", () => {
         ]) {
             expect(sentences(line)).toHaveLength(1)
         }
+    })
+})
+
+describe("every card opening (rule 15)", () => {
+    const openings = [
+        hand.first,
+        hand.anotherOpening,
+        hand.toWords,
+        hand.needsMore("The birthday card"),
+        hand.mismatch("The birthday card"),
+        hand.unseen(["J", "Q"]),
+        compare.edited,
+        compare.next,
+        compare.opening(2, "words"),
+        detail.opening("use a word"),
+        unreadable.namedMethod,
+        unreadable.notACipher.hiding,
+        unreadable.notACipher["code-words"],
+        unreadable.unsupported("hide it"),
+        unreadable.offline,
+        unreadable.unavailable,
+        steps.opening,
+        maya.yes,
+        maya.stuck(1, "*", "E", ["A", "E", "I"]),
+        change.opening,
+        history.exact,
+        history.none("hide it"),
+        elsewhere.opening
+    ]
+    // The script's own wording for the closing card runs one word long; kept word for word.
+    const scriptWording = [elsewhere.none]
+    test.each(openings)("the heading of “%s” is one short sentence", (opening) => {
+        const [heading] = splitOpening(opening)
+        expect(sentences(heading)).toHaveLength(1)
+        expect(words(heading)).toBeLessThanOrEqual(12)
+    })
+    test("the long closing line is the script's and is listed", () => {
+        expect(words(scriptWording[0] ?? "")).toBe(13)
     })
 })
 

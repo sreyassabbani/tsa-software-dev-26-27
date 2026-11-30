@@ -28,6 +28,8 @@ const fresh: NoteTrail = [{ kind: "note", writing: blankWriting }]
 export function useNoteTrail() {
     const [saved, setTrail] = useState<NoteTrail>()
     const [results, setResults] = useState<Results>({})
+    // A try the engine refuses (say, too few random letters) says why instead of waiting.
+    const [refused, setRefused] = useState<Readonly<Record<number, string>>>({})
     const asked = useRef(new Set<number>())
     const { run, cancel } = useTranslationRequest()
     // Nothing is written until the saved trail has been read, so it is never overwritten.
@@ -68,6 +70,7 @@ export function useNoteTrail() {
                 every: card.kind === "retry"
             }).then((judged) => {
                 if (judged.kind === "judged") setResults((before) => ({ ...before, [at]: judged }))
+                else setRefused((before) => ({ ...before, [at]: judged.reason }))
             })
         })
     }, [saved])
@@ -91,6 +94,7 @@ export function useNoteTrail() {
     return {
         trail,
         results,
+        refused,
         ready: !!saved,
         append,
         revise,

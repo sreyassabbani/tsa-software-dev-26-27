@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { Snag, type SnagMood } from "@/components/stage/snag"
 import { Button } from "@/components/ui/button"
 import type { Link } from "./script"
+import { splitOpening } from "./sentences"
 
 /** The card's first sentence, which answers the button that opened it. */
 export function Opening({
@@ -16,22 +17,32 @@ export function Opening({
     mood?: SnagMood
     speaks?: boolean
 }) {
+    // Snag's lines stay whole in the bubble; a long opening keeps one sentence as its heading.
+    const [first, rest] = speaks ? [children, ""] : splitOpening(children)
     const heading = (
         <h2
             data-card-heading
             tabIndex={-1}
             className={speaks ? "snag-bubble dinner-speech" : "dinner-card-heading"}
         >
-            {children}
+            {first}
         </h2>
     )
-    return mood ? (
+    const opening = mood ? (
         <div className="dinner-snag-heading">
             <Snag mood={mood} size={48} />
             {heading}
         </div>
     ) : (
         heading
+    )
+    return rest ? (
+        <>
+            {opening}
+            <p>{rest}</p>
+        </>
+    ) : (
+        opening
     )
 }
 

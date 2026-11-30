@@ -165,7 +165,9 @@
 
 .note-replay {
     inline-size: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
+    overflow-wrap: anywhere;
     font-size: 0.875rem;
 }
 
@@ -187,7 +189,6 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    white-space: nowrap;
 }
 
 .note-verdict[data-read="true"] {

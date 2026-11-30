@@ -57,11 +57,14 @@ export function CardContent({
     trail,
     at,
     results,
+    refused,
     actions
 }: {
     trail: NoteTrail
     at: number
     results: Results
+    /** Why the engine wouldn't run this try, if it wouldn't. */
+    refused?: string
     actions?: NoteActions
 }) {
     const navigate = useNavigate()
@@ -292,6 +295,20 @@ export function CardContent({
         }
         case "attack":
         case "retry": {
+            if (refused) {
+                return (
+                    <>
+                        <Opening>{refused}</Opening>
+                        <Choices
+                            choices={
+                                actions && [
+                                    { label: attack.change, onClick: () => actions.change() }
+                                ]
+                            }
+                        />
+                    </>
+                )
+            }
             const judged = results[at]
             const outcome = judged?.outcome
             const next = outcome?.kind === "survived" ? outcome.nextThreat?.year : undefined

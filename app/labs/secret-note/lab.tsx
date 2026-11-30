@@ -9,7 +9,7 @@ import { useNoteTrail } from "./use-note-trail"
 /** How do you keep a message secret? One trail of cards, from the note to Maya onward. */
 export function SecretNoteLab() {
     const actions = useNoteTrail()
-    const { trail, results, ready } = actions
+    const { trail, results, refused, ready } = actions
     const pastId = useId()
     const active = useRef<HTMLElement>(null)
     const past = useRef<HTMLDivElement>(null)
@@ -61,7 +61,12 @@ export function SecretNoteLab() {
                                         row={summary(card, results[at])}
                                         owner={owners[card.kind]}
                                     >
-                                        <CardContent trail={trail} at={at} results={results} />
+                                        <CardContent
+                                            trail={trail}
+                                            at={at}
+                                            results={results}
+                                            refused={refused[at]}
+                                        />
                                     </CompletedCard>
                                 </li>
                             ))}
@@ -80,6 +85,7 @@ export function SecretNoteLab() {
                         trail={trail}
                         at={last}
                         results={results}
+                        refused={refused[last]}
                         actions={ready ? actions : undefined}
                     />
                 </article>

@@ -4,13 +4,8 @@ import type { Rule } from "@/labs/secret-messages/rule"
 import { type ChoiceList, Choices, Letters, More, Opening, Sources } from "./parts"
 import { runSample } from "./sample"
 import { elsewhere, history, type RevealId, reveals } from "./script"
+import { splitOpening } from "./sentences"
 import { type Writing, yourWords } from "./writing"
-
-/** The first sentence shows; the rest waits behind a tap. */
-function splitSay(say: string): readonly [string, string] {
-    const end = say.search(/\.\s/)
-    return end === -1 ? [say, ""] : [say.slice(0, end + 1), say.slice(end + 2)]
-}
 
 export function HistoryCard({
     writing,
@@ -39,7 +34,7 @@ export function HistoryCard({
         passage?: { text: string; translator?: string }
         table?: { heading: string; rows: readonly string[] }
     } = reveals[family]
-    const [first, rest] = reveal.say ? splitSay(reveal.say) : ["", ""]
+    const [first, rest] = reveal.say ? splitOpening(reveal.say) : ["", ""]
     return (
         <>
             <Opening>{history.exact}</Opening>

@@ -64,17 +64,21 @@ Everything in the first group can start today. Pick an issue that nobody is assi
 
 | Issue | Work | Owns | Can start | Taken by |
 | --- | --- | --- | --- | --- |
-| #23 | Home page doors and grouped labs | home route, `built.ts` | now | agent (GPT-6.1 Terra) |
-| #24 | Branches for every built lab | `branches.ts`, `docs/pathways/branches.md` | now | agent (GPT-6.2 Sol) |
-| #25 | Choose and design new everyday labs | `planned.ts`, `docs/pathways/new-labs.md` | now | agent (GPT-6.2 Sol) |
-| #26 | Fair Elections runs your rule on a branch | Fair Elections ending | now, with sample data | open |
+| #26 | Fair Elections runs your rule on a branch (2016 AL Cy Young ballots, from #24) | Fair Elections ending | now | open |
 | #27 | Fair Elections opens on friends choosing a restaurant | Fair Elections opener | now | open |
+| #30 | Build the Music lab | `labs/` and `app/labs/` folders named in the issue | now | open |
+| #31 | Build the Cooking lab | same | now | open |
+| #32 | Build the Clubs lab | same | now | open |
+| #33 | More doors: sports, money, health, work, travel | `docs/pathways/more-doors.md`, `planned.ts` | now | agent (GPT-6.2 Sol) |
+| #34 | Shared branch screen for every lab | `components/stage/branches.tsx` | now | open |
+| #35 | Rewrite the built labs' doors and openers (one lab per person) | `built.ts` door text, each lab's opener | now | open |
+| #36 | Try the home page with five adults outside the team | `docs/software-dev/user-tests.md` | now | people only |
 | #29 | Pitch and demo docs around doors | presentation, demo, judging docs | now | open |
-| #28 | Delete the practice path code | `labs/mixed-challenges/`, practice routes | audit now, delete after #23 | open |
+| #28 | Delete the practice path code | `labs/mixed-challenges/`, practice routes | now | open |
 | #18, #19 | Rehearsal on real devices; intraschool packet | | now | open |
 
-**Next, once #25 lands:** build [Music (#30)](https://github.com/sreyassabbani/tsa-sd-26-27/issues/30), [Cooking (#31)](https://github.com/sreyassabbani/tsa-sd-26-27/issues/31) and [Clubs (#32)](https://github.com/sreyassabbani/tsa-sd-26-27/issues/32). The [designs](pathways/new-labs.md) record which seeds advanced and specify the shared invent flow and the branch fixtures. Cooking compares the learner’s schedule with a faster feasible plan and shows the exact time lost.
+Done: #23 (home page), #24 (branches for built labs), #25 (new lab designs in [new-labs.md](pathways/new-labs.md)).
 
 ## The demo
 
-Proposed, not final: the **Friends** door into Fair Elections, ending with the branch (#26), then the **Music** door once it exists. Telegram and Torn QR stay ready as backups. #29 writes the seven minutes once this is settled.
+Not decided until the new labs are good enough to lead with. Current candidate: the **Friends** door into Fair Elections, ending with the branch (#26), then the **Music** door once it exists. Telegram and Torn QR stay ready as backups. #29 writes the seven minutes once this is settled.

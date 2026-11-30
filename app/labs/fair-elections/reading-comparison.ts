@@ -1,6 +1,5 @@
 import type { BallotCard } from "@/components/stage/ballot-cards"
 import type { Election, VotingRule } from "@/labs/fair-elections"
-import { dinner, friends } from "@/labs/fair-elections/dinner"
 import { electionCards } from "./count-frames"
 import { countName, tieNames } from "./script"
 
@@ -18,15 +17,7 @@ export function comparesLastChoices([a, b]: readonly [VotingRule, VotingRule]) {
     return (once(a) && repeated(b)) || (once(b) && repeated(a))
 }
 
-/** Put friends with the same ranking on one card so both versions fit side by side. */
+/** The dinner cards already group friends with the same ranking, so both versions fit side by side. */
 export function comparisonCards(election: Election): readonly BallotCard[] {
-    if (election !== dinner) return electionCards(election)
-    const groups = new Map<string, { names: string[]; choices: readonly string[] }>()
-    for (const { name, ranking } of friends) {
-        const key = JSON.stringify(ranking)
-        const group = groups.get(key)
-        if (group) group.names.push(name)
-        else groups.set(key, { names: [name], choices: ranking })
-    }
-    return [...groups.values()].map(({ names, choices }) => ({ label: names.join(", "), choices }))
+    return electionCards(election)
 }

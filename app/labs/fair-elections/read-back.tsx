@@ -1,5 +1,5 @@
 import { Check, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { maxSentence } from "@/app/translator/request"
 import { DetailPrompt } from "@/components/stage/decision-prompt"
 import { Button } from "@/components/ui/button"
@@ -22,6 +22,14 @@ export function ReadBack({
     onEdit?: () => void
 }) {
     const [ready, setReady] = useState(false)
+    const ask = useRef<HTMLDivElement>(null)
+    // On a phone the question lands below the fold, and a first-time judge missed it.
+    // "nearest" scrolls only as far as needed, so the result line stays in view.
+    useEffect(() => {
+        if (!ready) return
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ask.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" })
+    }, [ready])
     return (
         <>
             <CardHeading mood="reading">{byHand ? readBack.byHand : readBack.opening}</CardHeading>
@@ -33,7 +41,7 @@ export function ReadBack({
                 finished={!onConfirm}
             >
                 {ready || !onConfirm ? (
-                    <div className="border-rule border-t pt-3">
+                    <div ref={ask} className="scroll-mb-4 border-rule border-t pt-3">
                         <h3 className="editorial-sub">{readBack.ask}</h3>
                         {onConfirm ? (
                             <div className="mt-2 flex flex-wrap gap-2">

@@ -2,12 +2,15 @@
 
 Our entry for the TSA High School Software Development event ([prompt](SOFTWARE_DEV_PROMPT.md)).
 
-**Where it stands:** Reframe gives learners practice using what they know in unfamiliar situations. The homepage leads from a secret meetup to two recap decisions, with a comparison after both answers. Mixed practice uses open-ended decisions about school and club situations. A separate festival task and a printable learning record support follow-up in class. [How Reframe teaches](docs/roadmap.md#how-well-know-it-works) explains how the work answers the TSA theme. The deeper labs let learners invent a rule for a cipher, an error-correcting code or a vote. The app tests that rule and connects recognizable ideas to their history.
+**Where it stands:** Reframe lets you write how you'd solve an everyday problem in one plain sentence, then watch that sentence run on data you can see. Snag, the app's critic, looks for a case where your idea goes wrong. You fix it, and only then learn who had the same idea first.
 
+The lab we show is **"Where should we eat?"** (Fair Elections). Seven friends rank three restaurants. You say how they should decide. The engine reads your sentence back as numbered steps and plays them on the ballots. Then it shows you a new group where your rule upsets most of the friends. Every group you've seen stays as a check that reruns after each change. It ends with your rule, unchanged, counting the real 2016 American League Cy Young ballots. The home page offers this lab as the live question. The other built labs still have their own routes (below).
+
+- What we're building now, and what's cut: [docs/plan.md](docs/plan.md); how the lab should feel: [docs/interaction.md](docs/interaction.md)
 - How it's judged, and where the 160 points are: [docs/software-dev/README.md](docs/software-dev/README.md)
 - The concept, the labs and the release plan: [docs/roadmap.md](docs/roadmap.md)
 - What we're building, and the architecture: [docs/software-dev/spec.md](docs/software-dev/spec.md)
-- How we build: [AGENTS.md](AGENTS.md); known gaps: [TODO.md](TODO.md)
+- How we build: [AGENTS.md](AGENTS.md); known gaps: [TODO.md](TODO.md); what we test and the latest results: [test report](docs/software-dev/test-report.md)
 - All docs: [docs/](docs/README.md)
 
 ## Run it
@@ -17,11 +20,28 @@ devenv shell -- bun install
 devenv shell -- bun run dev    # http://127.0.0.1:3000; /dev is the component gallery
 devenv shell -- bun run serve  # production LAN server for the judging table
 devenv shell -- bun run ci     # lint, type check, engine & lab tests, production build
+devenv shell -- bun run check:offline   # build, then walk the dinner lab offline in Chromium
 ```
 
 ## Code tour
 
-Start in [`engine/`](engine), then open any lab folder in [`labs/`](labs). Every core module is pure TypeScript with a test beside it — built to be explainable cold in 60 seconds.
+Start in [`engine/`](engine), then open any lab folder in [`labs/`](labs). Every core module is pure TypeScript with a test beside it, small enough to explain cold in 60 seconds.
+
+### The dinner lab, file by file (`labs/fair-elections/`)
+
+| File | What it does |
+| --- | --- |
+| [`dinner.ts`](labs/fair-elections/dinner.ts) | The seven made-up friends' ballots, chosen so the obvious rules disagree |
+| [`rule.ts`](labs/fair-elections/rule.ts), [`rule-create.ts`](labs/fair-elections/rule-create.ts) | The small rule language a sentence becomes, and the constructor that rejects an incomplete rule with a reason |
+| [`evaluate.ts`](labs/fair-elections/evaluate.ts) | The interpreter: runs any rule and keeps every count it made, so the screen can replay it |
+| [`describe.ts`](labs/fair-elections/describe.ts) | Turns a checked rule back into numbered plain steps. The read-back comes from here, never from model text |
+| [`readings.ts`](labs/fair-elections/readings.ts) | When a sentence could mean two rules, keeps both only if they behave differently |
+| [`arsenal.ts`](labs/fair-elections/arsenal.ts), [`dinner-objection.ts`](labs/fair-elections/dinner-objection.ts) | Searches for the smallest group of ballots where the learner's rule draws an objection |
+| [`checks.ts`](labs/fair-elections/checks.ts) | Keeps every objection as a check that reruns after each change to the rule |
+| [`families.ts`](labs/fair-elections/families.ts) | Recognizes a historical method by the winners it picks, not by its wording |
+| [`cy-young-2016.ts`](labs/fair-elections/cy-young-2016.ts), [`ballot-flip.ts`](labs/fair-elections/ballot-flip.ts) | The 30 published ballots, and the fewest swaps that would change a rule's winner |
+
+The sentence-to-rule step is in [`app/translator/`](app/translator). A model only proposes a rule; [`engine/translation.ts`](engine/translation.ts) and `rule-create.ts` check it, and rehearsed sentences work offline from [`demo-cache.json`](app/translator/demo-cache.json).
 
 ### Shared engine (`engine/`)
 
@@ -49,4 +69,4 @@ Start in [`engine/`](engine), then open any lab folder in [`labs/`](labs). Every
 | [`labs/secrets-in-public/`](labs/secrets-in-public) | `/labs/secrets-in-public` | Public-channel key agreement (`BigInt` modular exponentiation), invertible-math & small-clock discrete-log attacks (Diffie–Hellman 1976 / GCHQ) |
 | [`labs/ranking-web/`](labs/ranking-web) | `/labs/ranking-web` | Link-flow power iteration with damping (Page & Brin 1998), fake-link spam ring & closed-loop sink attacks |
 | [`labs/versus/`](labs/versus) | `/versus` | Judge vs. Judge pass-and-play & offline share-code cipher duel |
-| [`labs/mixed-challenges/`](labs/mixed-challenges) | `/mix` | Open-ended decisions, paired records, calculated evidence, and corroborated next-problem suggestions |
+| [`labs/pathways/`](labs/pathways) | (home page content) | Everyday doors into each lab and the branches after it; `checkPathway` rejects a door that names its method |

@@ -1,3 +1,8 @@
+/**
+ * A key-sharing rule as plain data (how each person mixes in their secret, and
+ * how big the clock is), and a run of that rule between Maya and Sam. The run
+ * records what each person sends in public, which is what Snag's attacks work from.
+ */
 import { modPow } from "./math"
 
 export type MixingOp = "send-direct" | "add-clock" | "multiply-clock" | "power-clock"
@@ -15,6 +20,8 @@ export type ChannelParams = {
     readonly samSecret: number
 }
 
+// Fixed numbers, so the same rule always gives the same exchange and anyone can redo it.
+// The small clock (11) can be searched by hand; 7919 is past the size Snag will search.
 export const PARAMS: Record<ClockSize, ChannelParams> = {
     small: { base: 2, mod: 11, mayaSecret: 4, samSecret: 7 },
     large: { base: 7, mod: 7919, mayaSecret: 313, samSecret: 521 }
@@ -24,6 +31,7 @@ export type KeyRuleValidation =
     | { readonly kind: "valid"; readonly rule: KeyRule }
     | { readonly kind: "invalid"; readonly reason: string }
 
+/** The only way to get a KeyRule: anything else comes back with a reason the learner can read. */
 export function createKeyRule(input: unknown): KeyRuleValidation {
     if (typeof input !== "object" || input === null) {
         return { kind: "invalid", reason: "Choose how to mix each secret and the clock size." }
@@ -55,6 +63,7 @@ export type ExchangeTranscript = {
 export function runExchange(rule: KeyRule): ExchangeTranscript {
     const params = PARAMS[rule.clockSize]
     const { base, mod, mayaSecret, samSecret } = params
+    // Each ends up holding the other's secret, so they agree only if the secrets happen to match.
     if (rule.mixing === "send-direct") {
         return {
             params,

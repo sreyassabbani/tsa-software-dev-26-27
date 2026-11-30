@@ -1,3 +1,8 @@
+/**
+ * A ranking rule as plain data (what a link is worth, and whether a reader can jump
+ * anywhere), and the scoring that runs it on a web of pages. Ties break by page name,
+ * so the same rule always gives the same order.
+ */
 import type { WebGraph, WebPage } from "./graph"
 
 export type LinkWeight = "each-link-one" | "split-sender"
@@ -11,6 +16,7 @@ export type RankRuleValidation =
     | { readonly kind: "valid"; readonly rule: RankRule }
     | { readonly kind: "invalid"; readonly reason: string }
 
+/** The only way to get a RankRule: anything else comes back with a reason the learner can read. */
 export function createRankRule(input: unknown): RankRuleValidation {
     if (typeof input !== "object" || input === null) {
         return { kind: "invalid", reason: "Choose how links count and whether a reader can jump." }
@@ -30,6 +36,8 @@ export type RankedPage = {
     readonly score: number
 }
 
+// 0.85 is the value Brin and Page used. A fixed number of rounds, rather than
+// stopping when scores settle, means every run does exactly the same work.
 const damping = 0.85
 const iterations = 40
 
@@ -56,6 +64,7 @@ export function rankPages(graph: WebGraph, rule: RankRule): readonly RankedPage[
         for (const from of graph.pages) {
             const out = graph.links[from] ?? []
             const share = (scores.get(from) ?? 0) * factor
+            // A page with no links out hands its score to every page, so none leaks away.
             if (out.length === 0) {
                 for (const p of graph.pages) next.set(p, (next.get(p) ?? 0) + share / n)
             } else {
@@ -65,6 +74,7 @@ export function rankPages(graph: WebGraph, rule: RankRule): readonly RankedPage[
         }
         scores = next
     }
+    // Scores add up to 1, so show each as a percentage to one decimal place.
     return graph.pages
         .map((page) => ({ page, score: Math.round((scores.get(page) ?? 0) * 1000) / 10 }))
         .sort((a, b) => b.score - a.score || a.page.localeCompare(b.page))

@@ -7,6 +7,9 @@ export const problem = {
     introduction: "They ranked three places and need to pick one.",
     ballots: "Made up",
     prompt: "How should they decide?",
+    gutAsk: "Quick: where would you send them?",
+    gutPicked: "Your pick",
+    why: (place: string) => `Why ${place}? Say it so anyone could follow it.`,
     submit: "Show me what that does",
     byHand: "I'd rather work it out step by step"
 }
@@ -160,7 +163,7 @@ export const baseball = {
         `The writers' own rule counts all five places: ${winner}, ${score} to ${second}. He won.`,
     agrees: (winner: string) => `Both of your rules pick ${winner}.`,
     swap: (writer: string, winner: string) =>
-        `If ${writer} had swapped two names on his ballot, your new rule would have picked ${winner} instead.`,
+        `If ${writer} had swapped two names on their ballot, your new rule would have picked ${winner} instead.`,
     swapMany: (count: number, winner: string) =>
         `If ${count} writers had each swapped two names, your new rule would have picked ${winner} instead.`,
     ask: "Which result would you defend?",
@@ -196,6 +199,8 @@ export const baseball = {
 
 export const playback = {
     label: "Playback",
+    stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
+    allSteps: (total: number) => `All ${total} steps`,
     back: "Back a step",
     next: "Next step",
     replay: "Replay",

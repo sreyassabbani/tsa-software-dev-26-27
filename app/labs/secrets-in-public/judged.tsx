@@ -1,3 +1,8 @@
+/**
+ * The verdict, reveal and closing screens for secrets-in-public. A break is shown
+ * as numbers (what Maya sent, the secret Snag rebuilt, the key it read) rather
+ * than a warning, so the learner can see for themselves how the rule leaked.
+ */
 import { useState } from "react"
 import { FailurePanel, type FailureRow } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
@@ -133,6 +138,8 @@ export function PublicSecretsRevealing({
     onReplay: () => void
     onApply: () => void
 }) {
+    // The story plays once, then gives way to the side-by-side card; the lab owns `played`
+    // so "Replay story" can reset it.
     if (found.kind === "recognized" && !played) {
         return (
             <ScenePlayer

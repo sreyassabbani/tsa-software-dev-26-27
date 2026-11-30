@@ -1,3 +1,8 @@
+/**
+ * The ranking-web lab's public surface: its exports, the historical families a rule
+ * is recognised as, and the numbers shown about it. The families read the learner's
+ * two choices directly, and each rule matches exactly one.
+ */
 import type { Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
 import type { RankInvention } from "./arsenal"
@@ -53,6 +58,7 @@ export const families = [
 ] as const satisfies readonly RankFamily[]
 
 export function measure({ sampleRanking }: RankInvention): readonly Measurement[] {
+    // Where the trusted page lands is the honest test of a ranking, so it is measured directly.
     const libraryRank = sampleRanking.findIndex(({ page }) => page === sampleWeb.trustedTop) + 1
     return [
         {

@@ -1,3 +1,8 @@
+/**
+ * Every lab that already exists, described by the everyday problem it opens on
+ * (the door) rather than by its topic. None has branches into other places yet,
+ * so each is marked "door-only" and checkPathway holds them to the door's rules.
+ */
 import { borda } from "../fair-elections/history"
 import { brinPage } from "../ranking-web/history"
 import { galeShapley } from "../school-match/history"
@@ -7,6 +12,8 @@ import { huffman } from "../shorter-messages/history"
 import { hamming } from "../torn-qr/history"
 import type { Pathway, Source } from "./pathway"
 
+// Each idea cites the same primary source its lab already uses, so a date or name is
+// checked in one place. A person has not yet re-read the claim here, so it says so.
 const source = (item: {
     readonly source: string
     readonly label?: string

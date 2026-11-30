@@ -13,7 +13,7 @@ People often know enough to solve a problem and still can't solve it, because th
 
 **Learning the method.** In a lab, the learner proposes an answer to a problem and sees a concrete case their answer cannot handle. A short explanation names what happened and helps them revise. Kapur's math studies give us a reason to put a problem before instruction. Our design hypothesis is that a counterexample generated from the learner's own attempt gives that explanation a clear job. [Kapur, problem solving before instruction](https://onlinelibrary.wiley.com/doi/full/10.1111/cogs.12107)
 
-**Recognizing when it applies.** In Challenges, the learner sees a new decision before seeing any tool names. A similar-looking case can call for a different decision. Comparing those cases gives the learner a reason to explain which fact mattered. A working lab, a correct menu pick, and a good explanation on an unfamiliar case are different kinds of evidence. We have yet to establish that REFRAME improves independent use. [Schwartz and Bransford, contrasting cases](https://aaalab.stanford.edu/assets/papers/earlier/A_time_for_telling.pdf)
+**Recognizing when it applies.** In the dinner lab, the learner's rule meets groups of friends where it feels fair and groups where it doesn't, and every group stays on screen. Comparing them gives the learner a reason to say which fact mattered. Then the same rule, unchanged, runs on the 2016 Cy Young ballots, a situation that looks nothing like dinner. A working rule, a defended choice, and seeing it decide something real are different kinds of evidence. We have yet to establish that REFRAME improves independent use. [Schwartz and Bransford, contrasting cases](https://aaalab.stanford.edu/assets/papers/earlier/A_time_for_telling.pdf)
 
 ## The idea
 
@@ -42,6 +42,8 @@ The design, its edge cases and the build order are in [Invent in your own words]
 This keeps the five moves from the original concept: the problem is the *Encounter*, inventing is *Represent*, a working method is *Exploit*, the attack is *Break* and repairing is *Generalize*. Nothing is staged. The break is whatever the engine actually finds in *your* method.
 
 ## A lab from start to finish: Secret Messages
+
+*The lab we demo is the dinner lab. Its full walkthrough is in [dinner-script.md](software-dev/dinner-script.md) and the live words are in `app/labs/fair-elections/script.ts`. Secret Messages below was the first worked example and is the next lab to rebuild ([secret-script.md](software-dev/secret-script.md)).*
 
 
 **Deeper telegram exercise.** The longer historical progression follows below.

@@ -1,3 +1,7 @@
+/**
+ * A full-width button for picking an option, with an optional one-line
+ * description under the label. It reuses Button's tones so it matches every other control.
+ */
 import type { ComponentPropsWithoutRef, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "./button"
@@ -28,6 +32,7 @@ export function ChoiceButton({
                 <span className="block font-semibold">{children}</span>
                 {description ? <span className="choice-description">{description}</span> : null}
             </span>
+            {/* Only toggles get a tick or plus; a plain one-shot choice has no state to show. */}
             {props["aria-pressed"] !== undefined ? (
                 <span className="choice-indicator" aria-hidden="true">
                     {props["aria-pressed"] === true || props["aria-pressed"] === "true" ? "✓" : "+"}

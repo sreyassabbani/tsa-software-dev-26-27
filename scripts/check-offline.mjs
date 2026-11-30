@@ -332,7 +332,10 @@ try {
         await page.getByRole("heading", { name: "Torn QR prop" }).waitFor()
         const printReload = await page.reload()
         assert.ok(printReload?.fromServiceWorker(), "Expected offline reload for /print/torn-qr")
-        const qrImages = await page.locator('img[src="/print/torn-qr-still-readable.svg"]').all()
+        // `all()` doesn't wait, so counting straight after a reload could see half a page.
+        const qrImage = page.locator('img[src="/print/torn-qr-still-readable.svg"]')
+        await qrImage.nth(1).waitFor()
+        const qrImages = await qrImage.all()
         assert.equal(qrImages.length, 2, "Expected two printable Torn QR copies")
         for (const image of qrImages) {
             assert.ok(
@@ -449,6 +452,10 @@ async function checkDinner(page) {
 
     await page.goto("/labs/fair-elections")
     await heading("Seven friends, one dinner").waitFor()
+    // The box waits for a gut pick, so the first thing asked is one easy tap.
+    assert.equal(await sentence.count(), 0, "The answer box should wait for a gut pick")
+    await card.getByRole("button", { name: "Pizza" }).click()
+    await card.getByText("Why Pizza? Say it so anyone could follow it.").waitFor()
     await sentence.fill("whichever place gets the most first choices")
     await button("Show me what that does").click()
     await heading("What if two places end up even?").waitFor()
@@ -460,6 +467,22 @@ async function checkDinner(page) {
     await button("Back a step").press("Enter")
     await button("Show result").press("Enter")
     await card.getByText("Your rule sends them to Pizza.").waitFor()
+    // Regression: Show result disables itself, which used to drop keyboard focus to the page.
+    await page.waitForFunction(
+        () =>
+            document.activeElement instanceof HTMLButtonElement &&
+            !document.activeElement.disabled &&
+            document.activeElement.closest("fieldset") !== null,
+        undefined,
+        { timeout: 3000 }
+    )
+    // Regression: on a phone the confirmation used to stay below the fold after playback.
+    await page.waitForFunction(
+        // One pixel of slack: layout lands on fractions of a pixel.
+        (confirm) => confirm.getBoundingClientRect().bottom <= window.innerHeight + 1,
+        await button("Yes. Would it always be fair?").elementHandle(),
+        { timeout: 3000 }
+    )
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await fits()
     await agree()

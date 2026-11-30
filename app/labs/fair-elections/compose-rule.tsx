@@ -1,10 +1,10 @@
-import { useId } from "react"
+import { useId, useState } from "react"
 import { maxSentence } from "@/app/translator/request"
 import { BallotCards } from "@/components/stage/ballot-cards"
 import { Snag, type SnagMood } from "@/components/stage/snag"
 import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
-import { dinner } from "@/labs/fair-elections/dinner"
+import { dinner, dinnerPlaces } from "@/labs/fair-elections/dinner"
 import { dinnerCards } from "./count-frames"
 import { stepsResult } from "./invent"
 import { change, editor, playback, problem, reading } from "./script"
@@ -96,6 +96,31 @@ export function SentenceForm({
     )
 }
 
+function GutPick({ picked, onPick }: { picked?: string; onPick: (place: string) => void }) {
+    return (
+        <fieldset className="grid max-w-xl gap-2">
+            <legend className="mb-2 font-semibold">{problem.gutAsk}</legend>
+            {dinnerPlaces.map((place) => (
+                <Button
+                    key={place}
+                    tone="quiet"
+                    width="full"
+                    aria-pressed={picked === place}
+                    className="justify-between aria-pressed:border-[color:var(--color-you)]"
+                    onClick={() => onPick(place)}
+                >
+                    {place}
+                    {picked === place ? (
+                        <span className="text-sm text-[color:var(--color-you)]">
+                            {problem.gutPicked}
+                        </span>
+                    ) : null}
+                </Button>
+            ))}
+        </fieldset>
+    )
+}
+
 export function ComposeRule({
     kind,
     writing,
@@ -121,6 +146,12 @@ export function ComposeRule({
     const made = stepsResult(draft)
     const rule = made.kind === "valid" ? made.rule : undefined
     const byHand = way === "steps"
+    const [gut, setGut] = useState<string>()
+    // A blank box is hard to start; a gut pick is easy, and the rule becomes the reason for it.
+    // Places only, never a way of counting (rule 10). Skipped once there are words to edit.
+    const asksGut =
+        kind === "problem" && !byHand && Boolean(onRead) && (gut !== undefined || !text.trim())
+    const boxShown = !asksGut || gut !== undefined
     return (
         <>
             {kind === "problem" ? (
@@ -169,15 +200,30 @@ export function ComposeRule({
                     ) : null}
                 </section>
             ) : (
-                <SentenceForm
-                    text={text}
-                    onText={onText}
-                    onRead={onRead}
-                    onHand={onHand}
-                    label={kind === "problem" ? problem.prompt : reading.edit}
-                    submit={kind === "problem" ? problem.submit : change.submit}
-                    handLabel={problem.byHand}
-                />
+                <>
+                    {asksGut ? <GutPick picked={gut} onPick={setGut} /> : null}
+                    {boxShown ? (
+                        <SentenceForm
+                            text={text}
+                            onText={onText}
+                            onRead={onRead}
+                            onHand={onHand}
+                            label={
+                                kind !== "problem"
+                                    ? reading.edit
+                                    : gut
+                                      ? problem.why(gut)
+                                      : problem.prompt
+                            }
+                            submit={kind === "problem" ? problem.submit : change.submit}
+                            handLabel={problem.byHand}
+                        />
+                    ) : onHand ? (
+                        <Button tone="bare" className="justify-self-start" onClick={onHand}>
+                            {problem.byHand}
+                        </Button>
+                    ) : null}
+                </>
             )}
         </>
     )

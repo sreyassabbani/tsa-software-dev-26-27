@@ -1,3 +1,7 @@
+/**
+ * Icon-only controls (AGENTS.md rule 15 prefers an icon to a sentence). The label
+ * is required, so every icon still has a screen-reader name and a hover tooltip.
+ */
 import { Tooltip } from "@base-ui/react/tooltip"
 import type { LucideIcon } from "lucide-react"
 import type { ComponentProps, ReactElement } from "react"

@@ -22,7 +22,6 @@ import { JudgedView } from "./judged-view"
 import { QrLife } from "./life"
 import { RevealingView } from "./revealing"
 import type { Resumed, TornQrDraft } from "./saved-draft"
-import { recordCodeInToolkit } from "./toolkit-entry"
 import { useSavedDraft } from "./use-saved-draft"
 
 type State = FlowState<Outcome, Found>
@@ -77,12 +76,7 @@ export function TornQrLab() {
 
     const era = "era" in state ? state.era : firstEra
 
-    // The toolkit names the historical code, so it is written only once the learner asks.
-    const reveal = (outcome: Outcome, found: Found) => {
-        if (invention)
-            recordCodeInToolkit({ lines: yourRows(draft), invention, outcome, found, era })
-        dispatch({ type: "reveal" })
-    }
+    const reveal = () => dispatch({ type: "reveal" })
 
     switch (state.stage) {
         case "opening":
@@ -119,7 +113,7 @@ export function TornQrLab() {
                     onNext={(year) =>
                         attack(invention.rule, year, { type: "advanceEra", era: year })
                     }
-                    onReveal={() => reveal(state.outcome, state.found)}
+                    onReveal={reveal}
                 />
             )
         case "revealing":

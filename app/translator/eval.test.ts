@@ -59,13 +59,20 @@ test("reads the Fair Elections cases, which list what they accept", () => {
 })
 
 describe("the rehearsed sentences", () => {
-    const translators = { "secret-messages": secretMessages, "fair-elections": fairElections }
+    const translators = [
+        ["secret-messages", secretMessages],
+        ["fair-elections", fairElections]
+    ] as const
     test("are stored normalized and still pass the checks", () => {
-        for (const [labId, translator] of Object.entries(translators)) {
-            const sentences = (demoCache as Record<string, Record<string, unknown>>)[labId]
+        for (const [labId, translator] of translators) {
+            const sentences: Record<string, unknown> = demoCache[labId]
             for (const [sentence, reply] of Object.entries(sentences)) {
                 expect(sentence).toBe(normalizeSentence(sentence))
-                const result = translator.validate(reply, sentence)
+                const result = (
+                    translator as {
+                        validate: (r: unknown, t: string) => { kind: string } | undefined
+                    }
+                ).validate(reply, sentence)
                 expect([sentence, result?.kind]).toEqual([
                     sentence,
                     (reply as { kind: string }).kind as never
@@ -77,9 +84,10 @@ describe("the rehearsed sentences", () => {
     test("read the Fair Elections demo sentence as the eval's accepted rule", () => {
         const testCase = fairCases.cases.find(({ id }) => id === "first-only-weighted")
         if (!testCase) throw new Error("missing eval case")
-        const [sentence] = Object.keys(demoCache["fair-elections"])
+        const [sentence = ""] = Object.keys(demoCache["fair-elections"])
+        const replies: Record<string, unknown> = demoCache["fair-elections"]
         expect(sentence).toBe(normalizeSentence(testCase.text))
-        const result = fairElections.validate(demoCache["fair-elections"][sentence], sentence)
+        const result = fairElections.validate(replies[sentence])
         expect(matches(fairElections as never, readCase(testCase), result as never)).toBe(true)
     })
 })

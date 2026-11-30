@@ -139,7 +139,7 @@ try {
 
         page = await context.newPage()
         for (const [path, text] of [
-            ["/", "Solve a problem your way."],
+            ["/", "Where should we eat?"],
             ["/dev", "Component gallery · sample data"],
             ["/offline-check/missing", "Nothing here."]
         ]) {
@@ -158,6 +158,15 @@ try {
         await page.waitForURL("/about")
         await page.goBack()
         await page.waitForURL("/")
+        const dinnerWords = "Let everyone explain their choices."
+        await page.getByLabel("How would you decide? Say it in your own words.").fill(dinnerWords)
+        await page.getByRole("button", { name: "Continue" }).click()
+        await page.waitForURL(
+            (url) =>
+                url.pathname === "/labs/fair-elections" &&
+                url.searchParams.get("words") === dinnerWords
+        )
+        await page.goto("/")
         console.log("Offline navigation: missing route → / → /about → /")
         await page.getByRole("link", { name: /Hide the party location/ }).click()
         await page.getByRole("button", { name: /Hide this location/ }).click()

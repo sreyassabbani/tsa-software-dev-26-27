@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { useState } from "react"
 import { Screen } from "@/components/stage/screen"
+import { dinnerSampleLabel, friends } from "@/labs/fair-elections/dinner"
 import { pathways } from "@/labs/pathways"
 import { PRODUCT_NAME } from "@/lib/site"
 
@@ -28,6 +30,7 @@ const groups: Readonly<Record<string, string>> = {
 }
 
 function Home() {
+    const [words, setWords] = useState("")
     const places = [
         ...new Set(
             pathways
@@ -50,40 +53,75 @@ function Home() {
         >
             <section className="home-lead" aria-labelledby="home-title">
                 <h1 id="home-title" className="home-title">
-                    Solve a problem your way.
+                    Where should we eat?
                 </h1>
-                <p className="home-intro">
-                    Choose a problem from everyday life, make your own solution, and find out where
-                    else the same idea is used.
+                <p className="home-intro">Describe your solution and see it put to the test.</p>
+                <p className="dinner-question">
+                    Seven friends ranked three places for dinner. How should they choose one?
                 </p>
+                <div className="dinner-ballots">
+                    <p className="dinner-sample">{dinnerSampleLabel} · choices in order</p>
+                    <ul>
+                        {friends.map((friend) => (
+                            <li key={friend.name}>
+                                <strong>{friend.name}</strong>
+                                <ol>
+                                    {friend.ranking.map((place) => (
+                                        <li key={place}>{place}</li>
+                                    ))}
+                                </ol>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <form className="dinner-form" action="/labs/fair-elections" method="get">
+                    <label htmlFor="dinner-words">
+                        How would you decide? Say it in your own words.
+                    </label>
+                    <textarea
+                        id="dinner-words"
+                        name="words"
+                        rows={2}
+                        value={words}
+                        onChange={(event) => setWords(event.target.value)}
+                    />
+                    <div className="dinner-actions">
+                        <button type="submit" disabled={!words.trim()}>
+                            Continue <span aria-hidden="true">→</span>
+                        </button>
+                        <a href="/labs/fair-elections">Work it out by hand instead</a>
+                    </div>
+                </form>
             </section>
-            <section aria-label="Choose a problem" className="door-grid">
-                {pathways.map((item) => {
-                    const content = (
-                        <>
-                            <span className="door-place">{item.door.place}</span>
-                            <span className="door-problem">{item.door.problem}</span>
-                            <span className="door-action">
-                                {item.lab.kind === "built" ? (
-                                    <>
-                                        Try it <span aria-hidden="true">→</span>
-                                    </>
-                                ) : (
-                                    "Coming soon"
-                                )}
-                            </span>
-                        </>
-                    )
-                    return item.lab.kind === "built" ? (
-                        <a className="door-card" href={item.lab.route} key={item.id}>
-                            {content}
-                        </a>
-                    ) : (
-                        <div className="door-card door-coming" key={item.id}>
-                            {content}
-                        </div>
-                    )
-                })}
+            <section aria-label="More problems" className="door-grid">
+                {pathways
+                    .filter((item) => item.id !== "fair-elections")
+                    .map((item) => {
+                        const content = (
+                            <>
+                                <span className="door-place">{item.door.place}</span>
+                                <span className="door-problem">{item.door.problem}</span>
+                                <span className="door-action">
+                                    {item.lab.kind === "built" ? (
+                                        <>
+                                            Try it <span aria-hidden="true">→</span>
+                                        </>
+                                    ) : (
+                                        "Coming soon"
+                                    )}
+                                </span>
+                            </>
+                        )
+                        return item.lab.kind === "built" ? (
+                            <a className="door-card" href={item.lab.route} key={item.id}>
+                                {content}
+                            </a>
+                        ) : (
+                            <div className="door-card door-coming" key={item.id}>
+                                {content}
+                            </div>
+                        )
+                    })}
             </section>
             <section id="labs" className="home-section" aria-labelledby="labs-heading">
                 <h2 id="labs-heading" className="editorial-sub">

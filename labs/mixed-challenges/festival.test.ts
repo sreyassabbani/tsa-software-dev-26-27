@@ -43,3 +43,11 @@ test("validates saved rules without filling in a blank reason or a missing slip"
     expect(readFestivalDecision(decision("", "P42", true))).toBeUndefined()
     expect(readFestivalDecision({ ...saved, entries: [saved.entries[0]] })).toBeUndefined()
 })
+
+test("the same unchanged shortlist has different consequences for the two programs", () => {
+    const unchanged = decision("P17", "P42")
+    expect(festivalResult(unchanged).exposed).toBe(true)
+    const contrast = festivalResult(unchanged, "P70")
+    expect(contrast.exposed).toBe(false)
+    expect(contrast.deliveries.map((entry) => entry.outcome)).toEqual(["found", "found"])
+})

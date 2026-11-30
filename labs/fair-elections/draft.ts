@@ -26,8 +26,8 @@ export const emptyDraft: Draft = { parts: [], tieBreak: "" }
 export const draftOptions: readonly { kind: DraftPart["kind"]; label: string }[] = [
     { kind: "points", label: "Points for places" },
     { kind: "last-places", label: "Count last places" },
-    { kind: "one-on-one", label: "One-on-one matchups" },
-    { kind: "rounds", label: "Removal rounds" }
+    { kind: "one-on-one", label: "Compare candidates on ballots" },
+    { kind: "rounds", label: "Remove a candidate and count again" }
 ]
 
 /** Only incomplete pieces are offered for new rules; older saved last-place counts stay readable. */

@@ -39,16 +39,17 @@ function Fields({ part, onChange }: { part: DraftPart; onChange: (part: DraftPar
                 label="Who leaves in each round?"
                 value={part.remove}
                 options={[
-                    ["fewest-first", "Fewest 1st places"],
-                    ["most-last", "Most last places"],
-                    ["fewest-points", "Fewest points"],
-                    ["loses-one-on-one", "A one-on-one loser"]
+                    ["fewest-first", "Name ranked 1st on the fewest ballots"],
+                    ["most-last", "Name ranked last on the most ballots"],
+                    ["fewest-points", "Name with the fewest points"],
+                    ["loses-one-on-one", "Lower-ranked of the two with fewest firsts"]
                 ]}
                 onChange={(remove) => onChange({ ...part, remove })}
             />
             {part.remove === "loses-one-on-one" ? (
                 <p className="text-(length:--text-body)">
-                    The two who are 1st on the fewest ballots meet one-on-one. The loser leaves.
+                    Find the two names ranked 1st least often. Compare them on each ballot, then
+                    remove the one ranked lower on more ballots.
                 </p>
             ) : null}
             {part.remove === "fewest-points" ? (

@@ -11,6 +11,7 @@ import {
     recordToolkitEntry,
     restoreDeviceProgress,
     saveFairElectionsDraft,
+    saveFestivalEdition,
     saveMeetupDraft,
     savePracticeAttempt,
     saveRecapDecision,
@@ -70,6 +71,39 @@ describe("device progress and Start fresh with Undo", () => {
         expect(loadProgress(storage).practiceAttempts).toBeUndefined()
         restoreDeviceProgress(backup, storage)
         expect(loadProgress(storage).practiceAttempts).toEqual([first])
+    })
+
+    it("saves both festival decisions only after the second, including through reset and undo", () => {
+        const storage = memoryStorage()
+        const first = {
+            entries: [
+                { code: "P63", sendPrivately: true },
+                { code: "P42", sendPrivately: false }
+            ],
+            reason: "The old program matches."
+        } as const
+        const second = {
+            entries: [
+                { code: "P17", sendPrivately: false },
+                { code: "P42", sendPrivately: false }
+            ],
+            reason: "The old program differs."
+        } as const
+        saveFestivalEdition("first", first, storage)
+        expect(loadProgress(storage).festival).toBeUndefined()
+        expect(loadProgress(storage).festivalPending).toEqual(first)
+        expect(hasDeviceProgress(storage)).toBe(true)
+        saveFestivalEdition("first", second, storage)
+        expect(loadProgress(storage).festival).toBeUndefined()
+        expect(loadProgress(storage).festivalPending).toEqual(first)
+        saveFestivalEdition("second", second, storage)
+        expect(loadProgress(storage).festival).toEqual(first)
+        expect(loadProgress(storage).festivalContrast).toEqual(second)
+        expect(loadProgress(storage).festivalPending).toBeUndefined()
+        const backup = clearAllDeviceProgress(storage)
+        expect(loadProgress(storage).festival).toBeUndefined()
+        restoreDeviceProgress(backup, storage)
+        expect(loadProgress(storage).festivalContrast).toEqual(second)
     })
 
     it("keeps recap decisions across reload, lab completion, reset and undo", () => {

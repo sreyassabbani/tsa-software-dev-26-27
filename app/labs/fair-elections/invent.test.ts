@@ -6,7 +6,8 @@ import {
     createInvention,
     evaluateRule,
     firstEra,
-    knownRules
+    knownRules,
+    newPart
 } from "@/labs/fair-elections"
 import { chosenRule, startInvent, stepsResult, withResult, withText } from "./invent"
 
@@ -19,6 +20,13 @@ describe("invent screen state", () => {
 
     it("never offers a finished last-place count in authoring options", () => {
         expect(authoringOptions.map(({ kind }) => kind)).not.toContain("last-places")
+    })
+
+    it("asks for a counting decision even if the learner picked a tie break first", () => {
+        for (const { kind } of authoringOptions) {
+            const draft = { parts: [newPart(kind)], tieBreak: "alphabetical" } as const
+            expect(chosenRule({ ...startInvent, way: "steps", draft })).toBeUndefined()
+        }
     })
 
     it("builds two distinct by-hand procedures on the same ballots with exact counterexamples", () => {
@@ -39,9 +47,32 @@ describe("invent screen state", () => {
         const roundsOutcome = arsenal.attack(createInvention(rounds.rule), firstEra)
         expect(pointsOutcome.kind).toBe("broken")
         expect(roundsOutcome.kind).toBe("broken")
-        if (pointsOutcome.kind !== "broken" || roundsOutcome.kind !== "broken") return
-        expect(pointsOutcome.evidence.election.groups.length).toBeGreaterThan(0)
-        expect(roundsOutcome.evidence.election.groups.length).toBeGreaterThan(0)
+        if (pointsOutcome.kind !== "broken" || roundsOutcome.kind !== "broken") {
+            throw new Error("expected both searches to find a counterexample")
+        }
+        expect(pointsOutcome.evidence).toMatchObject({
+            kind: "condorcet-failure",
+            condorcetWinner: "A",
+            ruleWinner: "B",
+            election: {
+                groups: [
+                    { ranking: ["A", "B", "C"], count: 3 },
+                    { ranking: ["B", "C", "A"], count: 2 }
+                ]
+            }
+        })
+        expect(roundsOutcome.evidence).toMatchObject({
+            kind: "condorcet-failure",
+            condorcetWinner: "B",
+            ruleWinner: "C",
+            election: {
+                groups: [
+                    { ranking: ["A", "B", "C"], count: 4 },
+                    { ranking: ["C", "B", "A"], count: 3 },
+                    { ranking: ["B", "C", "A"], count: 2 }
+                ]
+            }
+        })
     })
 
     it("sends a single reading as it is", () => {

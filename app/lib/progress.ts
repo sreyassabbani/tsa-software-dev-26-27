@@ -68,6 +68,8 @@ export type DeviceProgress = {
     readonly recapPractice?: RecapPractice
     readonly practiceAttempts?: readonly PracticeAttempt[]
     readonly festival?: FestivalDecision
+    readonly festivalPending?: FestivalDecision
+    readonly festivalContrast?: FestivalDecision
     readonly completedLabs: readonly string[]
     readonly toolkit?: readonly ToolkitEntry[]
 }
@@ -230,6 +232,8 @@ export function loadProgress(storage?: Storage): DeviceProgress {
             recapPractice: readRecapPractice(parsed.recapPractice),
             practiceAttempts: readPracticeAttempts(parsed.practiceAttempts),
             festival: readFestivalDecision(parsed.festival),
+            festivalPending: readFestivalDecision(parsed.festivalPending),
+            festivalContrast: readFestivalDecision(parsed.festivalContrast),
             completedLabs,
             toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
         }
@@ -312,17 +316,30 @@ export function savePracticeAttempt(
     return next
 }
 
-export function saveFestivalDecision(
+/** Keep the first choice private until both editions have been decided. */
+export function saveFestivalEdition(
+    edition: "first" | "second",
     decision: FestivalDecision,
     storage?: Storage
-): FestivalDecision | undefined {
+): DeviceProgress | undefined {
     const checked = readFestivalDecision(decision)
     const store = getStorage(storage)
-    if (!store) return checked
+    if (!checked || !store) return undefined
     const current = loadProgress(store)
-    if (current.festival) return current.festival
-    if (checked) writeProgress({ ...current, festival: checked }, store)
-    return checked
+    if (current.festival) return current
+    const first = current.festivalPending
+    // A stale tab must not submit a first-edition answer as the second edition.
+    if (edition !== (first ? "second" : "first")) return current
+    const next = first
+        ? {
+              ...current,
+              festival: first,
+              festivalContrast: checked,
+              festivalPending: undefined
+          }
+        : { ...current, festivalPending: checked }
+    writeProgress(next, store)
+    return next
 }
 
 export function markLabCompleted(labId: string, storage?: Storage): void {
@@ -357,6 +374,7 @@ export function hasDeviceProgress(storage?: Storage): boolean {
         progress.recapPractice ||
         (progress.practiceAttempts?.length ?? 0) > 0 ||
         progress.festival ||
+        progress.festivalPending ||
         progress.completedLabs.length > 0 ||
         (progress.toolkit?.length ?? 0) > 0
     ) {

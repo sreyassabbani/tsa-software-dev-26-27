@@ -9,7 +9,13 @@ import {
     validFestivalCode
 } from "@/labs/mixed-challenges/festival"
 
-export function FestivalDraft({ onSubmit }: { onSubmit: (decision: FestivalDecision) => void }) {
+export function FestivalDraft({
+    onSubmit,
+    programCode
+}: {
+    onSubmit: (decision: FestivalDecision) => void
+    programCode: string
+}) {
     const [entries, setEntries] = useState<FestivalDecision["entries"]>([
         { code: originalSlips[0], sendPrivately: false },
         { code: originalSlips[1], sendPrivately: false }
@@ -36,7 +42,7 @@ export function FestivalDraft({ onSubmit }: { onSubmit: (decision: FestivalDecis
                         </h2>
                         <p className="mt-2 flex items-baseline gap-3 border-rule border-t pt-2">
                             <span className="font-semibold">{festivalProgram.name}</span>
-                            <span className="ml-auto font-mono">{festivalProgram.code}</span>
+                            <span className="ml-auto font-mono">{programCode}</span>
                         </p>
                     </section>
                     <section className="sheet" aria-labelledby="festival-slips">
@@ -123,7 +129,7 @@ export function FestivalDraft({ onSubmit }: { onSubmit: (decision: FestivalDecis
                         />
                     </label>
                     <Button type="submit" width="full" disabled={!ready}>
-                        Publish sample notice
+                        Continue
                     </Button>
                 </form>
             </div>

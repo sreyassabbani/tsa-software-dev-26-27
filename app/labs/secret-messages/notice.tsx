@@ -16,7 +16,7 @@ const copy: NoticeCopy<DetailKey> = {
     namedMethod: "Your friend has a pencil and this message. What do they do, step by step?",
     notACipher: (what) => outside[what],
     unsupported: "This lab can’t follow a rule like that yet.",
-    unavailable: "Typing a rule needs the internet. Scramble a few words yourself instead.",
+    unavailable: "We couldn’t read that rule right now. Scramble a few words yourself instead.",
     byHandLabel: "Scramble the first few words yourself",
     boxClass: "notice",
     inputClass: "field",

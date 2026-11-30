@@ -20,7 +20,7 @@ const proposers: readonly { id: Proposer; label: string }[] = [
 
 const seatModes: readonly { id: Seats; label: string }[] = [
     { id: "locked", label: "Lock a seat the moment it is filled" },
-    { id: "tentative", label: "Hold the best offer so far; trade up if a better fit arrives" }
+    { id: "tentative", label: "Keep the seat open to more offers" }
 ]
 
 export function SchoolWorkbench({
@@ -67,6 +67,7 @@ export function SchoolWorkbench({
                             <Button
                                 key={item.id}
                                 tone={proposer === item.id ? "primary" : "quiet"}
+                                aria-pressed={proposer === item.id}
                                 onClick={() => onChange({ proposer: item.id, seats })}
                             >
                                 {item.label}
@@ -79,6 +80,7 @@ export function SchoolWorkbench({
                             <Button
                                 key={item.id}
                                 tone={seats === item.id ? "primary" : "quiet"}
+                                aria-pressed={seats === item.id}
                                 onClick={() => onChange({ proposer, seats: item.id })}
                             >
                                 {item.label}

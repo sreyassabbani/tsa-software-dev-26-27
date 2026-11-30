@@ -1,4 +1,6 @@
 /** The engine reading a rule back: one to confirm, or several to choose between. */
+
+import { ReadingConfirmation } from "@/app/labs/shared/reading-confirmation"
 import { Button } from "@/components/ui/button"
 import { encryptRule, type Message, mergeReadings, type Rule } from "@/labs/secret-messages"
 import { countText, formatScrambled } from "./rule-view"
@@ -54,14 +56,11 @@ export function Choosing({
                         {friend.kind === "ambiguous" ? (
                             <p className="text-fail text-sm">✗ Your friend can’t undo this one.</p>
                         ) : null}
-                        <Button
-                            tone="quiet"
-                            width="full"
-                            aria-label={`I meant way ${index + 1}`}
-                            onClick={() => onChoose(rule)}
-                        >
-                            I meant this one
-                        </Button>
+                        <ReadingConfirmation
+                            number={index + 1}
+                            caption="I meant this one"
+                            onConfirm={() => onChoose(rule)}
+                        />
                     </li>
                 ))}
             </ol>

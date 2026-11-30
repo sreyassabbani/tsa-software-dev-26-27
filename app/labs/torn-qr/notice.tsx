@@ -9,7 +9,7 @@ const copy: NoticeCopy<QrDetailKey> = {
     notACipher: () => "This lab only follows rules about which 1s and 0s you send.",
     unsupported: "This lab can’t follow a rule like that yet.",
     unavailable:
-        "Typing a rule needs the internet. Write what you’d send for a few messages instead.",
+        "We couldn’t read that rule right now. Write what you’d send for a few messages instead.",
     byHandLabel: "Write what you’d send instead",
     boxClass:
         "mt-4 flex flex-col items-start gap-3 border-accent border-l-3 bg-accent-soft px-4 py-3",

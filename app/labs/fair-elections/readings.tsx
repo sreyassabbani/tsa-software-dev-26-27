@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+import { ReadingConfirmation } from "@/app/labs/shared/reading-confirmation"
 import {
     BURLINGTON_FINALISTS,
     detailQuestions,
@@ -72,14 +72,11 @@ function Choices({
                             On the reconstructed Burlington ballots it picks{" "}
                             {evaluateRule(BURLINGTON_FINALISTS, reading.rule).winner}.
                         </p>
-                        <Button
-                            tone={picked === index ? "primary" : "quiet"}
-                            className="mt-auto"
-                            aria-pressed={picked === index}
-                            onClick={() => onPick(index)}
-                        >
-                            {picked === index ? "✓ " : ""}I meant reading {index + 1}
-                        </Button>
+                        <ReadingConfirmation
+                            number={index + 1}
+                            selected={picked === index}
+                            onConfirm={() => onPick(index)}
+                        />
                     </div>
                 ))}
             </div>

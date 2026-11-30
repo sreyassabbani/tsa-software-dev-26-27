@@ -1,4 +1,6 @@
 /** Several readings of what the learner said or wrote, side by side. */
+
+import { ReadingConfirmation } from "@/app/labs/shared/reading-confirmation"
 import { Button } from "@/components/ui/button"
 import { formatBits, mergeQrReadings, type QrRule, type Word4 } from "@/labs/torn-qr"
 import { SentBits } from "./bits"
@@ -51,14 +53,11 @@ export function Choosing({
                                 ✗ Your friend can’t tell some messages apart.
                             </p>
                         ) : null}
-                        <Button
-                            tone="quiet"
-                            width="full"
-                            aria-label={`I meant way ${index + 1}`}
-                            onClick={() => onChoose(rule)}
-                        >
-                            I meant this
-                        </Button>
+                        <ReadingConfirmation
+                            number={index + 1}
+                            caption="I meant this"
+                            onConfirm={() => onChoose(rule)}
+                        />
                     </li>
                 ))}
             </ol>

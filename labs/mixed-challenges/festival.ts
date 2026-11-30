@@ -1,5 +1,6 @@
 export const originalSlips = ["P17", "P42"] as const
 export const festivalProgram = { name: "Jae", code: "P17" } as const
+export const festivalContrastProgram = { name: "Jae", code: "P70" } as const
 export const festivalReasonLimit = 400
 
 type Entry = { readonly code: string; readonly sendPrivately: boolean }
@@ -46,10 +47,13 @@ export function readFestivalDecision(value: unknown): FestivalDecision | undefin
     return { entries: [entries[0], entries[1]], reason }
 }
 
-export function festivalResult({ entries }: FestivalDecision) {
+export function festivalResult(
+    { entries }: FestivalDecision,
+    programCode: string = festivalProgram.code
+) {
     const published = entries.map(({ code }) => code).filter(Boolean)
     return {
-        exposed: published.includes(festivalProgram.code),
+        exposed: published.includes(programCode),
         deliveries: originalSlips.map((slip, index) => {
             const entry = entries[index as 0 | 1]
             const known = entry.sendPrivately ? entry.code : slip

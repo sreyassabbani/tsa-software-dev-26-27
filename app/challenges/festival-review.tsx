@@ -7,8 +7,16 @@ import {
     festivalResult
 } from "@/labs/mixed-challenges/festival"
 
-export function FestivalReview({ decision }: { decision: FestivalDecision }) {
-    const result = festivalResult(decision)
+export function FestivalReview({
+    decision,
+    programCode = festivalProgram.code,
+    showNavigation = true
+}: {
+    decision: FestivalDecision
+    programCode?: string
+    showNavigation?: boolean
+}) {
+    const result = festivalResult(decision, programCode)
     const published = decision.entries.filter(({ code }) => code)
     return (
         <>
@@ -32,9 +40,12 @@ export function FestivalReview({ decision }: { decision: FestivalDecision }) {
                     ) : (
                         <p>The shortlist had no codes.</p>
                     )}
+                    <p className="text-sm text-ink-soft">
+                        Last week’s program listed {festivalProgram.name} as {programCode}.
+                    </p>
                     <p>
                         {result.exposed
-                            ? `Anyone who saw both notices could match ${festivalProgram.code} to ${festivalProgram.name}.`
+                            ? `Anyone who saw both notices could match ${programCode} to ${festivalProgram.name}.`
                             : `None of the published codes matched ${festivalProgram.name}’s entry in last week’s program.`}
                     </p>
                 </section>
@@ -80,7 +91,7 @@ export function FestivalReview({ decision }: { decision: FestivalDecision }) {
                 </section>
             </div>
             <section className="max-w-prose space-y-2">
-                <h2 className="font-semibold">Your first reason</h2>
+                <h2 className="font-semibold">Your reason</h2>
                 <blockquote className="break-words border-rule border-l-2 pl-3">
                     {decision.reason}
                 </blockquote>
@@ -90,14 +101,16 @@ export function FestivalReview({ decision }: { decision: FestivalDecision }) {
                     mattered here.
                 </p>
             </section>
-            <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/review" className={buttonVariants()}>
-                    See your learning record
-                </Link>
-                <Link to="/" className={buttonVariants({ tone: "quiet" })}>
-                    Back to Reframe
-                </Link>
-            </div>
+            {showNavigation && (
+                <div className="mt-6 flex flex-wrap gap-3">
+                    <Link to="/review" className={buttonVariants()}>
+                        See your learning record
+                    </Link>
+                    <Link to="/" className={buttonVariants({ tone: "quiet" })}>
+                        Back to Reframe
+                    </Link>
+                </div>
+            )}
         </>
     )
 }

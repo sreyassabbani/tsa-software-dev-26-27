@@ -7,7 +7,7 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
         id: "burlington",
         durationMs: 4400,
         caption:
-            "The city elected its mayor with ranked ballots: each voter listed candidates in order, 1st, 2nd, 3rd. Ours are reconstructed from its published counts.",
+            "The city elected its mayor with ranked ballots: each voter listed candidates in order, 1st, 2nd, 3rd. The ballots here are reconstructed from its published counts.",
         visual: {
             kind: "title",
             kicker: "Burlington, Vermont · 2009",
@@ -122,7 +122,7 @@ const reveals: Record<
     plurality: {
         kicker: "First-past-the-post",
         title: "Plurality voting",
-        story: "Count only each voter’s 1st choice. UK general elections have used it in single-seat districts since 1832. Everything below 1st is ignored.",
+        story: "Count only each voter’s 1st choice. UK general elections have used it, one seat per district, since 1950. Everything below 1st is ignored.",
         theirs: ["1st choice counts", "2nd and 3rd ignored", "Similar candidates split the vote"],
         lesson: "In Burlington’s published counts, Kurt Wright had the most 1st choices: 2,951. But more voters preferred Montroll to Wright, and more preferred Kiss to Wright."
     },
@@ -138,7 +138,7 @@ const reveals: Record<
         lesson: "On the reconstructed Burlington ballots, Borda’s count picks Andy Montroll. But adding or removing a candidate who can’t win can still change who does."
     },
     irv: {
-        kicker: "William R. Ware · 1871",
+        kicker: "William R. Ware · 1873",
         title: "Instant-runoff voting",
         story: "Drop whoever has the fewest 1st choices, move those ballots to each voter’s next choice, and recount until someone has a majority. Burlington used it in 2009.",
         theirs: [

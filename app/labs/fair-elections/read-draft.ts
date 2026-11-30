@@ -9,7 +9,8 @@ import {
     type Draft,
     type DraftPart,
     mergeVotingReadings,
-    tieBreaks
+    tieBreaks,
+    type VotingRule
 } from "@/labs/fair-elections"
 import type { Invent } from "./invent"
 import { type CheckedRules, type FairElectionsDraft, isEra, type SavedStage } from "./saved-draft"
@@ -80,6 +81,14 @@ export type ReadDraft = {
     readonly invent: Invent
 }
 
+function restoreVoteRules(value: unknown): readonly VotingRule[] | undefined {
+    if (!Array.isArray(value)) return
+    const checked = value.map(createVotingRule)
+    if (checked.every((result) => result.kind === "valid")) {
+        return checked.map(({ rule }) => rule)
+    }
+}
+
 function restoreChecked(value: unknown): CheckedRules | undefined {
     if (!record(value)) return
     const { entryWords } = value
@@ -87,7 +96,12 @@ function restoreChecked(value: unknown): CheckedRules | undefined {
     const first = createVotingRule(value.first)
     const latest = createVotingRule(value.latest)
     if (first.kind === "valid" && latest.kind === "valid") {
-        return { first: first.rule, latest: latest.rule, entryWords }
+        return {
+            first: first.rule,
+            latest: latest.rule,
+            entryWords,
+            voteRules: restoreVoteRules(value.voteRules)
+        }
     }
 }
 

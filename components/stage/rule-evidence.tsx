@@ -18,37 +18,55 @@ export function Objection({
     )
 }
 
+const checkStatus = {
+    same: { label: "✓ Picks the same place", color: "text-pass" },
+    different: { label: "✗ Picks a different place", color: "text-fail" },
+    irrelevant: { label: "The comparison changed", color: "text-ink-soft" }
+} as const
+
 export function PinnedChecks({
     checks
 }: {
-    checks: readonly { id: string; label: string; passed: boolean; evidence: ReactNode }[]
+    checks: readonly {
+        id: string
+        label: string
+        status: keyof typeof checkStatus
+        evidence: ReactNode
+        votes?: ReactNode
+    }[]
 }) {
-    const passed = checks.filter((check) => check.passed).length
+    const matched = checks.filter((check) => check.status === "same").length
     return (
         <section
-            aria-label="Pinned checks"
+            aria-label="Votes you’ve already tried"
             className="rounded-tile border border-rule bg-surface p-3 sm:p-4"
         >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-semibold">Pinned checks</h2>
-                <span className="font-mono text-xs text-ink-soft">
-                    {passed} of {checks.length} passed
-                </span>
-            </div>
-            <ul className="mt-2 divide-y divide-rule">
-                {checks.map((check) => (
-                    <li key={check.id} className="py-2 last:pb-0">
-                        <p
-                            className={
-                                check.passed ? "font-semibold text-pass" : "font-semibold text-fail"
-                            }
-                        >
-                            {check.passed ? "✓ Pass" : "✗ Fail"}
-                            <span className="ml-2 font-medium text-ink">{check.label}</span>
-                        </p>
-                        <div className="mt-1 text-sm text-ink-soft">{check.evidence}</div>
-                    </li>
-                ))}
+            <h2 className="font-semibold">Votes you’ve already tried</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+                Your rule agrees with the friends’ comparison on {matched} of {checks.length}{" "}
+                {checks.length === 1 ? "vote" : "votes"}.
+            </p>
+            <ul className="mt-2 divide-y divide-rule" aria-label="Earlier votes">
+                {checks.map((check) => {
+                    const status = checkStatus[check.status]
+                    return (
+                        <li key={check.id} className="grid gap-2 py-3 last:pb-0">
+                            <h3 className="font-semibold">{check.label}</h3>
+                            <p className={`text-sm font-semibold ${status.color}`}>
+                                {status.label}
+                            </p>
+                            <div className="text-sm text-ink-soft">{check.evidence}</div>
+                            {check.votes ? (
+                                <details>
+                                    <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
+                                        See these votes
+                                    </summary>
+                                    {check.votes}
+                                </details>
+                            ) : null}
+                        </li>
+                    )
+                })}
             </ul>
         </section>
     )

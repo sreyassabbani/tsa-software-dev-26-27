@@ -174,7 +174,7 @@ function DecisionSamples() {
                         {
                             id: "sample",
                             label: "Sample check",
-                            passed: true,
+                            status: "same",
                             evidence: "The same place wins."
                         }
                     ]}

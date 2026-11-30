@@ -18,7 +18,7 @@ export function electionCards(election: Election): readonly BallotCard[] {
     if (election === dinner) return dinnerCards
     return election.groups.map(({ ranking, count }, index) => ({
         id: String(index),
-        label: count === 1 ? `Ballot ${index + 1}` : `${count} ballots`,
+        label: count === 1 ? "1 friend chose this order" : `${count} friends chose this order`,
         choices: ranking
     }))
 }

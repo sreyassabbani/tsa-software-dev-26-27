@@ -39,7 +39,8 @@ describe("saved Fair Elections work", () => {
         const checked = {
             first: knownRules.plurality,
             latest: knownRules.borda,
-            entryWords: "first"
+            entryWords: "first",
+            voteRules: [knownRules.plurality, knownRules.borda]
         }
         const back = readDraft(JSON.parse(JSON.stringify(saved({ stage: "applying", checked }))))
         expect(back?.saved.checked).toEqual(checked)

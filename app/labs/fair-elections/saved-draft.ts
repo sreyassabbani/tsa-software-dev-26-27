@@ -46,6 +46,8 @@ export type CheckedRules = {
     readonly first: VotingRule
     readonly latest: VotingRule
     readonly entryWords?: string
+    /** The rule that led to each set of votes, in the order they were seen. */
+    readonly voteRules?: readonly VotingRule[]
 }
 
 export function saveInvent({ way, text, draft, words }: Invent): SavedInvent {

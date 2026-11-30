@@ -7,17 +7,19 @@ import { RulePrompt } from "@/components/stage/decision-prompt"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { type DetailKey, emptyDraft, type VotingRule } from "@/labs/fair-elections"
-import { type Check, checkFromObjection } from "@/labs/fair-elections/checks"
+import { checkFromObjection } from "@/labs/fair-elections/checks"
 import { Baseball } from "./baseball"
 import { ComposeRule } from "./compose-rule"
 import { HistoryReveal, saveToToolkit } from "./history-view"
-import { findObjection, VotingChecks, VotingObjection } from "./objections"
+import { VotingObjection } from "./objections"
 import { MissingDetail, ReadBack, Readings } from "./read-back"
 import { readDraft } from "./read-draft"
 import { draftFromDetail, phaseFor } from "./reading-state"
 import type { CheckedRules } from "./saved-draft"
+import { findObjection, restoreVotes, type SavedVote } from "./saved-votes"
 import type { SessionPhase } from "./session"
 import { useDinnerDraft } from "./use-dinner-draft"
+import { VotingChecks } from "./voting-checks"
 
 const messages = {
     offline:
@@ -33,7 +35,8 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
     const { run, cancel } = useTranslationRequest()
     const [text, setText] = useState(words ?? "")
     const [draft, setDraft] = useState(emptyDraft)
-    const [checks, setChecks] = useState<readonly Check[]>([])
+    const [votes, setVotes] = useState<readonly SavedVote[]>([])
+    const checks = votes.map(({ check }) => check)
     const [checked, setChecked] = useState<CheckedRules>()
     const [phase, setPhase] = useState<SessionPhase>(
         words ? { kind: "translating" } : { kind: byHand ? "hand" : "editing" }
@@ -73,8 +76,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
             setAuthored(byHand ? "steps" : previous.way)
             if (checked && (!byHand || checked.entryWords === undefined)) {
                 setChecked(checked)
-                const objection = findObjection(checked.first, [])
-                if (objection) setChecks([checkFromObjection(objection)])
+                setVotes(restoreVotes(checked.voteRules ?? [checked.first]))
                 if (stage === "revealing" || stage === "applying") {
                     setPhase({
                         kind: stage === "revealing" ? "reveal" : "baseball",
@@ -94,7 +96,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
             : phase.kind === "reveal"
               ? "revealing"
               : "inventing",
-        checked,
+        checked && { ...checked, voteRules: votes.map(({ baseline }) => baseline) },
         restore
     )
 
@@ -114,7 +116,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
     const openObjection = (rule: VotingRule) => {
         const objection = findObjection(rule, checks)
         if (!objection) return setPhase({ kind: "checks", rule })
-        setChecks([...checks, checkFromObjection(objection)])
+        setVotes([...votes, { check: checkFromObjection(objection), baseline: rule }])
         setPhase({ kind: "objection", rule, objection })
     }
     const reveal = (rule: VotingRule) => {
@@ -222,11 +224,11 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                         />
                         {phase.kind === "judged" ? (
                             <>
-                                <VotingChecks rule={phase.rule} checks={checks} />
+                                <VotingChecks rule={phase.rule} votes={votes} />
                                 <div className="flex flex-wrap gap-2">
                                     <Button onClick={change}>Change my rule</Button>
                                     <Button tone="bare" onClick={() => reveal(phase.rule)}>
-                                        See the history
+                                        See who tried a rule like yours
                                     </Button>
                                 </div>
                             </>
@@ -241,15 +243,17 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                             }
                         />
                         {checks.length ? (
-                            <VotingChecks rule={phase.rule} checks={checks} />
+                            <VotingChecks rule={phase.rule} votes={votes} />
                         ) : (
                             <p>These sample tests didn’t find a case that breaks your rule.</p>
                         )}
                         <div className="flex flex-wrap gap-2">
-                            <Button onClick={() => reveal(phase.rule)}>See the history</Button>
+                            <Button onClick={() => reveal(phase.rule)}>
+                                See who tried a rule like yours
+                            </Button>
                             {findObjection(phase.rule, checks) ? (
                                 <Button tone="quiet" onClick={() => openObjection(phase.rule)}>
-                                    Try another set of ballots
+                                    Try another group’s votes
                                 </Button>
                             ) : null}
                             <Button tone="bare" onClick={change}>

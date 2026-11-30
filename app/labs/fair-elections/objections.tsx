@@ -1,76 +1,14 @@
 import { useState } from "react"
 import { AdversaryMark } from "@/components/stage/adversary"
-import { Objection, PinnedChecks } from "@/components/stage/rule-evidence"
+import { Objection } from "@/components/stage/rule-evidence"
 import { Button } from "@/components/ui/button"
 import {
-    arsenal,
-    createInvention,
-    dinnerObjection,
     type ParadoxEvidence,
     pairwiseMatrix,
     type VotingRule,
     withoutCandidate
 } from "@/labs/fair-elections"
-import { condorcetWinner } from "@/labs/fair-elections/ballots"
-import {
-    type Check,
-    type CheckResult,
-    checkFromObjection,
-    runChecks
-} from "@/labs/fair-elections/checks"
 import { VotingPlayback } from "./playback"
-
-export function checkKey(check: Check) {
-    return JSON.stringify(check)
-}
-
-export function findObjection(
-    rule: VotingRule,
-    seen: readonly Check[]
-): ParadoxEvidence | undefined {
-    const invention = createInvention(rule)
-    const keys = new Set(seen.map(checkKey))
-    for (const technique of arsenal.techniques) {
-        const attempt = technique.attempt(invention)
-        if (attempt.kind === "broke") {
-            const { evidence } = dinnerObjection(attempt.evidence)
-            if (!keys.has(checkKey(checkFromObjection(evidence)))) return evidence
-        }
-    }
-}
-
-/** Labels state what happened on those ballots, never the property a fix would need. */
-function checkLabel(check: Check) {
-    const favorite =
-        check.kind === "condorcet-failure" ? condorcetWinner(check.election) : undefined
-    return check.kind === "condorcet-failure"
-        ? `Most friends prefer ${favorite ?? "one place"} to each other place`
-        : `Taking ${check.droppedLoser} off the list`
-}
-
-function checkEvidence(result: CheckResult) {
-    const { winner } = result.result
-    if (result.kind === "condorcet-failure") {
-        return `Your rule picks ${winner}.`
-    }
-    const { droppedLoser } = result.check
-    return result.withoutLoser
-        ? `${winner} with ${droppedLoser}. ${result.withoutLoser.winner} without it.`
-        : `${droppedLoser} wins this time, so the check doesn’t apply.`
-}
-
-export function VotingChecks({ rule, checks }: { rule: VotingRule; checks: readonly Check[] }) {
-    return (
-        <PinnedChecks
-            checks={runChecks(rule, checks).map((result) => ({
-                id: checkKey(result.check),
-                label: checkLabel(result.check),
-                passed: result.passed,
-                evidence: checkEvidence(result)
-            }))}
-        />
-    )
-}
 
 /** Plain counts a person can check on the cards above, not a named comparison method. */
 function CompareEachPlace({

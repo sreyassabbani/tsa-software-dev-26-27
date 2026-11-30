@@ -2,11 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { Download, Printer } from "lucide-react"
 import { useEffect, useState } from "react"
 import { ReasonCard } from "@/app/challenges/reason-card"
+import { SuggestedNext } from "@/app/challenges/suggested-next"
 import { exportClassroomRecord } from "@/app/lib/classroom-record"
 import { learningRecord } from "@/app/lib/learning-record"
 import { type DeviceProgress, loadProgress } from "@/app/lib/progress"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { suggestNextProblem } from "@/labs/mixed-challenges/next-problem"
 
 export const Route = createFileRoute("/review")({ component: LearningRecord })
 
@@ -71,6 +73,9 @@ function LearningRecord() {
                         <p className="mt-2 text-sm text-ink-soft print:hidden">
                             The file includes your submitted answers. Review them before sharing.
                         </p>
+                        {progress ? (
+                            <SuggestedNext suggestion={suggestNextProblem(progress)} />
+                        ) : null}
                     </>
                 ))}
         </Screen>

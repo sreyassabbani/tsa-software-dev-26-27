@@ -1,9 +1,9 @@
+import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button } from "@/components/ui/button"
 import { authoringOptions, type Draft, describeVotingRule, newPart } from "@/labs/fair-elections"
 import { Select } from "./fields"
 import { stepsResult } from "./invent"
 import { PartEditor } from "./part-editor"
-import { RuleLines } from "./readings"
 
 function Status({ draft }: { draft: Draft }) {
     if (draft.parts.length === 0) return null
@@ -12,7 +12,7 @@ function Status({ draft }: { draft: Draft }) {
         return (
             <div className="paper-slip">
                 <h3 className="mb-2 font-semibold">Here’s how your count works</h3>
-                <RuleLines lines={describeVotingRule(made.rule)} />
+                <RuleSteps steps={describeVotingRule(made.rule)} />
             </div>
         )
     }
@@ -69,7 +69,7 @@ export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
                 </div>
             ) : null}
             <Select
-                label="If candidates come out even"
+                label="If two places come out even"
                 value={draft.tieBreak}
                 options={[
                     ["alphabetical", "Earlier in the alphabet wins"],

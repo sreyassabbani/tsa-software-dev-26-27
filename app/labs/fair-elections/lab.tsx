@@ -1,149 +1,256 @@
-import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useState } from "react"
-import { AttackingView } from "@/app/labs/shared/attacking-view"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslationRequest } from "@/app/labs/shared/use-translation-request"
 import { type FairElectionsDraft, markLabCompleted } from "@/app/lib/progress"
-import { ScenePlayer } from "@/components/stage/scene-player"
-import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
-import { recognize } from "@/engine/recognition"
-import {
-    arsenal,
-    createInvention,
-    cruxFor,
-    type ElectionInvention,
-    families,
-    firstEra,
-    open
-} from "@/labs/fair-elections"
-import { chosenRule, startInvent } from "./invent"
-import { type Found, JudgedScreen, type Outcome } from "./judged"
-import { ElectionLife } from "./life"
+import { translate } from "@/app/translator/client"
+import { LabTopBar, Screen } from "@/components/stage/screen"
+import { Button } from "@/components/ui/button"
+import { emptyDraft, type VotingRule } from "@/labs/fair-elections"
+import { type Check, checkFromObjection } from "@/labs/fair-elections/checks"
+import { ComposeRule } from "./compose-rule"
+import { Baseball, HistoryReveal, saveToToolkit } from "./history-view"
+import { findObjection, VotingChecks, VotingObjection } from "./objections"
+import { MissingDetail, ReadBack, Readings } from "./read-back"
 import { readDraft } from "./read-draft"
-import { RevealingView } from "./revealing"
-import { resume } from "./saved-draft"
-import { recordRuleInToolkit } from "./toolkit-entry"
-import { useSavedDraft } from "./use-saved-draft"
-import { ElectionWorkbench } from "./workbench"
+import { phaseFor } from "./reading-state"
+import type { SessionPhase } from "./session"
+import { useDinnerDraft } from "./use-dinner-draft"
 
-type State = FlowState<Outcome, Found>
+const messages = {
+    unavailable: "We couldn’t read that rule right now. You can still enter the steps by hand.",
+    "named-method": "Describe what you’d do to count the ballots, step by step.",
+    unsupported:
+        "We couldn’t turn those words into a rule. Try rephrasing or enter the steps by hand."
+}
 
-export function FairElectionsLab() {
-    const navigate = useNavigate()
-    const [state, setState] = useState<State>(() => startFlow(firstEra))
-    const [invent, setInvent] = useState(startInvent)
-    const [lastInvention, setLastInvention] = useState<ElectionInvention>()
-    const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
-    const [revealPlayed, setRevealPlayed] = useState(false)
+export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: boolean }) {
+    const { run, cancel } = useTranslationRequest()
+    const [text, setText] = useState(words ?? "")
+    const [draft, setDraft] = useState(emptyDraft)
+    const [checks, setChecks] = useState<readonly Check[]>([])
+    const [phase, setPhase] = useState<SessionPhase>(
+        words ? { kind: "translating" } : { kind: byHand ? "hand" : "editing" }
+    )
+    const [authored, setAuthored] = useState<"words" | "steps">(byHand ? "steps" : "words")
+    const section = useRef<HTMLElement>(null)
 
-    const onResume = useCallback((draft: FairElectionsDraft) => {
-        const invent = readDraft(draft)?.invent ?? startInvent
-        const resumed = resume(draft, invent)
-        setInvent(invent)
-        setLastInvention(resumed.invention)
-        setRevealPlayed(draft.revealPlayed ?? false)
-        setState(resumed.state)
-    }, [])
-    useSavedDraft(state, invent, revealPlayed, onResume)
+    const read = useCallback(
+        async (sentence: string) => {
+            setText(sentence)
+            setAuthored("words")
+            setPhase({ kind: "translating" })
+            const result = await run((signal) => translate("fair-elections", sentence, signal))
+            if (result) setPhase(phaseFor(result))
+        },
+        [run]
+    )
+    useEffect(() => {
+        if (words) void read(words)
+    }, [words, read])
 
-    const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
-        if (event.type === "reveal") setRevealPlayed(false)
-        setState((current) => {
-            const next = transition(current, event)
-            if (!next.ok) throw new Error(next.reason)
-            return next.state
-        })
-    }, [])
-
-    const runAttack = useCallback(
-        (era: number, advanceEvent?: FlowEvent<Outcome, Found>) => {
-            const rule = chosenRule(invent)
-            if (!rule) return
-            const invention = createInvention(rule)
-            const outcome = arsenal.attack(invention, era)
-            const found = recognize(invention, families)
-            setLastInvention(invention)
-            setPending({ outcome, found })
-
-            if (advanceEvent) dispatch(advanceEvent)
-            else dispatch({ type: "submit" })
-            if (outcome.kind === "survived") {
-                dispatch({ type: "judge", outcome, found })
+    const restore = useCallback(
+        (saved: FairElectionsDraft) => {
+            if (words) return
+            const previous = readDraft(saved)?.invent
+            if (!previous) return
+            setText(previous.text)
+            setDraft(previous.draft)
+            if (byHand || previous.way === "steps") {
+                setAuthored("steps")
+                setPhase({ kind: "hand" })
             }
         },
-        [invent, dispatch]
+        [words, byHand]
     )
+    useDinnerDraft({ way: authored, text, draft, words: { kind: "blank" } }, restore)
 
-    const era = "era" in state ? state.era : firstEra
+    const screen = phase.kind === "judged" ? "objection" : phase.kind
+    // biome-ignore lint/correctness/useExhaustiveDependencies: a new screen needs its own focus and scroll position
+    useEffect(() => {
+        const heading = section.current?.querySelector<HTMLElement>("h1")
+        heading?.focus({ preventScroll: true })
+        window.scrollTo(0, 0)
+    }, [screen])
 
-    // The toolkit keeps what history called the rule, so it is written only at the reveal.
-    const reveal = () => {
-        if (state.stage === "judged" && lastInvention) {
-            recordRuleInToolkit({
-                invention: lastInvention,
-                outcome: state.outcome,
-                found: state.found,
-                era: state.era
-            })
-        }
-        dispatch({ type: "reveal" })
+    const edit = (kind: "editing" | "hand") => {
+        cancel()
+        setAuthored(kind === "hand" ? "steps" : "words")
+        setPhase({ kind })
+    }
+    const openObjection = (rule: VotingRule) => {
+        const objection = findObjection(rule, checks)
+        if (!objection) return setPhase({ kind: "checks", rule })
+        setChecks([...checks, checkFromObjection(objection)])
+        setPhase({ kind: "objection", rule, objection })
+    }
+    const reveal = (rule: VotingRule) => {
+        saveToToolkit(rule, checks)
+        setPhase({ kind: "reveal", rule })
     }
 
-    switch (state.stage) {
-        case "opening":
-            return <ScenePlayer timeline={open} onClose={() => dispatch({ type: "begin" })} />
-        case "inventing":
-            return (
-                <ElectionWorkbench
-                    invent={invent}
-                    era={String(era)}
-                    onChange={setInvent}
-                    onTest={() => runAttack(era)}
-                />
-            )
-        case "attacking":
-            return (
-                <AttackingView
-                    outcome={pending?.outcome}
-                    cruxFor={cruxFor}
-                    onClose={() => pending && dispatch({ type: "judge", ...pending })}
-                />
-            )
-        case "judged":
-            if (!lastInvention) return null
-            return (
-                <JudgedScreen
-                    invention={lastInvention}
-                    outcome={state.outcome}
-                    found={state.found}
-                    era={String(era)}
-                    onRepair={() => dispatch({ type: "repair" })}
-                    onReveal={reveal}
-                    onNext={(year) => runAttack(year, { type: "advanceEra", era: year })}
-                />
-            )
-        case "revealing":
-            if (!lastInvention) return null
-            return (
-                <RevealingView
-                    invention={lastInvention}
-                    found={state.found}
-                    played={revealPlayed}
-                    onPlayed={() => setRevealPlayed(true)}
-                    onReplay={() => setRevealPlayed(false)}
-                    onApply={() => dispatch({ type: "apply" })}
-                />
-            )
-        case "applying":
-            return (
-                <ElectionLife
-                    onDone={(next) => {
-                        markLabCompleted("fair-elections")
-                        dispatch({ type: "finish" })
-                        void navigate({ to: next })
-                    }}
-                    onRetry={() => setState({ stage: "inventing", era: firstEra, attempts: 0 })}
-                />
-            )
-        case "finished":
-            return null
-    }
+    const compose = (hand: boolean) => (
+        <ComposeRule
+            text={text}
+            draft={draft}
+            repair={checks.length > 0}
+            byHand={hand}
+            onText={setText}
+            onDraft={setDraft}
+            onRead={(value) => void read(value)}
+            onHand={() => edit("hand")}
+            onWords={() => edit("editing")}
+            onRun={(rule) => {
+                setAuthored("steps")
+                setPhase({ kind: "read-back", rule })
+            }}
+        />
+    )
+    const change = () => edit(authored === "steps" ? "hand" : "editing")
+
+    return (
+        <Screen
+            width="wide"
+            className="[--measure:58rem]"
+            top={<LabTopBar title="Where should we eat?" />}
+        >
+            <section ref={section} className="grid gap-5 [&_h1]:outline-none">
+                {phase.kind === "editing" || phase.kind === "hand"
+                    ? compose(phase.kind === "hand")
+                    : null}
+                {phase.kind === "translating" ? (
+                    <ReadingHeading title="Reading your rule…" text={text} />
+                ) : null}
+                {phase.kind === "could-not-read" ? (
+                    <>
+                        <output className="border-rule border-l-2 pl-3">
+                            {messages[phase.reason]}
+                        </output>
+                        {compose(phase.reason === "unavailable")}
+                    </>
+                ) : null}
+                {phase.kind === "detail" ? (
+                    <>
+                        <ReadingHeading title="One detail is missing" text={text} />
+                        <MissingDetail
+                            detail={phase.detail}
+                            text={text}
+                            onAnswer={(answer) => void read(`${text.trim()}\n${answer}`)}
+                        />
+                    </>
+                ) : null}
+                {phase.kind === "compare" ? (
+                    <>
+                        <ReadingHeading title="Which did you mean?" text={text} />
+                        <Readings
+                            rules={phase.rules}
+                            onPick={(rule) => setPhase({ kind: "read-back", rule })}
+                        />
+                    </>
+                ) : null}
+                {phase.kind === "read-back" ? (
+                    <>
+                        <ReadingHeading
+                            title="Here’s your rule as I read it"
+                            text={authored === "words" ? text : ""}
+                        />
+                        <ReadBack
+                            rule={phase.rule}
+                            onEdit={change}
+                            onConfirm={() =>
+                                checks.length
+                                    ? setPhase({ kind: "checks", rule: phase.rule })
+                                    : openObjection(phase.rule)
+                            }
+                        />
+                    </>
+                ) : null}
+                {phase.kind === "objection" || phase.kind === "judged" ? (
+                    <>
+                        <ReadingHeading title="Would this still work?" />
+                        <VotingObjection
+                            rule={phase.rule}
+                            objection={phase.objection}
+                            judged={phase.kind === "judged"}
+                            onJudge={() => setPhase({ ...phase, kind: "judged" })}
+                        />
+                        {phase.kind === "judged" ? (
+                            <>
+                                <VotingChecks rule={phase.rule} checks={checks} />
+                                <div className="flex flex-wrap gap-2">
+                                    <Button onClick={change}>Change my rule</Button>
+                                    <Button tone="bare" onClick={() => reveal(phase.rule)}>
+                                        See the history
+                                    </Button>
+                                </div>
+                            </>
+                        ) : null}
+                    </>
+                ) : null}
+                {phase.kind === "checks" ? (
+                    <>
+                        <ReadingHeading
+                            title={
+                                checks.length ? "How does your rule hold up?" : "No objection found"
+                            }
+                        />
+                        {checks.length ? (
+                            <VotingChecks rule={phase.rule} checks={checks} />
+                        ) : (
+                            <p>These sample tests didn’t find a case that breaks your rule.</p>
+                        )}
+                        <div className="flex flex-wrap gap-2">
+                            <Button onClick={() => reveal(phase.rule)}>See the history</Button>
+                            {findObjection(phase.rule, checks) ? (
+                                <Button tone="quiet" onClick={() => openObjection(phase.rule)}>
+                                    Try another set of ballots
+                                </Button>
+                            ) : null}
+                            <Button tone="bare" onClick={change}>
+                                Change my rule
+                            </Button>
+                        </div>
+                    </>
+                ) : null}
+                {phase.kind === "reveal" ? (
+                    <HistoryReveal
+                        rule={phase.rule}
+                        text={authored === "words" ? text : ""}
+                        onContinue={() => setPhase({ kind: "baseball", rule: phase.rule })}
+                    />
+                ) : null}
+                {phase.kind === "baseball" ? (
+                    <Baseball
+                        rule={phase.rule}
+                        onAnswer={() => markLabCompleted("fair-elections")}
+                    />
+                ) : null}
+                {phase.kind === "translating" ||
+                phase.kind === "detail" ||
+                phase.kind === "compare" ? (
+                    <div className="flex flex-wrap gap-2">
+                        <Button tone="bare" onClick={() => edit("editing")}>
+                            Change my words
+                        </Button>
+                        <Button tone="bare" onClick={() => edit("hand")}>
+                            Work it out by hand instead
+                        </Button>
+                    </div>
+                ) : null}
+            </section>
+        </Screen>
+    )
+}
+
+function ReadingHeading({ title, text }: { title: string; text?: string }) {
+    return (
+        <div className="grid gap-3">
+            <h1 className="editorial-title" tabIndex={-1}>
+                {title}
+            </h1>
+            {text ? (
+                <p className="max-w-prose whitespace-pre-line border-rule border-l-2 pl-3 text-ink-soft">
+                    <q>{text}</q>
+                </p>
+            ) : null}
+        </div>
+    )
 }

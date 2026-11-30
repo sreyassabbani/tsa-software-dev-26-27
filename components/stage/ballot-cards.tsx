@@ -75,7 +75,9 @@ export function BallotCards({
 export function VisibleProblem({ title, children }: { title: string; children: ReactNode }) {
     return (
         <>
-            <h1 className="editorial-title">{title}</h1>
+            <h1 className="editorial-title" tabIndex={-1}>
+                {title}
+            </h1>
             <div className="mt-5">{children}</div>
         </>
     )

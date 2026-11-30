@@ -1,0 +1,161 @@
+import { useState } from "react"
+import { AdversaryMark } from "@/components/stage/adversary"
+import { Objection, PinnedChecks } from "@/components/stage/rule-evidence"
+import { Button } from "@/components/ui/button"
+import {
+    arsenal,
+    createInvention,
+    type ParadoxEvidence,
+    pairwiseMatrix,
+    type VotingRule,
+    withoutCandidate
+} from "@/labs/fair-elections"
+import {
+    type Check,
+    type CheckResult,
+    checkFromObjection,
+    runChecks
+} from "@/labs/fair-elections/checks"
+import { VotingPlayback } from "./playback"
+
+export function checkKey(check: Check) {
+    return JSON.stringify(check)
+}
+
+export function findObjection(
+    rule: VotingRule,
+    seen: readonly Check[]
+): ParadoxEvidence | undefined {
+    const invention = createInvention(rule)
+    const keys = new Set(seen.map(checkKey))
+    for (const technique of arsenal.techniques) {
+        const attempt = technique.attempt(invention)
+        if (attempt.kind === "broke" && !keys.has(checkKey(checkFromObjection(attempt.evidence)))) {
+            return attempt.evidence
+        }
+    }
+}
+
+function checkLabel(check: Check) {
+    return check.kind === "condorcet-failure"
+        ? "Pick the place that beats each other place"
+        : `Same winner without ${check.droppedLoser}`
+}
+
+function checkEvidence(result: CheckResult) {
+    const { winner } = result.result
+    if (result.kind === "condorcet-failure") {
+        return result.passed
+            ? `${winner} wins the count and every one-on-one comparison.`
+            : `${winner} wins the count. ${result.expectedWinner} wins every one-on-one comparison.`
+    }
+    const { droppedLoser } = result.check
+    return result.withoutLoser
+        ? `${winner} with ${droppedLoser}. ${result.withoutLoser.winner} without it.`
+        : `${droppedLoser} wins this time, so the check doesn’t apply.`
+}
+
+export function VotingChecks({ rule, checks }: { rule: VotingRule; checks: readonly Check[] }) {
+    return (
+        <PinnedChecks
+            checks={runChecks(rule, checks).map((result) => ({
+                id: checkKey(result.check),
+                label: checkLabel(result.check),
+                passed: result.passed,
+                evidence: checkEvidence(result)
+            }))}
+        />
+    )
+}
+
+function CompareEachPlace({
+    evidence
+}: {
+    evidence: Extract<ParadoxEvidence, { kind: "condorcet-failure" }>
+}) {
+    const place = evidence.condorcetWinner
+    const matrix = pairwiseMatrix(evidence.election)
+    return (
+        <dl className="grid gap-1 border-rule border-l-2 pl-3 text-sm">
+            {evidence.election.candidates
+                .filter((other) => other !== place)
+                .map((other) => (
+                    <div key={other} className="flex flex-wrap items-baseline gap-2">
+                        <dt>
+                            {place} over {other}
+                        </dt>
+                        <dd className="font-mono">
+                            {matrix.get(place)?.get(other)}–{matrix.get(other)?.get(place)}
+                        </dd>
+                    </div>
+                ))}
+        </dl>
+    )
+}
+
+export function VotingObjection({
+    rule,
+    objection,
+    onJudge,
+    judged
+}: {
+    rule: VotingRule
+    objection: ParadoxEvidence
+    onJudge: () => void
+    judged: boolean
+}) {
+    const [ready, setReady] = useState(false)
+    const [secondReady, setSecondReady] = useState(false)
+    const spoiler = objection.kind === "spoiler"
+    return (
+        <Objection
+            judgment={
+                ready && (!spoiler || secondReady) && !judged ? (
+                    <div>
+                        <h2 className="editorial-sub">Is that fair?</h2>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            <Button tone="quiet" onClick={onJudge}>
+                                It seems fair
+                            </Button>
+                            <Button tone="quiet" onClick={onJudge}>
+                                It seems unfair
+                            </Button>
+                        </div>
+                    </div>
+                ) : null
+            }
+            evidence={
+                judged ? (
+                    <p className="border-rule border-l-2 pl-3">
+                        {spoiler
+                            ? `${objection.droppedLoser} was losing. Taking it off the same ballots changed the winner from ${objection.originalWinner} to ${objection.newWinner}.`
+                            : `More friends put ${objection.condorcetWinner} ahead of each of its rivals, one at a time. Your count still gave dinner to ${objection.ruleWinner}.`}
+                    </p>
+                ) : null
+            }
+        >
+            <div className="flex items-center gap-2 text-sm text-ink-soft">
+                <AdversaryMark size={20} />
+                <p>Try your rule on these ballots.</p>
+            </div>
+            <VotingPlayback
+                election={objection.election}
+                label={spoiler ? "Sample ballots · all places" : "Sample ballots"}
+                rule={rule}
+                onReady={setReady}
+                showSteps={false}
+            />
+            {spoiler ? (
+                <VotingPlayback
+                    election={withoutCandidate(objection.election, objection.droppedLoser)}
+                    label={`Same sample ballots without ${objection.droppedLoser}`}
+                    rule={rule}
+                    onReady={setSecondReady}
+                    showSteps={false}
+                />
+            ) : ready || judged ? (
+                <CompareEachPlace evidence={objection} />
+            ) : null}
+        </Objection>
+    )
+}

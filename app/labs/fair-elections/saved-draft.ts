@@ -4,8 +4,9 @@
  * screen is worked out again from the saved rule, and an interrupted attack
  * resumes before it.
  */
+import type { AttackOutcome } from "@/engine/adversary"
 import { type FlowState, startFlow } from "@/engine/flow"
-import { recognize } from "@/engine/recognition"
+import { type Recognition, recognize } from "@/engine/recognition"
 import {
     arsenal,
     createInvention,
@@ -13,10 +14,13 @@ import {
     type ElectionInvention,
     families,
     firstEra,
+    type ParadoxEvidence,
     type VotingRule
 } from "@/labs/fair-elections"
 import { chosenRule, type Invent } from "./invent"
-import type { Found, Outcome } from "./judged"
+
+type Found = Recognition<ElectionInvention>
+type Outcome = AttackOutcome<ElectionInvention, ParadoxEvidence>
 
 export type SavedStage = "opening" | "inventing" | "attacking" | "judged" | "revealing" | "applying"
 

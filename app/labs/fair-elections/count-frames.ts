@@ -137,8 +137,7 @@ export function markBallot(frame: Frame, ballot: BallotCard, choice: string): Ba
     if (frame.dropped.includes(choice)) return { kind: "dropped" }
     const ranking = ballot.choices.filter((candidate) => !frame.dropped.includes(candidate))
     const place = ranking.indexOf(choice)
-    if (frame.points && frame.points[place])
-        return { kind: "counted", value: `+${frame.points[place]}` }
+    if (frame.points?.[place]) return { kind: "counted", value: `+${frame.points[place]}` }
     if (frame.round?.measure === "first-choices" && place === 0)
         return { kind: "counted", value: "+1" }
     if (frame.round?.measure === "last-places" && place === ranking.length - 1) {

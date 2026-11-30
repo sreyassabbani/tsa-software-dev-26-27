@@ -1,3 +1,8 @@
+/**
+ * The verdict screen. When Snag wins it shows the evidence as rows (the pair who
+ * would both rather switch, or the student who gained by lying) and leaves the fix
+ * to the learner. When the rule holds it sets the learner's rule beside history's.
+ */
 import { FailurePanel, type FailureRow } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { LabTopBar, Screen } from "@/components/stage/screen"

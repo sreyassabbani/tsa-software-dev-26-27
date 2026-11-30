@@ -37,9 +37,10 @@ try {
             throw error
         } finally {
             await context.close()
-            await page.video()?.saveAs(output)
-            await page.video()?.delete()
         }
+        // Keep the last complete recording if the walkthrough stopped early.
+        await page.video()?.saveAs(output)
+        await page.video()?.delete()
     } finally {
         await browser.close()
     }
@@ -78,13 +79,12 @@ async function walkDinner(page) {
     await page.goto("/labs/fair-elections")
     await read(card.getByRole("heading", { name: /seven friends/i }), 3500)
 
-    // Newer builds ask for a gut pick before the sentence; older ones go straight to it.
-    const gutPick = card.getByRole("heading", { name: /where would you send them/i })
-    if (await gutPick.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await pause(1500)
-        await tap(/^(pizza|thai|tacos)\b/i)
-        await pause(1500)
-    }
+    const firstChoice = card
+        .getByRole("group", { name: /where would you send them/i })
+        .getByRole("button", { name: "Pizza", exact: true })
+    await read(firstChoice, 1500)
+    await firstChoice.click()
+    await read(card.getByText("Why Pizza? Say it so anyone could follow it."), 1500)
 
     await write("whichever place gets the most first choices")
     await tap(/show me what th(at|is) does/i)

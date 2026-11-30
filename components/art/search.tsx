@@ -1,48 +1,58 @@
 import { Cameo, Scene } from "./scene"
 
 const pages = [
-    { x: 39, y: 92, tilt: -13, shade: "#a49fc9", color: "#eee8f6" },
-    { x: 160, y: 94, tilt: 13, shade: "#a49fc9", color: "#eee8f6" },
-    { x: 27, y: 151, tilt: -10, shade: "#9eabd2", color: "#e9eff7" },
-    { x: 104, y: 137, tilt: 6, shade: "#a49fc9", color: "#eee8f6" },
-    { x: 170, y: 163, tilt: 13, shade: "#9eabd2", color: "#e9eff7" },
-    { x: 69, y: 190, tilt: -8, shade: "#9eabd2", color: "#e9eff7" }
+    { x: 41, y: 100, tilt: -12 },
+    { x: 163, y: 102, tilt: 12 },
+    { x: 32, y: 163, tilt: -9 },
+    { x: 104, y: 151, tilt: 5 },
+    { x: 165, y: 169, tilt: 10 },
+    { x: 77, y: 199, tilt: -7 }
 ]
 
-function Page({ x, y, tilt, shade, color }: (typeof pages)[number]) {
+function Page({ x, y, tilt, featured = false }: (typeof pages)[number] & { featured?: boolean }) {
+    const shade = featured ? "#657ebe" : "#9b9ac5"
+    const paper = featured ? "#fff4dc" : "#eeebf6"
     return (
-        <g transform={`translate(${x} ${y}) rotate(${tilt})`}>
-            <path d="M-13-18H6l12 12v23q0 4-4 4h-27q-4 0-4-4v-31q0-4 4-4" fill={shade} />
-            <path d="M-14-21H5l11 11v24q0 4-4 4h-26q-4 0-4-4v-31q0-4 4-4" fill={color} />
-            <path d="M5-21v8q0 3 3 3h8zM-12-6h14v3h-14zm0 7H9v3h-21zm0 7h17v3h-17z" fill={shade} />
+        <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${featured ? 1.68 : 1})`}>
+            <rect x="-18" y="-12" width="40" height="30" rx="5" fill={shade} />
+            <rect x="-20" y="-15" width="40" height="30" rx="5" fill={paper} />
+            <path d="M-15-15h30a5 5 0 0 1 5 5v2h-40v-2a5 5 0 0 1 5-5z" fill={shade} />
+            <path d="M-15-12h3v2h-3zm5 0h3v2h-3z" fill="#fff5e3" />
+            <rect
+                x="-14"
+                y="-3"
+                width="10"
+                height="12"
+                rx="2"
+                fill={featured ? "#e8ab78" : "#b7b5d6"}
+            />
+            <path d="M0-3h13v2H0zm0 5h12v2H0zm0 5h8v2H0z" fill={shade} />
         </g>
     )
 }
 
 export function SearchArt() {
     return (
-        <Scene label="One page rises above a web of linked pages" sky={["#b6cce6", "#e1d2e8"]}>
-            <circle cx="105" cy="60" r="45" fill="#edebf5" opacity=".65" />
+        <Scene label="One page rises above a web of linked pages" sky={["#aecaeb", "#e1d2e8"]}>
+            <circle cx="103" cy="58" r="48" fill="#f7e8e8" opacity=".66" />
             <path
-                d="M0 66c23-19 45-20 70-9 9 4 14 8 21 15H0zm137-4c24-13 42-12 63-3v15h-75z"
-                fill="#d8e3f1"
+                d="M0 62c19-17 42-19 64-10 10 4 19 9 27 17H0zm140 5c20-13 38-13 60-5v15h-77z"
+                fill="#d7e2f3"
             />
-            <path d="M0 130c38-19 64-15 99 5 29-21 70-27 101-12v117H0z" fill="#bdc4e4" />
-            <path d="M0 182c36-14 62-14 105 7 31-13 65-16 95-8v59H0z" fill="#c9c3e5" />
-            <path d="M0 220q49-18 110-2t90-3v25H0z" fill="#dbd0e9" />
-            <g fill="none" stroke="#868eba" strokeWidth="2.5" strokeLinecap="round">
-                <path d="M39 92L27 151l42 39 101-27-10-69-56 43-65-45 65-36 56 38M104 137l-35 53m35-53 66 26m-66-26L27 151" />
+            <path d="M0 140c42-21 86-23 119 0 26-18 52-24 81-19v119H0z" fill="#b6c0e2" />
+            <path d="M0 191c31-17 68-20 108-9 34-15 63-16 92-8v66H0z" fill="#c6bee2" />
+            <path d="M0 219c37-11 79-10 121 1 26 6 52 4 79-3v23H0z" fill="#ddd1e8" />
+            <path d="M0 228l46-10 29 22H0z" fill="#d1c3e0" />
+            <g fill="none" stroke="#868eb9" strokeWidth="2.5" strokeLinecap="round">
+                <path d="M41 100l-9 63 45 36 88-30-2-67-59-45-63 43 63 51 59-49m-131 61 72-12 61 18m-88 30 27-48" />
             </g>
-            <path d="M104 125l-12-12h7V99h10v14h7z" fill="#a0a7d6" opacity=".6" />
-            <path d="M104 91l-19 19h12v12h14v-12h12z" fill="#6f82ca" />
+            <path d="M104 96l-15 15h9v17h12v-17h9z" fill="#788dcc" />
+            <ellipse cx="103" cy="88" rx="30" ry="4" fill="#7a83b4" opacity=".23" />
             {pages.map((page) => (
                 <Page key={page.x} {...page} />
             ))}
-            <ellipse cx="105" cy="93" rx="25" ry="4" fill="#6f7eb2" opacity=".2" />
-            <g transform="translate(105 54) rotate(-6) scale(1.55)">
-                <Page x={0} y={0} tilt={0} shade="#7a8cca" color="#fff4dc" />
-            </g>
-            <Cameo x={133} y={189} mood="found" />
+            <Page x={104} y={56} tilt={-8} featured />
+            <Cameo x={133} y={191} mood="found" />
         </Scene>
     )
 }

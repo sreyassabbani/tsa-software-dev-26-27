@@ -1,10 +1,14 @@
+import { useCallback, useRef } from "react"
 import { useSavedDraft } from "@/app/labs/shared/use-saved-draft"
+import { localDay } from "@/app/lib/learner-record"
 import { type FairElectionsDraft, loadProgress, saveFairElectionsDraft } from "@/app/lib/progress"
 import { firstEra } from "@/labs/fair-elections"
+import { dinnerLearnerEvents } from "./learner-events"
 import { readFairElectionsDraft } from "./read-draft"
 import { saveInvent } from "./saved-draft"
 import { activeCard, type DinnerTrail } from "./trail"
 
+const newId = () => window.crypto.getRandomValues(new Uint32Array(4)).join("-")
 const entryKey = () => window.history.state?.__TSR_key as string | undefined
 const entryStorageKey = (key: string) => `reframe:dinner-entry:${key}`
 
@@ -23,14 +27,16 @@ function load() {
     return local ?? null
 }
 
-function save(draft: FairElectionsDraft) {
+function save(draft: FairElectionsDraft, previous: DinnerTrail | undefined) {
     // Every entry shares the device draft's lifetime. Resetting progress or
     // undoing that reset also invalidates or restores its browser snapshots.
-    const trailId =
-        loadProgress().fairElections?.trailId ??
-        window.crypto.getRandomValues(new Uint32Array(4)).join("-")
+    const trailId = loadProgress().fairElections?.trailId ?? newId()
     const saved = { ...draft, trailId }
-    saveFairElectionsDraft(saved)
+    const events =
+        draft.trail && draft.recordRunId
+            ? dinnerLearnerEvents(previous, draft.trail, draft.recordRunId, localDay(new Date()))
+            : []
+    saveFairElectionsDraft(saved, undefined, events)
     const key = entryKey()
     if (!key) return
     try {
@@ -47,12 +53,28 @@ export function useDinnerDraft(
     words: string | undefined,
     onResume: (draft: FairElectionsDraft | null) => void
 ) {
+    const previous = useRef<DinnerTrail>(undefined)
+    const runId = useRef<string>(undefined)
+    const resume = useCallback(
+        (saved: FairElectionsDraft | null) => {
+            const resumesSameRun =
+                !words || (saved?.entryWords ?? saved?.checked?.entryWords) === words
+            runId.current = (resumesSameRun && saved?.recordRunId) || newId()
+            previous.current = undefined
+            onResume(saved)
+        },
+        [onResume, words]
+    )
+    const persist = useCallback((draft: FairElectionsDraft) => {
+        save({ ...draft, recordRunId: runId.current }, previous.current)
+        previous.current = draft.trail
+    }, [])
     const card = trail && activeCard(trail)
     const writing = trail && (card && "writing" in card ? card.writing : trail[0].writing)
     useSavedDraft({
         load,
-        save,
-        onResume,
+        save: persist,
+        onResume: resume,
         output: writing && {
             stage:
                 card?.kind === "history"

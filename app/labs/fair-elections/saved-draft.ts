@@ -44,6 +44,7 @@ export type FairElectionsDraft = {
     readonly trail?: DinnerTrail
     readonly entryWords?: string
     readonly trailId?: string
+    readonly recordRunId?: string
 }
 
 export type CheckedRules = {

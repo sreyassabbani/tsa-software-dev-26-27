@@ -34,10 +34,10 @@ export function RhythmArt() {
             </g>
             {[
                 [100, 44, 0],
-                [145, 153, 125],
-                [36, 108, -77]
+                [164, 108, 87],
+                [100, 172, 180]
             ].map(([x, y, tilt]) => (
-                <g key={x} transform={`translate(${x} ${y}) rotate(${tilt})`}>
+                <g key={y} transform={`translate(${x} ${y}) rotate(${tilt})`}>
                     <circle r="9" fill="#b8788d" />
                     <circle cy="-1" r="8" fill="#ffdb96" />
                     <path

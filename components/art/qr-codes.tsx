@@ -44,7 +44,9 @@ export function QrCodesArt() {
                         d="M38 27l14-6 10 3 1 10-6 4 5 5-5 13-10-2-6 4-4-8-12-4 2-11z"
                         fill="#d9c1c2"
                     />
-                    <path d="M34 41l25-11 2 4-25 12z" fill="#ebd4c9" />
+                    <path d="M35 39c6-5 13-6 22-6-1 4-8 4-10 8-6 5-11 4-12-2z" fill="#dec0bb" />
+                    <circle cx="29" cy="48" r="2" fill="#c9acae" />
+                    <circle cx="60" cy="53" r="2.5" fill="#dec0bb" />
                 </g>
             </g>
             <path d="M88 161l35-39 43 59-54-5z" fill="#b0c8ff" opacity=".64" />

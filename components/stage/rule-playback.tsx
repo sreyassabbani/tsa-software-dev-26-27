@@ -98,15 +98,19 @@ export function TwoReadings({
     right: ReactNode
     choices?: readonly [ReactNode, ReactNode]
 }) {
+    const column = cn(
+        "min-w-0 border-rule border-t pt-3",
+        choices && "row-span-3 grid grid-rows-subgrid"
+    )
     return (
-        <div className="grid grid-cols-2 items-start gap-3 sm:gap-8">
-            <section aria-label="First reading" className="min-w-0 border-rule border-t pt-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-x-8">
+            {choices}
+            <section aria-label="First reading" className={column}>
                 {left}
             </section>
-            <section aria-label="Second reading" className="min-w-0 border-rule border-t pt-3">
+            <section aria-label="Second reading" className={column}>
                 {right}
             </section>
-            {choices}
         </div>
     )
 }

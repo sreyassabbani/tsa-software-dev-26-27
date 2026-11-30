@@ -38,10 +38,9 @@ export function CompareReadings({
             {names[index]}
         </Button>
     )
-    const side = (run: typeof a, index: 0 | 1) => (
+    const side = (run: typeof a) => (
         <Reading
             run={run}
-            name={names[index]}
             current={playback.current}
             ballots={cards}
             split={split}
@@ -71,23 +70,21 @@ export function CompareReadings({
             <PlaybackControls playback={playback} />
             <p className="text-sm text-ink-soft">
                 {label}
-                {lastChoices ? " · ↓ marks a last choice" : ""}
+                {lastChoices ? " ↓ marks a last choice." : ""}
             </p>
-            <TwoReadings left={side(a, 0)} right={side(b, 1)} choices={[choose(0), choose(1)]} />
+            <TwoReadings left={side(a)} right={side(b)} choices={[choose(0), choose(1)]} />
         </div>
     )
 }
 
 function Reading({
     run,
-    name,
     current,
     ballots,
     split,
     lastChoices
 }: {
     run: ReturnType<typeof countPlayback>
-    name: string
     current: number
     ballots: readonly BallotCard[]
     split: number
@@ -101,11 +98,14 @@ function Reading({
         ? `Picks ${run.winner}.`
         : frame.removed
           ? `Cross out ${frame.removed}. Move the other choices up.`
-          : run.steps[frame.step]
+          : lastChoices && frame.round?.measure === "last-places"
+            ? frame.dropped.length
+                ? "Count last choices again."
+                : "Count how often each place comes last."
+            : run.steps[frame.step]
     const differs = lastChoices ? frame.removed !== undefined : frame.step === split
     return (
-        <div className="grid gap-2">
-            <h2 className="font-semibold leading-tight">{name}</h2>
+        <>
             <p
                 className={cn(
                     "rounded-tile p-2 text-sm leading-snug",
@@ -114,12 +114,12 @@ function Reading({
             >
                 {action}
             </p>
+            <div>{frame.removed ? null : <CountTally frame={frame} />}</div>
             <BallotCards
                 compact
                 ballots={ballots}
                 mark={(ballot, choice) => markBallot(frame, ballot, choice)}
             />
-            {frame.removed ? null : <CountTally frame={frame} />}
-        </div>
+        </>
     )
 }

@@ -44,7 +44,7 @@ export function BallotCards({
                         key={ballot.id ?? ballot.label}
                         className={cn(
                             "min-w-0 rounded-tile border border-rule bg-surface",
-                            compact ? "p-1.5 sm:p-2" : "p-2.5"
+                            compact ? "px-1 py-1.5 sm:p-2" : "p-2.5"
                         )}
                     >
                         <p className="mb-1 border-rule border-b pb-1 text-sm font-semibold">
@@ -64,7 +64,7 @@ export function BallotCards({
                                         className={
                                             state?.kind === "dropped"
                                                 ? "flex gap-1 text-ink-soft line-through motion-safe:transition-colors"
-                                                : "flex items-baseline gap-x-1"
+                                                : "flex items-baseline gap-x-0.5 sm:gap-x-1"
                                         }
                                     >
                                         <span

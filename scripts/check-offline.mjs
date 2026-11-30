@@ -503,6 +503,20 @@ async function checkDinner(page) {
     await button("Read it back").click()
     await button("Use alphabetical order").click()
     await continueReading()
+    const markedTacosFits = await page.getByText("Tacos", { exact: true }).evaluateAll((places) => {
+        const marked = places.filter((place) =>
+            place.nextElementSibling?.textContent?.startsWith("+")
+        )
+        return (
+            marked.length > 0 &&
+            marked.every((place) => {
+                const text = document.createRange()
+                text.selectNodeContents(place)
+                return text.getClientRects().length === 1
+            })
+        )
+    })
+    assert(markedTacosFits, "Points must stay beside a full restaurant name on the phone")
     const thaiResult = page.getByText("Your rule picks Thai with 9 points.")
     for (const visible of [thaiResult, heading("Is this what you meant?"), button("Yes, try it")]) {
         const box = await visible.boundingBox()

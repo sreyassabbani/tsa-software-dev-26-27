@@ -110,7 +110,7 @@ export function TornQrLab() {
                     : "Your own rule",
             status:
                 outcome.kind === "broken"
-                    ? `Broken by ${outcome.technique.name.toLowerCase()} (${outcome.technique.year})`
+                    ? `Broken by ${outcome.technique.name.toLowerCase()} (${outcome.technique.when ?? outcome.technique.year})`
                     : `Held in ${era}`
         })
 

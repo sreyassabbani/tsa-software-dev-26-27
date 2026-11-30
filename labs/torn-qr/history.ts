@@ -2,10 +2,28 @@
  * Primary sources for every date, name and fact in Torn QR Codes.
  */
 
+/**
+ * Single-bit noise on the line, the first thing the adversary tries. The year is
+ * the lab's first era, not a claim about one machine: Hamming (1950) is the
+ * source for single errors halting Bell Labs' relay computers in the 1940s.
+ */
 export const modelV = {
-    by: "Bell Labs Model V",
+    by: "Noise on the line",
     year: 1947,
-    when: "1947",
+    when: "the 1940s",
+    source: "https://doi.org/10.1002/j.1538-7305.1950.tb00463.x",
+    label: "Hamming (1950), Bell System Technical Journal 29(2), pp. 147–160"
+} as const
+
+/**
+ * Two bits flipping at once. Named for what it is, not for the code that later
+ * answered it. The year only orders the eras; Hamming (1950) already treats
+ * double errors, so the attack is not tied to any later inventor.
+ */
+export const bigSmudge = {
+    by: "Noise on the line",
+    year: 1960,
+    when: "a bigger smudge",
     source: "https://doi.org/10.1002/j.1538-7305.1950.tb00463.x",
     label: "Hamming (1950), Bell System Technical Journal 29(2), pp. 147–160"
 } as const
@@ -27,17 +45,21 @@ export const reedSolomon = {
 } as const
 
 export const qrCode = {
-    by: "Masahiro Hara and Denso Wave",
+    by: "Denso Wave",
     year: 1994,
     when: "1994",
-    source: "https://www.qrcode.com/en/about/error_correction.html",
-    label: "Denso Wave / ISO/IEC 18004 (1994), QR Code error correction levels L/M/Q/H (7%–30%)"
+    source: "https://www.qrcode.com/en/history/",
+    /** The standard's date and the recovery levels come from this second page. */
+    standardSource: "https://www.qrcode.com/en/about/standards.html",
+    label: "Denso Wave announced QR Code in 1994; ISO/IEC 18004 was approved in June 2000, with error correction levels L/M/Q/H restoring about 7%–30% of codewords (qrcode.com history and standards pages). Reed–Solomon: Reed & Solomon (1960), J. SIAM 8(2), pp. 300–304"
 } as const
 
 export const cardTrick = {
-    by: "2D parity (Bell Labs & CS Unplugged)",
+    by: "Two-dimensional parity checks",
     year: 1950,
     when: "1950",
-    source: "https://classic.csunplugged.org/error-detection/",
-    label: "Two-dimensional parity check (row and column parity)"
+    source: hamming.source,
+    /** The card-flip version students can try by hand. */
+    activitySource: "https://classic.csunplugged.org/activities/error-detection/",
+    label: "Row-and-column parity: Hamming (1950) for the code; CS Unplugged, Error Detection, for the card trick"
 } as const

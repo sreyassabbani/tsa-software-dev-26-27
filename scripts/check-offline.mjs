@@ -163,8 +163,14 @@ try {
         await questions.getByRole("link", { name: "How should a group decide?" }).click()
         await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
         await page.goto("/")
+        const cards = page.getByRole("region", { name: "Questions" })
+        assert.equal(await cards.getByRole("img").count(), 7)
+        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 6)
+        assert.equal(await cards.getByRole("link").count(), 1)
+        await cards.getByRole("link", { name: "How should a group decide? Start" }).press("Enter")
+        await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
         console.log(
-            "Offline navigation: missing route → home → about → question sheet → group decisions"
+            "Offline navigation: home → about → question sheet and illustrated card → group decisions"
         )
         await page.goto("/labs/secret-messages")
         await page.getByRole("button", { name: /Hide this location/ }).click()

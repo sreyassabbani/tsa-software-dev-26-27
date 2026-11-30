@@ -13,7 +13,13 @@ export function Scene({
     const gradient = useId()
 
     return (
-        <svg role="img" aria-label={label} viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+        <svg
+            role="img"
+            aria-label={label}
+            viewBox="0 0 200 240"
+            preserveAspectRatio="xMidYMid slice"
+            xmlns="http://www.w3.org/2000/svg"
+        >
             <defs>
                 <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
                     <stop stopColor={sky[0]} />
@@ -71,7 +77,8 @@ export function Friend({
 
 export function Cameo({ x, y, mood }: { x: number; y: number; mood: SnagMood }) {
     return (
-        <g transform={`translate(${x} ${y})`}>
+        // biome-ignore lint/a11y/noAriaHiddenOnFocusable: This SVG group and its shapes cannot receive focus.
+        <g transform={`translate(${x} ${y})`} aria-hidden="true" focusable="false">
             <ellipse cx="14" cy="25" rx="12" ry="3" fill="#30304e" opacity=".14" />
             <Snag size={28} mood={mood} />
         </g>

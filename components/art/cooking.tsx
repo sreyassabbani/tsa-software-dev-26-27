@@ -21,7 +21,7 @@ export function CookingArt() {
             <circle cx="137" cy="40" r="25" fill="#817cae" />
             <circle cx="137" cy="40" r="20" fill="#fff4db" />
             <path d="M135.5 23h3v4h-3zm0 30h3v4h-3zM120 38.5h4v3h-4zm30 0h4v3h-4z" fill="#d6b7c3" />
-            <path d="M135 29h3l1 11-3 10-3-1 2-10z" fill="#5d567e" />
+            <path d="M132 28l3-1 4 13-1 11h-3V40z" fill="#5d567e" />
             <circle cx="137" cy="40" r="3" fill="#e49278" />
             <path d="M0 176h200v64H0z" fill="#e6b6a2" />
             <path d="M0 206l200-31v41L38 240H0z" fill="#f1c8ad" />

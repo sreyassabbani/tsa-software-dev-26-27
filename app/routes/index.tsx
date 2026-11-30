@@ -1,91 +1,160 @@
 import { Dialog } from "@base-ui/react/dialog"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import {
+    ArrowRight,
     CookingPot,
     Drum,
     Hourglass,
     Info,
     Lock,
+    type LucideIcon,
     Pill,
     QrCode,
     Search,
     Users,
     X
 } from "lucide-react"
-import { useId, useState } from "react"
+import type { ComponentType } from "react"
+import { CookingArt } from "@/components/art/cooking"
+import { GroupDecisionsArt } from "@/components/art/group-decisions"
+import { MedicineArt } from "@/components/art/medicine"
+import { QrCodesArt } from "@/components/art/qr-codes"
+import { RhythmArt } from "@/components/art/rhythm"
+import { SearchArt } from "@/components/art/search"
+import { SecretsArt } from "@/components/art/secrets"
 import { Screen } from "@/components/stage/screen"
 import { Snag, SnagBubble } from "@/components/stage/snag"
 import { Button, buttonVariants } from "@/components/ui/button"
-
 import { ControlTooltip } from "@/components/ui/icon-button"
 
 export const Route = createFileRoute("/")({ component: Home })
 
+type Question = {
+    icon: LucideIcon
+    ask: string
+}
+
+type IllustratedQuestion = Question & {
+    art: ComponentType
+    title?: string
+    situation: string
+}
+
 const group = {
-    topic: "Group decisions",
+    art: GroupDecisionsArt,
     icon: Users,
     ask: "How should a group decide?",
+    situation: "Seven friends ranked three dinner spots and need to pick one.",
     link: {
         to: "/labs/fair-elections",
         search: { words: undefined, by: undefined }
     }
 } as const
 
-const upcoming = [
-    { topic: "Secrets", icon: Lock, ask: "How do you keep a message secret?" },
-    { topic: "QR codes", icon: QrCode, ask: "How does a scratched QR code still scan?" },
-    { topic: "Cooking", icon: CookingPot, ask: "How do you get six dishes ready with one oven?" },
-    { topic: "Rhythm", icon: Drum, ask: "How do you spread claps evenly over a beat?" },
-    { topic: null, icon: Hourglass, ask: "When should you stop looking and say yes?" },
-    { topic: "Medicine", icon: Pill, ask: "Did the new treatment actually work?" },
-    { topic: "Search", icon: Search, ask: "Which page should a search engine show first?" },
-    { topic: null, icon: Lock, ask: "How do strangers agree on a secret out loud?" }
+const upcoming: readonly (Question | IllustratedQuestion)[] = [
+    {
+        icon: Lock,
+        art: SecretsArt,
+        ask: "How do you keep a message secret?",
+        situation: "Pass a note across the table while everyone tries to read it."
+    },
+    {
+        icon: QrCode,
+        art: QrCodesArt,
+        ask: "How does a scratched QR code still scan?",
+        title: "Why does this QR code scan?",
+        situation: "A smudge covers part of the code, but it still scans."
+    },
+    {
+        icon: CookingPot,
+        art: CookingArt,
+        ask: "How do you get six dishes ready with one oven?",
+        title: "Six dishes, one oven?",
+        situation: "Dinner is at six, and some dishes must wait for oven space."
+    },
+    {
+        icon: Drum,
+        art: RhythmArt,
+        ask: "How do you spread claps evenly over a beat?",
+        title: "How do you space out claps?",
+        situation: "Fit three claps into eight beats so they sound as even as possible."
+    },
+    { icon: Hourglass, ask: "When should you stop looking and say yes?" },
+    {
+        icon: Pill,
+        art: MedicineArt,
+        ask: "Did the new treatment actually work?",
+        title: "Did the new treatment work?",
+        situation: "Some people felt better after taking it, and you want to know why."
+    },
+    {
+        icon: Search,
+        art: SearchArt,
+        ask: "Which page should a search engine show first?",
+        title: "Which page should show up first?",
+        situation: "Lots of pages match your search, and some link to each other."
+    },
+    { icon: Lock, ask: "How do strangers agree on a secret out loud?" }
 ]
 
-function TopicStrip() {
-    const hintId = useId()
-    const [activeHint, setActiveHint] = useState<string | null>(null)
+const upcomingCards = upcoming.filter((question) => "art" in question)
+
+function QuestionCardContent({
+    question,
+    status
+}: {
+    question: IllustratedQuestion
+    status: "live" | "soon"
+}) {
+    const { icon: Icon, art: Art, title = question.ask, situation } = question
+    const live = status === "live"
 
     return (
-        <nav aria-label="Topics" className="home-topics">
-            <span className="sr-only" id={hintId}>
-                Coming soon
-            </span>
-            <ul>
+        <>
+            <div className="home-card-art">
+                <Art />
+            </div>
+            <div className="home-card-copy">
+                <h2 id={live ? "group-question-title" : undefined}>
+                    <Icon aria-hidden="true" size={17} />
+                    <span>{title}</span>
+                </h2>
+                <p id={live ? "group-question-situation" : undefined}>{situation}</p>
+                {live ? (
+                    <span id="group-question-start" className="home-card-status">
+                        Start <ArrowRight aria-hidden="true" size={15} />
+                    </span>
+                ) : (
+                    <span className="home-card-status">Coming soon</span>
+                )}
+            </div>
+        </>
+    )
+}
+
+function QuestionCards() {
+    return (
+        <section aria-label="Questions" className="home-questions">
+            <ul className="home-question-list">
                 <li>
                     <Link
-                        className="home-topic home-topic-live"
-                        aria-label={group.topic}
                         {...group.link}
+                        aria-labelledby="group-question-title group-question-start"
+                        aria-describedby="group-question-situation"
+                        className="home-card home-card-live"
                     >
-                        <group.icon size={21} aria-hidden="true" />
+                        <QuestionCardContent question={group} status="live" />
                     </Link>
-                    <span className="home-topic-hint" aria-hidden="true">
-                        {group.topic}
-                    </span>
                 </li>
-                {upcoming.map(({ topic, icon: Icon }) =>
-                    topic ? (
-                        <li key={topic}>
-                            <button
-                                type="button"
-                                className="home-topic"
-                                aria-label={topic}
-                                aria-describedby={hintId}
-                                data-show-hint={activeHint === topic ? "" : undefined}
-                                onClick={() => setActiveHint(activeHint === topic ? null : topic)}
-                                onBlur={() => setActiveHint(null)}
-                            >
-                                <Icon size={21} aria-hidden="true" />
-                            </button>
-                            <span className="home-topic-hint" aria-hidden="true">
-                                {topic} · Coming soon
-                            </span>
-                        </li>
-                    ) : null
-                )}
+                {upcomingCards.map((question) => (
+                    <li key={question.ask}>
+                        <article className="home-card">
+                            <QuestionCardContent question={question} status="soon" />
+                        </article>
+                    </li>
+                ))}
             </ul>
-        </nav>
+        </section>
     )
 }
 
@@ -173,7 +242,7 @@ function Home() {
                     <QuestionSheet />
                 </div>
             </section>
-            <TopicStrip />
+            <QuestionCards />
         </Screen>
     )
 }

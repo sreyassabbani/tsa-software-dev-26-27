@@ -1,6 +1,6 @@
 # The secret-message lab, as a script
 
-The words a learner sees after choosing “How do you keep a message secret?” on the start page, in the order they see them. Draft, 2026-11-30, for review before anyone builds it.
+The words a learner sees after choosing “How do you keep a message secret?” on the start page, in the order they see them. Draft, 2026-11-30. First edit done (voice is Snag; card 1 and openers cut to the text budget). Still to do before building: the six **[needs source]** items, and a pass on cards 4–7 for length.
 
 `{braces}` are filled from the learner's words, examples, or results. Lines starting with **→** are buttons. Italic notes tell the team what to show. Source links sit beside the claim they support.
 
@@ -8,27 +8,30 @@ The words a learner sees after choosing “How do you keep a message secret?” 
 
 1. **A button is the learner's question.** The card below it answers that question in its first sentence. When the learner is answering a question, the button can be their answer.
 2. **Start with the thing the learner just touched.** Say “your sentence,” “that star,” or “the note above.” Call people by name and show what they can see.
-3. **One voice.** I sit next to you, work out what you meant, and play the person who gets a look at the note. At most one dry aside per card, never in instructions.
+3. **One voice: Snag.** Snag reads your idea back fairly, then plays the person who gets a look at the note. At most one dry aside per card, never in instructions, never mocking the learner.
 4. **Show the evidence.** Line up the letters, let the learner spot the repeat, and leave the next move to them. Historical names for their way of scrambling appear in the reveal.
-5. **Keep one trail.** Each card opens below the last one. Finished cards fold to one line, such as “I read the note in {year},” and reopen on tap. Edits add cards below the originals. With reduced motion, new cards just appear.
+5. **Text budget (AGENTS.md rule 15).** Headings 8 words or fewer, one sentence per card body, Snag 12 words or fewer. The note, the letters and the crossings-out do the explaining.
+6. **Keep one trail.** Each card opens below the last one. Finished cards fold to one line, such as “I read the note in {year},” and reopen on tap. Edits add cards below the originals. With reduced motion, new cards just appear.
 
 ## 1 · The note
 
-**A note for Maya**
+**Get this note to Maya. Dad will read anything.**
 
-Maya is across the table at your dad's birthday dinner. You need her to get everyone to sign his card without him seeing it. The note has to pass right by him. Dad has never met a folded piece of paper he didn't want to open.
+*[the note as a folded slip of paper, first line visible: "The birthday card is in the hall closet…"; tap opens the whole note. Label: Sample note.]*
 
-*Sample note*
+*Snag:* Dad has never met a folded note he didn't open.
+
+*Full note, behind the tap:*
 
 > The birthday card is in the hall closet on the shelf above the shoes, inside the bag with the spare wrapping paper. Can you get it when Dad goes to put the kettle on? Ask everyone to sign the inside and leave the front blank so Leo has room to draw. There is a blue pen in the kitchen drawer by the tea towels. Put the card back in the bag when you are done. I will bring it out with the cake after we clear the plates.
 
-How would you scramble this so Maya can read it and anyone else who picks it up can't? Write it the way you'd explain it to her.
+How would you scramble it so only Maya can read it?
 
 *[blank box labeled **What would you tell Maya?**]*
 
 **→ What would that do to my note?** · **→ Can I show you by hand?**
 
-*If the learner pauses on a blank box:* What would you do to one letter?
+*If the learner pauses on a blank box, Snag:* Start small. What would you do to one letter?
 
 ## 2 · Working out what you meant
 
@@ -106,7 +109,7 @@ I found {number of ways} ways to make sense of your {sentence or example}. Here'
 
 ## 3 · What Maya gets
 
-I tried {the words you wrote | the way you picked | the steps I got from your example} on your note. Here's what Maya would get.
+Here's your note after your steps.
 
 *[Show the original letters and what each numbered step does. Label the last line **What Maya gets**. Let the full note open on tap.]*
 
@@ -114,7 +117,7 @@ I tried {the words you wrote | the way you picked | the steps I got from your ex
 
 ### 3a · Can Maya get it back?
 
-- *She can:* Yes. I undid your steps with what you gave Maya. I got the original letters back. *[show the scrambled letters changing back]*
+- *She can:* Yes. *[show the scrambled letters changing back]*
 - *She gets stuck:* Maya gets stuck at {step}. She sees **{symbol}** where you wrote **{original letter}**. It could stand for {possible letters}. *[line up the two versions at that spot]*
 
 *If she can:* **→ Could someone else read it?**
@@ -123,7 +126,7 @@ I tried {the words you wrote | the way you picked | the steps I got from your ex
 
 ## 4 · Someone else gets the note
 
-I'll try to read what Maya gets. My first try is set in 1586. I have the scrambled note. What you told Maya stays with her.
+*Snag:* My turn. It's 1586, and I've got the scrambled note.
 
 *[Show what I can see. Use the matching line below after the first opening or as the opening for a later year. Show its source with the date.]*
 

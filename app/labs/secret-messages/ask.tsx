@@ -140,7 +140,6 @@ export function Ask({
                                             })
                                         )
                                     }
-                                    placeholder="e.g. intend"
                                     className="field mt-1 block font-mono uppercase"
                                 />
                             </label>
@@ -157,7 +156,6 @@ export function Ask({
                                             })
                                         )
                                     }
-                                    placeholder="e.g. JPWISJ"
                                     className="field mt-1 block font-mono uppercase"
                                 />
                             </label>

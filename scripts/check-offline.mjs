@@ -178,8 +178,9 @@ try {
         await page.goto("/")
         const cards = page.getByRole("region", { name: "Questions" })
         assert.equal(await cards.getByRole("img").count(), 7)
-        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 6)
-        assert.equal(await cards.getByRole("link").count(), 1)
+        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 5)
+        assert.equal(await cards.getByRole("link").count(), 2)
+        await cards.getByRole("link", { name: "How do you keep a message secret? Start" }).waitFor()
         await cards.getByRole("link", { name: "How should a group decide? Start" }).press("Enter")
         await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
         console.log(

@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { type ComponentType, useEffect, useState } from "react"
 import { IdeaShelf, questionStatus, SnagScore, WelcomeBack, XpStreak } from "@/app/home/dashboard"
+import { hasSavedTrail } from "@/app/labs/secret-note/saved"
 import { type LearnerRecord, localDay } from "@/app/lib/learner-record"
 import { loadProgress } from "@/app/lib/progress"
 import { CookingArt } from "@/components/art/cooking"
@@ -55,13 +56,23 @@ const group = {
     }
 } as const
 
+const secret = {
+    art: SecretsArt,
+    icon: Lock,
+    ask: "How do you keep a message secret?",
+    situation: "Pass a note across the table while everyone tries to read it.",
+    link: { to: "/labs/telegram" }
+} as const
+
+type Progress = "new" | "in progress" | "done"
+
+/** The note lab keeps its own trail, so its status comes from that and the finished list. */
+function secretStatus(): Progress {
+    if (loadProgress().completedLabs.includes("telegram")) return "done"
+    return hasSavedTrail() ? "in progress" : "new"
+}
+
 const upcoming: readonly (Question | IllustratedQuestion)[] = [
-    {
-        icon: Lock,
-        art: SecretsArt,
-        ask: "How do you keep a message secret?",
-        situation: "Pass a note across the table while everyone tries to read it."
-    },
     {
         icon: QrCode,
         art: QrCodesArt,
@@ -106,11 +117,14 @@ const upcomingCards = upcoming.filter((question) => "art" in question)
 function QuestionCardContent({
     question,
     status,
+    id,
     progress = "new"
 }: {
     question: IllustratedQuestion
     status: "live" | "soon"
-    progress?: "new" | "in progress" | "done"
+    /** Names the live card's parts for its link. */
+    id?: string
+    progress?: Progress
 }) {
     const { icon: Icon, art: Art, title = question.ask, situation } = question
     const live = status === "live"
@@ -121,13 +135,13 @@ function QuestionCardContent({
                 <Art />
             </div>
             <div className="home-card-copy">
-                <h2 id={live ? "group-question-title" : undefined}>
+                <h2 id={live ? `${id}-title` : undefined}>
                     <Icon aria-hidden="true" size={17} />
                     <span>{title}</span>
                 </h2>
-                <p id={live ? "group-question-situation" : undefined}>{situation}</p>
+                <p id={live ? `${id}-situation` : undefined}>{situation}</p>
                 {live ? (
-                    <span id="group-question-start" className="home-card-status">
+                    <span id={`${id}-start`} className="home-card-status">
                         {progress === "done" ? (
                             <>
                                 <CircleCheck aria-hidden="true" size={15} /> Done · Play again
@@ -148,6 +162,8 @@ function QuestionCardContent({
 }
 
 function QuestionCards({ record }: { record: LearnerRecord }) {
+    const [secretProgress, setSecretProgress] = useState<Progress>("new")
+    useEffect(() => setSecretProgress(secretStatus()), [])
     return (
         <section aria-label="Questions" className="home-questions">
             <ul className="home-question-list">
@@ -161,7 +177,23 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
                         <QuestionCardContent
                             question={group}
                             status="live"
+                            id="group-question"
                             progress={questionStatus(record, "fair-elections")}
+                        />
+                    </Link>
+                </li>
+                <li>
+                    <Link
+                        {...secret.link}
+                        aria-labelledby="secret-question-title secret-question-start"
+                        aria-describedby="secret-question-situation"
+                        className="home-card home-card-live"
+                    >
+                        <QuestionCardContent
+                            question={secret}
+                            status="live"
+                            id="secret-question"
+                            progress={secretProgress}
                         />
                     </Link>
                 </li>
@@ -207,6 +239,13 @@ function QuestionSheet() {
                     >
                         <group.icon size={20} aria-hidden="true" />
                         {group.ask}
+                    </Link>
+                    <Link
+                        {...secret.link}
+                        className={buttonVariants({ width: "full", className: "question-open" })}
+                    >
+                        <secret.icon size={20} aria-hidden="true" />
+                        {secret.ask}
                     </Link>
                     <section aria-labelledby="upcoming-questions" className="question-upcoming">
                         <h3 id="upcoming-questions">Coming soon</h3>

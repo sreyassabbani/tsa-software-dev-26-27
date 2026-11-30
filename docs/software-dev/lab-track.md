@@ -14,7 +14,7 @@ Pinned by `labs/fair-elections/demo.test.ts`.
    - The grid shows A beats B 3–2, A beats C 3–2 and B beats C 5–0, so a judge can check it by eye.
 5. **Who invented this?** opens the reveal (Borda).
 
-In words, the sentence "first place is worth 2, second place worth 1, nothing else, ties by alphabet" reads as the same rule. It needs the live translator for now, because `app/translator/demo-cache.json` has no Fair Elections entry. That is a website-track change, listed in the PR.
+In words, the sentence "first place is worth 2, second place worth 1, nothing else, ties by alphabet" reads as the same rule. It is in the rehearsed cache, so it works with no network.
 
 The Burlington ballots are labeled on screen as reconstructed. There are 8,829 of them, from the 8,980 in the real race minus the ballots exhausted by round 2. The source note links the round counts and the unofficial one-on-one counts.
 

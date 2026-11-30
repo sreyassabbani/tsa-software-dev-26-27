@@ -5,7 +5,7 @@ Everything we need to do and know to run the demo at the judging table. The seve
 ## Network and fallback
 
 - Run the main judging path from the installed offline app once it passes rehearsal on the actual devices. Keep the battery-powered laptop ready with the same build and the code open. Print the unlabeled decision so both judges can see it during a fallback.
-- Typing a rule in words needs the MacBook's translator, reached over our own hotspot or travel router. With no network, the judge scrambles a few words by hand and the engine works out the rule; rehearse both. The rehearsed sentences are cached in the build.
+- Typing a rule in words needs the MacBook's translator, reached over our own hotspot or travel router. With no network, the judge scrambles a few words by hand and the engine works out the rule; rehearse both. The rehearsed Secret Messages and Fair Elections sentences are cached in the build.
 - The LAN command `bun run serve` and the phone command use the built router, including the translator endpoint. Rehearsed sentences work without credentials. To enable a live model on the judging network, set `TRANSLATOR_ADAPTERS` to the configured adapter on the MacBook. Keep the secret on that machine.
 - Use a network during installation and updates. The venue provides no Wi-Fi. If a hotspot is used, prepare an alternate presentation plan (guide p. 326 D). Keep one timed airplane-mode rehearsal in the final prep.
 

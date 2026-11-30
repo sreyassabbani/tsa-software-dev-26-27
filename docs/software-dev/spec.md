@@ -126,7 +126,7 @@ Each module stays small, pure and commented, and is listed in the root README's 
 
 **Built for the Telegram invent screen** (`app/labs/secret-messages/`): the screen's states (`invent-state.ts`), edits to the learner's own steps (`rule-edit.ts`) and saved-draft migration (`saved-draft.ts`).
 
-**Planned:** the translator adapters ([build order](../invent-in-your-words.md#build-order)).
+**Built for the translator** (`app/translator/adapters/`): the model adapters (Anthropic API, OpenCode, Claude CLI, Codex CLI) tried in order by `chain.ts`. The CLI and server adapters assume a POSIX host such as the judging MacBook. See the [build order](../invent-in-your-words.md#build-order).
 
 ## Architecture
 

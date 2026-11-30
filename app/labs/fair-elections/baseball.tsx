@@ -1,74 +1,33 @@
-import { useMemo, useState } from "react"
+import { Link } from "@tanstack/react-router"
+import { useMemo } from "react"
 import { RuleSteps } from "@/components/stage/rule-playback"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { smallestBallotFlip } from "@/labs/fair-elections/ballot-flip"
-import { CY_YOUNG_2016, CY_YOUNG_2016_OFFICIAL } from "@/labs/fair-elections/cy-young-2016"
-import { describeVotingRule } from "@/labs/fair-elections/describe"
+import {
+    CY_YOUNG_2016,
+    CY_YOUNG_2016_OFFICIAL,
+    cyYoung2016Writers
+} from "@/labs/fair-elections/cy-young-2016"
 import { type Evaluation, evaluateRule } from "@/labs/fair-elections/evaluate"
 import type { VotingRule } from "@/labs/fair-elections/rule"
 import { BaseballBallots, ExampleBallots, FlipBallots } from "./baseball-ballots"
-import { BaseballTally, firstPlaceLeader, firstVotes } from "./baseball-tally"
-import { measureNames } from "./count-frames"
+import { BaseballTally, firstPlaceLeader, firstVotes, officialPoints } from "./baseball-tally"
+import { CardHeading } from "./compose-rule"
 import { CountTally } from "./playback"
+import { baseball, counting, playback } from "./script"
+import type { Pitcher } from "./trail"
 
 const election = CY_YOUNG_2016
-const { winner: official, points } = CY_YOUNG_2016_OFFICIAL
-function compare(first: VotingRule, rule: VotingRule) {
-    const before = evaluateRule(election, first)
-    const after = evaluateRule(election, rule)
-    const picks = [...new Set([before.winner, after.winner, official])]
-    if (picks.length === 1) picks.push(firstPlaceLeader)
-    const contenders = [...new Set([official, firstPlaceLeader, ...picks])]
-    if (before.winner !== after.winner) return { before, after, picks, contenders }
-    const newerFlip = smallestBallotFlip(election, rule)
-    const olderFlip = first === rule ? newerFlip : smallestBallotFlip(election, first)
-    const change =
-        olderFlip && (!newerFlip || olderFlip.swaps.length < newerFlip.swaps.length)
-            ? { flip: olderFlip, label: "your first rule" }
-            : newerFlip && { flip: newerFlip, label: "your final rule" }
-    return { before, after, picks, contenders, change }
-}
-
-function Winner({
-    label,
-    winner,
-    run,
-    rule
-}: {
-    label: string
-    winner: string
-    run?: Evaluation
-    rule?: VotingRule
-}) {
-    const round = run?.rounds.length === 1 ? run.rounds[0] : undefined
-    const score = round?.scores.find(({ candidate }) => candidate === winner)?.score
-    const count = rule?.count
-    const firstOnly =
-        count?.kind === "points" &&
-        count.points[0] === 1 &&
-        count.points.slice(1).every((weight) => weight === 0)
-    return (
-        <div className="grid grid-cols-[6.3rem_1fr] items-baseline gap-x-2 py-2 sm:block sm:px-4 sm:py-3">
-            <dt className="text-sm text-ink-soft">{label}</dt>
-            <dd className="font-semibold sm:mt-1 sm:text-xl">{winner}</dd>
-            {round && score !== undefined ? (
-                <dd className="col-start-2 text-sm text-ink-soft">
-                    <span className="font-mono">{firstOnly ? firstVotes.get(winner) : score}</span>{" "}
-                    {firstOnly ? "first-place votes" : measureNames[round.measure].toLowerCase()}
-                </dd>
-            ) : null}
-        </div>
-    )
-}
+const { winner: official } = CY_YOUNG_2016_OFFICIAL
 
 function RuleCount({ label, rule, run }: { label: string; rule: VotingRule; run: Evaluation }) {
     return (
         <section className="grid gap-2">
             <h3 className="font-semibold">{label}</h3>
-            <RuleSteps steps={describeVotingRule(rule, election)} />
+            <RuleSteps steps={playback.steps(rule, election)} />
             <ol className="grid gap-3">
                 {run.rounds.map((round, index) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: rounds have a fixed order within a completed count
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the rounds stay in the order they were run
                     <li key={index} className="border-rule border-t pt-2">
                         <CountTally
                             frame={{ round, removed: round.removed, step: 0, dropped: [] }}
@@ -83,101 +42,111 @@ function RuleCount({ label, rule, run }: { label: string; rule: VotingRule; run:
 export function Baseball({
     first,
     rule,
+    revised,
+    hasGroup,
     onAnswer
 }: {
     first: VotingRule
     rule: VotingRule
-    onAnswer: () => void
+    revised: boolean
+    hasGroup: boolean
+    onAnswer?: (answer: Pitcher) => void
 }) {
-    const { before, after, picks, contenders, change } = useMemo(
-        () => compare(first, rule),
-        [first, rule]
+    const before = useMemo(() => evaluateRule(election, first), [first])
+    const after = useMemo(() => evaluateRule(election, rule), [rule])
+    const agree = revised && before.winner === after.winner
+    // This is a small hypothetical to read on a phone. Search at most two writers.
+    const flip = useMemo(
+        () => (agree ? smallestBallotFlip(election, rule, 2) : undefined),
+        [agree, rule]
     )
-    const [answer, setAnswer] = useState<string>()
+    const swap = flip?.swaps.length === 1 ? flip.swaps[0] : undefined
+    const writer = swap ? cyYoung2016Writers[swap.index] : undefined
+    const contenders = [...new Set([official, firstPlaceLeader, before.winner, after.winner])]
+    const changed = hasGroup ? baseball.changed : baseball.changedBefore
+    const originalMethod = counting(first.count)
+    const finalMethod = counting(rule.count)
+    const revision =
+        originalMethod === counting({ kind: "points", points: [1] }) &&
+        finalMethod === counting({ kind: "points", points: [2, 1] })
+            ? baseball.pointsForSecondToo
+            : finalMethod
     return (
-        <article className="grid gap-5">
-            <header className="grid gap-2">
-                <p className="text-sm font-semibold text-ink-soft">
-                    2016 American League Cy Young Award
-                </p>
-                <h1 className="editorial-title" tabIndex={-1}>
-                    Same ballots. Who wins?
-                </h1>
+        <>
+            <CardHeading>{baseball.opening}</CardHeading>
+            <p className="max-w-prose">{baseball.setup}</p>
+            <ul className="grid list-disc gap-2 pl-5">
+                <li>
+                    {baseball.first(originalMethod, before.winner)}{" "}
+                    {baseball.firstVotes(firstVotes.get(before.winner) ?? 0)}
+                </li>
+                {revised ? <li>{changed(revision, after.winner)}</li> : null}
+                <li>
+                    {baseball.official(
+                        official,
+                        officialPoints.get(official) ?? 0,
+                        officialPoints.get(firstPlaceLeader) ?? 0
+                    )}
+                </li>
+            </ul>
+            {agree ? (
                 <p>
-                    Baseball writers listed their picks for the American League’s best pitcher. Your
-                    first and final rules count those same {election.groups.length} published votes.
-                </p>
-            </header>
-            <dl className="divide-y divide-rule rounded-tile bg-surface px-3 sm:grid sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-0">
-                <Winner label="Your first rule" winner={before.winner} run={before} rule={first} />
-                <Winner label="Your final rule" winner={after.winner} run={after} rule={rule} />
-                <Winner label="Official winner" winner={official} />
-            </dl>
-            {before.winner === after.winner ? (
-                <p>
-                    Both of your rules pick <strong>{after.winner}</strong>.
+                    {baseball.agrees(after.winner)}{" "}
+                    {flip
+                        ? writer
+                            ? baseball.swap(writer, flip.winner)
+                            : baseball.swapMany(flip.swaps.length, flip.winner)
+                        : null}
                 </p>
             ) : null}
-            <div className="grid gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start md:gap-x-8">
-                <div className="grid gap-3">
+            <div className="grid min-w-0 gap-4 md:grid-cols-2 md:items-start">
+                <div className="grid min-w-0 gap-2">
                     <BaseballTally contenders={contenders} />
                     <ExampleBallots firstPlaceLeader={firstPlaceLeader} />
+                    {flip ? <FlipBallots flip={flip} original={after.winner} /> : null}
+                </div>
+                <div className="grid min-w-0 gap-2">
                     <details className="border-rule border-b">
-                        <summary className="min-h-11 py-2 font-semibold">
-                            See how your rules counted
+                        <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+                            {baseball.counts}
                         </summary>
-                        <div className="grid gap-5 pb-3">
-                            <RuleCount label="Your first rule" rule={first} run={before} />
-                            <RuleCount label="Your final rule" rule={rule} run={after} />
+                        <div className="grid gap-4 pb-3">
+                            <RuleCount label={baseball.firstCount} rule={first} run={before} />
+                            {revised ? (
+                                <RuleCount label={baseball.finalCount} rule={rule} run={after} />
+                            ) : null}
                         </div>
                     </details>
+                    <BaseballBallots />
                 </div>
-                <section
-                    className="grid gap-3 border-rule border-l-2 pl-4"
-                    aria-labelledby="defend-result"
-                >
-                    <h2 id="defend-result" className="editorial-sub">
-                        Which result would you defend to the pitchers?
-                    </h2>
-                    <div className="flex flex-wrap gap-2">
-                        {picks.map((choice) => (
-                            <Button
-                                key={choice}
-                                tone={answer === choice ? "primary" : "quiet"}
-                                aria-pressed={answer === choice}
-                                onClick={() => {
-                                    if (!answer) onAnswer()
-                                    setAnswer(choice)
-                                }}
-                            >
-                                {choice}
-                            </Button>
-                        ))}
-                    </div>
-                    <div aria-live="polite" className="grid gap-3">
-                        {answer ? (
-                            <>
-                                <p>
-                                    The writers faced the same choice your friends did. Should the
-                                    most first choices win, or should second and lower choices count
-                                    too? The writers gave {points.join(", ")} points from first to
-                                    fifth. {official} got more second places, enough to finish ahead
-                                    of {firstPlaceLeader} on points.
-                                </p>
-                                {change ? (
-                                    <FlipBallots {...change} original={after.winner} />
-                                ) : before.winner === after.winner ? (
-                                    <p>
-                                        Swapping the same two names on any number of ballots leaves
-                                        your winner in place.
-                                    </p>
-                                ) : null}
-                            </>
-                        ) : null}
-                    </div>
-                </section>
             </div>
-            <BaseballBallots />
-        </article>
+            <section className="grid gap-3 border-rule border-t pt-3">
+                <h3 className="editorial-sub">{baseball.ask}</h3>
+                {onAnswer ? (
+                    <div className="flex flex-wrap gap-2">
+                        <Button tone="quiet" onClick={() => onAnswer("Justin Verlander")}>
+                            {baseball.verlander}
+                        </Button>
+                        <Button tone="quiet" onClick={() => onAnswer("Rick Porcello")}>
+                            {baseball.porcello}
+                        </Button>
+                    </div>
+                ) : null}
+            </section>
+        </>
+    )
+}
+
+export function BaseballAnswer({ active }: { active: boolean }) {
+    return (
+        <>
+            <CardHeading>{baseball.answerOpening}</CardHeading>
+            <p className="max-w-prose">{baseball.explanation}</p>
+            {active ? (
+                <Link to="/" className={buttonVariants({ className: "justify-self-start" })}>
+                    {baseball.restart}
+                </Link>
+            ) : null}
+        </>
     )
 }

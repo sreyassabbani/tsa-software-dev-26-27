@@ -2,9 +2,9 @@ import { type ReactNode, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-export function usePlayback(length: number, onReady?: (ready: boolean) => void) {
-    const [frame, setFrame] = useState(0)
-    const [playing, setPlaying] = useState(true)
+export function usePlayback(length: number, onReady?: (ready: boolean) => void, finished = false) {
+    const [frame, setFrame] = useState(finished ? length - 1 : 0)
+    const [playing, setPlaying] = useState(!finished)
     const end = length - 1
     const current = Math.min(frame, end)
     useEffect(() => {
@@ -29,25 +29,41 @@ export function usePlayback(length: number, onReady?: (ready: boolean) => void) 
     return { current, end, playing, go, toggle }
 }
 
-export function PlaybackControls({ playback }: { playback: ReturnType<typeof usePlayback> }) {
+const defaultCopy = {
+    label: "Playback",
+    back: "Back a step",
+    next: "Next step",
+    replay: "Replay",
+    pause: "Pause",
+    play: "Play",
+    result: "Show result"
+}
+
+export function PlaybackControls({
+    playback,
+    copy = defaultCopy
+}: {
+    playback: ReturnType<typeof usePlayback>
+    copy?: typeof defaultCopy
+}) {
     const { current, end, playing, go, toggle } = playback
     return (
-        <fieldset aria-label="Playback" className="flex flex-wrap items-center gap-1 sm:gap-2">
+        <fieldset aria-label={copy.label} className="flex flex-wrap items-center gap-1 sm:gap-2">
             <Button tone="quiet" disabled={current === 0} onClick={() => go(current - 1)}>
-                Back a step
+                {copy.back}
             </Button>
             <Button tone="quiet" disabled={current === end} onClick={() => go(current + 1)}>
-                Next step
+                {copy.next}
             </Button>
             <Button tone="bare" className="motion-reduce:hidden" onClick={toggle}>
-                {current === end ? "Replay" : playing ? "Pause" : "Play"}
+                {current === end ? copy.replay : playing ? copy.pause : copy.play}
             </Button>
             <Button
                 tone="bare"
                 className="hidden motion-reduce:inline-flex"
                 onClick={() => go(end)}
             >
-                Show result
+                {copy.result}
             </Button>
         </fieldset>
     )

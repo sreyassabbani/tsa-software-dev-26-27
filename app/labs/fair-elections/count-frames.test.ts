@@ -1,10 +1,11 @@
 import { expect, test } from "bun:test"
 import { evaluateRule, knownRules } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
-import { countPlayback, dinnerCards, markBallot, playbackResult } from "./count-frames"
+import { countPlayback, dinnerCards, markBallot, playbackReason } from "./count-frames"
 
 test("points and the matching totals appear together as ballots are marked", () => {
-    const { frames, winner } = countPlayback(dinner, knownRules.borda)
+    const run = countPlayback(dinner, knownRules.borda)
+    const { frames } = run
     const [ballot] = dinnerCards
     const [points, , totals] = frames
     if (!points || !totals || !ballot)
@@ -16,7 +17,7 @@ test("points and the matching totals appear together as ballots are marked", () 
     })
     expect(points.round).toEqual(totals.round)
     expect(totals.round).toEqual(evaluateRule(dinner, knownRules.borda).rounds[0])
-    expect(playbackResult(totals, winner)).toBe("Your rule picks Thai with 9 points.")
+    expect(playbackReason(dinner, run, knownRules.borda)).toBe("Thai got 9 points.")
 })
 
 test("a dropped place stays crossed out and the next active choice gets the count", () => {

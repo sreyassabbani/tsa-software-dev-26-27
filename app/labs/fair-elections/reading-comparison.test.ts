@@ -6,7 +6,7 @@ import { comparesLastChoices, comparisonCards, readingNames } from "./reading-co
 test("names the two last-choice readings by their different actions", () => {
     const rules = [knownRule({ kind: "fewest-last" }), knownRules.coombs] as const
     expect(readingNames(rules)).toEqual([
-        "Count last choices once",
+        "Count last places once",
         expect.stringContaining("Cross off the most last choices")
     ])
     expect(comparesLastChoices(rules)).toBe(true)

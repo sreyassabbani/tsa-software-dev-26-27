@@ -15,15 +15,22 @@ export function findObjection(
     rule: VotingRule,
     seen: readonly Check[]
 ): ParadoxEvidence | undefined {
+    return tryDinnerGroups(rule, seen).objection
+}
+
+export function tryDinnerGroups(rule: VotingRule, seen: readonly Check[]) {
     const invention = createInvention(rule)
     const keys = new Set(seen.map(checkKey))
+    let objection: ParadoxEvidence | undefined
+    let held = true
     for (const technique of arsenal.techniques) {
         const attempt = technique.attempt(invention)
-        if (attempt.kind === "broke") {
-            const { evidence } = dinnerObjection(attempt.evidence)
-            if (!keys.has(checkKey(checkFromObjection(evidence)))) return evidence
-        }
+        if (attempt.kind !== "broke") continue
+        held = false
+        const { evidence } = dinnerObjection(attempt.evidence)
+        if (!objection && !keys.has(checkKey(checkFromObjection(evidence)))) objection = evidence
     }
+    return { objection, held }
 }
 
 /** Recreate the same votes from the rules that brought them up, including each original pick. */

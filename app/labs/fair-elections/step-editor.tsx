@@ -1,24 +1,14 @@
 import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button } from "@/components/ui/button"
-import {
-    authoringOptions,
-    type DetailKey,
-    type Draft,
-    describeVotingRule,
-    newPart
-} from "@/labs/fair-elections"
+import { type DetailKey, type Draft, newPart } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
 import { Select } from "./fields"
 import { stepsResult } from "./invent"
 import { PartEditor } from "./part-editor"
 
-const missingSteps: Partial<Record<DetailKey, string>> = {
-    "tie-break": "Choose what should happen if places tie.",
-    "nobody-beats-all": "Choose what to count if no place beats all the others.",
-    "how-to-win": "Choose what a place has to do to win.",
-    "remove-who": "Choose which place to cross out.",
-    "stop-when": "Choose when to stop crossing out places."
-}
+import { editor, playback } from "./script"
+
+const missingSteps: Partial<Record<DetailKey, string>> = editor.missing
 
 function Status({ draft }: { draft: Draft }) {
     if (draft.parts.length === 0) return null
@@ -26,8 +16,8 @@ function Status({ draft }: { draft: Draft }) {
     if (made.kind === "valid") {
         return (
             <div className="paper-slip">
-                <h3 className="mb-2 font-semibold">Here’s how your count works</h3>
-                <RuleSteps steps={describeVotingRule(made.rule, dinner)} />
+                <h3 className="mb-2 font-semibold">{editor.preview}</h3>
+                <RuleSteps steps={playback.steps(made.rule, dinner)} />
             </div>
         )
     }
@@ -35,8 +25,8 @@ function Status({ draft }: { draft: Draft }) {
     return (
         <p className="text-(length:--text-body)">
             {made.kind === "invalid"
-                ? (made.detail && missingSteps[made.detail]) || made.reason
-                : "Remove the second set of steps, or choose to use it when no place beats all the others."}
+                ? (made.detail && missingSteps[made.detail]) || editor.invalid(made.reason)
+                : editor.extra}
         </p>
     )
 }
@@ -64,12 +54,10 @@ export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
             {canAdd ? (
                 <div className="flex flex-col gap-2">
                     <p className="font-semibold text-(length:--text-mono-data)">
-                        {fallback
-                            ? "If no place beats all the others, what should we count?"
-                            : "Choose what to do with the votes first."}
+                        {fallback ? editor.fallback : editor.firstMove}
                     </p>
                     <div className="choice-grid">
-                        {authoringOptions.map((option) => (
+                        {editor.choices.map((option) => (
                             <Button
                                 key={option.kind}
                                 tone="quiet"
@@ -87,13 +75,9 @@ export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
                 </div>
             ) : null}
             <Select
-                label="If places tie"
+                label={editor.tie}
                 value={draft.tieBreak}
-                options={[
-                    ["alphabetical", "Earlier in the alphabet wins"],
-                    ["fewest-last", "Fewer last choices, then alphabetical"],
-                    ["draw", "Draw once. Keep the draw when replaying."]
-                ]}
+                options={editor.tieOptions}
                 onChange={(tieBreak) => onChange({ ...draft, tieBreak })}
             />
             <Status draft={draft} />

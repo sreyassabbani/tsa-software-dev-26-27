@@ -1,3 +1,72 @@
 .screen.dinner-lab[data-width="wide"] {
     --measure: 62rem;
 }
+
+.dinner-trail {
+    display: grid;
+    gap: 0.625rem;
+}
+
+.dinner-trail > li {
+    min-inline-size: 0;
+}
+
+.dinner-card {
+    display: grid;
+    min-inline-size: 0;
+    gap: 1rem;
+    padding: clamp(0.75rem, 2.5vw, 1.75rem);
+}
+
+.dinner-active,
+.dinner-completed {
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-tile);
+    background: var(--color-surface);
+}
+
+.dinner-active {
+    scroll-margin-block-start: 1rem;
+}
+
+.dinner-card-heading {
+    max-inline-size: 66ch;
+    font-size: var(--text-body);
+    font-weight: 650;
+}
+
+.dinner-card [data-card-heading]:focus {
+    outline: none;
+}
+
+.dinner-completed > summary {
+    min-block-size: 44px;
+    padding: 0.625rem 0.875rem;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.dinner-completed[open] > summary {
+    border-bottom: 1px solid var(--color-rule);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dinner-active {
+        animation: dinner-arrive 280ms ease-out both;
+    }
+}
+
+@keyframes dinner-arrive {
+    from {
+        opacity: 0;
+        translate: 0 0.6rem;
+    }
+    to {
+        opacity: 1;
+        translate: 0;
+    }
+}

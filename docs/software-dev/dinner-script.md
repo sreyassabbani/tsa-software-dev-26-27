@@ -157,3 +157,41 @@ Here's one. Groups that rank their choices aren't only friends at dinner. Every 
 
 - **The step-by-step editor hands over methods.** Its options include "Beats every other place" and "Wins the most comparisons", each a whole method in one tap (AGENTS.md rule 10). It needs raw moves instead.
 - Step 4's "I tried every kind of trouble I know how to look for" is only honest if the attacker actually tries every kind it has. Check that before shipping the line.
+
+## Lines used when the votes or the learner take a different turn
+
+The problem title also labels the trail. A completed card folds to its question, the answer the learner chose, or its result. The first and final rules on the baseball vote are the ones the learner confirmed.
+
+### Reading and editing
+
+- Other missing details ask “What should I count on each friend's list?”, “How many points should each choice get?”, “Which place should I cross out each time?” or “When should I stop crossing out places?” The answer button still says **Add this to my sentence**.
+- If the sentence has no room for an answer, say “Shorten your sentence to make room for the answer.” **→ Let me shorten it**
+- If there are more than two possible meanings, show them two at a time. **→ Show me the earlier choices** · **→ Show me the other choices**
+- When reading sentences is unavailable: “I can't read new sentences here right now.”
+- When the learner names a method without saying how it works: “Tell me how you'd count the votes in your own words.”
+- If the comparisons were clear but the learner's answer to the circle was not: “I could follow the comparisons, but I couldn't turn what happens next into steps for counting votes.”
+- The step-by-step editor opens with “Here's where you can write the steps.” The heading is “Write the steps.” **→ Try these steps** · **→ Put it in words instead**. Back in the sentence editor: “Here's your sentence. You can change it before I try again.” The step editor has the same options and help text as before.
+- The playback controls say **Back a step**, **Next step**, and **Pause**, **Play**, or **Replay**. With reduced motion, **Show result** is available instead of autoplay. When choices fall out, the count says “{place} drops out.” The side-by-side view says “Cross out {place}. Move the other choices up.” or “Count last choices again.” The down arrow marks a last choice.
+- For steps built by hand: “Here's what your steps do on the seven votes.” The summary is “Your steps → {winner}.”
+- For other counts, the reason can be “{winner} got {score} points,” “{count} friends ranked {winner} last,” “{winner} won {count} comparisons,” or “After crossing out {places}, your rule picked {winner}.” When they end even: “{place A} and {place B} came out even. Your way of settling ties put {winner} first.”
+
+### Other groups
+
+- When a place that loses changes the result, answer **No** with “Then there's a problem: taking {place} off the list changed where the group goes.” Answer **Yes** with “Plenty of people would agree with you. Others would ask why taking {place} off the list changes where the group goes.” **The same votes without {place}** opens those ballots.
+- A change before any other group starts with “Your sentence is below. Change it however you like, and I'll run it on the same seven votes.” If the learner built their steps by hand: “Your steps are below. Change them however you like, and I'll run them again.”
+- If a place that used to lose now wins, say “{place} now wins, so taking it off would take away the winner.” For several previous groups, name the first “The group from before” and number the rest. **See these votes** opens the ballots.
+- “It fixed that one” requires the new rule to address the earlier examples. If it doesn't, say “Here's a different group where your new rule runs into trouble.”
+- The search tries both available kinds of trouble before it can show the all-clear. If it found trouble only in groups already on the trail, say “I tried every kind of trouble I know how to look for. I didn't find a different group to show you.”
+- A profile adapted from the reconstructed Burlington count is labeled “Example rankings adapted from the 2009 Burlington election.” The smaller invented profiles say “Made-up friends.”
+
+### History and baseball
+
+- When the historical method is related, open with “Here's someone who thought about the same problem.” Counting only favorites connects to Borda with “You counted only first choices. Borda started from that way of counting and gave points to second and third choices too.”
+- For dropping the place with fewest favorites: “You dropped the place with the fewest first choices and counted again. William R. Ware described moving those votes to the next choice.”
+- For one-on-one counting: “You compared two places at a time. So did Condorcet.”
+- For equal points above a cutoff: “You gave the same number of points to choices above a cutoff. Brams and Fishburn studied a vote where each voter decides where to put that cutoff.”
+- For dropping the most last choices: “You crossed out the place with the most last choices. Coombs described the same move in 1964.” Link to the source when there is no verified quote.
+- For a custom rule: “Borda also started with ranked choices. He used them to make a different way to count the same ballots.”
+- Omit the baseball revision line if the confirmed rule never changed. A change before another group gets “You changed it to {method}. That picks {winner}.” The two-point example starting with favorites alone actually picks **Rick Porcello** after the change. Always use the winner the rule computes.
+- If two rules agree, only describe an imagined swap when the final rule really changes on those ballots. A two-ballot change says “If {count} writers had each swapped two names, your new rule would have picked {winner} instead.” **See what would change on those ballots** opens the hypothetical.
+- The vote links are **Open two ballots**, **See how your rules counted**, **See all {count} ballots**, and **See the baseball writers' published votes**. The score columns are “Pitcher,” “1st place,” “2nd place” and “Official points.” The sample pair says “The points shown are what each pitcher got on that ballot.”

@@ -1,16 +1,16 @@
 import type { BallotCard, BallotMark } from "@/components/stage/ballot-cards"
 import {
-    describeVotingRule,
     type Election,
     evaluateRule,
-    type Measure,
     pairwiseMatrix,
     type Round,
     type VotingRule,
     withoutCandidate
 } from "@/labs/fair-elections"
+import { firstChoices } from "@/labs/fair-elections/ballots"
 import { hasPartialBallots } from "@/labs/fair-elections/describe"
 import { dinner, friends } from "@/labs/fair-elections/dinner"
+import { playback, readBack } from "./script"
 
 export const dinnerCards = friends.map(({ name, ranking }) => ({ label: name, choices: ranking }))
 
@@ -18,16 +18,9 @@ export function electionCards(election: Election): readonly BallotCard[] {
     if (election === dinner) return dinnerCards
     return election.groups.map(({ ranking, count }, index) => ({
         id: String(index),
-        label: count === 1 ? "1 friend chose this order" : `${count} friends chose this order`,
+        label: playback.friendOrder(count),
         choices: ranking
     }))
-}
-
-export const measureNames: Record<Measure, string> = {
-    points: "Points",
-    "first-choices": "First choices",
-    "last-places": "Last choices",
-    wins: "One-on-one wins"
 }
 
 type Match = { a: string; b: string; aheadA: number; aheadB: number }
@@ -52,7 +45,7 @@ function comparisons(election: Election, pairs: readonly [string, string][]): Ma
 }
 
 export function countPlayback(election: Election, rule: VotingRule) {
-    const steps = describeVotingRule(rule, election)
+    const steps = playback.steps(rule, election)
     const { rounds, winner } = evaluateRule(election, rule)
     const { count } = rule
     const direct = count.kind === "beats-everyone" ? count.otherwise : count
@@ -144,16 +137,38 @@ export function markBallot(frame: Frame, ballot: BallotCard, choice: string): Ba
         ranking.length === frame.round.scores.length &&
         place === ranking.length - 1
     ) {
-        return { kind: "counted", value: "↓", label: "Last choice", rank }
+        return { kind: "counted", value: "↓", label: playback.lastChoice, rank }
     }
     return { kind: "plain", rank }
 }
 
-export function playbackResult(frame: Frame, winner: string): string {
-    const score =
-        frame.round?.measure === "points"
-            ? frame.round.scores.find(({ candidate }) => candidate === winner)?.score
-            : undefined
-    if (score === undefined) return `Your rule picks ${winner}.`
-    return `Your rule picks ${winner} with ${score} ${score === 1 ? "point" : "points"}.`
+export function playbackReason(
+    election: Election,
+    run: ReturnType<typeof countPlayback>,
+    rule: VotingRule
+) {
+    const { winner, frames } = run
+    const frame = frames.at(-1)
+    if (!frame) return
+    const { round, dropped } = frame
+    const firsts = firstChoices(election)
+    const favorites = firsts.get(winner) ?? 0
+    const count = rule.count
+    if (
+        count.kind === "points" &&
+        (count.points[0] ?? 0) > 0 &&
+        count.points.slice(1).every((points) => points === 0) &&
+        [...firsts].every(([other, score]) => other === winner || score < favorites)
+    ) {
+        return readBack.favorite(winner, favorites)
+    }
+    if (dropped.length) return readBack.removed(dropped, winner)
+    const score = round?.scores.find((entry) => entry.candidate === winner)?.score
+    if (score === undefined) return
+    const tied = round?.scores.find((entry) => entry.candidate !== winner && entry.score === score)
+    if (tied) return readBack.tie(winner, winner, tied.candidate)
+    if (round?.measure === "points") return readBack.points(winner, score)
+    if (round?.measure === "last-places") return readBack.leastLast(winner, score)
+    if (round?.measure === "wins") return readBack.wins(winner, score)
+    return readBack.favorite(winner, favorites)
 }

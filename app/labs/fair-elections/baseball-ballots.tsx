@@ -5,12 +5,12 @@ import {
     CY_YOUNG_2016_OFFICIAL,
     cyYoung2016Writers
 } from "@/labs/fair-elections/cy-young-2016"
-import { placeName } from "@/labs/fair-elections/describe"
 import { cyYoung2016Source } from "@/labs/fair-elections/history"
+import { baseball, playback } from "./script"
 
 const { winner: official, points } = CY_YOUNG_2016_OFFICIAL
 const ballots = CY_YOUNG_2016.groups.map(({ ranking }, index) => ({
-    label: cyYoung2016Writers[index] ?? `Ballot ${index + 1}`,
+    label: cyYoung2016Writers[index] ?? baseball.ballot(index + 1),
     choices: ranking
 }))
 
@@ -32,13 +32,9 @@ export function ExampleBallots({ firstPlaceLeader }: { firstPlaceLeader: string 
             : { kind: "plain" }
     return (
         <details className="border-rule border-b">
-            <summary className="min-h-11 py-3 font-semibold">Open two ballots</summary>
+            <summary className="min-h-11 py-3 font-semibold">{baseball.openTwo}</summary>
             <div className="pb-3">
-                <BallotCards
-                    label="The points shown are what each pitcher got on that ballot."
-                    ballots={examples}
-                    mark={markPoints}
-                />
+                <BallotCards label={baseball.ballotPoints} ballots={examples} mark={markPoints} />
             </div>
         </details>
     )
@@ -49,20 +45,17 @@ export function BaseballBallots() {
         <div className="divide-y divide-rule border-rule border-y">
             <details>
                 <summary className="min-h-11 py-3 font-semibold">
-                    See all {ballots.length} ballots
+                    {baseball.openAll(ballots.length)}
                 </summary>
                 <div className="pb-3">
-                    <BallotCards
-                        label="Published ballots, first choice at the top"
-                        ballots={ballots}
-                    />
+                    <BallotCards label={baseball.ranking} ballots={ballots} />
                 </div>
             </details>
             <a
                 className="inline-flex min-h-11 w-full items-center py-2 text-sm text-accent underline underline-offset-4"
                 href={cyYoung2016Source.source}
             >
-                See the baseball writers’ published votes
+                {baseball.published}
             </a>
         </div>
     )
@@ -70,28 +63,14 @@ export function BaseballBallots() {
 
 const position = (name: string, choices: readonly string[]) => {
     const index = choices.indexOf(name)
-    return index < 0 ? "Unlisted" : placeName(index)
+    return index < 0 ? baseball.unlisted : playback.place(index)
 }
 
-export function FlipBallots({
-    flip,
-    original,
-    label
-}: {
-    flip: BallotFlip
-    original: string
-    label: string
-}) {
-    const size = flip.swaps.length
+export function FlipBallots({ flip, original }: { flip: BallotFlip; original: string }) {
     return (
-        <div className="grid gap-2 border-rule border-t pt-3">
-            <p>
-                The smallest swap that changes your result takes{" "}
-                <strong>{size === 1 ? "one writer" : `${size} writers`}</strong>. Swap {original}{" "}
-                and {flip.against} on {size === 1 ? "this ballot" : "these ballots"} and {label}{" "}
-                picks <strong>{flip.winner}</strong>.
-            </p>
-            <ul aria-label="Imagined ballot changes" className="grid gap-2">
+        <details className="border-rule border-b">
+            <summary className="min-h-11 py-2 font-semibold">{baseball.openChanged}</summary>
+            <ul aria-label={baseball.imagined} className="grid gap-2 pb-3">
                 {flip.swaps.map(({ index, ranking }) => {
                     const ballot = ballots[index]
                     if (!ballot) return null
@@ -113,6 +92,6 @@ export function FlipBallots({
                     )
                 })}
             </ul>
-        </div>
+        </details>
     )
 }

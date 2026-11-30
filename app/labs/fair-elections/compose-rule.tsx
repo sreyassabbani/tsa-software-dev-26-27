@@ -1,18 +1,84 @@
+import { useId } from "react"
 import { maxSentence } from "@/app/translator/request"
-import { BallotCards, VisibleProblem } from "@/components/stage/ballot-cards"
-import { RulePrompt } from "@/components/stage/decision-prompt"
+import { BallotCards } from "@/components/stage/ballot-cards"
+import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
-import { dinnerSampleLabel } from "@/labs/fair-elections/dinner"
+import { dinner } from "@/labs/fair-elections/dinner"
 import { dinnerCards } from "./count-frames"
 import { stepsResult } from "./invent"
+import { change, editor, playback, problem, reading } from "./script"
 import { StepEditor } from "./step-editor"
+import type { Writing } from "./trail"
+
+export function CardHeading({ children }: { children: string }) {
+    return (
+        <h2 data-card-heading tabIndex={-1} className="dinner-card-heading">
+            {children}
+        </h2>
+    )
+}
+
+export function SentenceForm({
+    text,
+    onText,
+    onRead,
+    onHand,
+    label,
+    submit,
+    handLabel
+}: {
+    text: string
+    onText?: (value: string) => void
+    onRead?: (value: string) => void
+    onHand?: () => void
+    label: string
+    submit: string
+    handLabel: string
+}) {
+    const id = useId()
+    if (!onRead)
+        return text ? (
+            <blockquote className="whitespace-pre-line border-rule border-l-2 pl-3">
+                <q>{text}</q>
+            </blockquote>
+        ) : null
+    return (
+        <form
+            className="grid max-w-xl gap-3"
+            onSubmit={(event) => {
+                event.preventDefault()
+                if (text.trim()) onRead(text.trim())
+            }}
+        >
+            <label htmlFor={id} className="font-semibold">
+                {label}
+            </label>
+            <textarea
+                id={id}
+                className="field min-h-24"
+                value={text}
+                maxLength={maxSentence}
+                onChange={(event) => onText?.(event.target.value)}
+            />
+            <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={!text.trim()}>
+                    {submit}
+                </Button>
+                {onHand ? (
+                    <Button type="button" tone="bare" onClick={onHand}>
+                        {handLabel}
+                    </Button>
+                ) : null}
+            </div>
+        </form>
+    )
+}
 
 export function ComposeRule({
-    text,
-    draft,
-    repair,
-    byHand,
+    kind,
+    writing,
+    hasGroup,
     onText,
     onDraft,
     onRead,
@@ -20,51 +86,73 @@ export function ComposeRule({
     onWords,
     onRun
 }: {
-    text: string
-    draft: Draft
-    repair: boolean
-    byHand: boolean
-    onText: (text: string) => void
-    onDraft: (draft: Draft) => void
-    onRead: (text: string) => void
-    onHand: () => void
-    onWords: () => void
-    onRun: (rule: VotingRule) => void
+    kind: "problem" | "editor" | "change"
+    writing: Writing
+    hasGroup: boolean
+    onText?: (text: string) => void
+    onDraft?: (draft: Draft) => void
+    onRead?: (text: string) => void
+    onHand?: () => void
+    onWords?: () => void
+    onRun?: (rule: VotingRule) => void
 }) {
+    const { draft, text, way } = writing
     const made = stepsResult(draft)
     const rule = made.kind === "valid" ? made.rule : undefined
+    const byHand = way === "steps"
     return (
         <>
-            <VisibleProblem title={repair ? "Change your rule" : "Where should we eat?"}>
-                <p className="mb-3 text-ink-soft">
-                    Each friend listed the places from favorite to least favorite.
-                </p>
-                <BallotCards compact label={dinnerSampleLabel} ballots={dinnerCards} />
-            </VisibleProblem>
-            <div className="mt-6 w-full max-w-xl">
-                {byHand ? (
-                    <section aria-label="Your steps" className="grid gap-3">
-                        <h2 className="editorial-sub">Write the steps</h2>
+            {kind === "problem" ? (
+                <>
+                    <h1 data-card-heading tabIndex={-1} className="editorial-title">
+                        {problem.title}
+                    </h1>
+                    <p className="max-w-prose">{problem.introduction}</p>
+                    <BallotCards compact label={problem.ballots} ballots={dinnerCards} />
+                </>
+            ) : (
+                <CardHeading>
+                    {kind === "editor"
+                        ? byHand
+                            ? editor.opening
+                            : editor.wordOpening
+                        : byHand
+                          ? change.steps
+                          : hasGroup
+                            ? change.opening
+                            : change.beforeExample}
+                </CardHeading>
+            )}
+            {byHand ? (
+                <section aria-label={editor.heading} className="grid max-w-xl gap-3">
+                    <h3 className="editorial-sub">{editor.heading}</h3>
+                    {onDraft ? (
                         <StepEditor draft={draft} onChange={onDraft} />
+                    ) : rule ? (
+                        <RuleSteps steps={playback.steps(rule, dinner)} />
+                    ) : null}
+                    {onRun ? (
                         <div className="flex flex-wrap gap-2">
                             <Button disabled={!rule} onClick={() => rule && onRun(rule)}>
-                                Try these steps
+                                {editor.submit}
                             </Button>
                             <Button tone="bare" onClick={onWords}>
-                                Put it in words instead
+                                {editor.words}
                             </Button>
                         </div>
-                    </section>
-                ) : (
-                    <RulePrompt
-                        text={text}
-                        maxLength={maxSentence}
-                        onChange={onText}
-                        onRead={onRead}
-                        onByHand={onHand}
-                    />
-                )}
-            </div>
+                    ) : null}
+                </section>
+            ) : (
+                <SentenceForm
+                    text={text}
+                    onText={onText}
+                    onRead={onRead}
+                    onHand={onHand}
+                    label={kind === "problem" ? problem.prompt : reading.edit}
+                    submit={kind === "problem" ? problem.submit : change.submit}
+                    handLabel={problem.byHand}
+                />
+            )}
         </>
     )
 }

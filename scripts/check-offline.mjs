@@ -464,39 +464,52 @@ try {
 }
 
 async function checkDinner(page) {
-    const button = (name) => page.getByRole("button", { name, exact: true })
-    const heading = (name) => page.getByRole("heading", { name, exact: true })
-    const sentence = page.getByLabel(/How would you decide/)
-    const continueReading = async () => {
-        await heading("Here’s your rule as I read it").waitFor()
-        await heading("Is this what you meant?").waitFor()
+    const card = page.locator("[data-active]")
+    const button = (name) => card.getByRole("button", { name, exact: true })
+    const heading = (name) => card.getByRole("heading", { name, exact: true })
+    const sentence = card.getByRole("textbox")
+    const alphabetical = () => button("Pick whichever comes first in the alphabet").click()
+    const goToWords = (words) =>
+        page.goto(`/labs/fair-elections?words=${encodeURIComponent(words)}`)
+    const agree = () => button("Yes. Would it always be fair?").click()
+    const unfair = () => button("No, it isn't").click()
+    const keep = () => button("Keep my rule. Who came up with it first?").click()
+    const realLife = () => button("Show me where my rule shows up in real life").click()
+    const fits = async () =>
         assert.equal(
             await page.evaluate(() => document.documentElement.scrollWidth),
             390,
-            "Dinner read-back must fit at 390px"
+            "Dinner trail must fit at 390px"
         )
-    }
 
     await page.goto("/labs/fair-elections")
+    await heading("Seven friends, one dinner").waitFor()
     await sentence.fill("whichever place gets the most first choices")
-    await button("Read it back").click()
-    await heading("One detail is missing").waitFor()
-    await button("Use alphabetical order").click()
-    await continueReading()
-    await page.getByText(/^Your rule picks Pizza(?: with \d+ points)?\.$/).waitFor()
-    await button("Yes, try it").click()
-    await heading("Is that fair?").waitFor()
-    await button("It seems unfair").click()
-    const checks = page.getByRole("region", { name: "Votes you’ve already tried" })
-    await checks.getByText("✗ Picks a different place").waitFor()
-    await button("Change my rule").click()
+    await button("Show me what that does").click()
+    await heading("What if two places end up even?").waitFor()
     await page.reload()
+    await alphabetical()
+    await card.getByText("Your rule sends them to Pizza.").waitFor()
+    await page.waitForFunction(() => document.activeElement?.matches("[data-card-heading]"))
+    await fits()
+    await agree()
+    await unfair()
+    await button("Let me change my rule").click()
+    const summaries = page.locator(".dinner-completed > summary")
+    const earlier = await summaries.allTextContents()
+    await page.reload()
+    assert.deepEqual(await summaries.allTextContents(), earlier)
     assert.match(await sentence.inputValue(), /whichever place gets the most first choices/)
+    const firstCount = page.locator('[data-card="read-back"]').first()
+    await firstCount.locator("summary").press("Space")
+    await firstCount.getByText("Your rule sends them to Pizza.").waitFor()
+    assert.equal(await firstCount.getByRole("button").count(), 0)
+    await firstCount.locator("summary").press("Space")
     await sentence.fill("give 2 points for first, 1 for second")
-    await button("Read it back").click()
-    await button("Use alphabetical order").click()
-    await continueReading()
-    const markedTacosFits = await page.getByText("Tacos", { exact: true }).evaluateAll((places) => {
+    await button("Show me what this does").click()
+    await alphabetical()
+    await card.getByText("Thai got 9 points.", { exact: true }).waitFor()
+    const markedTacosFits = await card.getByText("Tacos", { exact: true }).evaluateAll((places) => {
         const marked = places.filter((place) =>
             place.nextElementSibling?.textContent?.startsWith("+")
         )
@@ -510,35 +523,31 @@ async function checkDinner(page) {
         )
     })
     assert(markedTacosFits, "Points must stay beside a full restaurant name on the phone")
-    const thaiResult = page.getByText("Your rule picks Thai with 9 points.")
-    for (const visible of [thaiResult, heading("Is this what you meant?"), button("Yes, try it")]) {
-        const box = await visible.boundingBox()
-        assert(
-            box && box.y >= 0 && box.y + box.height <= 844,
-            "Dinner result must fit on the phone"
+    await agree()
+    await heading("The groups you've already tried").waitFor()
+    await card
+        .getByText(
+            "The group from before: your old rule picked Pizza; your new one picks Tacos. 4 of 7 preferred Tacos."
         )
-    }
-    await button("Yes, try it").click()
-    await checks.getByText("✓ Picks the same place").waitFor()
-    assert.match(
-        await checks.locator("dl").innerText(),
-        /Before the change\s+Pizza\s+With your rule now\s+Tacos/
-    )
-    await checks.getByText("See these votes", { exact: true }).click()
-    await checks.getByText("3 friends chose this order").waitFor()
-    await checks.getByText("See these votes", { exact: true }).click()
-    await button("See who tried a rule like yours").click()
-    await page.getByRole("heading", { name: /Jean-Charles de Borda/ }).waitFor()
-    await button("Try it on a real vote").click()
-    await heading("Same ballots. Who wins?").waitFor()
-    await page.reload()
-    await heading("Same ballots. Who wins?").waitFor()
-    await heading("Which result would you defend to the pitchers?").waitFor()
-    const results = page.locator("article dl").first()
-    assert.match(await results.innerText(), /Your first rule\s+Justin Verlander/)
-    assert.match(await results.innerText(), /Your final rule\s+Rick Porcello/)
-    assert.match(await results.innerText(), /Official winner\s+Rick Porcello/)
-    const evidence = page.getByRole("table", { name: "What the ballots say" })
+        .waitFor()
+    await card.getByText("See these votes", { exact: true }).click()
+    await card.getByText("3 friends chose this order").waitFor()
+    assert.deepEqual((await summaries.allTextContents()).slice(0, earlier.length), earlier)
+    await button("Does it hold up on other groups?").click()
+    await heading(
+        "It fixed that one. Here's a different group where your new rule runs into trouble."
+    ).waitFor()
+    await button("Yes, that's fair").click()
+    await card.getByText(/Plenty of people would agree with you/).waitFor()
+    await keep()
+    await heading("Jean-Charles de Borda, 1770").waitFor()
+    await realLife()
+    await card.getByText(/You started by counting only favorites.*Justin Verlander/).waitFor()
+    await card
+        .getByText(/you changed it to giving points for second place too.*Rick Porcello/)
+        .waitFor()
+    await card.getByText(/Rick Porcello, 137 to 132/).waitFor()
+    const evidence = card.getByRole("table", { name: "What the ballots say" })
     assert.match(
         await evidence.getByRole("row", { name: /Rick Porcello/ }).innerText(),
         /8\s+18\s+137/
@@ -547,103 +556,79 @@ async function checkDinner(page) {
         await evidence.getByRole("row", { name: /Justin Verlander/ }).innerText(),
         /14\s+2\s+132/
     )
-    assert.equal(await page.getByText(/The writers faced the same choice/).count(), 0)
-    await page.getByText("Open two ballots").click()
-    await page.getByText("Ian Browne", { exact: true }).filter({ visible: true }).waitFor()
-    await button("Justin Verlander").click()
-    await page.getByText(/The writers faced the same choice/).waitFor()
-    await page.getByText("See all 30 ballots").click()
-    assert.equal(
-        await page.getByText("Roch Kubatko", { exact: true }).filter({ visible: true }).count(),
-        2
-    )
-
-    const goToWords = (words) =>
-        page.goto(`/labs/fair-elections?words=${encodeURIComponent(words)}`)
-
-    await goToWords("drop the place with the fewest first choices and repeat")
-    await button("Use alphabetical order").click()
-    await continueReading()
-    await button("Yes, try it").click()
-    const unfair = button("It seems unfair")
-    await unfair.or(button("See who tried a rule like yours")).waitFor()
-    if (await unfair.isVisible()) await unfair.click()
-    await button("Change my rule").click()
-    await sentence.fill("give 2 points for first, 1 for second")
-    await button("Read it back").click()
-    await button("Use alphabetical order").click()
-    await continueReading()
-    await button("Yes, try it").click()
-    await button("See who tried a rule like yours").click()
-    await button("Try it on a real vote").click()
-    await page.getByText(/Both of your rules pick/).waitFor()
-    await button("Rick Porcello").click()
-    await page
-        .getByRole("list", { name: "Imagined ballot changes" })
-        .getByText("Tim Brown")
-        .waitFor()
+    await card.getByText("Open two ballots").click()
+    await card.getByText("Ian Browne", { exact: true }).filter({ visible: true }).waitFor()
+    await fits()
+    await button("Verlander").click()
+    await card.getByText(/The writers faced the same choice/).waitFor()
+    const completed = await summaries.allTextContents()
+    await page.reload()
+    await card.getByRole("link", { name: "Try a different question" }).waitFor()
+    assert.deepEqual(await summaries.allTextContents(), completed)
 
     await goToWords("drop the place with the fewest first choices and repeat")
     await button("Flip a coin").click()
-    await continueReading()
+    await card.getByText(/^Your rule sends them to /).waitFor()
+    await page.goBack()
+    await card.getByRole("link", { name: "Try a different question" }).waitFor()
+    assert.deepEqual(await summaries.allTextContents(), completed)
+    await page.goForward()
+    await card.getByText(/^Your rule sends them to /).waitFor()
+
     await goToWords("the place that beats every other place head to head")
-    await page
-        .getByLabel(
-            "What if every place loses to at least one other place? How should we pick then?"
-        )
-        .fill("If no place beats every other, pick the one with the most first choices.")
-    await button("Add this to my rule").click()
-    await button("Use alphabetical order").click()
-    await continueReading()
+    const cycle = card.getByLabel("What should happen then?")
+    const fallback = "If no place beats every other, pick the one with the most first choices."
+    await cycle.fill(fallback)
+    await page.reload()
+    await cycle.waitFor()
+    assert.equal(await cycle.inputValue(), fallback)
+    await button("Add this to my sentence").click()
+    await alphabetical()
+    await card.getByText(/^Your rule sends them to /).waitFor()
+
     await goToWords("pick the place nobody hates, ties by alphabet")
     await heading("Which did you mean?").waitFor()
-    await page.getByText("Cross out Pizza. Move the other choices up.").waitFor()
-    const countAgain = page.getByRole("region", { name: "Second reading" })
-    await countAgain.getByText("(removed)", { exact: true }).first().waitFor({ state: "attached" })
-    await page.getByText("Both pick Thai on these votes.").waitFor()
-    await button("Cross off the most last choices").click()
-    await continueReading()
+    await card.getByText("Cross out Pizza. Move the other choices up.").waitFor()
+    await card.getByText("On these votes both pick Thai. On other votes they won't.").waitFor()
+    await button("Keep crossing out the least-liked place").click()
+    await card.getByText("Your rule sends them to Thai.").waitFor()
+    await fits()
 
-    const fallbackSentence = "Choose dinner by the weather"
-    await goToWords(fallbackSentence)
-    await heading("We couldn’t read your rule").waitFor()
-    const editSentence = page.getByLabel("Edit your sentence")
-    assert.equal(await editSentence.inputValue(), fallbackSentence)
-    await editSentence.fill("Go wherever the fewest people put it last")
-    await button("Try again").click()
-    await button("Use alphabetical order").click()
-    await continueReading()
-    await page.getByText("Your rule picks Thai.", { exact: true }).waitFor()
+    await goToWords("Choose dinner by the weather")
+    await heading(
+        `I couldn't turn "Choose dinner by the weather" into steps for counting votes.`
+    ).waitFor()
+    await sentence.fill("Go wherever the fewest people put it last")
+    await button("Try these words").click()
+    await alphabetical()
+    await card.getByText("Your rule sends them to Thai.").waitFor()
 
     await goToWords("the place that beats every other place head to head")
-    await page
-        .getByLabel(
-            "What if every place loses to at least one other place? How should we pick then?"
-        )
+    await card
+        .getByLabel("What should happen then?")
         .fill("If nobody beats every other place, pick the one that comes first alphabetically.")
-    await button("Add this to my rule").click()
-    await heading("We couldn’t read your rule").waitFor()
-    assert.match(await editSentence.inputValue(), /if nobody beats every other place/i)
-    await button("Work it out by hand").click()
-    await heading("Write the steps").waitFor()
-    await page.getByText("If no place beats all the others, what should we count?").waitFor()
+    await button("Add this to my sentence").click()
+    await card
+        .getByText(
+            "I could follow the comparisons, but I couldn't turn what happens next into steps for counting votes."
+        )
+        .waitFor()
+    await button("Work it out step by step instead").click()
+    await card.getByText("If no place beats all the others, what should we count?").waitFor()
 
     await page.evaluate(() => localStorage.clear())
     await page.goto("/labs/fair-elections")
-    await page
-        .getByRole("button", { name: "Work it out by hand instead" })
-        .or(page.getByRole("link", { name: "Work it out by hand instead" }))
-        .click()
+    await button("I'd rather work it out step by step").click()
     await heading("Write the steps").waitFor()
     await button("Give points by choice").click()
-    await page.getByRole("spinbutton", { name: "1st choice" }).fill("1")
-    await page.getByLabel("If places tie").selectOption("alphabetical")
+    await card.getByRole("spinbutton", { name: "1st choice" }).fill("1")
+    await card.getByLabel("If places tie").selectOption("alphabetical")
     await page.reload()
-    assert.equal(await page.getByRole("spinbutton", { name: "1st choice" }).inputValue(), "1")
+    assert.equal(await card.getByRole("spinbutton", { name: "1st choice" }).inputValue(), "1")
     await button("Try these steps").click()
-    await continueReading()
-    await page.getByText(/^Your rule picks Pizza(?: with \d+ points)?\.$/).waitFor()
+    await card.getByText("Your rule sends them to Pizza.").waitFor()
+    await fits()
     console.log(
-        "Offline dinner: home, all five rehearsals, objection, repair, pinned check, history, baseball, and steps by hand"
+        "Offline dinner: six sentences, keyboard history, repair, the real vote, reload, browser back and forward, and the step editor"
     )
 }

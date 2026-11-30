@@ -1,97 +1,215 @@
 import { useState } from "react"
-import { Objection } from "@/components/stage/rule-evidence"
+import { BallotCards } from "@/components/stage/ballot-cards"
 import { Button } from "@/components/ui/button"
-import {
-    type ParadoxEvidence,
-    pairwiseMatrix,
-    type VotingRule,
-    withoutCandidate
-} from "@/labs/fair-elections"
+import { pairwiseMatrix, type VotingRule, withoutCandidate } from "@/labs/fair-elections"
+import type { Check } from "@/labs/fair-elections/checks"
+import { CardHeading } from "./compose-rule"
+import { electionCards } from "./count-frames"
 import { VotingPlayback } from "./playback"
+import { compareVote, type SavedVote } from "./saved-votes"
+import { change, objection, problem } from "./script"
+import type { DinnerCard, Verdict } from "./trail"
 
-/** Plain counts a person can check on the cards above, not a named comparison method. */
-function CompareEachPlace({
-    evidence
-}: {
-    evidence: Extract<ParadoxEvidence, { kind: "condorcet-failure" }>
-}) {
-    const place = evidence.condorcetWinner
-    const matrix = pairwiseMatrix(evidence.election)
-    const total = evidence.election.groups.reduce((sum, group) => sum + group.count, 0)
-    return (
-        <div className="grid gap-1 border-rule border-l-2 pl-3">
-            {evidence.election.candidates
-                .filter((other) => other !== place)
-                .map((other) => (
-                    <p key={other}>
-                        {matrix.get(place)?.get(other)} of these {total} friends prefer {place} to{" "}
-                        {other}.
-                    </p>
-                ))}
-        </div>
-    )
+function preferences(election: Check["election"], favorite: string, other: string) {
+    const count = pairwiseMatrix(election).get(favorite)?.get(other) ?? 0
+    const total = election.groups.reduce((sum, group) => sum + group.count, 0)
+    return { count, total }
 }
 
 export function VotingObjection({
+    card,
+    onJudge
+}: {
+    card: Extract<DinnerCard, { kind: "objection" }>
+    onJudge?: (answer: Verdict) => void
+}) {
+    const { vote, opening } = card
+    const { baseline, check } = vote
+    const { election } = check
+    const { before } = compareVote(baseline, vote)
+    const winner = before.result.winner
+    const favorite = before.kind === "condorcet-failure" ? before.expectedWinner : undefined
+    const after = before.kind === "spoiler" ? before.withoutLoser?.winner : undefined
+    const [ready, setReady] = useState(false)
+    const sample =
+        election.groups.reduce((sum, group) => sum + group.count, 0) > 100
+            ? objection.reconstructed
+            : objection.sample
+    return (
+        <>
+            <CardHeading>{objection[opening]}</CardHeading>
+            <VotingPlayback
+                election={election}
+                label={sample}
+                rule={baseline}
+                showSteps={false}
+                onReady={onJudge ? setReady : undefined}
+                finished={!onJudge}
+            />
+            {ready || !onJudge ? (
+                <>
+                    <p className="text-lg font-semibold">{objection.winner(winner)}</p>
+                    {favorite ? (
+                        <div className="grid gap-1 border-rule border-l-2 pl-3">
+                            {[
+                                winner,
+                                ...election.candidates.filter(
+                                    (place) => place !== winner && place !== favorite
+                                )
+                            ].map((place, index) => {
+                                const { count, total } = preferences(election, favorite, place)
+                                const line = index === 0 ? objection.prefer : objection.alsoPrefer
+                                return <p key={place}>{line(favorite, place, count, total)}</p>
+                            })}
+                        </div>
+                    ) : null}
+                    {after && check.kind === "spoiler" ? (
+                        <>
+                            <p>{objection.spoiler(check.droppedLoser, winner, after)}</p>
+                            <details>
+                                <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+                                    {objection.without(check.droppedLoser)}
+                                </summary>
+                                <BallotCards
+                                    compact
+                                    ballots={electionCards(
+                                        withoutCandidate(election, check.droppedLoser)
+                                    )}
+                                />
+                            </details>
+                        </>
+                    ) : null}
+                    {onJudge ? (
+                        <div className="grid gap-2">
+                            <h3 className="editorial-sub">
+                                {check.kind === "spoiler"
+                                    ? objection.askSpoiler
+                                    : objection.ask(winner)}
+                            </h3>
+                            <div className="flex flex-wrap gap-2">
+                                <Button tone="quiet" onClick={() => onJudge("fair")}>
+                                    {objection.fair}
+                                </Button>
+                                <Button tone="quiet" onClick={() => onJudge("unfair")}>
+                                    {objection.unfair}
+                                </Button>
+                            </div>
+                        </div>
+                    ) : null}
+                </>
+            ) : null}
+        </>
+    )
+}
+
+export function ObjectionVerdict({
+    vote,
+    answer,
+    onChange,
+    onKeep
+}: {
+    vote: SavedVote
+    answer: Verdict
+    onChange?: () => void
+    onKeep?: () => void
+}) {
+    const { check, baseline } = vote
+    const { before } = compareVote(baseline, vote)
+    const winner = before.result.winner
+    const favorite =
+        before.kind === "condorcet-failure" ? (before.expectedWinner ?? winner) : winner
+    const { count, total } = preferences(check.election, favorite, winner)
+    const line =
+        check.kind === "spoiler"
+            ? answer === "fair"
+                ? objection.yesSpoiler(check.droppedLoser)
+                : objection.noSpoiler(check.droppedLoser)
+            : answer === "fair"
+              ? objection.yes(favorite, count, total)
+              : objection.no(winner, favorite)
+    return (
+        <>
+            <CardHeading>{line}</CardHeading>
+            <p>{objection.keepGroup}</p>
+            {onChange ? (
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={onChange}>{objection.change}</Button>
+                    <Button tone="bare" onClick={onKeep}>
+                        {objection.keep}
+                    </Button>
+                </div>
+            ) : null}
+        </>
+    )
+}
+
+export function EarlierGroups({
     rule,
-    objection,
-    onJudge,
-    judged
+    votes,
+    onTest
 }: {
     rule: VotingRule
-    objection: ParadoxEvidence
-    onJudge: () => void
-    judged: boolean
+    votes: readonly SavedVote[]
+    onTest?: () => void
 }) {
-    const [ready, setReady] = useState(false)
-    const [secondReady, setSecondReady] = useState(false)
-    const spoiler = objection.kind === "spoiler"
     return (
-        <Objection
-            judgment={
-                ready && (!spoiler || secondReady) && !judged ? (
-                    <div>
-                        {spoiler && (
-                            <p className="mb-3 border-rule border-l-2 pl-3 font-semibold">
-                                With {objection.droppedLoser} on the list, your rule picks{" "}
-                                {objection.originalWinner}. Without it, {objection.newWinner}.
+        <>
+            <CardHeading>{change.groups}</CardHeading>
+            <ul className="grid gap-3">
+                {votes.map((vote, index) => {
+                    const { check } = vote
+                    const { before, now } = compareVote(rule, vote)
+                    const winner = before.result.winner
+                    const favorite =
+                        before.kind === "condorcet-failure" ? before.expectedWinner : undefined
+                    const evidence = favorite
+                        ? preferences(check.election, favorite, winner)
+                        : undefined
+                    return (
+                        <li
+                            key={JSON.stringify(check)}
+                            className="grid gap-1 border-rule border-l-2 pl-3"
+                        >
+                            <p>
+                                {change.comparison(
+                                    index ? change.numberedGroup(index + 1) : change.firstGroup,
+                                    winner,
+                                    now.result.winner
+                                )}
+                                {favorite && evidence
+                                    ? ` ${change.preferred(evidence.count, evidence.total, favorite)}`
+                                    : null}
                             </p>
-                        )}
-                        <h2 className="editorial-sub">Is that fair?</h2>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            <Button tone="quiet" onClick={onJudge}>
-                                It seems fair
-                            </Button>
-                            <Button tone="quiet" onClick={onJudge}>
-                                It seems unfair
-                            </Button>
-                        </div>
-                    </div>
-                ) : null
-            }
-        >
-            <VotingPlayback
-                election={objection.election}
-                label={
-                    spoiler
-                        ? "Example votes from a different group, with all the places"
-                        : "Example votes from a different group of friends"
-                }
-                rule={rule}
-                onReady={setReady}
-                showSteps={false}
-            />
-            {spoiler ? (
-                <VotingPlayback
-                    election={withoutCandidate(objection.election, objection.droppedLoser)}
-                    label={`The same votes without ${objection.droppedLoser}`}
-                    rule={rule}
-                    onReady={setSecondReady}
-                    showSteps={false}
-                />
-            ) : ready || judged ? (
-                <CompareEachPlace evidence={objection} />
+                            {now.kind === "spoiler" ? (
+                                <p>
+                                    {now.withoutLoser
+                                        ? objection.spoiler(
+                                              now.check.droppedLoser,
+                                              now.result.winner,
+                                              now.withoutLoser.winner
+                                          )
+                                        : change.nowWins(now.check.droppedLoser)}
+                                </p>
+                            ) : null}
+                            <details>
+                                <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+                                    {change.showVotes}
+                                </summary>
+                                <BallotCards
+                                    compact
+                                    label={problem.ballots}
+                                    ballots={electionCards(check.election)}
+                                />
+                            </details>
+                        </li>
+                    )
+                })}
+            </ul>
+            {onTest ? (
+                <Button className="justify-self-start" onClick={onTest}>
+                    {change.tryMore}
+                </Button>
             ) : null}
-        </Objection>
+        </>
     )
 }

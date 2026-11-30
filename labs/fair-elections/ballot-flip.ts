@@ -124,7 +124,11 @@ function additive(rule: VotingRule): boolean {
 }
 
 /** Fewest writers who can flip the result by swapping the winner with the same rival. */
-export function smallestBallotFlip(election: Election, rule: VotingRule): BallotFlip | undefined {
+export function smallestBallotFlip(
+    election: Election,
+    rule: VotingRule,
+    maxWriters = Infinity
+): BallotFlip | undefined {
     if (election.groups.some(({ count }) => count !== 1)) {
         throw new RangeError("expected one ranked ballot per writer")
     }
@@ -152,7 +156,7 @@ export function smallestBallotFlip(election: Election, rule: VotingRule): Ballot
                 rule,
                 winner,
                 swaps,
-                (best?.swaps.length ?? Infinity) - 1
+                Math.min((best?.swaps.length ?? Infinity) - 1, maxWriters)
             )
             if (changed) {
                 best = {
@@ -167,7 +171,7 @@ export function smallestBallotFlip(election: Election, rule: VotingRule): Ballot
     }
 
     const maxSwaps = Math.max(0, ...options.map(({ swaps }) => swaps.length))
-    for (let size = 1; size <= maxSwaps; size++) {
+    for (let size = 1; size <= Math.min(maxSwaps, maxWriters); size++) {
         for (const { against, swaps } of options) {
             for (const changed of subsets(swaps, size)) {
                 const next = evaluateRule(applyBallotSwaps(election, changed), rule).winner

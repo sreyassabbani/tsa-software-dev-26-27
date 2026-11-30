@@ -7,41 +7,37 @@ import {
     electionCards,
     type Frame,
     markBallot,
-    measureNames,
-    playbackResult
+    playbackReason
 } from "./count-frames"
+import { playback as copy, readBack } from "./script"
 
 export function CountTally({ frame }: { frame: Frame }) {
     const { round, removed, matches } = frame
     return (
-        <div className="grid gap-2">
-            {removed ? <p className="font-semibold">{removed} drops out.</p> : null}
+        <div className="grid gap-2 empty:hidden">
+            {removed ? <p className="font-semibold">{copy.removed(removed)}</p> : null}
             {matches?.length ? (
-                <ul aria-label="Ballots that prefer each place" className="text-sm">
+                <ul aria-label={copy.matchLabel} className="text-sm">
                     {matches.map(({ a, b, aheadA, aheadB }) => (
                         <li key={JSON.stringify([a, b])}>
-                            <span className="font-mono">{aheadA}</span> prefer {a}.{" "}
-                            <span className="font-mono">{aheadB}</span> prefer {b}.
+                            {copy.prefer(aheadA, a)} {copy.prefer(aheadB, b)}
                         </li>
                     ))}
                 </ul>
             ) : null}
             {round ? (
                 <div className="flex flex-wrap items-baseline gap-2">
-                    <p className="text-sm text-ink-soft">{measureNames[round.measure]}</p>
-                    <ul className="flex flex-wrap gap-1.5" aria-label={measureNames[round.measure]}>
+                    <p className="text-sm text-ink-soft">{copy.measures[round.measure]}</p>
+                    <ul
+                        className="flex flex-wrap gap-1.5"
+                        aria-label={copy.measures[round.measure]}
+                    >
                         {round.scores.map(({ candidate, score }) => (
                             <li
                                 key={candidate}
                                 className="rounded-tile bg-paper-deep px-2 py-1 text-sm"
                             >
-                                {candidate}{" "}
-                                <span
-                                    key={score}
-                                    className="inline-block font-mono font-semibold motion-safe:animate-scene-in"
-                                >
-                                    {score}
-                                </span>
+                                {candidate} <span className="font-mono font-semibold">{score}</span>
                             </li>
                         ))}
                     </ul>
@@ -57,6 +53,7 @@ export function VotingPlayback({
     rule,
     onReady,
     showSteps = true,
+    finished = false,
     children
 }: {
     election: Election
@@ -64,76 +61,35 @@ export function VotingPlayback({
     rule: VotingRule
     onReady?: (ready: boolean) => void
     showSteps?: boolean
+    finished?: boolean
     children?: ReactNode
 }) {
-    const { frames, steps, winner } = useMemo(() => countPlayback(election, rule), [election, rule])
-    return (
-        <PlaybackRun
-            frames={frames}
-            steps={steps}
-            winner={winner}
-            election={election}
-            label={label}
-            onReady={onReady}
-            showSteps={showSteps}
-        >
-            {children}
-        </PlaybackRun>
-    )
-}
-
-function PlaybackRun({
-    frames,
-    steps,
-    winner,
-    election,
-    label,
-    onReady,
-    showSteps,
-    children
-}: ReturnType<typeof countPlayback> & {
-    election: Election
-    label: string
-    onReady?: (ready: boolean) => void
-    showSteps: boolean
-    children?: ReactNode
-}) {
-    const playback = usePlayback(frames.length, onReady)
-    const frame = frames[playback.current]
+    const run = useMemo(() => countPlayback(election, rule), [election, rule])
+    const playback = usePlayback(run.frames.length, onReady, finished)
+    const frame = run.frames[playback.current]
     if (!frame) return null
     return (
         <div className="grid min-w-0 gap-3">
-            {showSteps ? (
-                <p
-                    className="rounded-tile border border-rule bg-surface p-2 text-sm"
-                    aria-live="polite"
-                >
-                    <span className="mr-2 font-mono text-xs text-ink-soft">
-                        {frame.step + 1} / {steps.length}
-                    </span>
-                    {steps[frame.step]}
-                </p>
+            <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                <div className="grid min-w-0 gap-3">
+                    <BallotCards
+                        compact
+                        label={label}
+                        ballots={electionCards(election)}
+                        mark={(ballot, choice) => markBallot(frame, ballot, choice)}
+                    />
+                    <CountTally frame={frame} />
+                </div>
+                {showSteps ? <RuleSteps steps={run.steps} active={frame.step} /> : null}
+            </div>
+            {showSteps && playback.current === playback.end ? (
+                <div aria-live="polite">
+                    <p className="text-lg font-semibold">{readBack.result(run.winner)}</p>
+                    <p>{playbackReason(election, run, rule)}</p>
+                </div>
             ) : null}
-            <BallotCards
-                compact
-                label={label}
-                ballots={electionCards(election)}
-                mark={(ballot, choice) => markBallot(frame, ballot, choice)}
-            />
-            <CountTally frame={frame} />
-            <p className="text-lg font-semibold empty:hidden" aria-live="polite">
-                {playback.current === playback.end ? playbackResult(frame, winner) : null}
-            </p>
-            <PlaybackControls playback={playback} />
+            {finished ? null : <PlaybackControls playback={playback} copy={copy} />}
             {children}
-            {showSteps ? (
-                <details className="max-w-full">
-                    <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
-                        See all steps
-                    </summary>
-                    <RuleSteps steps={steps} active={frame.step} />
-                </details>
-            ) : null}
         </div>
     )
 }

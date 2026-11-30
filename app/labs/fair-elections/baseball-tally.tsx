@@ -3,30 +3,31 @@ import {
     CY_YOUNG_2016_OFFICIAL,
     CY_YOUNG_2016 as election
 } from "@/labs/fair-elections/cy-young-2016"
+import { baseball } from "./script"
 
 const { winner: official, points } = CY_YOUNG_2016_OFFICIAL
 export const firstVotes = firstChoices(election)
 const secondVotes = pointTotals(election, [0, 1])
-const officialPoints = pointTotals(election, points)
+export const officialPoints = pointTotals(election, points)
 export const firstPlaceLeader = [...firstVotes].reduce((a, b) => (a[1] >= b[1] ? a : b))[0]
 
 export function BaseballTally({ contenders }: { contenders: readonly string[] }) {
     return (
         <table className="w-full border-collapse text-sm">
-            <caption className="pb-2 text-left font-semibold">What the ballots say</caption>
+            <caption className="pb-2 text-left font-semibold">{baseball.tally}</caption>
             <thead className="border-rule border-b text-ink-soft">
                 <tr>
                     <th scope="col" className="pb-2 pr-1 text-left">
-                        Pitcher
+                        {baseball.pitcher}
                     </th>
                     <th scope="col" className="px-1 pb-2 text-right">
-                        1st place
+                        {baseball.firstPlace}
                     </th>
                     <th scope="col" className="px-1 pb-2 text-right">
-                        2nd place
+                        {baseball.secondPlace}
                     </th>
                     <th scope="col" className="max-w-18 pl-1 pb-2 text-right">
-                        Official points
+                        {baseball.officialPoints}
                     </th>
                 </tr>
             </thead>

@@ -266,8 +266,7 @@ export function markLabCompleted(labId: string, storage?: Storage): void {
         meetup: labId === "secret-messages" ? undefined : current.meetup,
         telegram: labId === "telegram" ? undefined : current.telegram,
         tornQr: labId === "torn-qr" ? undefined : current.tornQr,
-        shorterMessages: labId === "shorter-messages" ? undefined : current.shorterMessages,
-        fairElections: labId === "fair-elections" ? undefined : current.fairElections
+        shorterMessages: labId === "shorter-messages" ? undefined : current.shorterMessages
     }
     writeProgress(next, store)
 }

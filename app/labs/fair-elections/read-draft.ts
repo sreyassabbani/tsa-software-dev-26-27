@@ -13,6 +13,7 @@ import {
     type VotingRule
 } from "@/labs/fair-elections"
 import type { Invent } from "./invent"
+import { restoreTrail } from "./read-trail"
 import { type CheckedRules, type FairElectionsDraft, isEra, type SavedStage } from "./saved-draft"
 
 type Data = Record<string, unknown>
@@ -113,7 +114,13 @@ export function readDraft(value: unknown): ReadDraft | undefined {
     if (!Number.isSafeInteger(attempts) || (attempts as number) < 0) return
     if (revealPlayed !== undefined && typeof revealPlayed !== "boolean") return
     const checked = restoreChecked(value.checked)
-    return { saved: { ...(value as FairElectionsDraft), checked }, invent }
+    const trail = restoreTrail(value.trail, validDraft)
+    const entryWords = typeof value.entryWords === "string" ? value.entryWords : undefined
+    const trailId = typeof value.trailId === "string" ? value.trailId : undefined
+    return {
+        saved: { ...(value as FairElectionsDraft), checked, trail, entryWords, trailId },
+        invent
+    }
 }
 
 export const readFairElectionsDraft = (value: unknown): FairElectionsDraft | undefined =>

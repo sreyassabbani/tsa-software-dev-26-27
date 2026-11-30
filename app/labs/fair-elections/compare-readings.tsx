@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { countPlayback, markBallot } from "./count-frames"
 import { CountTally } from "./playback"
 import { comparesLastChoices, comparisonCards, readingNames } from "./reading-comparison"
+import { playback as copy, reading } from "./script"
 
 export function CompareReadings({
     election,
@@ -17,7 +18,7 @@ export function CompareReadings({
     election: Election
     label: string
     rules: readonly [VotingRule, VotingRule]
-    onChoose: (rule: VotingRule) => void
+    onChoose?: (rule: VotingRule) => void
 }) {
     const [a, b] = useMemo(
         () => [countPlayback(election, rules[0]), countPlayback(election, rules[1])] as const,
@@ -27,13 +28,13 @@ export function CompareReadings({
     const names = readingNames(rules)
     const split = a.steps.findIndex((line, index) => line !== b.steps[index])
     const lastChoices = comparesLastChoices(rules)
-    const playback = usePlayback(Math.max(a.frames.length, b.frames.length))
+    const playback = usePlayback(Math.max(a.frames.length, b.frames.length), undefined, !onChoose)
     const choose = (index: 0 | 1) => (
         <Button
             key={index}
             tone="quiet"
             className="h-auto min-h-11 whitespace-normal py-2 text-center leading-snug"
-            onClick={() => onChoose(rules[index])}
+            onClick={() => onChoose?.(rules[index])}
         >
             {names[index]}
         </Button>
@@ -51,28 +52,40 @@ export function CompareReadings({
 
     return (
         <div className="grid gap-3">
-            <div className="grid gap-1" aria-live="polite">
-                {ended ? (
-                    <p className="font-semibold">
-                        {a.winner === b.winner
-                            ? `Both pick ${a.winner} on these votes.`
-                            : `On these votes, the first picks ${a.winner} and the second picks ${b.winner}.`}
-                    </p>
-                ) : null}
-                {lastChoices ? (
-                    <p className="text-sm text-ink-soft">
-                        One stops after the first count. The other counts again after crossing out a
-                        place. That can change who wins when a friend’s next choice becomes their
-                        last.
-                    </p>
+            {onChoose ? <PlaybackControls playback={playback} copy={copy} /> : null}
+            <p className="text-sm text-ink-soft">
+                {label} {lastChoices ? copy.lastMark : ""}
+            </p>
+            <TwoReadings
+                left={
+                    <>
+                        <h3 className="mb-2 font-semibold">{names[0]}</h3>
+                        {side(a)}
+                    </>
+                }
+                right={
+                    <>
+                        <h3 className="mb-2 font-semibold">{names[1]}</h3>
+                        {side(b)}
+                    </>
+                }
+            />
+            {ended ? (
+                <p className="font-semibold" aria-live="polite">
+                    {a.winner === b.winner
+                        ? reading.same(a.winner)
+                        : reading.different(a.winner, b.winner)}
+                </p>
+            ) : null}
+            <div>
+                <h3 className="editorial-sub">{reading.choose}</h3>
+                {onChoose ? (
+                    <div className="mt-2 grid grid-cols-2 gap-3">
+                        {choose(0)}
+                        {choose(1)}
+                    </div>
                 ) : null}
             </div>
-            <PlaybackControls playback={playback} />
-            <p className="text-sm text-ink-soft">
-                {label}
-                {lastChoices ? " ↓ marks a last choice." : ""}
-            </p>
-            <TwoReadings left={side(a)} right={side(b)} choices={[choose(0), choose(1)]} />
         </div>
     )
 }
@@ -95,13 +108,13 @@ function Reading({
     if (!frame) return null
     const ended = index === run.frames.length - 1
     const action = ended
-        ? `Picks ${run.winner}.`
+        ? copy.picked(run.winner)
         : frame.removed
-          ? `Cross out ${frame.removed}. Move the other choices up.`
+          ? copy.crossed(frame.removed)
           : lastChoices && frame.round?.measure === "last-places"
             ? frame.dropped.length
-                ? "Count last choices again."
-                : "Count how often each place comes last."
+                ? copy.countAgain
+                : copy.countLast
             : run.steps[frame.step]
     const differs = lastChoices ? frame.removed !== undefined : frame.step === split
     return (

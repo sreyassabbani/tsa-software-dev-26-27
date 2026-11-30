@@ -18,6 +18,7 @@ import {
     type VotingRule
 } from "@/labs/fair-elections"
 import { chosenRule, type Invent } from "./invent"
+import type { DinnerTrail } from "./trail"
 
 type Found = Recognition<ElectionInvention>
 type Outcome = AttackOutcome<ElectionInvention, ParadoxEvidence>
@@ -40,6 +41,9 @@ export type FairElectionsDraft = {
     readonly invent: SavedInvent
     readonly revealPlayed?: boolean
     readonly checked?: CheckedRules
+    readonly trail?: DinnerTrail
+    readonly entryWords?: string
+    readonly trailId?: string
 }
 
 export type CheckedRules = {

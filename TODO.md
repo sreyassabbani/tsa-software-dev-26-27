@@ -78,3 +78,9 @@ The lab track softened or re-sourced these on 2026-11-29. Automated fetches coul
 
 - **What:** remove the `/mix` redirect and unused Toolkit recording callback after the Fair Elections controller and other lab controllers stop calling them. Remove the Secret Messages opening when its home pathway and the shared sample no longer reference it.
 - **Done when:** no shipped route or lab imports those compatibility points, and CI and the offline check pass after they are deleted.
+
+## Flaky translator adapter test
+
+`app/translator/adapters/adapters.test.ts` › "reads the server's address, and gives up on a start that fails or hangs" failed once during a full `bun run ci` on 2026-11-30 (270 ms, under load from a parallel build) and passed on three isolated runs and the next full run. It probably depends on wall-clock timing.
+
+- **Done when:** the test uses an injected clock or a generous timeout, and 20 consecutive full `bun run ci` runs pass.

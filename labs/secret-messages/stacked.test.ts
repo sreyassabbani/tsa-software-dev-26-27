@@ -144,4 +144,10 @@ describe("previously surviving combinations", () => {
     test("two repeating words can fall to the earlier counting attack", () => {
         expect(arsenal.attack(invent(keyword("KEY"), keyword("LEMON")), 1863).kind).toBe("broken")
     })
+
+    test("unsourced combinations and scrambled-key continuations stay explicitly unbroken", () => {
+        expect(arsenal.attack(invent(keyword("LEMON"), unpatterned), 3000).kind).toBe("survived")
+        expect(arsenal.attack(invent(unpatterned, keyword("LEMON")), 3000).kind).toBe("survived")
+        expect(arsenal.attack(invent(keyword("KEY", "scrambled")), 3000).kind).toBe("survived")
+    })
 })

@@ -23,6 +23,7 @@ export {
 export { describeVotingRule, placeName } from "./describe"
 export { type DetailKey, detailKeys, detailQuestions } from "./details"
 export {
+    authoringOptions,
     buildDraft,
     type Draft,
     type DraftPart,

@@ -30,6 +30,9 @@ export const draftOptions: readonly { kind: DraftPart["kind"]; label: string }[]
     { kind: "rounds", label: "Removal rounds" }
 ]
 
+/** Only incomplete pieces are offered for new rules; older saved last-place counts stay readable. */
+export const authoringOptions = draftOptions.filter(({ kind }) => kind !== "last-places")
+
 export function newPart(kind: DraftPart["kind"]): DraftPart {
     if (kind === "points") return { kind, points: [""] }
     if (kind === "one-on-one") return { kind, need: "" }

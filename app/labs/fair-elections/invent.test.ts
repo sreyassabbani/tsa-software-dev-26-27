@@ -1,12 +1,47 @@
 import { describe, expect, it } from "bun:test"
-import { knownRules } from "@/labs/fair-elections"
-import { chosenRule, startInvent, withResult, withText } from "./invent"
+import {
+    arsenal,
+    authoringOptions,
+    BURLINGTON_FINALISTS,
+    createInvention,
+    evaluateRule,
+    firstEra,
+    knownRules
+} from "@/labs/fair-elections"
+import { chosenRule, startInvent, stepsResult, withResult, withText } from "./invent"
 
 const typed = withText(startInvent, "whoever is ranked last the least")
 
 describe("invent screen state", () => {
     it("has nothing to send on a blank page", () => {
         expect(chosenRule(startInvent)).toBeUndefined()
+    })
+
+    it("never offers a finished last-place count in authoring options", () => {
+        expect(authoringOptions.map(({ kind }) => kind)).not.toContain("last-places")
+    })
+
+    it("builds two distinct by-hand procedures on the same ballots with exact counterexamples", () => {
+        const points = stepsResult({
+            parts: [{ kind: "points", points: ["2", "1"] }],
+            tieBreak: "alphabetical"
+        })
+        const rounds = stepsResult({
+            parts: [{ kind: "rounds", remove: "fewest-first", points: [""], until: "majority" }],
+            tieBreak: "alphabetical"
+        })
+        if (points.kind !== "valid" || rounds.kind !== "valid") {
+            throw new Error("expected valid by-hand rules")
+        }
+        expect(evaluateRule(BURLINGTON_FINALISTS, points.rule).winner).toBe("Andy Montroll")
+        expect(evaluateRule(BURLINGTON_FINALISTS, rounds.rule).winner).toBe("Bob Kiss")
+        const pointsOutcome = arsenal.attack(createInvention(points.rule), firstEra)
+        const roundsOutcome = arsenal.attack(createInvention(rounds.rule), firstEra)
+        expect(pointsOutcome.kind).toBe("broken")
+        expect(roundsOutcome.kind).toBe("broken")
+        if (pointsOutcome.kind !== "broken" || roundsOutcome.kind !== "broken") return
+        expect(pointsOutcome.evidence.election.groups.length).toBeGreaterThan(0)
+        expect(roundsOutcome.evidence.election.groups.length).toBeGreaterThan(0)
     })
 
     it("sends a single reading as it is", () => {

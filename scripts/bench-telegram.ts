@@ -88,3 +88,12 @@ console.log(`${timed.length} rules; median ${at(0.5)} ms, 95th ${at(0.05)} ms, s
 for (const { ms, verdict, steps } of timed.slice(0, 15)) {
     console.log(`${ms.toFixed(0).padStart(5)} ms  ${verdict.padEnd(8)} ${steps}`)
 }
+const budgetArg = process.argv.find((arg) => arg.startsWith("--assert-under="))
+if (budgetArg) {
+    const budgetMs = Number(budgetArg.slice("--assert-under=".length))
+    const slowest = timed[0]
+    if (slowest && slowest.ms > budgetMs) {
+        console.error(`Slowest attack ${slowest.ms.toFixed(1)} ms exceeded ${budgetMs} ms budget`)
+        process.exit(1)
+    }
+}

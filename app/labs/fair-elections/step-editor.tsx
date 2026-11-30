@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { type Draft, describeVotingRule, draftOptions, newPart } from "@/labs/fair-elections"
+import { authoringOptions, type Draft, describeVotingRule, newPart } from "@/labs/fair-elections"
 import { Select } from "./fields"
 import { stepsResult } from "./invent"
 import { PartEditor } from "./part-editor"
@@ -24,9 +24,6 @@ function Status({ draft }: { draft: Draft }) {
         </p>
     )
 }
-
-// Keep complete last-place counts readable in older drafts, but only offer incomplete pieces.
-const authoringOptions = draftOptions.filter(({ kind }) => kind !== "last-places")
 
 /** The learner's own procedure, built from raw pieces. It works with no network. */
 export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Draft) => void }) {

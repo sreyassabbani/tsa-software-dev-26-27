@@ -38,7 +38,8 @@ function Classroom() {
                     <ClipboardCheck aria-hidden="true" className="size-5 text-accent" />
                     <h2 className="font-semibold">Review the reasoning</h2>
                     <p className="text-sm text-ink-soft">
-                        Have students export from their learning record and share the file with you.
+                        After the follow-up, have students export again from the same device so both
+                        responses are in one file.
                     </p>
                     <Link to="/review" className="nav-link">
                         Open the learning record

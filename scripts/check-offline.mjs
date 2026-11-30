@@ -520,6 +520,15 @@ async function checkDinner(page) {
     await button("Back a step").press("Enter")
     await button("Show result").press("Enter")
     await card.getByText("Your rule sends them to Pizza.").waitFor()
+    // Regression: Show result disables itself, which used to drop keyboard focus to the page.
+    await page.waitForFunction(
+        () =>
+            document.activeElement instanceof HTMLButtonElement &&
+            !document.activeElement.disabled &&
+            document.activeElement.closest("fieldset") !== null,
+        undefined,
+        { timeout: 3000 }
+    )
     // Regression: on a phone the confirmation used to stay below the fold after playback.
     await page.waitForFunction(
         // One pixel of slack: layout lands on fractions of a pixel.

@@ -15,7 +15,6 @@ import type { Invention } from "./invention"
 
 export { arsenal, type Evidence } from "./arsenal"
 export type { Behavior } from "./behavior"
-export type { CipherStep } from "./cipher"
 export { alphabet } from "./cipher"
 export { describeRule } from "./describe"
 export { type DetailKey, detailKeys, detailQuestions } from "./details"
@@ -25,7 +24,6 @@ export { homophonicSymbolCount } from "./homophonic"
 export { type Inference, inferFromExample } from "./infer"
 export type { CapturedEvidence } from "./instructions"
 export {
-    createInvention,
     createInventionFromRule,
     decrypt,
     encrypt,
@@ -36,7 +34,6 @@ export {
 export { createMessage, type Message, type MessageResult, minimumLetters } from "./message"
 export { mergeReadings, type Reading } from "./readings"
 export { type Amount, type Replacement, type Rule, type RuleStep, ruleLimits } from "./rule"
-export { ruleFromSteps } from "./rule-convert"
 export { createRule, type RuleContext, type RuleResult } from "./rule-create"
 export { decryptRule, encryptRule } from "./rule-run"
 export { ruleJsonSchema } from "./rule-schema"

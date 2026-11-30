@@ -1,10 +1,8 @@
 import { type Behavior, measureBehavior } from "./behavior"
-import { type CipherStep, validateStep } from "./cipher"
 import { type FriendCheck, friendCheck, friendEvidence } from "./friend"
 import type { Message } from "./message"
 import { probePlan } from "./probe-plan"
 import type { Rule } from "./rule"
-import { ruleFromSteps } from "./rule-convert"
 import { decryptRule, encryptRule, runRule } from "./rule-run"
 
 const validatedInvention = Symbol("validated invention")
@@ -103,34 +101,6 @@ export function createInventionFromRule(
         ciphertext: encryptRule(rule, message)
     })
     return { kind: "valid", invention, usedPadKeys: Object.freeze([...history]) }
-}
-
-/** The older entry point for fixed cipher steps, which are special cases of a rule. */
-export function createInvention(
-    message: Message,
-    input: readonly CipherStep[],
-    options: InventionOptions = {}
-): InventionResult {
-    const steps: CipherStep[] = []
-    let currentLength = message.letters.length
-    for (const [stepIndex, candidate] of input.entries()) {
-        if (steps.at(-1)?.kind === "homophonic") {
-            return {
-                kind: "invalid",
-                reason: "Put multiple symbols last—letter steps only work on A–Z letters.",
-                stepIndex
-            }
-        }
-        const result = validateStep(candidate, currentLength)
-        if (result.kind === "invalid") {
-            return { ...result, stepIndex }
-        }
-        if (result.step.kind === "decoys") {
-            currentLength += Math.floor(currentLength / result.step.every)
-        }
-        steps.push(Object.freeze(result.step))
-    }
-    return createInventionFromRule(message, ruleFromSteps(steps), options)
 }
 
 export function encrypt(invention: Invention): string {

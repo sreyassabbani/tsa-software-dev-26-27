@@ -3,7 +3,6 @@
  * through the engine's constructor again, drafts made with the old block screen
  * are turned into rules, and no verdict is ever made up here.
  */
-import { alphabet, type CipherStep } from "@/labs/secret-messages/cipher"
 import { detailQuestions } from "@/labs/secret-messages/details"
 import {
     alKindi,
@@ -13,9 +12,9 @@ import {
     openingEra,
     phelippes
 } from "@/labs/secret-messages/history"
+import { ruleFromSavedSteps } from "@/labs/secret-messages/legacy-steps"
 import { createMessage } from "@/labs/secret-messages/message"
 import type { Rule } from "@/labs/secret-messages/rule"
-import { ruleFromSteps } from "@/labs/secret-messages/rule-convert"
 import { createRule } from "@/labs/secret-messages/rule-create"
 import { encryptRule } from "@/labs/secret-messages/rule-run"
 import { telegram } from "@/labs/secret-messages/telegram"
@@ -31,23 +30,11 @@ function restoreRule(saved: unknown, letters: number): Rule | undefined {
     return made.kind === "valid" ? made.rule : undefined
 }
 
-/** The old workbench saved swapped pairs; the engine's steps take a whole alphabet. */
-function oldStep(saved: unknown): CipherStep {
-    const step = record(saved)
-    if (step.kind !== "substitution") return step as CipherStep
-    const mapping = [...alphabet]
-    for (const [a, b] of step.pairs as [string, string][]) {
-        mapping[alphabet.indexOf(a)] = b
-        mapping[alphabet.indexOf(b)] = a
-    }
-    return { kind: "substitution", mapping: mapping.join("") }
-}
-
 /** A draft made from the old blocks, or nothing when it no longer makes a valid rule. */
 function ruleFromOldSteps(saved: unknown, letters: number): Rule | undefined {
     if (!Array.isArray(saved) || saved.length === 0) return
     try {
-        return restoreRule(ruleFromSteps(saved.map(oldStep)), letters)
+        return restoreRule(ruleFromSavedSteps(saved), letters)
     } catch {
         return
     }

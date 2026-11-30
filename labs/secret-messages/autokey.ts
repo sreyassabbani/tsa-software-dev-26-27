@@ -1,4 +1,4 @@
-import { alphabet, alphabetSize, runCipher } from "./cipher"
+import { alphabet, alphabetSize, letterIndex, wrap } from "./cipher"
 import { codes, quadgramScorer } from "./english"
 import { type Lens, plainLens } from "./lens"
 
@@ -6,6 +6,17 @@ export type AutokeyEvidence = {
     readonly kind: "autokey"
     readonly primer: string
     readonly plaintext: string
+}
+
+/** Each recovered letter becomes the key for the letter one primer-length later. */
+function autokeyDecrypt(ciphertext: string, primer: string): string {
+    let plaintext = ""
+    for (let i = 0; i < ciphertext.length; i++) {
+        const key = i < primer.length ? primer[i] : plaintext[i - primer.length]
+        plaintext +=
+            alphabet[wrap(letterIndex(ciphertext[i] as string) - letterIndex(key as string))]
+    }
+    return plaintext
 }
 
 function guessPrimerLetter(ciphertext: Uint8Array, column: number, lag: number, lens: Lens) {
@@ -56,7 +67,7 @@ export function autokeyReadings(
         .map(({ primer }) => ({
             kind: "autokey",
             primer,
-            plaintext: runCipher(ciphertext, [{ kind: "autokey", keyword: primer }], "decrypt")
+            plaintext: autokeyDecrypt(ciphertext, primer)
         }))
 }
 

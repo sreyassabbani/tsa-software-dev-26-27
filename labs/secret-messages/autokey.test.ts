@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { crackAutokey } from "./autokey"
-import { runCipher } from "./cipher"
+import { runCipher } from "./legacy-steps.fixtures"
 
 test("recovers a non-word primer from a different ciphertext", () => {
     const plaintext = (

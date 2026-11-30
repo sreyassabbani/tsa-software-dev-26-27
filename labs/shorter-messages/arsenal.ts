@@ -57,7 +57,7 @@ const ambiguityTechnique = {
 
 const optimalityTechnique = {
     id: "optimality",
-    name: "Counting your bits against the fewest any code could use",
+    name: "a length check",
     by: bitLimit.by,
     year: bitLimit.year,
     when: bitLimit.when,

@@ -39,9 +39,9 @@ export const deflate = {
  * screen it carries no inventor's name: Huffman's code is the learner's method to find.
  */
 export const bitLimit = {
-    by: "The adversary's own bit count",
+    by: "the fewest bits any letter code can use",
     year: 1952,
-    when: "1952",
+    when: "proved 1952",
     source: huffman.source,
     label: "Optimality result in Huffman (1952), Proc. IRE 40(9), pp. 1098–1101"
 } as const

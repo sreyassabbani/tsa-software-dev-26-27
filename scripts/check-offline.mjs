@@ -297,7 +297,7 @@ try {
         await page.getByText("✗ Your friend sees *. It could have been E or I.").waitFor()
         assert.equal(await send.isEnabled(), false)
         await page.getByRole("link", { name: "Home", exact: true }).click()
-        await page.getByRole("link", { name: /^Telegram/ }).click()
+        await page.getByRole("link", { name: /watched letter/ }).click()
         await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
         assert.equal(await version.inputValue(), "W* *NT*ND TO")
 

@@ -9,8 +9,7 @@
     font-weight: 600;
     text-underline-offset: 0.25em;
 }
-.nav-link:hover,
-.home-lab-chip:hover {
+.nav-link:hover {
     color: var(--color-accent);
     text-decoration: underline;
 }
@@ -120,101 +119,59 @@
         grid-template-columns: repeat(7, minmax(0, 1fr));
     }
 }
-.door-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: 0.75rem;
-}
-.door-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 9rem;
-    padding: 1rem;
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-tile);
-    background: var(--color-paper-deep);
-    color: var(--color-ink);
-    text-decoration: none;
-}
-a.door-card:hover {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-}
-a.door-card:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-}
-.door-place {
-    font-size: var(--text-label);
-    font-weight: 700;
-    color: var(--color-ink-soft);
-}
-.door-problem {
-    margin-top: 0.7rem;
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    font-weight: 650;
-}
-.door-action {
-    margin-top: auto;
-    padding-top: 1.25rem;
-    color: var(--color-accent);
-    font-size: var(--text-mono-data);
-    font-weight: 650;
-}
-.door-coming .door-action {
-    color: var(--color-ink-soft);
-}
 .home-section {
     margin-top: 3rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--color-rule);
 }
-.home-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: 1.25rem;
-    margin-top: 1.25rem;
+.more-list {
+    padding: 0;
+    margin: 0.75rem 0 0;
+    list-style: none;
 }
-.home-groups h3 {
+.more-list a {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-ink);
+    text-decoration: none;
+}
+.more-list a:hover .more-problem {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.more-list a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+.more-place {
     color: var(--color-ink-soft);
     font-size: var(--text-label);
     font-weight: 700;
+    line-height: 1.6;
 }
-.home-groups ul {
-    padding: 0;
-    margin: 0.25rem 0 0;
-    list-style: none;
+.more-problem {
+    line-height: 1.45;
 }
-.home-lab-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: var(--control-min-height);
-    color: var(--color-ink);
-    font-size: var(--text-mono-data);
-    font-weight: 600;
-    text-underline-offset: 0.25em;
+.more-coming {
+    margin-top: 1rem;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+}
+@media (max-width: 480px) {
+    .more-list a {
+        grid-template-columns: 1fr;
+        gap: 0.15rem;
+    }
 }
 .home-footer {
     margin-top: 2rem;
     border-top: 1px solid var(--color-rule);
 }
-.path-step {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.7rem;
-    padding: 0.9rem 1rem;
-    background: var(--color-paper-deep);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-tile);
-}
-.path-step-current {
-    background: var(--color-accent-soft);
-    border-color: var(--color-accent);
-}
-
 @media (prefers-color-scheme: dark) {
     :root:has(.home-screen) {
         color-scheme: dark;

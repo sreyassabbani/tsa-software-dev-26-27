@@ -618,6 +618,73 @@
                     "kind": "unsupported"
                 }
             ]
+        },
+        {
+            "id": "dinner-rehearsed-1",
+            "text": "whichever place gets the most first choices",
+            "accept": [
+                {
+                    "kind": "needs-detail",
+                    "detail": "tie-break"
+                }
+            ]
+        },
+        {
+            "id": "dinner-rehearsed-2",
+            "text": "give 2 points for first, 1 for second",
+            "accept": [
+                {
+                    "kind": "needs-detail",
+                    "detail": "tie-break"
+                }
+            ]
+        },
+        {
+            "id": "dinner-rehearsed-3",
+            "text": "drop the place with the fewest first choices and repeat",
+            "accept": [
+                {
+                    "kind": "needs-detail",
+                    "detail": "tie-break"
+                }
+            ]
+        },
+        {
+            "id": "dinner-rehearsed-4",
+            "text": "the place that beats every other place head to head",
+            "accept": [
+                {
+                    "kind": "needs-detail",
+                    "detail": "nobody-beats-all"
+                }
+            ]
+        },
+        {
+            "id": "dinner-rehearsed-ambiguous",
+            "text": "pick the place nobody hates, ties by alphabet",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "fewest-last"
+                            },
+                            "tieBreak": "alphabetical"
+                        },
+                        {
+                            "count": {
+                                "kind": "rounds",
+                                "remove": {
+                                    "kind": "most-last"
+                                },
+                                "until": "one-left"
+                            },
+                            "tieBreak": "alphabetical"
+                        }
+                    ]
+                }
+            ]
         }
     ]
 }

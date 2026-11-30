@@ -246,6 +246,78 @@
                     "tieBreak": "alphabetical"
                 }
             ]
+        },
+        "whichever place gets the most first choices": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "points",
+                        "points": [1]
+                    },
+                    "tieBreak": null
+                }
+            ]
+        },
+        "give 2 points for first, 1 for second": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "points",
+                        "points": [2, 1]
+                    },
+                    "tieBreak": null
+                }
+            ]
+        },
+        "drop the place with the fewest first choices and repeat": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "rounds",
+                        "remove": {
+                            "kind": "fewest-first"
+                        },
+                        "until": "one-left"
+                    },
+                    "tieBreak": null
+                }
+            ]
+        },
+        "the place that beats every other place head to head": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": null
+                    },
+                    "tieBreak": null
+                }
+            ]
+        },
+        "pick the place nobody hates, ties by alphabet": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "fewest-last"
+                    },
+                    "tieBreak": "alphabetical"
+                },
+                {
+                    "count": {
+                        "kind": "rounds",
+                        "remove": {
+                            "kind": "most-last"
+                        },
+                        "until": "one-left"
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
         }
     },
     "torn-qr": {

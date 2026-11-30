@@ -77,3 +77,29 @@ describe("Fair Elections translator entry", () => {
         expect(fairElectionsNotes).toContain("Never choose one")
     })
 })
+
+it("answers the dinner rehearsal offline without inventing missing details", async () => {
+    const { createTranslate } = await import("./client")
+    const translate = createTranslate({
+        fetch: async () => {
+            throw new Error("offline")
+        }
+    })
+    for (const text of [
+        "whichever place gets the most first choices",
+        "give 2 points for first, 1 for second",
+        "drop the place with the fewest first choices and repeat"
+    ])
+        expect(await translate("fair-elections", text)).toEqual({
+            kind: "needs-detail",
+            detail: "tie-break"
+        })
+    expect(
+        await translate("fair-elections", "the place that beats every other place head to head")
+    ).toEqual({ kind: "needs-detail", detail: "nobody-beats-all" })
+    const ambiguous = await translate(
+        "fair-elections",
+        "pick the place nobody hates, ties by alphabet"
+    )
+    expect(ambiguous.kind === "readings" && ambiguous.readings).toHaveLength(2)
+})

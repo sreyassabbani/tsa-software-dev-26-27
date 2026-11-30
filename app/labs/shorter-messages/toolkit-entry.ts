@@ -1,5 +1,5 @@
 import { recordToolkitEntry, type ToolkitEntry } from "@/app/lib/progress"
-import type { CompressionInvention } from "@/labs/shorter-messages"
+import { type CompressionInvention, SYMBOLS } from "@/labs/shorter-messages"
 import type { CompressionFound, CompressionOutcome } from "@/labs/shorter-messages/verdict"
 
 export function toolkitEntryFor({
@@ -18,7 +18,7 @@ export function toolkitEntryFor({
         id: `shorter-messages:${found.kind === "recognized" ? found.family.id : "custom"}`,
         labId: "shorter-messages",
         labTitle: "Shorter Messages",
-        summary: `${invention.totalBits} bits (${["E", "T", "A", "O"]
+        summary: `${invention.totalBits} bits (${SYMBOLS.slice(0, 4)
             .map((s) => `${s}=${table[s]}`)
             .join(", ")}…)`,
         predecessor:

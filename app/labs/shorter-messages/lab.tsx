@@ -1,40 +1,41 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useEffect, useState } from "react"
-import {
-    loadProgress,
-    markLabCompleted,
-    recordToolkitEntry,
-    saveShorterMessagesDraft
-} from "@/app/lib/progress"
+import { loadProgress, markLabCompleted, saveShorterMessagesDraft } from "@/app/lib/progress"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
-import type { AttackOutcome } from "@/engine/adversary"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
-import { type Recognition, recognize } from "@/engine/recognition"
 import {
     arsenal,
     type CodeTable,
-    type CompressionEvidence,
     type CompressionFamilyId,
     type CompressionInvention,
-    createInvention,
     cruxFor,
-    families,
     firstEra,
     open,
     revealFor,
+    SAMPLE_NOTE,
     SYMBOLS
 } from "@/labs/shorter-messages"
+import {
+    type CompressionFound,
+    type CompressionOutcome,
+    failureExplanation,
+    failureRows,
+    judge,
+    nextAttackLabel,
+    passedEveryAttack
+} from "@/labs/shorter-messages/verdict"
 import { CompressionVisual } from "./collision-view"
 import { CompressionLife } from "./life"
 import { SurvivalHeading } from "./survival-heading"
+import { recordCodeInToolkit } from "./toolkit-entry"
 import { CompressionWorkbench } from "./workbench"
 
-type Outcome = AttackOutcome<CompressionInvention, CompressionEvidence>
-type Found = Recognition<CompressionInvention>
+type Outcome = CompressionOutcome
+type Found = CompressionFound
 type State = FlowState<Outcome, Found>
 
 const knowsAt = (era: number) =>
@@ -72,7 +73,7 @@ export function ShorterMessagesLab() {
     useEffect(() => {
         const draft = loadProgress().shorterMessages
         if (draft) {
-            const made = createInvention(draft.table)
+            const verdict = judge(draft.table, draft.era)
             setTable(draft.table)
             setRevealPlayed(draft.revealPlayed ?? false)
             if (draft.stage === "opening") {
@@ -81,11 +82,10 @@ export function ShorterMessagesLab() {
                 setState({ stage: "applying", attempts: draft.attempts })
             } else if (
                 (draft.stage === "judged" || draft.stage === "revealing") &&
-                made.kind === "valid"
+                verdict.kind === "judged"
             ) {
-                const outcome = arsenal.attack(made.invention, draft.era)
-                const found = recognize(made.invention, families)
-                setLastInvention(made.invention)
+                const { outcome, found } = verdict
+                setLastInvention(verdict.invention)
                 setPending({ outcome, found })
                 setState(
                     draft.stage === "revealing"
@@ -134,29 +134,11 @@ export function ShorterMessagesLab() {
 
     const runAttack = useCallback(
         (era: number, advanceEvent?: FlowEvent<Outcome, Found>) => {
-            const made = createInvention(table)
-            if (made.kind !== "valid") return
-            const outcome = arsenal.attack(made.invention, era)
-            const found = recognize(made.invention, families)
-            setLastInvention(made.invention)
+            const verdict = judge(table, era)
+            if (verdict.kind !== "judged") return
+            const { outcome, found } = verdict
+            setLastInvention(verdict.invention)
             setPending({ outcome, found })
-
-            recordToolkitEntry({
-                id: `shorter-messages:${found.kind === "recognized" ? found.family.id : "custom"}`,
-                labId: "shorter-messages",
-                labTitle: "Shorter Messages",
-                summary: `${made.invention.totalBits} bits (${SYMBOLS.slice(0, 4)
-                    .map((s) => `${s}=${table[s]}`)
-                    .join(", ")}…)`,
-                predecessor:
-                    found.kind === "recognized"
-                        ? `${found.family.name} (${found.family.year})`
-                        : "Custom binary code",
-                status:
-                    outcome.kind === "broken"
-                        ? `Broken by ${outcome.technique.name.toLowerCase()} (${outcome.technique.year})`
-                        : `Held in ${era}`
-            })
 
             if (advanceEvent) dispatch(advanceEvent)
             else dispatch({ type: "submit" })
@@ -166,6 +148,13 @@ export function ShorterMessagesLab() {
         },
         [table, dispatch]
     )
+
+    // The toolkit keeps what history called the code, so it is written only once the
+    // learner has chosen to see the reveal, never while the method is still theirs to find.
+    const reveal = (outcome: Outcome, found: Found) => {
+        if (lastInvention) recordCodeInToolkit({ invention: lastInvention, outcome, found, era })
+        dispatch({ type: "reveal" })
+    }
 
     const era = "era" in state ? state.era : firstEra
 
@@ -214,7 +203,7 @@ export function ShorterMessagesLab() {
                                 <Button
                                     tone="bare"
                                     width="full"
-                                    onClick={() => dispatch({ type: "reveal" })}
+                                    onClick={() => reveal(outcome, found)}
                                 >
                                     Who invented this?
                                 </Button>
@@ -223,40 +212,15 @@ export function ShorterMessagesLab() {
                     >
                         <div className="flex flex-col gap-4">
                             <CompressionVisual evidence={ev} table={table} />
-                            {ev.kind === "ambiguous" ? (
-                                <FailurePanel
-                                    technique={{
-                                        name: outcome.technique.name,
-                                        by: outcome.technique.by,
-                                        when:
-                                            outcome.technique.when ?? String(outcome.technique.year)
-                                    }}
-                                    rows={[
-                                        { label: "Bits received", value: ev.bits },
-                                        { label: "Could be", value: ev.firstMessage },
-                                        { label: "Or", value: ev.secondMessage }
-                                    ]}
-                                    explanation={`“${ev.firstMessage}” and “${ev.secondMessage}” both come out as ${ev.bits}.`}
-                                />
-                            ) : (
-                                <FailurePanel
-                                    technique={{
-                                        name: outcome.technique.name,
-                                        by: outcome.technique.by,
-                                        when:
-                                            outcome.technique.when ?? String(outcome.technique.year)
-                                    }}
-                                    rows={[
-                                        { label: "Your code", value: `${ev.yourBits} bits` },
-                                        {
-                                            label: "Shortest possible",
-                                            value: `${ev.optimalBits} bits`
-                                        },
-                                        { label: "Extra", value: `+${ev.wastedBits} bits` }
-                                    ]}
-                                    explanation={`Every message reads one way, but the passage still uses ${ev.wastedBits} more bits than it has to.`}
-                                />
-                            )}
+                            <FailurePanel
+                                technique={{
+                                    name: outcome.technique.name,
+                                    by: outcome.technique.by,
+                                    when: outcome.technique.when ?? String(outcome.technique.year)
+                                }}
+                                rows={failureRows(ev)}
+                                explanation={failureExplanation(ev)}
+                            />
                         </div>
                     </Screen>
                 )
@@ -278,13 +242,13 @@ export function ShorterMessagesLab() {
                                         })
                                     }
                                 >
-                                    Now make it as short as possible
+                                    {lastInvention ? nextAttackLabel(lastInvention) : "Next attack"}
                                 </Button>
                             ) : null}
                             <Button
                                 tone={next ? "bare" : "primary"}
                                 width="full"
-                                onClick={() => dispatch({ type: "reveal" })}
+                                onClick={() => reveal(outcome, found)}
                             >
                                 {next ? "Stop here" : "Where it runs today"}
                             </Button>
@@ -294,7 +258,7 @@ export function ShorterMessagesLab() {
                     <SurvivalHeading
                         uniquelyDecodable={lastInvention?.uniquelyDecodable === true}
                     />
-                    {lastInvention?.uniquelyDecodable ? (
+                    {passedEveryAttack(outcome) ? (
                         <PredecessorCard
                             predecessor={
                                 found.kind === "recognized"
@@ -321,10 +285,13 @@ export function ShorterMessagesLab() {
                         />
                     ) : null}
                     <p className="mt-6 text-sm">
-                        Your code sends the test passage in {lastInvention?.totalBits} bits.
-                        {lastInvention?.uniquelyDecodable
+                        Your code sends the sample passage in {lastInvention?.totalBits} bits.
+                        {lastInvention && passedEveryAttack(outcome)
                             ? ` The shortest possible is ${lastInvention.optimalBits}.`
                             : null}
+                    </p>
+                    <p className="mt-2 break-words font-mono text-ink-soft text-xs">
+                        {SAMPLE_NOTE}
                     </p>
                 </Screen>
             )

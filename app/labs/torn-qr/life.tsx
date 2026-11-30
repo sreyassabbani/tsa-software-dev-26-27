@@ -67,9 +67,9 @@ export function QrLife({
             <Kicker>Where it runs today</Kicker>
             <h2 className="editorial-sub mt-2">Scribble on it</h2>
             <p className="mt-3 text-[length:var(--text-body)] text-ink-soft leading-relaxed">
-                Each row is a 4-bit message, sent your way. Tap squares to flip them. Real QR codes
-                use a method by Reed and Solomon (1960), and can still scan with up to 30% of the
-                code damaged.
+                Each row is a sample 4-bit message (not real QR data), sent your way. Tap squares to
+                flip them. Real QR codes use a method by Reed and Solomon (1960), and can still scan
+                with up to 30% of the code damaged.
             </p>
 
             <div className="paper-slip mt-5 flex flex-col gap-4">

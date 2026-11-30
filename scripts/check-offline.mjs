@@ -1,8 +1,12 @@
 import assert from "node:assert/strict"
+import { randomUUID } from "node:crypto"
 import { chromium } from "playwright"
 import { checkMixedPractice } from "./check-mixed-practice.mjs"
 import { previewBuilt } from "./preview-built.mjs"
 
+// Exercise the judging build without spending on live requests, regardless of the shell config.
+process.env.TRANSLATOR_ADAPTERS = ""
+process.env.TRANSLATOR_PER_MINUTE = "30"
 const server = await previewBuilt({ host: "127.0.0.1", port: 0 })
 
 try {
@@ -34,6 +38,31 @@ try {
     const browser = await chromium.launch()
 
     try {
+        // Use a fresh page and sentence so neither browser drafts nor saved readings affect this check.
+        const telegramPage = await browser.newPage({ baseURL: baseUrl })
+        try {
+            await telegramPage.goto("/labs/telegram")
+            await telegramPage.getByRole("button", { name: "Skip", exact: true }).click()
+            await telegramPage
+                .getByLabel("Tell your friend what to do")
+                .fill(`Turn every vowel into a star on ticket ${randomUUID()}.`)
+            const [response] = await Promise.all([
+                telegramPage.waitForResponse(
+                    (reply) =>
+                        reply.url() === new URL("/api/translate", baseUrl).href &&
+                        reply.request().method() === "POST"
+                ),
+                telegramPage.getByRole("button", { name: "Read it back" }).click()
+            ])
+            assert.equal(response.status(), 200)
+            assert.deepEqual(await response.json(), { kind: "unavailable", reason: "no-model" })
+            await telegramPage.getByText(/We couldn’t read that rule right now/).waitFor()
+            await telegramPage.getByLabel("Your scrambled version").waitFor()
+            console.log("Connected Telegram: no model opens the by-hand editor")
+        } finally {
+            await telegramPage.close()
+        }
+
         const context = await browser.newContext({
             baseURL: baseUrl,
             viewport: { width: 390, height: 844 }
@@ -59,6 +88,53 @@ try {
         await server.close()
         await context.setOffline(true)
         console.log("Production server stopped and Chromium offline")
+
+        // Start with a freshly installed app and prove the bundle can read the rehearsal sentences.
+        const readingProof = await context.newPage()
+        for (const [path, sentence, input, request] of [
+            [
+                "/labs/telegram",
+                "move every letter one forward",
+                "Tell your friend what to do",
+                "Read it back"
+            ],
+            [
+                "/labs/torn-qr",
+                "send it three times",
+                "Tell your friend what you’ll send",
+                "Read it back"
+            ],
+            [
+                "/labs/fair-elections",
+                "first place is worth 2, second place worth 1, nothing else, ties by alphabet",
+                "Your way to count, in your own words",
+                "Read my words"
+            ]
+        ]) {
+            await readingProof.goto(path)
+            await readingProof.getByRole("button", { name: "Skip", exact: true }).click()
+            const text = readingProof.getByLabel(input)
+            await text.fill(sentence)
+            await readingProof.getByRole("button", { name: request }).click()
+            const send = readingProof.getByRole("button", { name: "Send it", exact: true })
+            if (path === "/labs/torn-qr") {
+                const firstReading = readingProof.getByRole("button", { name: "I meant way 1" })
+                await firstReading.waitFor()
+                assert.equal(await send.isEnabled(), false)
+                await firstReading.click()
+            }
+            const ready = send.and(readingProof.locator(":enabled"))
+            await ready.waitFor()
+            await readingProof.reload()
+            await ready.waitFor()
+            assert.equal(await text.inputValue(), sentence)
+            console.log(`Offline cached reading survives reload: ${path}`)
+        }
+        // Leave the later by-hand exercises with fresh drafts.
+        await readingProof.goto("/")
+        await readingProof.getByRole("button", { name: "Start fresh" }).click()
+        await readingProof.getByRole("button", { name: "Undo" }).waitFor()
+        await readingProof.close()
 
         page = await context.newPage()
         for (const [path, text] of [
@@ -301,7 +377,7 @@ try {
         const sentence = "Move every letter three places along."
         await page.getByLabel("Tell your friend what to do").fill(sentence)
         await page.getByRole("button", { name: "Read it back" }).click()
-        await page.getByText(/Typing a rule needs the internet/).waitFor()
+        await page.getByText(/We couldn’t read that rule right now/).waitFor()
         assert.equal(await page.locator("[data-given]").textContent(), "We intend to")
         const version = page.getByLabel("Your scrambled version")
         await version.fill("ZH LQWHQG WR")
@@ -377,7 +453,7 @@ try {
         const words = page.getByLabel("Tell your friend what you’ll send")
         await words.fill("say every bit three times")
         await page.getByRole("button", { name: "Read it back" }).click()
-        await page.getByText(/Typing a rule needs the internet/).waitFor()
+        await page.getByText(/We couldn’t read that rule right now/).waitFor()
         const asked = (message) =>
             page.getByLabel(`Write what you’d send for the message ${message}`)
         const checkIt = page.getByRole("button", { name: "Check it" })
@@ -426,7 +502,7 @@ try {
         assert.equal(await count.isEnabled(), false)
         await page.getByLabel("Your way to count, in your own words").fill("first choices win")
         await page.getByRole("button", { name: "Read my words" }).click()
-        await page.getByText(/it can’t be reached/).waitFor()
+        await page.getByText(/We couldn’t read that rule right now/).waitFor()
         await page.getByRole("button", { name: "Points for places" }).waitFor()
         assert.equal(await page.getByRole("button", { name: "Count last places" }).count(), 0)
         await page.getByRole("button", { name: "Points for places" }).click()
@@ -467,28 +543,31 @@ try {
             )
         }
         console.log("Offline /print/torn-qr: opened, reloaded, and both QR copies decoded")
+        await page.setViewportSize({ width: 390, height: 844 })
         await page.goto("/labs/school-match")
         await page.getByRole("button", { name: "Skip", exact: true }).click()
+        const sendMatch = page.getByRole("button", { name: "Send it", exact: true })
         await page
             .getByRole("button", { name: "Students apply to their top choices first" })
             .click()
+        assert.equal(await sendMatch.isEnabled(), false)
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
         await page.getByRole("button", { name: "Lock a seat the moment it is filled" }).click()
-        await page.getByRole("button", { name: "Send it", exact: true }).click()
+        await sendMatch.click()
         await page.getByRole("button", { name: "Skip", exact: true }).click()
         await page.getByRole("button", { name: "Change your rule" }).click()
-        await page
-            .getByRole("button", {
-                name: "Hold the best offer so far; trade up if a better fit arrives"
-            })
-            .click()
-        await page.getByRole("button", { name: "Send it", exact: true }).click()
+        await page.getByRole("button", { name: "Keep the seat open to more offers" }).click()
+        await sendMatch.click()
         await page.getByRole("button", { name: "Try 2005" }).click()
         await page.getByRole("button", { name: "Where it runs today" }).click()
         await page.getByRole("button", { name: "Skip", exact: true }).click()
         await page.getByText(/Gale–Shapley deferred acceptance/).waitFor()
-        console.log(
-            "Offline School Match: immediate lock broken → repaired → survived 2005 → revealed"
-        )
+        await page.getByRole("button", { name: "Where it runs today" }).click()
+        const tableCase = page.getByRole("region", { name: "Summer workshop tables" })
+        assert.equal(await tableCase.locator("output").count(), 0)
+        await tableCase.getByRole("button", { name: /Maya and Table 1 can both trade up/ }).click()
+        await tableCase.getByText(/Table 1 prefers Maya over Sam/).waitFor()
+        console.log("Offline School Match: broken → repaired → revealed → workshop follow-on case")
         await page.goto("/labs/secrets-in-public")
         await page.getByRole("button", { name: "Skip", exact: true }).click()
         await page
@@ -539,6 +618,7 @@ try {
         await page.getByRole("heading", { name: "Class cipher war" }).waitFor()
         console.log("Offline Classroom: class ranked vote and class cipher war work")
         assert.deepEqual(pageErrors, [])
+        assert.deepEqual([...externalRequests], [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {
         await browser.close()

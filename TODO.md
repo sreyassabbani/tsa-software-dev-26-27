@@ -15,16 +15,9 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 
 **Status, 2026-11-29:** Shorter Messages presets have been removed. Torn QR now starts from a blank page (the learner’s words or messages worked by hand), with no blocks. Telegram's block menu has been replaced by a blank page: a sentence, or the first words scrambled by hand, read back by the engine in `labs/secret-messages/rule*.ts`.
 
-- **Finish the by-hand screen.** Done for several examples (each check can ask for one more word, and the words and answer survive a reload) and for sending every rule the engine infers. What is left: a learner can't enter separate examples side by side (up to four were planned), and a letter table assumes unseen letters stay as they are, which the screen says, instead of asking what they become.
-  - **Done when:** the team decides whether growing one example is enough, and whether unseen letters must be filled in before sending; the screen and a test match the decision.
-
-Found on 2026-11-27 in the *First Phase Roadmap Failure Analysis* thread, then left in place: the fix built a new meetup route and kept the telegram workbench "as a deeper exercise", and the other three labs copied its pattern. At the time, all the workbenches offered ready-made methods. Current status:
-
-- **Telegram:** fixed. The first screen is a blank page (words, or a few words scrambled by hand). What is left is under "Telegram: names the learner can see too early".
-- **Torn QR:** fixed. The first screen is a blank page.
-- **Shorter Messages:** fixed. The preset buttons are gone.
-- **Fair Elections:** the by-hand editor starts from incomplete pieces. Older drafts using a last-place count still load. [Original design issue #21](https://github.com/sreyassabbani/tsa-sd-26-27/issues/21).
-- **Mixed practice (`/mix`):** the named-tool quiz has been replaced with open-ended cases. The learner commits to both editions before seeing feedback. What remains is trying the cases with students and checking whether they can recognize the same reasoning on a later unfamiliar problem. [Original design issue #13](https://github.com/sreyassabbani/tsa-sd-26-27/issues/13).
+- **Finish the by-hand screen.** The learner can grow a worked phrase over multiple attempts and add up to three more separate examples. Explicit `"Keep them as they are"` handling for unseen letters is in place. Remaining: manual usability check with students or judges.
+- **Fair Elections:** `"last-places"` was removed from `authoringOptions` so the by-hand composer builds counting rules in smaller steps (`app/labs/fair-elections/step-editor.tsx`). Legacy drafts using `"last-places"` still load.
+- **Mixed practice (`/mix`) & follow-up (`/follow-up`):** the named-tool quiz has been replaced with open-ended contrasting cases and the festival shortlist, backed by a device-local next-problem suggestion prototype (`labs/mixed-challenges/next-problem.ts`). What remains is trying the cases with students and checking transfer on unfamiliar problems.
 
 - **Plan:** [Invent in your own words](docs/invent-in-your-words.md) replaces the menus with a blank page: the learner's own words or a worked example, read back by the engine.
 - **Done when:** for each lab, a first-time learner's first screen offers only raw moves (edit a letter's mapping, choose which bits a new bit checks, type a code per letter, write their own counting rule), no visible label names a method or a family, the method's name first appears in the reveal, and failure screens show evidence without the repair. A reviewer who has not seen the lab can't finish it by picking the most sophisticated-sounding option.

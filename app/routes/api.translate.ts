@@ -8,7 +8,12 @@ export const Route = createFileRoute("/api/translate")({
             POST: async ({ request }) => {
                 // Loaded here so none of it reaches the browser's bundle.
                 const { serveTranslate } = await import("../translator/server")
-                return serveTranslate(request, getRequestIP() ?? "unknown")
+                // Trust X-Forwarded-For only behind an explicit reverse proxy; direct LAN peers ignore it.
+                return serveTranslate(
+                    request,
+                    getRequestIP({ xForwardedFor: process.env.TRANSLATOR_TRUST_PROXY === "1" }) ??
+                        "unknown"
+                )
             }
         }
     }

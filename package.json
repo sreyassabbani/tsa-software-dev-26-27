@@ -14,7 +14,7 @@
         "phone": "vite build && node scripts/phone.mjs",
         "serve": "vite build && node scripts/serve.mjs",
         "eval:translator": "bun scripts/eval-translator.ts",
-        "ci": "biome ci . && tsc --noEmit && bun test engine labs app && vite build"
+        "ci": "biome ci . && tsc --noEmit && bun test engine labs app && vite build && node scripts/check-translator-address.mjs"
     },
     "dependencies": {
         "@base-ui/react": "^1.8.0",

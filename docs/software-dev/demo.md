@@ -5,8 +5,8 @@ Everything we need to do and know to run the demo at the judging table. The seve
 ## Network and fallback
 
 - Run the main judging path from the installed offline app once it passes rehearsal on the actual devices. Keep the battery-powered laptop ready with the same build and the code open. Print the unlabeled decision so both judges can see it during a fallback.
-- Typing a rule in words needs the MacBook's translator, reached over our own hotspot or travel router. With no network, the judge scrambles a few words by hand and the engine works out the rule; rehearse both. The rehearsed Secret Messages, Torn QR, and Fair Elections sentences are cached in the build.
-- The LAN command `bun run serve` and the phone command use the built router, including the translator endpoint. Rehearsed sentences work without credentials. To enable a live model on the judging network, set `TRANSLATOR_ADAPTERS` to the configured adapter on the MacBook. Keep the secret on that machine.
+- The app checks bundled rehearsed Secret Messages, Torn QR, and Fair Elections sentences locally, including offline. Other typed rules need the MacBook's translator, reached over our own hotspot or travel router. Without a connection or a reading, the judge can scramble a few words by hand and the engine works out the rule; rehearse both paths.
+- The LAN command `devenv shell -- bun run serve` (built app on `0.0.0.0:3000`) and `devenv shell -- bun run phone` both serve the built router and `POST /api/translate` together. With no model enabled (`TRANSLATOR_ADAPTERS=""`, default in production preview), the server can still return a checked persistent cached reading; an uncached sentence returns `unavailable` and opens the by-hand path. To enable live translation on the judging network, set `TRANSLATOR_ADAPTERS` on the MacBook (for example `TRANSLATOR_ADAPTERS=opencode,claude-cli`) and keep credentials only on that machine. Rate limiting (`TRANSLATOR_PER_MINUTE`, default 30) keys by direct peer IP so clients cannot spoof `X-Forwarded-For` on the LAN. For a public deployment, `TRANSLATOR_TRUST_PROXY=1` is safe only when a trusted proxy overwrites `X-Forwarded-For` and direct access to the app is blocked. A configured API adapter also needs its credentials, such as `TRANSLATOR_ADAPTERS=anthropic-api` and `ANTHROPIC_API_KEY`.
 - Use a network during installation and updates. The venue provides no Wi-Fi. If a hotspot is used, prepare an alternate presentation plan (guide p. 326 D). Keep one timed airplane-mode rehearsal in the final prep.
 
 ## Devices
@@ -56,6 +56,31 @@ Reinstall after every change we want in the demo. An update reaches an installed
   - **Torn QR (`/labs/torn-qr`):** `"send it three times"` (2 readings: repeat each bit vs. resend whole message; survives 1 bit flip in 1947, breaks on 2 flips in 1960); `"add one more bit so the total number of 1s is always even"` (1 reading, 5-bit even parity).
   - **Fair Elections (`/labs/fair-elections`):** `"first place is worth 2, second place worth 1, nothing else, ties by alphabet"` (1 reading; picks Andy Montroll in reconstructed Burlington and breaks on a searched counterexample).
   - **Shorter Messages (`/labs/shorter-messages`):** no translator needed; enter per-letter bit codes directly (for example `E=0`, `T=1`, `A=00` to trigger a 1953 collision).
+
+### By-hand fallback checks
+
+| Lab | Enter by hand | Evidence to show |
+| --- | --- | --- |
+| Telegram | For `WE INTEND TO`, enter `ZH LQWHQG WR` and choose **Check my words**. | The reader moves each letter three places forward. **Send it** shows the count that gave the message away. |
+| Torn QR | For `1011` enter `10111011`. For `0110` enter `01100110`. | The reader shows two copies. A single flipped bit leaves the friend unable to tell what was sent. |
+| Fair Elections | Give first place 2 points and second place 1. Resolve ties alphabetically. | The rule picks B in a five-voter example where A beats both other candidates head to head. |
+
+Use **Start fresh** on Home between runs. After using Undo during a practice round, reset again before handing the device over.
+
+## Record the physical rehearsal
+
+Run this on the judging MacBook and install on the oldest demo iPhone and the iPad. Record the exact commit with `git rev-parse HEAD`, the OS versions, and which device ran each step. Use the same installation for the connected and airplane-mode checks. Time an attack from pressing **Send it** until its evidence appears.
+
+| Run | Device and connection | Observed result and elapsed time |
+| --- | --- | --- |
+| Install and cold open from Home Screen | Oldest iPhone, then iPad, on intended network | |
+| Send an uncached typed rule with the configured adapter | Phone to MacBook over intended network | |
+| Force-quit, switch on airplane mode, reopen and send a rule by hand | Oldest iPhone | |
+| Time the slowest Telegram run and the Fair Elections counterexample | Oldest iPhone, airplane mode | |
+| Team drives the complete demo including reset | Actual judging setup | |
+| A guest drives the complete demo, then the team resets it | Actual judging setup | |
+
+Record the reset steps actually used, the device fallback that worked, and where the printed fallback copies are packed. Browser recordings can help rehearse the sequence while this log is pending.
 
 ## The path a judge takes
 

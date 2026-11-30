@@ -41,7 +41,7 @@ export function ReadBack({
                 finished={!onConfirm}
             >
                 {ready || !onConfirm ? (
-                    <div ref={ask} className="border-rule border-t pt-3">
+                    <div ref={ask} className="scroll-mb-4 border-rule border-t pt-3">
                         <h3 className="editorial-sub">{readBack.ask}</h3>
                         {onConfirm ? (
                             <div className="mt-2 flex flex-wrap gap-2">

@@ -507,7 +507,8 @@ async function checkDinner(page) {
     await card.getByText("Your rule sends them to Pizza.").waitFor()
     // Regression: on a phone the confirmation used to stay below the fold after playback.
     await page.waitForFunction(
-        (confirm) => confirm.getBoundingClientRect().bottom <= window.innerHeight,
+        // One pixel of slack: layout lands on fractions of a pixel.
+        (confirm) => confirm.getBoundingClientRect().bottom <= window.innerHeight + 1,
         await button("Yes. Would it always be fair?").elementHandle(),
         { timeout: 3000 }
     )

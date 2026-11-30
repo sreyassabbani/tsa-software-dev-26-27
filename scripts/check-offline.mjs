@@ -153,10 +153,10 @@ try {
         await page.goBack()
         await page.waitForURL("/")
         const headingFont = await page.evaluate(async () => {
-            const faces = await document.fonts.load('800 42px "Bricolage Grotesque Variable"')
+            const faces = await document.fonts.load('800 42px "Host Grotesk Variable"')
             return faces.some((face) => face.status === "loaded")
         })
-        assert.ok(headingFont, "Bricolage Grotesque must load offline")
+        assert.ok(headingFont, "Host Grotesk must load offline")
         await page.getByRole("button", { name: "Write yours", exact: true }).click()
         const questions = page.getByRole("dialog", { name: "Pick a question" })
         await questions.getByText("Coming soon", { exact: true }).waitFor()

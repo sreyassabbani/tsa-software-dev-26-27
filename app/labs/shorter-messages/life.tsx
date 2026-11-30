@@ -30,9 +30,10 @@ export function CompressionLife({ onDone, onRetry }: { onDone: () => void; onRet
             <Kicker>Where it runs today</Kicker>
             <h2 className="editorial-sub mt-2">Inside every ZIP file and PNG image</h2>
             <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
-                ZIP and PNG files shrink their data with Huffman’s 1952 method. Type below. It
-                counts your letters, builds Huffman’s codes for them, and compares that with storing
-                every character in 8 bits, the way plain text usually is.
+                ZIP, PNG and gzip files shrink their data with DEFLATE (RFC 1951), which combines a
+                repeat-finder called LZ77 with Huffman’s 1952 method. Type below to try the Huffman
+                half. It counts your letters, builds Huffman’s codes for them, and compares that
+                with storing every character in 8 bits, the way plain text usually is.
             </p>
 
             <div className="paper-slip mt-4">

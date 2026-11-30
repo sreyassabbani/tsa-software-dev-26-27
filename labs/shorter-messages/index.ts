@@ -1,10 +1,10 @@
 import { countOccurrences } from "../../engine/counting"
 import type { Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
-import { telegram } from "../secret-messages/telegram"
+import { telegram, telegramSource } from "../secret-messages/telegram"
 import { analyzeTable, type CompressionInvention } from "./arsenal"
 import type { CompressionFamilyId } from "./beats"
-import { deflate, huffman, morseVail } from "./history"
+import { ascii, huffman, kraft, morseVail } from "./history"
 import { buildHuffmanCodes } from "./huffman"
 import type { CodeTable } from "./sardinas-patterson"
 
@@ -33,6 +33,9 @@ export type SymbolKey = (typeof SYMBOLS)[number]
 export const SAMPLE_LETTERS = [...telegram.letters]
     .filter((ch): ch is SymbolKey => (SYMBOLS as readonly string[]).includes(ch))
     .join("")
+
+/** Says on screen that the letter counts are a sample, and where the sample comes from. */
+export const SAMPLE_NOTE = `Sample passage: the ${SAMPLE_LETTERS.length} letters E, T, A, O, I, N, S and R from the ${telegramSource.year} ${telegramSource.name}. Source: ${telegramSource.url}`
 
 export const SAMPLE_COUNTS: Readonly<Record<SymbolKey, number>> = (() => {
     const map = countOccurrences(SAMPLE_LETTERS)
@@ -126,17 +129,17 @@ export const families = [
     {
         id: "fixed-length",
         name: "Fixed-length code",
-        by: "ASCII text code",
-        year: 1963,
-        source: deflate.source,
+        by: ascii.by,
+        year: ascii.year,
+        source: ascii.source,
         matches: (inv) => inv.uniquelyDecodable && isFixedLength(inv.table)
     },
     {
         id: "prefix-free",
         name: "Prefix-free code",
-        by: "Shannon and Fano",
-        year: 1949,
-        source: huffman.source,
+        by: kraft.by,
+        year: kraft.year,
+        source: kraft.source,
         matches: (inv) => inv.prefixFree
     },
     {
@@ -167,7 +170,7 @@ export function measure(invention: CompressionInvention): readonly Measurement[]
             better: "lower"
         },
         {
-            id: "huffman-bound",
+            id: "bit-limit",
             label: "Shortest possible",
             value: invention.optimalBits,
             unit: "bits",

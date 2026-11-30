@@ -505,6 +505,10 @@ async function checkDinner(page) {
 
     await page.goto("/labs/fair-elections")
     await heading("Seven friends, one dinner").waitFor()
+    // The box waits for a gut pick, so the first thing asked is one easy tap.
+    assert.equal(await sentence.count(), 0, "The answer box should wait for a gut pick")
+    await card.getByRole("button", { name: "Pizza" }).click()
+    await card.getByText("Why Pizza? Say it so anyone could follow it.").waitFor()
     await sentence.fill("whichever place gets the most first choices")
     await button("Show me what that does").click()
     await heading("What if two places end up even?").waitFor()

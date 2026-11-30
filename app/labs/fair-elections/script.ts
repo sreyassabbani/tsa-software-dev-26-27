@@ -7,6 +7,9 @@ export const problem = {
     introduction: "They ranked three places and need to pick one.",
     ballots: "Made up",
     prompt: "How should they decide?",
+    gutAsk: "Quick: where would you send them?",
+    gutPicked: "Your pick",
+    why: (place: string) => `Why ${place}? Say it so anyone could follow it.`,
     submit: "Show me what that does",
     byHand: "I'd rather work it out step by step"
 }
@@ -196,6 +199,8 @@ export const baseball = {
 
 export const playback = {
     label: "Playback",
+    stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
+    allSteps: (total: number) => `All ${total} steps`,
     back: "Back a step",
     next: "Next step",
     replay: "Replay",

@@ -42,6 +42,6 @@ The home page sends the sentence to the lab as `/labs/fair-elections?words=<sent
 
 - A person who has never seen the app goes from the home page to the branch on a phone in about six minutes without help.
 - Rehearsed sentences, all working offline: "whichever place gets the most first choices"; "give 2 points for first, 1 for second"; "drop the place with the fewest first choices and repeat"; "the place that beats every other place head to head"; and one vague sentence that produces two readings.
-- Every screen passes AGENTS.md rules 10 and 11, and works at 390 px and on desktop, light and dark.
+- Every screen passes AGENTS.md rules 10 and 11, and works at 390 px and on desktop, light theme only (see visual.md: glare).
 - `bun run ci` and `bun run check:offline` pass, and the offline check walks this flow.
 - A recorded walkthrough (Playwright video) of the whole flow exists for showing the team.

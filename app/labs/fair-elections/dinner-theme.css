@@ -1,24 +1,3 @@
 .screen.dinner-lab[data-width="wide"] {
     --measure: 62rem;
 }
-
-@media (prefers-color-scheme: dark) {
-    :root:has(.dinner-lab) {
-        color-scheme: dark;
-        --color-paper: #201f1b;
-        --color-surface: #282722;
-        --color-paper-deep: #35332d;
-        --color-ink: #f2eee4;
-        --color-ink-soft: #c2bdb1;
-        --color-rule: #504d43;
-        --color-control: #918a7b;
-        --color-accent: #b2bfff;
-        --color-accent-soft: #383c58;
-        --color-pass: #a2dfb4;
-        --color-fail: #ffb5a5;
-    }
-
-    .dinner-lab button.bg-accent {
-        color: var(--color-paper);
-    }
-}

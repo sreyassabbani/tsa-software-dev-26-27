@@ -108,16 +108,3 @@ a.question-card:focus-visible {
         transform: none;
     }
 }
-
-@media (prefers-color-scheme: dark) {
-    :root:has(.home-screen) {
-        color-scheme: dark;
-        --color-paper: #1b1d22;
-        --color-paper-deep: #292b31;
-        --color-ink: #f2f0eb;
-        --color-ink-soft: #bcbec6;
-        --color-rule: #4a4b52;
-        --color-accent: #aebcff;
-        --color-accent-soft: #30384d;
-    }
-}

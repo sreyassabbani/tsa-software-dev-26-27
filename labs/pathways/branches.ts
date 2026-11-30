@@ -2,8 +2,6 @@ import type { Branch } from "./pathway"
 
 /** Branches for built labs, by pathway id. */
 export const branches: Readonly<Record<string, readonly Branch[]>> = {
-    // Enable these entries when #23 adds their doors to built.ts.
-    /*
     "secret-messages": [
         {
             place: "Baseball signs",
@@ -202,5 +200,4 @@ export const branches: Readonly<Record<string, readonly Branch[]>> = {
             }
         }
     ]
-    */
 }

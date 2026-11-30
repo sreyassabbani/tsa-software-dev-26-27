@@ -11,6 +11,7 @@ import {
     type VotingRule,
     withoutCandidate
 } from "@/labs/fair-elections"
+import { condorcetWinner } from "@/labs/fair-elections/ballots"
 import {
     type Check,
     type CheckResult,
@@ -38,18 +39,19 @@ export function findObjection(
     }
 }
 
+/** Labels state what happened on those ballots, never the property a fix would need. */
 function checkLabel(check: Check) {
+    const favorite =
+        check.kind === "condorcet-failure" ? condorcetWinner(check.election) : undefined
     return check.kind === "condorcet-failure"
-        ? "Winner of the one-on-one comparisons"
-        : `Same winner without ${check.droppedLoser}`
+        ? `Most friends prefer ${favorite ?? "one place"} to each other place`
+        : `Taking ${check.droppedLoser} off the list`
 }
 
 function checkEvidence(result: CheckResult) {
     const { winner } = result.result
     if (result.kind === "condorcet-failure") {
-        return result.passed
-            ? `${winner} wins the count and every one-on-one comparison.`
-            : `${winner} wins the count. ${result.expectedWinner} wins every one-on-one comparison.`
+        return `Your rule picks ${winner}.`
     }
     const { droppedLoser } = result.check
     return result.withoutLoser

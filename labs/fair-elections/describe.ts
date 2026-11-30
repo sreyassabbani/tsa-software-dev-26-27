@@ -74,11 +74,10 @@ function countLines(count: Count): string[] {
 }
 
 const tieLines: Record<TieBreak, string> = {
-    alphabetical:
-        "When candidates come out even, the name earlier in the alphabet is placed ahead.",
+    alphabetical: "When places come out even, the name earlier in the alphabet is placed ahead.",
     "fewest-last":
-        "When candidates come out even, the one last on fewer ballots is placed ahead, then the name earlier in the alphabet.",
-    draw: "When candidates come out even, a random draw places one ahead. The app repeats the same draw every time."
+        "When places come out even, the one last on fewer ballots is placed ahead, then the name earlier in the alphabet.",
+    draw: "When places come out even, a random draw places one ahead. The app repeats the same draw every time."
 }
 
 export function describeVotingRule(rule: VotingRule): readonly string[] {

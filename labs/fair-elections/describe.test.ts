@@ -29,7 +29,7 @@ describe("describeVotingRule", () => {
 
     it("always says what happens when candidates come out even", () => {
         for (const rule of every) {
-            expect(describeVotingRule(rule).at(-1)).toStartWith("When candidates come out even")
+            expect(describeVotingRule(rule).at(-1)).toStartWith("When places come out even")
         }
     })
 })

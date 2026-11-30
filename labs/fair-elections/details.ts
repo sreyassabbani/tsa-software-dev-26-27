@@ -5,7 +5,7 @@ export const detailQuestions = {
     "remove-who": "Which candidate leaves in each round?",
     "stop-when": "When do you stop removing candidates?",
     "nobody-beats-all": "What happens if nobody wins all of their one-on-one matchups?",
-    "tie-break": "If two candidates come out even, what decides between them?"
+    "tie-break": "If two places come out even, what decides between them?"
 } as const
 
 export type DetailKey = keyof typeof detailQuestions

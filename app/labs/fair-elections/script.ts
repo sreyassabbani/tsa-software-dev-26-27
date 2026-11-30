@@ -165,7 +165,7 @@ export const baseball = {
         `The writers' own rule counts all five places: ${winner}, ${score} to ${second}. He won.`,
     agrees: (winner: string) => `Both of your rules pick ${winner}.`,
     swap: (writer: string, winner: string) =>
-        `If ${writer} had swapped two names on his ballot, your new rule would have picked ${winner} instead.`,
+        `If ${writer} had swapped two names on their ballot, your new rule would have picked ${winner} instead.`,
     swapMany: (count: number, winner: string) =>
         `If ${count} writers had each swapped two names, your new rule would have picked ${winner} instead.`,
     ask: "Which result would you defend?",

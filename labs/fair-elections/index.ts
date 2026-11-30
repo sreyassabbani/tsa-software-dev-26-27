@@ -1,6 +1,6 @@
 import type { Measurement } from "../../engine/lab"
 import { arsenal, type ElectionInvention } from "./arsenal"
-import { BURLINGTON_2009_TOTAL_BALLOTS, BURLINGTON_FINALISTS } from "./burlington"
+import { BURLINGTON_FINALISTS, BURLINGTON_FINALISTS_BALLOTS } from "./burlington"
 import { evaluateRule } from "./evaluate"
 import { condorcet } from "./history"
 import type { VotingRule } from "./rule"
@@ -17,7 +17,8 @@ export { cruxFor, open, revealFor } from "./beats"
 export {
     BURLINGTON_2009_OFFICIAL,
     BURLINGTON_2009_TOTAL_BALLOTS,
-    BURLINGTON_FINALISTS
+    BURLINGTON_FINALISTS,
+    BURLINGTON_FINALISTS_BALLOTS
 } from "./burlington"
 export { describeVotingRule, placeName } from "./describe"
 export { type DetailKey, detailKeys, detailQuestions } from "./details"
@@ -32,7 +33,16 @@ export {
 } from "./draft"
 export { type Evaluation, evaluateRule, type Measure, type Round } from "./evaluate"
 export { type ElectionFamilyId, families } from "./families"
-export { arrow, borda, burlingtonSource, condorcet, coombs } from "./history"
+export {
+    arrow,
+    borda,
+    bramsFishburn,
+    burlingtonSource,
+    condorcet,
+    coombs,
+    ware,
+    westminster
+} from "./history"
 export { knownRules } from "./known-rules"
 export { behaviorKey, mergeVotingReadings, type VotingReading, whereTheySplit } from "./readings"
 export type { Count, DirectCount, Removal, TieBreak, VotingRule } from "./rule"
@@ -54,8 +64,8 @@ export function measure(invention: ElectionInvention): readonly Measurement[] {
     return [
         {
             id: "burlington-ballots",
-            label: "Burlington 2009",
-            value: BURLINGTON_2009_TOTAL_BALLOTS,
+            label: "Burlington 2009, reconstructed finalists",
+            value: BURLINGTON_FINALISTS_BALLOTS,
             unit: "ballots",
             better: "higher"
         },

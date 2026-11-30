@@ -2,11 +2,12 @@ import type { Dispatch, SetStateAction } from "react"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
-import { BURLINGTON_FINALISTS, burlingtonSource } from "@/labs/fair-elections"
+import { BURLINGTON_FINALISTS, BURLINGTON_FINALISTS_BALLOTS } from "@/labs/fair-elections"
 import { BallotList } from "./ballots"
 import { StepsInput, WordsInput } from "./inputs"
 import { chosenRule, type Invent } from "./invent"
 import { Preview } from "./preview"
+import { SourceNote } from "./source-note"
 
 type Props = {
     invent: Invent
@@ -55,12 +56,9 @@ export function ElectionWorkbench({ invent, era, onChange, onTest }: Props) {
                                 <>
                                     <BallotList
                                         election={BURLINGTON_FINALISTS}
-                                        title="The three finalists on 8,980 voters’ ballots"
+                                        title={`The three finalists on ${BURLINGTON_FINALISTS_BALLOTS.toLocaleString("en-US")} reconstructed ballots`}
                                     />
-                                    <p className="text-ink-soft text-(length:--text-label)">
-                                        Reconstructed from the official counts. Source:{" "}
-                                        {burlingtonSource.label}
-                                    </p>
+                                    <SourceNote />
                                 </>
                             )}
                         </div>

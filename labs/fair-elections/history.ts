@@ -38,6 +38,35 @@ export const burlingtonSource = {
     by: "City of Burlington, Vermont",
     year: 2009,
     when: "March 3, 2009",
-    source: "https://www.burlingtonvt.gov/",
-    label: "Burlington, VT 2009 mayoral election results (8,980 valid ballots; one-on-one counts via UVM / PrefLib)"
+    // Round and one-on-one counts, as published from the official tallies.
+    source: "https://www.rangevoting.org/Burlington.html",
+    // The 8,980 real ballots, which we do not use: PrefLib dataset 00005.
+    ballotsSource: "https://preflib.github.io/PrefLib-Jekyll/dataset/00005",
+    label: "Ballots reconstructed from the published 2009 round counts, not the original ballots."
+} as const
+
+/** Westminster elections: the one claim about plurality's age we can cite. */
+export const westminster = {
+    by: "UK general elections (single-seat districts)",
+    year: 1832,
+    when: "since 1832",
+    source: "https://consoc.org.uk/wp-content/uploads/2019/04/David-Klemperer-Electoral-Systems-and-Electoral-Reform-in-the-UK-in-Historical-Perspective.pdf",
+    label: "Klemperer (2019), Electoral Systems and Electoral Reform in the UK in Historical Perspective"
+} as const
+
+export const ware = {
+    by: "William R. Ware",
+    year: 1871,
+    when: "1871",
+    // A Harvard demonstration election; Wikipedia summarizes Ware's own Appendix M in Hare's book.
+    source: "https://en.wikipedia.org/wiki/William_Robert_Ware",
+    label: "Ware's 1871 demonstration election at Harvard, as summarized on Wikipedia (secondary source)"
+} as const
+
+export const bramsFishburn = {
+    by: "Steven J. Brams & Peter C. Fishburn",
+    year: 1978,
+    when: "1978",
+    source: "https://doi.org/10.2307/1955105",
+    label: "Brams & Fishburn (1978), Approval Voting, American Political Science Review 72(3), 831-847"
 } as const

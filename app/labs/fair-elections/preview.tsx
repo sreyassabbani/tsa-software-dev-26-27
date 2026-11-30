@@ -1,7 +1,6 @@
 import { Tally } from "@/components/stage/tally"
 import {
     BURLINGTON_FINALISTS,
-    burlingtonSource,
     evaluateRule,
     type Measure,
     type Round,
@@ -9,6 +8,7 @@ import {
 } from "@/labs/fair-elections"
 import { shortName } from "./ballots"
 import { PairwiseGrid } from "./pairwise-grid"
+import { SourceNote } from "./source-note"
 
 const measured: Record<Measure, string> = {
     points: "Points",
@@ -51,10 +51,7 @@ export function Preview({ rule }: { rule: VotingRule }) {
                 />
             ))}
             <PairwiseGrid election={BURLINGTON_FINALISTS} title="Who beats whom, one-on-one" />
-            <p className="text-ink-soft text-(length:--text-label)">
-                Ballots reconstructed from the official 2009 counts. Source:{" "}
-                {burlingtonSource.label}
-            </p>
+            <SourceNote />
         </div>
     )
 }

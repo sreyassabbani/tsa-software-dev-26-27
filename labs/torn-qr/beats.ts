@@ -47,7 +47,7 @@ export function cruxFor(evidence: FlipEvidence): Timeline<StandardVisual> {
         {
             id: "flip",
             durationMs: 2600,
-            caption: `A smudge flips bit ${spots}.`,
+            caption: `A smudge flips ${evidence.flippedIndices.length === 1 ? "bit" : "bits"} ${spots}.`,
             visual: {
                 kind: "compare",
                 left: { label: "Sent", rows: [evidence.sent] },
@@ -114,7 +114,7 @@ const reveals: Record<
         sources: [cardTrick.source, cardTrick.activitySource]
     },
     "repetition-3": {
-        kicker: "Triple Modular Redundancy",
+        kicker: "Repetition code",
         title: "3× Repetition code",
         story: "Send every bit three times and go with the majority. One flipped copy is outvoted 2 to 1.",
         theirs: ["Every bit sent 3 times", "Majority wins", "12 bits total (3× longer)"],

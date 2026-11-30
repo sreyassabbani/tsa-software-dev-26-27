@@ -16,16 +16,15 @@ export const modelV = {
 } as const
 
 /**
- * Two bits flipping at once. Named for what it is, not for the code that later
- * answered it. The year only orders the eras; Hamming (1950) already treats
- * double errors, so the attack is not tied to any later inventor.
+ * Two bits flipping at once: the lab's second era, the year the two-error
+ * correcting code was published. `by` names what happens, never that code.
  */
 export const bigSmudge = {
-    by: "Noise on the line",
+    by: "A bigger smudge",
     year: 1960,
-    when: "a bigger smudge",
-    source: "https://doi.org/10.1002/j.1538-7305.1950.tb00463.x",
-    label: "Hamming (1950), Bell System Technical Journal 29(2), pp. 147–160"
+    when: "1960",
+    source: "https://doi.org/10.1137/0108018",
+    label: "Reed & Solomon (1960), J. SIAM 8(2), pp. 300–304"
 } as const
 
 export const hamming = {

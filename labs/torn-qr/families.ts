@@ -10,6 +10,7 @@ type QrFamily = Family<QrInvention> & {
     readonly source: string
 }
 
+/** 1950 is the date of the Hamming paper that describes these codes, not of the idea itself. */
 export const families = [
     {
         id: "hamming-7-4",
@@ -32,7 +33,7 @@ export const families = [
     {
         id: "repetition-3",
         name: "3× Repetition code",
-        by: "Repetition coding",
+        by: "As described by Hamming",
         year: 1950,
         source: hamming.source,
         matches: (inv) => copiesEach(inv, 3)
@@ -40,7 +41,7 @@ export const families = [
     {
         id: "repetition-5",
         name: "5× Repetition code",
-        by: "Repetition coding",
+        by: "As described by Hamming",
         year: 1950,
         source: hamming.source,
         matches: (inv) => copiesEach(inv, 5)
@@ -48,7 +49,7 @@ export const families = [
     {
         id: "single-parity",
         name: "Single parity bit",
-        by: "Parity checking",
+        by: "As described by Hamming",
         year: 1950,
         source: hamming.source,
         matches: (inv) => messagePlus(inv, 1, 4)

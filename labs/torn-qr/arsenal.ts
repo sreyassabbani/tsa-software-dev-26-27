@@ -86,7 +86,7 @@ const singleFlipTechnique = {
 const doubleFlipTechnique = {
     ...bigSmudge,
     id: "double-flip",
-    name: "Flipping two bits at once",
+    name: "Flipping two bits",
     attempt(invention) {
         return testNoise(
             invention,

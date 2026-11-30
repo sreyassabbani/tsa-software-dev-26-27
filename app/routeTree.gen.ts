@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ChallengesRouteImport } from './routes/challenges'
+import { Route as ClassroomRouteImport } from './routes/classroom'
 import { Route as DevRouteImport } from './routes/dev'
 import { Route as FollowUpRouteImport } from './routes/follow-up'
 import { Route as GigRouteImport } from './routes/gig'
@@ -42,6 +43,11 @@ const AboutRoute = AboutRouteImport.update({
 const ChallengesRoute = ChallengesRouteImport.update({
   id: '/challenges',
   path: '/challenges',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassroomRoute = ClassroomRouteImport.update({
+  id: '/classroom',
+  path: '/classroom',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevRoute = DevRouteImport.update({
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/challenges': typeof ChallengesRoute
+  '/classroom': typeof ClassroomRoute
   '/dev': typeof DevRoute
   '/follow-up': typeof FollowUpRoute
   '/gig': typeof GigRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/challenges': typeof ChallengesRoute
+  '/classroom': typeof ClassroomRoute
   '/dev': typeof DevRoute
   '/follow-up': typeof FollowUpRoute
   '/gig': typeof GigRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/challenges': typeof ChallengesRoute
+  '/classroom': typeof ClassroomRoute
   '/dev': typeof DevRoute
   '/follow-up': typeof FollowUpRoute
   '/gig': typeof GigRoute
@@ -195,6 +204,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/challenges'
+    | '/classroom'
     | '/dev'
     | '/follow-up'
     | '/gig'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/challenges'
+    | '/classroom'
     | '/dev'
     | '/follow-up'
     | '/gig'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/challenges'
+    | '/classroom'
     | '/dev'
     | '/follow-up'
     | '/gig'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ChallengesRoute: typeof ChallengesRoute
+  ClassroomRoute: typeof ClassroomRoute
   DevRoute: typeof DevRoute
   FollowUpRoute: typeof FollowUpRoute
   GigRoute: typeof GigRoute
@@ -298,6 +311,13 @@ declare module '@tanstack/react-router' {
       path: '/challenges'
       fullPath: '/challenges'
       preLoaderRoute: typeof ChallengesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/classroom': {
+      id: '/classroom'
+      path: '/classroom'
+      fullPath: '/classroom'
+      preLoaderRoute: typeof ClassroomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev': {
@@ -419,6 +439,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ChallengesRoute: ChallengesRoute,
+  ClassroomRoute: ClassroomRoute,
   DevRoute: DevRoute,
   FollowUpRoute: FollowUpRoute,
   GigRoute: GigRoute,

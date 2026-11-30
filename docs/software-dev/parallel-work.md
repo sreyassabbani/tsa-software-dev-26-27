@@ -22,7 +22,7 @@ This track owns the homepage, meetup-to-practice flow, festival follow-up, learn
 
 1. Run the exact demo sequence from a clean device and rehearse it on the judging hardware.
 2. Check phone installation, airplane-mode cold launch and timing on the oldest demo phone. Record the device and timing results in the demo checklist.
-3. Keep a brief record of what learners notice on the first and follow-up tasks, and use it to guide a future round of learner testing.
+3. Use the learning-record export and classroom view to compare first and follow-up responses during a rehearsal. Record what learners notice, and use it to guide a future round of learner testing.
 
 Land focused changes on the owning branch. Pull updates from `main` into `workbench-polish` before its PR is reviewed. The owning track coordinates any change that touches the other track's paths.
 

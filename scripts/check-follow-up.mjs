@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { checkClassroom } from "./check-classroom.mjs"
 
 export async function checkFollowUp(page) {
     await page.getByRole("link", { name: "Try one more situation", exact: true }).click()
@@ -40,9 +41,15 @@ export async function checkFollowUp(page) {
     const pdf = await page.pdf()
     assert.ok(pdf.length > 1000, "The learning record should print to a PDF")
     await page.emulateMedia({ media: "screen" })
+    await checkClassroom(page, reason)
     await page.getByRole("link", { name: "Home", exact: true }).click()
 
+    const path = page.getByRole("region", { name: "Your practice path" })
+    await page.getByRole("link", { name: "See your learning record", exact: true }).waitFor()
+    assert.equal(await path.getByText("Complete", { exact: true }).count(), 4)
     await page.getByRole("button", { name: "Start fresh" }).click()
+    await path.getByText("Up next", { exact: true }).waitFor()
+    assert.equal(await path.getByText("Complete", { exact: true }).count(), 0)
     await page.getByRole("button", { name: "Undo" }).click()
     await page.getByRole("link", { name: "See your learning record", exact: true }).click()
     await page.getByText(reason, { exact: true }).waitFor()

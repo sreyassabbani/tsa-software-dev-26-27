@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
+import { LearnerPath } from "@/app/challenges/learner-path"
+import { learnerPath } from "@/app/lib/learner-path"
 import {
     clearAllDeviceProgress,
     type DeviceBackup,
@@ -11,7 +13,6 @@ import {
 import { MeetupSample } from "@/components/stage/meetup-sample"
 import { Screen } from "@/components/stage/screen"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { challenges } from "@/labs/mixed-challenges/challenges"
 import { PRODUCT_NAME } from "@/lib/site"
 
 export const Route = createFileRoute("/")({ component: Home })
@@ -27,8 +28,7 @@ function Home() {
     }, [])
 
     const toolkitCount = progress.toolkit?.length ?? 0
-    const readyForRecap =
-        progress.recapPractice || progress.completedLabs.includes("secret-messages")
+    const path = learnerPath(progress)
     const practiceLabel =
         progress.recapPractice?.length === 2
             ? "Review your decisions"
@@ -36,9 +36,9 @@ function Home() {
               ? "Continue recap practice"
               : "Try the recap challenge"
 
-    const recapComplete = progress.recapPractice?.length === 2
-    const attempts = progress.practiceAttempts?.length ?? 0
-    const nextPracticeLabel = attempts > 0 ? "Continue your practice" : "Try more situations"
+    const nextPracticeLabel = progress.practiceAttempts?.length
+        ? "Continue your practice"
+        : "Try more situations"
 
     const handleStartFresh = () => {
         const backup = clearAllDeviceProgress()
@@ -82,12 +82,11 @@ function Home() {
                     </h1>
                     <p className="home-intro">
                         An idea can make sense in a lesson and be hard to spot somewhere else.
-                        Practice noticing when it applies. Start by hiding a meetup location in two
-                        notes.
+                        Practice noticing when it applies.
                     </p>
-                    {attempts === challenges.length ? (
+                    {path.next === "review" || path.next === "festival" ? (
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                            {progress.festival ? (
+                            {path.next === "review" ? (
                                 <Link to="/review" className={buttonVariants()}>
                                     See your learning record
                                 </Link>
@@ -99,22 +98,24 @@ function Home() {
                             <Link to="/mix" className="nav-link">
                                 Review your practice
                             </Link>
-                            {recapComplete && (
+                            {path.done.recap && (
                                 <Link to="/recap-practice" className="nav-link">
                                     {practiceLabel}
                                 </Link>
                             )}
                         </div>
-                    ) : recapComplete ? (
+                    ) : path.next === "mixed" ? (
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                             <Link to="/mix" className={buttonVariants()}>
                                 {nextPracticeLabel}
                             </Link>
-                            <Link to="/recap-practice" className="nav-link">
-                                {practiceLabel}
-                            </Link>
+                            {path.done.recap && (
+                                <Link to="/recap-practice" className="nav-link">
+                                    {practiceLabel}
+                                </Link>
+                            )}
                         </div>
-                    ) : readyForRecap ? (
+                    ) : path.next === "recap" ? (
                         <Link to="/recap-practice" className={buttonVariants()}>
                             {practiceLabel}
                         </Link>
@@ -123,12 +124,16 @@ function Home() {
                             {progress.meetup ? "Continue the meetup" : "Start with the meetup"}
                         </Link>
                     )}
-                    <Link className="nav-link mt-2 w-fit" to="/about">
-                        How Reframe teaches <span aria-hidden="true">→</span>
-                    </Link>
+                    <div className="mt-2">
+                        <Link className="nav-link" to="/about">
+                            How Reframe teaches <span aria-hidden="true">→</span>
+                        </Link>
+                    </div>
                 </div>
                 <MeetupSample />
             </section>
+
+            <LearnerPath path={path} />
 
             <section id="labs" className="home-section" aria-labelledby="labs-heading">
                 <h2 id="labs-heading" className="editorial-sub">
@@ -179,6 +184,9 @@ function Home() {
                 <div className="flex flex-wrap gap-x-5 gap-y-1">
                     <Link className="nav-link" to="/review">
                         Learning record <span aria-hidden="true">→</span>
+                    </Link>
+                    <Link className="nav-link" to="/classroom">
+                        Classroom <span aria-hidden="true">→</span>
                     </Link>
                     <Link className="nav-link" to="/challenges">
                         Weekend challenges <span aria-hidden="true">→</span>

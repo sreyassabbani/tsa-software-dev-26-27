@@ -1,16 +1,30 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { Printer } from "lucide-react"
+import { Download, Printer } from "lucide-react"
 import { useEffect, useState } from "react"
+import { ReasonCard } from "@/app/challenges/reason-card"
+import { exportClassroomRecord } from "@/app/lib/classroom-record"
 import { learningRecord } from "@/app/lib/learning-record"
-import { loadProgress } from "@/app/lib/progress"
+import { type DeviceProgress, loadProgress } from "@/app/lib/progress"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button, buttonVariants } from "@/components/ui/button"
 
 export const Route = createFileRoute("/review")({ component: LearningRecord })
 
 function LearningRecord() {
-    const [rows, setRows] = useState<ReturnType<typeof learningRecord>>()
-    useEffect(() => setRows(learningRecord(loadProgress())), [])
+    const [progress, setProgress] = useState<DeviceProgress>()
+    useEffect(() => setProgress(loadProgress()), [])
+    const rows = progress ? learningRecord(progress) : undefined
+
+    function exportRecord() {
+        if (!progress || !rows?.length) return
+        const file = new Blob([exportClassroomRecord(progress)], { type: "application/json" })
+        const url = URL.createObjectURL(file)
+        const link = document.createElement("a")
+        link.href = url
+        link.download = "reframe-learning-record.json"
+        link.click()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    }
 
     return (
         <Screen width="wide" top={<LabTopBar title="Learning record" />}>
@@ -30,44 +44,33 @@ function LearningRecord() {
                     </>
                 ) : (
                     <>
+                        <h2 className="sr-only">Saved decisions</h2>
                         <ul className="grid gap-3 md:grid-cols-2">
-                            {rows.map(({ id, title, decision, reason, marks }) => (
+                            {rows.map((row) => (
                                 <li
-                                    key={id}
+                                    key={row.id}
                                     className="sheet space-y-2 break-words print:break-inside-avoid"
                                 >
-                                    <h2 className="font-semibold">{title}</h2>
-                                    <p>{decision}</p>
-                                    {marks.length > 0 && (
-                                        <ul
-                                            aria-label="Marked evidence"
-                                            className="flex flex-wrap gap-2"
-                                        >
-                                            {marks.map((mark) => (
-                                                <li
-                                                    key={mark}
-                                                    className="rounded border border-rule bg-paper px-2 py-1 text-sm"
-                                                >
-                                                    {mark}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                    <blockquote className="whitespace-pre-wrap border-rule border-l-2 pl-3">
-                                        {reason}
-                                    </blockquote>
+                                    <ReasonCard row={row} />
                                 </li>
                             ))}
                         </ul>
                         <div className="mt-6 flex flex-wrap gap-3 print:hidden">
+                            <Button type="button" onClick={exportRecord}>
+                                <Download aria-hidden="true" className="size-4" />
+                                Export learning record
+                            </Button>
                             <Button tone="quiet" type="button" onClick={() => window.print()}>
                                 <Printer aria-hidden="true" className="size-4" />
                                 Print or save a PDF
                             </Button>
-                            <Link to="/about" className={buttonVariants({ tone: "bare" })}>
+                            <Link to="/classroom" className={buttonVariants({ tone: "bare" })}>
                                 Use it with a class
                             </Link>
                         </div>
+                        <p className="mt-2 text-sm text-ink-soft print:hidden">
+                            The file includes your submitted answers. Review them before sharing.
+                        </p>
                     </>
                 ))}
         </Screen>

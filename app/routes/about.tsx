@@ -66,11 +66,8 @@ function AboutReframe() {
                     decisions together.
                 </p>
                 <div className="mt-2 flex flex-wrap gap-x-4">
-                    <Link to="/follow-up" className="nav-link">
-                        Open the festival task
-                    </Link>
-                    <Link to="/review" className="nav-link">
-                        Open the learning record
+                    <Link to="/classroom" className="nav-link">
+                        Open classroom tools
                     </Link>
                 </div>
             </section>

@@ -28,7 +28,7 @@ A judge scribbles on a real printed QR code, scans it, and it still reads. The p
 2. Print one page at 100% scale, black ink on white paper (Print button, or Ctrl/Cmd+P). It holds two copies, one per judge.
 3. Check it the night before: scan an unmarked copy with a phone camera, in airplane mode. It must show "Still readable. You scribbled on this, and it still read." Then scribble over about a tenth of one copy and scan again. Bring a spare print and two pens.
 
-The code is a static SVG at error-correction level H (restores up to about 30%; source: [qrcode.com](https://www.qrcode.com/en/about/error_correction.html)) with the text inside it, so it needs no network. To regenerate it, see `app/print/README.md`.
+The code is a static SVG at error-correction level H (restores up to about 30%; source: [qrcode.com standards](https://www.qrcode.com/en/about/standards.html)) with the text inside it, so it needs no network. To regenerate it, see `app/print/README.md`.
 
 ## Installing the app on a phone
 

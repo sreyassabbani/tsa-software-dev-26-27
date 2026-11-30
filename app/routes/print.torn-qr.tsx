@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { qrCode } from "@/labs/torn-qr"
 
 export const Route = createFileRoute("/print/torn-qr")({ component: PrintTornQr })
 
 // Must match the text encoded in the SVG (see app/print/README.md).
 const QR_TEXT = "Still readable. You scribbled on this, and it still read."
-const SOURCE = "https://www.qrcode.com/en/about/error_correction.html"
+const SOURCE = qrCode.standardSource
 const COPIES = ["Judge 1", "Judge 2"]
 
 // Presenter prop, linked only from docs/software-dev/demo.md.

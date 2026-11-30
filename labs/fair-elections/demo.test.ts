@@ -5,6 +5,7 @@ import { condorcetWinner } from "./ballots"
 import { cruxFor } from "./beats"
 import { buildDraft, newPart } from "./draft"
 import { createInvention } from "./index"
+import { methodNames } from "./method-names.fixtures"
 import { behaviorKey } from "./readings"
 import { createVotingRule } from "./rule-create"
 import evaluation from "./translator-eval.json"
@@ -64,6 +65,6 @@ describe("the rehearsed demonstration", () => {
             outcome.technique.by,
             cruxFor(outcome.evidence)
         ])
-        expect(shown).not.toMatch(/borda|condorcet|plurality|approval|instant|runoff/i)
+        expect(shown).not.toMatch(methodNames)
     })
 })

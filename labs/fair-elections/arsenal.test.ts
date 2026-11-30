@@ -10,12 +10,9 @@ import { evaluateRule } from "./evaluate"
 import { families } from "./families"
 import { createInvention } from "./index"
 import { knownRule, knownRules } from "./known-rules"
+import { methodNames } from "./method-names.fixtures"
 import type { VotingRule } from "./rule"
 import { unlisted, withEveryTieBreak } from "./rules.fixtures"
-
-/** Names of the learner's possible methods, which only the reveal may use. */
-const methodNames =
-    /condorcet|borda|plurality|first.past.the.post|instant.runoff|ranked.choice|approval|coombs|\bware\b|head.to.head|\bhare\b/i
 
 /** Every caption and on-screen word of a timeline. */
 function beforeReveal(timeline: Timeline<StandardVisual>): string {

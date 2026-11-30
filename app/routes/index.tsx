@@ -1,66 +1,103 @@
+import { Dialog } from "@base-ui/react/dialog"
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { useId, useState } from "react"
 import { Screen } from "@/components/stage/screen"
-import { PRODUCT_NAME } from "@/lib/site"
+import { Snag, SnagBubble } from "@/components/stage/snag"
+import { Button, buttonVariants } from "@/components/ui/button"
 
 export const Route = createFileRoute("/")({ component: Home })
 
-type Question = {
-    readonly ask: string
-    /** One concrete situation, so the question has something to hold on to. */
-    readonly situation: string
-    /** Only questions whose lab meets the bar in docs/interaction.md get a link. */
-    readonly to?: string
+const group = {
+    topic: "Group decisions",
+    ask: "How should a group decide?",
+    link: {
+        to: "/labs/fair-elections",
+        search: { words: undefined, by: undefined }
+    }
+} as const
+
+const upcoming = [
+    { topic: "Secrets", ask: "How do you keep a message secret?" },
+    { topic: "QR codes", ask: "How does a scratched QR code still scan?" },
+    { topic: "Cooking", ask: "How do you get six dishes ready with one oven?" },
+    { topic: "Rhythm", ask: "How do you spread claps evenly over a beat?" },
+    { topic: null, ask: "When should you stop looking and say yes?" },
+    { topic: "Medicine", ask: "Did the new treatment actually work?" },
+    { topic: "Search", ask: "Which page should a search engine show first?" },
+    { topic: null, ask: "How do strangers agree on a secret out loud?" }
+]
+
+function TopicStrip() {
+    const hintId = useId()
+    const [activeHint, setActiveHint] = useState<string | null>(null)
+
+    return (
+        <nav aria-label="Topics" className="home-topics">
+            <span className="sr-only" id={hintId}>
+                Coming soon
+            </span>
+            <ul>
+                <li>
+                    <Link className="home-topic home-topic-live" {...group.link}>
+                        {group.topic}
+                    </Link>
+                </li>
+                {upcoming.map(({ topic }) =>
+                    topic ? (
+                        <li key={topic}>
+                            <button
+                                type="button"
+                                className="home-topic"
+                                aria-describedby={hintId}
+                                data-show-hint={activeHint === topic ? "" : undefined}
+                                onClick={() => setActiveHint(activeHint === topic ? null : topic)}
+                                onBlur={() => setActiveHint(null)}
+                            >
+                                {topic}
+                            </button>
+                            <span className="home-topic-hint" aria-hidden="true">
+                                Coming soon
+                            </span>
+                        </li>
+                    ) : null
+                )}
+            </ul>
+        </nav>
+    )
 }
 
-/** Equal weight on purpose: the start page never picks an interest for the learner (AGENTS.md rule 14). */
-const questions: readonly Question[] = [
-    {
-        ask: "How should a group decide?",
-        situation: "Seven friends each ranked three places for dinner. They need one.",
-        to: "/labs/fair-elections"
-    },
-    {
-        ask: "How do you keep a message secret?",
-        situation: "Pass a note through a room where everyone is trying to read it."
-    },
-    {
-        ask: "How does a scratched QR code still scan?",
-        situation: "A smudge covers part of the code, and the phone still reads it."
-    },
-    {
-        ask: "How do you get six dishes ready with one oven?",
-        situation: "Everyone sits down at six. Some dishes can't start until others finish."
-    },
-    {
-        ask: "How do you spread claps evenly over a beat?",
-        situation: "Three claps, eight beats. Where do they go so it sounds even?"
-    },
-    {
-        ask: "When should you stop looking and say yes?",
-        situation: "You see apartments one at a time, and each offer is gone by the next viewing."
-    },
-    {
-        ask: "Did the new treatment actually work?",
-        situation:
-            "Some people felt better after taking it. How would you know it was the treatment?"
-    },
-    {
-        ask: "Which page should a search engine show first?",
-        situation:
-            "Millions of pages match, and some of them link to each other just to look popular."
-    },
-    {
-        ask: "How do strangers agree on a secret out loud?",
-        situation: "Two people have to settle on a password while everyone listens."
-    }
-]
-
-const steps = [
-    "You pick a question and write your own answer, in plain words.",
-    "Reframe turns your words into steps and runs them, so you can watch exactly what your idea does.",
-    "Then it looks for a situation where your idea goes wrong, and you get to fix it.",
-    "At the end you meet the person who had the same idea first, and see where it's used today."
-]
+function QuestionSheet() {
+    return (
+        <Dialog.Root>
+            <Dialog.Trigger render={<Button className="home-write" />}>Write yours</Dialog.Trigger>
+            <Dialog.Portal>
+                <Dialog.Backdrop className="question-backdrop" />
+                <Dialog.Popup className="question-sheet">
+                    <header className="question-sheet-header">
+                        <Dialog.Title>Pick a question</Dialog.Title>
+                        <Dialog.Close className={buttonVariants({ tone: "bare" })}>
+                            Close
+                        </Dialog.Close>
+                    </header>
+                    <Link
+                        {...group.link}
+                        className={buttonVariants({ width: "full", className: "question-open" })}
+                    >
+                        {group.ask}
+                    </Link>
+                    <section aria-labelledby="upcoming-questions" className="question-upcoming">
+                        <h3 id="upcoming-questions">Coming soon</h3>
+                        <ul>
+                            {upcoming.map(({ ask }) => (
+                                <li key={ask}>{ask}</li>
+                            ))}
+                        </ul>
+                    </section>
+                </Dialog.Popup>
+            </Dialog.Portal>
+        </Dialog.Root>
+    )
+}
 
 function Home() {
     return (
@@ -68,55 +105,28 @@ function Home() {
             className="home-screen"
             width="wide"
             top={
-                <nav className="top-bar" aria-label="Main navigation">
-                    <span className="brand-link">{PRODUCT_NAME}</span>
+                <nav className="home-nav" aria-label="Main navigation">
                     <Link className="nav-link" to="/about">
                         About
                     </Link>
                 </nav>
             }
         >
-            <section className="home-lead" aria-labelledby="home-title">
-                <h1 id="home-title" className="home-title">
-                    How would you solve it?
-                </h1>
-                <p className="home-intro">
-                    Pick a question below and answer it your own way. There's no lesson first and no
-                    list of methods to choose from. You come up with the idea, and Reframe shows you
-                    what it really does.
-                </p>
+            <section className="home-hero" aria-labelledby="home-title">
+                <div className="home-character">
+                    <SnagBubble className="home-bubble">
+                        Got an idea? I'll find where it breaks.
+                    </SnagBubble>
+                    <Snag mood="found" size={150} />
+                </div>
+                <div className="home-message">
+                    <h1 id="home-title" className="home-title">
+                        Every famous idea started as a plain sentence.
+                    </h1>
+                    <QuestionSheet />
+                </div>
             </section>
-
-            <section aria-label="Questions" className="question-grid">
-                {questions.map((question) =>
-                    question.to ? (
-                        <a className="question-card" href={question.to} key={question.ask}>
-                            <span className="question-ask">{question.ask}</span>
-                            <span className="question-situation">{question.situation}</span>
-                            <span className="question-status question-ready">
-                                Start <span aria-hidden="true">→</span>
-                            </span>
-                        </a>
-                    ) : (
-                        <div className="question-card question-later" key={question.ask}>
-                            <span className="question-ask">{question.ask}</span>
-                            <span className="question-situation">{question.situation}</span>
-                            <span className="question-status">Coming soon</span>
-                        </div>
-                    )
-                )}
-            </section>
-
-            <section className="home-section" aria-labelledby="how-heading">
-                <h2 id="how-heading" className="editorial-sub">
-                    What happens when you start
-                </h2>
-                <ol className="how-steps">
-                    {steps.map((step) => (
-                        <li key={step}>{step}</li>
-                    ))}
-                </ol>
-            </section>
+            <TopicStrip />
         </Screen>
     )
 }

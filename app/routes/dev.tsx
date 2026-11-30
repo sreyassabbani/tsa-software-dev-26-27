@@ -280,7 +280,7 @@ function Gallery() {
                 <div className="grid gap-3 sm:grid-cols-3">
                     {cardSamples.map(({ owner, label, title, detail }) => (
                         <Card key={owner} owner={owner}>
-                            <p className="font-bold text-ink-soft text-xs uppercase tracking-wider">
+                            <p className="owner-label font-bold text-xs uppercase tracking-wider">
                                 {label}
                             </p>
                             <h3 className="mt-1 mb-1.5 text-[17px]">{title}</h3>

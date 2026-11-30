@@ -133,7 +133,7 @@ try {
 
         page = await context.newPage()
         for (const [path, text] of [
-            ["/", "How would you solve it?"],
+            ["/", "Every famous idea started as a plain sentence."],
             ["/dev", "Component gallery · sample data"],
             ["/offline-check/missing", "Nothing here."]
         ]) {
@@ -152,10 +152,20 @@ try {
         await page.waitForURL("/about")
         await page.goBack()
         await page.waitForURL("/")
-        await page.getByRole("link", { name: /How should a group decide\?/ }).click()
+        const headingFont = await page.evaluate(async () => {
+            const faces = await document.fonts.load('800 42px "Bricolage Grotesque Variable"')
+            return faces.some((face) => face.status === "loaded")
+        })
+        assert.ok(headingFont, "Bricolage Grotesque must load offline")
+        await page.getByRole("button", { name: "Write yours", exact: true }).click()
+        const questions = page.getByRole("dialog", { name: "Pick a question" })
+        await questions.getByText("Coming soon", { exact: true }).waitFor()
+        await questions.getByRole("link", { name: "How should a group decide?" }).click()
         await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
         await page.goto("/")
-        console.log("Offline navigation: missing route → / → /about → /")
+        console.log(
+            "Offline navigation: missing route → home → about → question sheet → group decisions"
+        )
         await page.goto("/labs/secret-messages")
         await page.getByRole("button", { name: /Hide this location/ }).click()
         await page.getByText("Waiting for your mark", { exact: true }).waitFor()

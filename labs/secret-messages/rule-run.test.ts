@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { createRandom } from "../../engine/random"
-import { alphabet, type CipherStep, runCipher } from "./cipher"
-import { createInvention, createInventionFromRule, decrypt } from "./invention"
+import { alphabet } from "./cipher"
+import { createInventionFromRule, decrypt } from "./invention"
+import { type CipherStep, ruleFromSteps } from "./legacy-steps"
+import { inventFromSteps, runCipher } from "./legacy-steps.fixtures"
 import {
     backwards,
     climb,
@@ -17,7 +19,6 @@ import {
     symbols,
     wordsBackwards
 } from "./rule.fixtures"
-import { ruleFromSteps } from "./rule-convert"
 import { createRule } from "./rule-create"
 import { decryptRule, encryptRule, runRule } from "./rule-run"
 import { shapeOf } from "./shape"
@@ -66,7 +67,7 @@ describe("running a rule", () => {
             kind: "valid",
             rule: converted
         })
-        const made = createInvention(telegram, [step])
+        const made = inventFromSteps(telegram, [step])
         expect(made.kind === "valid" && decrypt(made.invention)).toBe(telegram.letters)
     })
 

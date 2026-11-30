@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test"
 import { recognize } from "../../engine/recognition"
 import { alphabet } from "./cipher"
-import { type CipherStep, createInvention, families, measure, telegram } from "./index"
+import { families, measure, telegram } from "./index"
+import type { CipherStep } from "./legacy-steps"
+import { inventFromSteps } from "./legacy-steps.fixtures"
 
 function invention(...steps: CipherStep[]) {
-    const result = createInvention(telegram, steps)
+    const result = inventFromSteps(telegram, steps)
     if (result.kind !== "valid") {
         throw new Error(result.reason)
     }

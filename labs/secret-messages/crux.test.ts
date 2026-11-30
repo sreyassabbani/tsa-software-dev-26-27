@@ -1,12 +1,14 @@
 import { describe, expect, it } from "bun:test"
 import { BEAT_BUDGET_MS } from "../../engine/timeline"
 import { cruxFor } from "./crux"
-import { arsenal, type CipherStep, createInvention, createMessage, telegram } from "./index"
+import { arsenal, createMessage, telegram } from "./index"
+import type { CipherStep } from "./legacy-steps"
+import { inventFromSteps } from "./legacy-steps.fixtures"
 
 function breakInEra(steps: readonly CipherStep[], era: number) {
     const parsed = createMessage(telegram.text)
     if (parsed.kind !== "valid") throw new Error("Expected valid telegram")
-    const made = createInvention(parsed.message, steps, { seed: 0 })
+    const made = inventFromSteps(parsed.message, steps, { seed: 0 })
     if (made.kind !== "valid") throw new Error(made.reason)
     const attack = arsenal.attack(made.invention, era)
     if (attack.kind !== "broken") throw new Error("Expected break")

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test"
-import { createInvention, createMessage, telegram } from "./index"
+import { createMessage, telegram } from "./index"
+import { inventFromSteps } from "./legacy-steps.fixtures"
 
 function mustMessage() {
     const parsed = createMessage(telegram.text)
@@ -14,12 +15,12 @@ describe("one-time pad reuse protection across messages", () => {
         const padA = "A".repeat(length)
         const padB = "B".repeat(length)
 
-        const first = createInvention(message, [{ kind: "one-time-pad", key: padA }])
+        const first = inventFromSteps(message, [{ kind: "one-time-pad", key: padA }])
         expect(first.kind).toBe("valid")
         if (first.kind !== "valid") return
         expect(first.usedPadKeys).toContain(padA)
 
-        const secondFresh = createInvention(message, [{ kind: "one-time-pad", key: padB }], {
+        const secondFresh = inventFromSteps(message, [{ kind: "one-time-pad", key: padB }], {
             usedPadKeys: first.usedPadKeys
         })
         expect(secondFresh.kind).toBe("valid")
@@ -27,7 +28,7 @@ describe("one-time pad reuse protection across messages", () => {
             expect(secondFresh.usedPadKeys).toEqual([padA, padB])
         }
 
-        const reused = createInvention(message, [{ kind: "one-time-pad", key: padA }], {
+        const reused = inventFromSteps(message, [{ kind: "one-time-pad", key: padA }], {
             usedPadKeys: first.usedPadKeys
         })
         expect(reused).toEqual({

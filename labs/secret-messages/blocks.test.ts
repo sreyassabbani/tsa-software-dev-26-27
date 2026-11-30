@@ -5,8 +5,6 @@ import { recognize } from "../../engine/recognition"
 import { BEAT_BUDGET_MS } from "../../engine/timeline"
 import {
     arsenal,
-    type CipherStep,
-    createInvention,
     decrypt,
     families,
     firstEra,
@@ -14,10 +12,14 @@ import {
     measure,
     telegram
 } from "./index"
+import type { CipherStep } from "./legacy-steps"
+import { inventFromSteps } from "./legacy-steps.fixtures"
 import { revealFor, revealSpecs } from "./reveal"
+import { columns, extras, fixed, symbols } from "./rule.fixtures"
+import { createRule } from "./rule-create"
 
 function invent(...steps: CipherStep[]) {
-    const result = createInvention(telegram, steps)
+    const result = inventFromSteps(telegram, steps)
     if (result.kind !== "valid") {
         throw new Error(result.reason)
     }
@@ -48,23 +50,14 @@ test.each(["light", "balanced"] as const)("homophonic (%s) round-trips cleanly",
     expect(decrypt(made)).toBe(telegram.letters)
 })
 
-test("validates bounds and ordering for transposition, decoys, and homophonic", () => {
-    expect(createInvention(telegram, [{ kind: "transposition", columns: 1 }]).kind).toBe("invalid")
-    expect(createInvention(telegram, [{ kind: "transposition", columns: 13 }]).kind).toBe("invalid")
-    expect(createInvention(telegram, [{ kind: "decoys", every: 1, letters: "X" }]).kind).toBe(
-        "invalid"
-    )
-    expect(createInvention(telegram, [{ kind: "decoys", every: 9, letters: "X" }]).kind).toBe(
-        "invalid"
-    )
-    expect(createInvention(telegram, [{ kind: "decoys", every: 3, letters: "12" }]).kind).toBe(
-        "invalid"
-    )
-    const afterHomophonic = createInvention(telegram, [
-        { kind: "homophonic", spread: "balanced" },
-        { kind: "shift", by: 3 }
-    ])
-    expect(afterHomophonic.kind).toBe("invalid")
+test("validates bounds and ordering for columns, extra letters and several symbols", () => {
+    const refused = (...steps: unknown[]) =>
+        createRule({ steps }, { letters: telegram.letters.length }).kind
+    expect(refused(columns(1))).toBe("invalid")
+    expect(refused(columns(13))).toBe("invalid")
+    expect(refused(extras(9, "X"))).toBe("invalid")
+    expect(refused(extras(3, "12"))).toBe("invalid")
+    expect(refused(symbols, fixed(3))).toBe("invalid")
 })
 
 test("recognizes transposition, decoys, and stacked homophonic by behavior", () => {

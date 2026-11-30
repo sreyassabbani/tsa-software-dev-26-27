@@ -3,19 +3,12 @@ import { createRandom } from "../../engine/random"
 import { recognize } from "../../engine/recognition"
 import { alphabet } from "./cipher"
 import { givierge } from "./history"
-import {
-    arsenal,
-    type CipherStep,
-    createInvention,
-    createMessage,
-    families,
-    firstEra,
-    measure,
-    telegram
-} from "./index"
+import { arsenal, createMessage, families, firstEra, measure, telegram } from "./index"
+import type { CipherStep } from "./legacy-steps"
+import { inventFromSteps } from "./legacy-steps.fixtures"
 
 function invention(step: CipherStep, seed = 0) {
-    const result = createInvention(telegram, [step], { seed })
+    const result = inventFromSteps(telegram, [step], { seed })
     if (result.kind !== "valid") {
         throw new Error(result.reason)
     }
@@ -120,7 +113,7 @@ test("a plausible plaintext guess still needs to match the whole original messag
     if (result.kind !== "valid") {
         throw new Error("The test needs a validated message.")
     }
-    const subject = createInvention(result.message, [{ kind: "autokey", keyword: "KEY" }])
+    const subject = inventFromSteps(result.message, [{ kind: "autokey", keyword: "KEY" }])
     if (subject.kind !== "valid") {
         throw new Error(subject.reason)
     }

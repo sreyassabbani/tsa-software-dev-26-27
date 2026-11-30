@@ -38,15 +38,6 @@ export type ShorterMessagesDraft = {
     readonly revealPlayed?: boolean
 }
 
-export type ToolkitEntry = {
-    readonly id: string
-    readonly labId: string
-    readonly labTitle: string
-    readonly summary: string
-    readonly predecessor: string
-    readonly status: string
-}
-
 export type DeviceProgress = {
     readonly meetup?: MeetupDraft
     readonly telegram?: TelegramDraft
@@ -217,9 +208,6 @@ export function loadProgress(storage?: Storage): DeviceProgress {
         return { completedLabs: [] }
     }
 }
-
-// Existing lab controllers still call this until their reveal flows are updated.
-export function recordToolkitEntry(_entry: ToolkitEntry, _storage?: Storage): void {}
 
 export function saveMeetupDraft(draft: MeetupDraft, storage?: Storage): void {
     const store = getStorage(storage)

@@ -22,7 +22,6 @@ import { CompressionLife } from "./life"
 import { resumeDraft } from "./resume"
 import { RevealingView } from "./revealing"
 import { SurvivedView } from "./survived-view"
-import { recordCodeInToolkit } from "./toolkit-entry"
 import { useSavedDraft } from "./use-saved-draft"
 import { CompressionWorkbench } from "./workbench"
 
@@ -74,12 +73,7 @@ export function ShorterMessagesLab() {
         [table, dispatch]
     )
 
-    // The toolkit keeps what history called the code, so it is written only once the
-    // learner has chosen to see the reveal, never while the method is still theirs to find.
-    const reveal = (outcome: Outcome, found: Found) => {
-        if (lastInvention) recordCodeInToolkit({ invention: lastInvention, outcome, found, era })
-        dispatch({ type: "reveal" })
-    }
+    const reveal = () => dispatch({ type: "reveal" })
 
     const era = "era" in state ? state.era : firstEra
 
@@ -113,7 +107,7 @@ export function ShorterMessagesLab() {
                         table={table}
                         outcome={outcome}
                         onRepair={() => dispatch({ type: "repair" })}
-                        onReveal={() => reveal(outcome, found)}
+                        onReveal={reveal}
                     />
                 )
             }
@@ -126,7 +120,7 @@ export function ShorterMessagesLab() {
                     outcome={outcome}
                     found={found}
                     onNext={(year) => runAttack(year, { type: "advanceEra", era: year })}
-                    onReveal={() => reveal(outcome, found)}
+                    onReveal={reveal}
                 />
             )
         }

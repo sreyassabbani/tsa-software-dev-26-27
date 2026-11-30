@@ -74,10 +74,10 @@ The lab track softened or re-sourced these on 2026-11-29. Automated fetches coul
 - **Shorter Messages:** the Sardinas–Patterson IEEE page (https://ieeexplore.ieee.org/document/6770490), the Huffman 1952 DOI metadata, Kraft's 1949 thesis contents (https://dspace.mit.edu/handle/1721.1/12390), and the Library of Congress Morse papers page.
 - **Done when:** a teammate opens each page in a browser and either confirms the claim or edits it in that lab's `history.ts`.
 
-## Retire compatibility links and callbacks
+## Retire the Secret Messages opening
 
-- **What:** remove the `/mix` redirect and unused Toolkit recording callback after the Fair Elections controller and other lab controllers stop calling them. Remove the Secret Messages opening when its home pathway and the shared sample no longer reference it.
-- **Done when:** no shipped route or lab imports those compatibility points, and CI and the offline check pass after they are deleted.
+- **What:** the `/mix` redirect and the Toolkit recording callback are gone. What's left is the Secret Messages opening (the meetup scene), which the home pathway and the shared sample still reference.
+- **Done when:** no shipped route or lab imports the meetup scene, and CI and the offline check pass after it is deleted.
 
 ## Flaky translator adapter test
 

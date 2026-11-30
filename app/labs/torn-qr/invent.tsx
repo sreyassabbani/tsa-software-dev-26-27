@@ -2,7 +2,8 @@
  * The blank page. The learner's words or hand-written messages become a rule,
  * which the engine reads back. Nothing here names or offers a way to protect bits.
  */
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
+import { useReadingFocus, useTranslationRequest } from "@/app/labs/shared/use-translation-request"
 import { translate } from "@/app/translator/client"
 import { AdversaryLine } from "@/components/stage/adversary"
 import { LabTopBar, Screen } from "@/components/stage/screen"
@@ -44,41 +45,21 @@ export function QrInvent({
     onSend: (rule: QrRule) => void
 }) {
     const [word, setWord] = useState<Word4>([1, 0, 1, 1])
-    const [reading, setReading] = useState(false)
-    const request = useRef<AbortController>(undefined)
+    const { reading, cancel, run } = useTranslationRequest()
     const result = useRef<HTMLDivElement>(null)
     // Only a reading the learner just asked for moves the page.
     const reveal = useRef(false)
 
-    useEffect(() => () => request.current?.abort(), [])
-    useEffect(() => {
-        if (!reveal.current || draft.shown.kind === "asking") return
-        reveal.current = false
-        const heading = result.current?.querySelector<HTMLElement>("[data-reading]")
-        heading?.focus({ preventScroll: true })
-        heading?.scrollIntoView({ block: "start" })
-    }, [draft.shown])
+    useReadingFocus(result, reveal, draft.shown.kind !== "asking", draft.shown)
 
     const show = (next: InventDraft) => {
         reveal.current = true
         onChange(next)
     }
-    const cancel = () => {
-        request.current?.abort()
-        request.current = undefined
-        setReading(false)
-    }
     const read = async (asked: InventDraft) => {
-        cancel()
-        const controller = new AbortController()
-        request.current = controller
-        setReading(true)
         onChange(asked)
-        const reply = await translate("torn-qr", spokenRule(asked), controller.signal)
-        // The learner stopped it, or asked again: this answer is no longer wanted.
-        if (request.current !== controller) return
-        setReading(false)
-        show(afterTranslation(asked, reply))
+        const reply = await run((signal) => translate("torn-qr", spokenRule(asked), signal))
+        if (reply) show(afterTranslation(asked, reply))
     }
     const change = (next: InventDraft) => {
         if (next.way !== draft.way) cancel()

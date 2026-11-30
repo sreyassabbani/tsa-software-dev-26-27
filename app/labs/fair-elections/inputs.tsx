@@ -1,4 +1,5 @@
-import { type Dispatch, type SetStateAction, useEffect, useRef } from "react"
+import type { Dispatch, SetStateAction } from "react"
+import { useTranslationRequest } from "@/app/labs/shared/use-translation-request"
 import { translate } from "@/app/translator/client"
 import { Button } from "@/components/ui/button"
 import { type Invent, withResult, withText } from "./invent"
@@ -8,15 +9,13 @@ import { StepEditor } from "./step-editor"
 type InputProps = { invent: Invent; onChange: Dispatch<SetStateAction<Invent>> }
 
 export function WordsInput({ invent, onChange }: InputProps) {
-    const request = useRef<AbortController>(undefined)
-    useEffect(() => () => request.current?.abort(), [])
+    const { reading, cancel, run } = useTranslationRequest()
     const read = async () => {
-        request.current?.abort()
-        const controller = new AbortController()
-        request.current = controller
         onChange((current) => ({ ...current, words: { kind: "reading" } }))
-        const result = await translate("fair-elections", invent.text.trim(), controller.signal)
-        if (!controller.signal.aborted) onChange((current) => withResult(current, result))
+        const result = await run((signal) =>
+            translate("fair-elections", invent.text.trim(), signal)
+        )
+        if (result) onChange((current) => withResult(current, result))
     }
     return (
         <div className="flex flex-col gap-3">
@@ -29,15 +28,11 @@ export function WordsInput({ invent, onChange }: InputProps) {
                 maxLength={400}
                 value={invent.text}
                 onChange={(event) => {
-                    request.current?.abort()
+                    cancel()
                     onChange((current) => withText(current, event.target.value))
                 }}
             />
-            <Button
-                tone="quiet"
-                disabled={invent.text.trim() === "" || invent.words.kind === "reading"}
-                onClick={read}
-            >
+            <Button tone="quiet" disabled={invent.text.trim() === "" || reading} onClick={read}>
                 Read my words
             </Button>
             <div aria-live="polite">
@@ -55,7 +50,7 @@ export function WordsInput({ invent, onChange }: InputProps) {
             <Button
                 tone="bare"
                 onClick={() => {
-                    request.current?.abort()
+                    cancel()
                     onChange((current) => ({
                         ...current,
                         way: "steps",

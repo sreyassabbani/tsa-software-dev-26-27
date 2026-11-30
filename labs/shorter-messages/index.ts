@@ -14,7 +14,7 @@ export {
     type CompressionInvention
 } from "./arsenal"
 export { type CompressionFamilyId, cruxFor, open, revealFor } from "./beats"
-export { deflate, huffman, morseVail, sardinasPatterson } from "./history"
+export { ascii, deflate, huffman, morseVail, sardinasPatterson } from "./history"
 export { buildHuffmanCodes, compressText } from "./huffman"
 export {
     type AmbiguityWitness,

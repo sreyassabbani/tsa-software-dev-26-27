@@ -97,6 +97,37 @@ export function choose(draft: InventDraft, rule: Rule): InventDraft {
     return { ...draft, shown: { kind: "chosen", via: draft.shown.via, rule, unseen: [] } }
 }
 
+export function examplesOf(draft: InventDraft, given: string) {
+    return [{ given, becomes: draft.example }, ...(draft.extraExamples ?? [])]
+}
+
+export function addExtraExample(draft: InventDraft): InventDraft {
+    const extras = draft.extraExamples ?? []
+    if (extras.length >= 3) return draft
+    return { ...draft, extraExamples: [...extras, { given: "", becomes: "" }] }
+}
+
+export function editExtraExample(
+    draft: InventDraft,
+    index: number,
+    next: { readonly given: string; readonly becomes: string }
+): InventDraft {
+    const extras = [...(draft.extraExamples ?? [])]
+    if (!extras[index]) return draft
+    extras[index] = next
+    return { ...draft, extraExamples: extras }
+}
+
+export function removeExtraExample(draft: InventDraft, index: number): InventDraft {
+    const extras = (draft.extraExamples ?? []).filter((_, i) => i !== index)
+    return { ...draft, extraExamples: extras.length > 0 ? extras : undefined }
+}
+
+export function keepUnseen(draft: InventDraft): InventDraft {
+    if (draft.shown.kind !== "chosen") return draft
+    return { ...draft, shown: { ...draft.shown, unseen: [] } }
+}
+
 export function edited(draft: InventDraft, rule: Rule | undefined): InventDraft {
     return {
         ...draft,

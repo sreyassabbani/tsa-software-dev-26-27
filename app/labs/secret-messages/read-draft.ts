@@ -87,12 +87,19 @@ export function restoreInvent(saved: unknown, letters: number): InventDraft {
     }
     const draft = record(invent)
     const words = draft.words
+    const extraExamples = Array.isArray(draft.extraExamples)
+        ? draft.extraExamples.slice(0, 3).map((entry) => {
+              const item = record(entry)
+              return { given: text(item.given), becomes: text(item.becomes) }
+          })
+        : undefined
     return {
         way: draft.way === "hand" ? "hand" : "words",
         sentence: text(draft.sentence),
         answers: restoreAnswers(draft.answers),
         words: Number.isSafeInteger(words) ? (words as number) : blankDraft.words,
         example: text(draft.example),
+        ...(extraExamples && extraExamples.length > 0 ? { extraExamples } : {}),
         shown: restoreShown(draft.shown, letters)
     }
 }

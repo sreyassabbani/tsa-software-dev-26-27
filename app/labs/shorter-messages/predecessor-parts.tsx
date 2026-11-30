@@ -1,11 +1,26 @@
-import { PredecessorCard } from "@/components/stage/predecessor-card"
+import { PredecessorCard, type PredecessorQuote } from "@/components/stage/predecessor-card"
 import {
+    ascii,
     type CodeTable,
     type CompressionFamilyId,
+    deflate,
     revealFor,
     SYMBOLS
 } from "@/labs/shorter-messages"
 import type { CompressionFound } from "@/labs/shorter-messages/verdict"
+
+const quotes: Partial<Record<CompressionFamilyId, PredecessorQuote>> = {
+    "fixed-length": {
+        text: "The standard 7-bit character representation",
+        citation: "RFC 20 (1969)",
+        source: ascii.source
+    },
+    huffman: {
+        text: "defines a lossless compressed data format that compresses data using a combination of the LZ77 algorithm and Huffman coding",
+        citation: "P. Deutsch, RFC 1951 (1996)",
+        source: deflate.source
+    }
+}
 
 /** History's side of the comparison, taken from the reveal so the two can't drift apart. */
 function Theirs({ family }: { family: CompressionFamilyId }) {
@@ -34,7 +49,8 @@ export function LabPredecessor({ found, table }: { found: CompressionFound; tabl
                           kind: "recognized",
                           name: found.family.name,
                           by: found.family.by,
-                          year: String(found.family.year)
+                          year: String(found.family.year),
+                          quote: quotes[found.family.id as CompressionFamilyId]
                       }
                     : { kind: "unknown" }
             }

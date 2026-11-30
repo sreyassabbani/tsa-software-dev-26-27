@@ -2,7 +2,15 @@
 import { BlankPageHint } from "@/app/labs/shared/blank-page-hint"
 import { Button } from "@/components/ui/button"
 import type { Message } from "@/labs/secret-messages"
-import { type InventDraft, openingWords, sentenceLimit, writeSentence } from "./invent-state"
+import {
+    addExtraExample,
+    editExtraExample,
+    type InventDraft,
+    openingWords,
+    removeExtraExample,
+    sentenceLimit,
+    writeSentence
+} from "./invent-state"
 
 export function Ask({
     draft,
@@ -73,12 +81,16 @@ export function Ask({
     }
 
     const given = message ? openingWords(message, draft.words) : ""
+    const extras = draft.extraExamples ?? []
+    const canSubmit =
+        draft.example.trim().length > 0 ||
+        extras.some((ex) => ex.given.trim().length > 0 && ex.becomes.trim().length > 0)
     return (
         <form
             className="ask"
             onSubmit={(event) => {
                 event.preventDefault()
-                if (given && draft.example.trim()) onCheck(given)
+                if (given && canSubmit) onCheck(given)
             }}
         >
             <div>
@@ -101,8 +113,65 @@ export function Ask({
                     className="field mt-1 font-mono uppercase leading-relaxed"
                 />
             </label>
+            {extras.length > 0 ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                    {extras.map((extra, index) => (
+                        // biome-ignore lint/suspicious/noArrayIndexKey: ordered example slots up to 3
+                        <div key={index} className="paper-slip flex flex-col gap-2">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="section-label">Example {index + 2}</span>
+                                <Button
+                                    tone="bare"
+                                    onClick={() => onChange(removeExtraExample(draft, index))}
+                                >
+                                    Remove
+                                </Button>
+                            </div>
+                            <label className="block">
+                                <span className="text-ink-soft text-xs">Plain words</span>
+                                <input
+                                    value={extra.given}
+                                    maxLength={80}
+                                    onChange={(event) =>
+                                        onChange(
+                                            editExtraExample(draft, index, {
+                                                ...extra,
+                                                given: event.target.value
+                                            })
+                                        )
+                                    }
+                                    placeholder="e.g. intend"
+                                    className="field mt-1 block font-mono uppercase"
+                                />
+                            </label>
+                            <label className="block">
+                                <span className="text-ink-soft text-xs">Scrambled version</span>
+                                <input
+                                    value={extra.becomes}
+                                    maxLength={80}
+                                    onChange={(event) =>
+                                        onChange(
+                                            editExtraExample(draft, index, {
+                                                ...extra,
+                                                becomes: event.target.value
+                                            })
+                                        )
+                                    }
+                                    placeholder="e.g. JPWISJ"
+                                    className="field mt-1 block font-mono uppercase"
+                                />
+                            </label>
+                        </div>
+                    ))}
+                </div>
+            ) : null}
+            {extras.length < 3 ? (
+                <Button tone="bare" onClick={() => onChange(addExtraExample(draft))}>
+                    + Add another example
+                </Button>
+            ) : null}
             <BlankPageHint blank={blank} text="What would you do to one letter?" />
-            <Button type="submit" tone={read} width="full" disabled={!draft.example.trim()}>
+            <Button type="submit" tone={read} width="full" disabled={!canSubmit}>
                 Check my words
             </Button>
             <Button tone="bare" onClick={() => switchTo("words")}>

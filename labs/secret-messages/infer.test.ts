@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { inferFromExample } from "./infer"
+import { inferFromExample, inferFromExamples } from "./infer"
 import type { Rule } from "./rule"
 import {
     backwards,
@@ -68,6 +68,26 @@ describe("inferring a rule from a hand-scrambled example", () => {
             kind: "readings",
             readings: [rule(backwards), rule(wordsBackwards)]
         })
+    })
+
+    test("up to four separate examples settle ambiguity and combine table letters", () => {
+        const settled = inferFromExamples(telegram, [
+            { given: "intend", becomes: "dnetni" },
+            { given: "we intend", becomes: "ew dnetni" }
+        ])
+        expect(settled).toMatchObject({
+            kind: "readings",
+            readings: [rule(wordsBackwards)]
+        })
+
+        const combined = inferFromExamples(telegram, [
+            { given: "week", becomes: "WXXK" },
+            { given: "been", becomes: "BXXN" }
+        ])
+        expect(combined.kind).toBe("readings")
+        if (combined.kind !== "readings") return
+        expect(combined.unseen).not.toContain("W")
+        expect(combined.unseen).not.toContain("B")
     })
 
     test("ignores case, spaces and punctuation", () => {

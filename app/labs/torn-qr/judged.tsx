@@ -4,7 +4,7 @@ import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import type { AttackOutcome } from "@/engine/adversary"
 import type { Recognition } from "@/engine/recognition"
-import type { FlipEvidence, QrInvention } from "@/labs/torn-qr"
+import { type FlipEvidence, type QrInvention, qrCode } from "@/labs/torn-qr"
 import { BitFlipView } from "./bit-strip"
 
 export type Outcome = AttackOutcome<QrInvention, FlipEvidence>
@@ -16,7 +16,15 @@ export const predecessorOf = (found: Found): Predecessor =>
               kind: "recognized",
               name: found.family.name,
               by: found.family.by,
-              year: String(found.family.year)
+              year: String(found.family.year),
+              quote:
+                  found.family.id === "qr"
+                      ? {
+                            text: "With barcodes, information is coded in one direction (one dimension) only. With 2D codes, on the other hand, information is coded in two directions: across and up/down.",
+                            citation: "Denso Wave, History of QR Code",
+                            source: qrCode.source
+                        }
+                      : undefined
           }
         : { kind: "unknown" }
 

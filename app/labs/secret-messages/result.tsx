@@ -1,6 +1,6 @@
 import { FailurePanel, type FailureRow } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
-import { type FamilyId, theirsRows } from "@/labs/secret-messages/reveal"
+import { type FamilyId, revealSpecs, theirsRows } from "@/labs/secret-messages/reveal"
 import type { Found, Outcome } from "./judge"
 
 function Rows({ rows }: { rows: readonly string[] }) {
@@ -23,7 +23,8 @@ export function Predecessor({ found, yours }: { found: Found; yours: readonly st
                           kind: "recognized",
                           name: found.family.name,
                           by: found.family.by,
-                          year: found.family.when
+                          year: found.family.when,
+                          quote: revealSpecs[found.family.id as FamilyId].quote
                       }
                     : { kind: "unknown" }
             }

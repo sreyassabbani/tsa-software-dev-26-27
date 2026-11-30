@@ -2,9 +2,10 @@
  * The blank page. The learner's words or hand-worked example become a rule,
  * which the engine reads back. Nothing here names or offers a way to scramble.
  */
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { type ReactNode, useRef } from "react"
+import { useReadingFocus, useTranslationRequest } from "@/app/labs/shared/use-translation-request"
 import { translate as translateWords } from "@/app/translator/client"
-import { inferFromExample, type MessageResult } from "@/labs/secret-messages"
+import { inferFromExamples, type MessageResult } from "@/labs/secret-messages"
 import { Ask } from "./ask"
 import { Chosen } from "./chosen"
 import {
@@ -14,7 +15,9 @@ import {
     answerDetail,
     choose,
     edited,
+    examplesOf,
     type InventDraft,
+    keepUnseen,
     spokenRule
 } from "./invent-state"
 import { NoticeText } from "./notice"
@@ -39,50 +42,24 @@ export function Invent({
     aside?: ReactNode
 }) {
     const message = parsed.kind === "valid" ? parsed.message : undefined
-    const request = useRef<AbortController>(undefined)
-    const [reading, setReading] = useState(false)
+    const { reading, cancel, run } = useTranslationRequest()
     const page = useRef<HTMLDivElement>(null)
     // Only a reading the learner just asked for moves the page; a saved one must not.
     const reveal = useRef(false)
 
-    // An answer that arrives after the screen is gone must not overwrite the draft.
-    useEffect(
-        () => () => {
-            request.current?.abort()
-            request.current = undefined
-        },
-        []
-    )
-    useEffect(() => {
-        if (!reveal.current) return
-        reveal.current = false
-        // The answer can be a reading or a question; the dock must not hide either.
-        const heading = page.current?.querySelector<HTMLElement>("[data-reading]")
-        heading?.focus({ preventScroll: true })
-        heading?.scrollIntoView({ block: "start" })
-    })
+    useReadingFocus(page, reveal, true, draft.shown)
 
     const show = (next: InventDraft) => {
         reveal.current = true
         onChange(next)
     }
-    const cancel = () => {
-        request.current?.abort()
-        request.current = undefined
-        setReading(false)
-    }
     const read = async (asked: InventDraft) => {
         if (!message) return
-        cancel()
-        const controller = new AbortController()
-        request.current = controller
-        setReading(true)
         onChange(asked)
-        const reply = await translateWords("secret-messages", spokenRule(asked), controller.signal)
-        // The learner stopped it, or asked again: this answer is no longer wanted.
-        if (request.current !== controller) return
-        setReading(false)
-        show(afterTranslation(asked, reply, message))
+        const reply = await run((signal) =>
+            translateWords("secret-messages", spokenRule(asked), signal)
+        )
+        if (reply) show(afterTranslation(asked, reply, message))
     }
 
     const { shown } = draft
@@ -118,7 +95,7 @@ export function Invent({
                         onCancel={cancel}
                         onCheck={(given) => {
                             if (!message) return
-                            const found = inferFromExample(message, given, draft.example)
+                            const found = inferFromExamples(message, examplesOf(draft, given))
                             show(afterExample(draft, found, message))
                         }}
                     />
@@ -142,6 +119,7 @@ export function Invent({
                         message={message}
                         context={context}
                         onEdit={(rule) => onChange(edited(draft, rule))}
+                        onKeepUnseen={() => onChange(keepUnseen(draft))}
                     />
                 ) : null}
                 {aside ? <div className="mt-6">{aside}</div> : null}

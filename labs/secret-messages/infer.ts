@@ -11,6 +11,8 @@ import { createRule } from "./rule-create"
 import { runRule, writeScrambled } from "./rule-run"
 import { type Shape, shapeOf } from "./shape"
 
+export type WorkedExample = { readonly given: string; readonly becomes: string }
+
 export type Inference =
     | {
           readonly kind: "readings"
@@ -127,5 +129,80 @@ export function inferFromExample(message: Message, given: string, becomes: strin
         : {
               kind: "no-pattern",
               reason: "I can’t find one pattern in your version. Check it, or describe it in words."
+          }
+}
+
+function parseExample({ given, becomes }: WorkedExample) {
+    const plain = given.replace(/[^a-zA-Z]/g, "").toUpperCase()
+    const shape = shapeOf(given)
+    const symbols = symbolsIn(becomes, plain.length)
+    return { plain, shape, symbols, scrambled: symbols.join("") }
+}
+
+/** Infers rules matching up to four separate hand-worked examples together. */
+export function inferFromExamples(message: Message, examples: readonly WorkedExample[]): Inference {
+    const active = examples.filter(({ given, becomes }) => given.trim() && becomes.trim())
+    if (active.length === 0) return { kind: "needs-more", reason: oneMoreWord }
+    const only = active[0]
+    if (active.length === 1 && only) {
+        return inferFromExample(message, only.given, only.becomes)
+    }
+
+    const parsed = active.map(parseExample)
+    for (const item of parsed) {
+        if (item.symbols.length < item.plain.length) {
+            return {
+                kind: "mismatch",
+                reason: `Your version is shorter: ${item.symbols.length} of ${item.plain.length} letters. Finish every word shown.`
+            }
+        }
+        if (item.symbols.length > item.plain.length) {
+            return {
+                kind: "mismatch",
+                reason: `Your version has ${item.symbols.length} letters, and these words have ${item.plain.length}.`
+            }
+        }
+    }
+    const totalPlain = parsed.map(({ plain }) => plain).join("")
+    const totalScrambled = parsed.map(({ scrambled }) => scrambled).join("")
+    if (totalPlain.length < 4) return { kind: "needs-more", reason: oneMoreWord }
+    if (totalScrambled === totalPlain) {
+        return { kind: "needs-more", reason: "Nothing has changed yet. Scramble the letters." }
+    }
+
+    const matchesAll = (rule: Rule) =>
+        parsed.every(
+            ({ plain, shape, scrambled }) =>
+                writeScrambled(rule, runRule(rule, plain, shape)).replaceAll(" ", "") === scrambled
+        )
+
+    const letters = message.letters.length
+    const allCandidates: Rule[] = []
+    for (const item of parsed) {
+        if (item.plain.length < 4) continue
+        const single = inferFromExample(message, item.plain, item.scrambled)
+        if (single.kind === "readings") allCandidates.push(...single.readings)
+    }
+    const surviving = mergeReadings(allCandidates.filter(matchesAll), message).map(
+        ({ rule }) => rule
+    )
+    const nonTable = surviving.filter((rule) => rule.steps.every((step) => step.kind !== "replace"))
+    if (nonTable.length > 0) return { kind: "readings", readings: nonTable, unseen: [] }
+
+    const allSymbols = parsed.flatMap(({ symbols }) => symbols)
+    const table = tableStep(totalPlain, allSymbols)
+    const made = table ? createRule({ steps: [table] }, { letters }) : undefined
+    if (made?.kind === "valid" && matchesAll(made.rule)) {
+        return {
+            kind: "readings",
+            readings: [made.rule],
+            unseen: [...alphabet].filter((letter) => !totalPlain.includes(letter))
+        }
+    }
+    return totalPlain.length < enough
+        ? { kind: "needs-more", reason: oneMoreWord }
+        : {
+              kind: "no-pattern",
+              reason: "I can’t find one pattern across those examples. Check them, or describe it in words."
           }
 }

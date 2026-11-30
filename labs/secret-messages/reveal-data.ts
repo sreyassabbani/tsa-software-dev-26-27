@@ -33,6 +33,11 @@ export type RevealSpec = {
     readonly legacyText: string
     readonly legacyCaption: string
     readonly theirs: readonly string[]
+    readonly quote?: {
+        readonly text: string
+        readonly citation: string
+        readonly source: string
+    }
 }
 
 export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
@@ -56,7 +61,12 @@ export const revealSpecs: Readonly<Record<FamilyId, RevealSpec>> = {
             "Shift every letter by 3",
             "A→D, B→E, C→F",
             `Suetonius, Divus Iulius 56.6 (${caesar.when})`
-        ]
+        ],
+        quote: {
+            text: "If anyone wishes to decipher these, and get at their meaning, he must substitute the fourth letter of the alphabet, namely D, for A, and so with the others.",
+            citation: "Suetonius, Divus Iulius 56.6 (tr. J. C. Rolfe)",
+            source: caesar.source
+        }
     },
     substitution: {
         name: "Single-alphabet substitution",

@@ -21,7 +21,12 @@ export { type DetailKey, detailKeys, detailQuestions } from "./details"
 export { type FriendCheck, friendCheck, friendEvidence } from "./friend"
 export type { HomophonicSpread } from "./homophonic"
 export { homophonicSymbolCount } from "./homophonic"
-export { type Inference, inferFromExample } from "./infer"
+export {
+    type Inference,
+    inferFromExample,
+    inferFromExamples,
+    type WorkedExample
+} from "./infer"
 export type { CapturedEvidence } from "./instructions"
 export {
     createInventionFromRule,

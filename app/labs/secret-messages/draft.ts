@@ -4,6 +4,7 @@
  */
 import type { NotACipher } from "@/engine/translation"
 import type { DetailKey } from "@/labs/secret-messages/details"
+import type { WorkedExample } from "@/labs/secret-messages/infer"
 import type { Rule } from "@/labs/secret-messages/rule"
 
 /** How the learner got to a rule. The reveal shows their own words when they typed them. */
@@ -41,6 +42,8 @@ export type InventDraft = {
     /** How many opening words the learner is asked to scramble, and their version. */
     readonly words: number
     readonly example: string
+    /** Up to three additional separate examples entered beside the opening one. */
+    readonly extraExamples?: readonly WorkedExample[]
     readonly shown: Shown
 }
 

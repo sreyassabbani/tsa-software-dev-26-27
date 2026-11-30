@@ -1,11 +1,18 @@
 import type { ReactNode } from "react"
 
+export type PredecessorQuote = {
+    readonly text: string
+    readonly citation: string
+    readonly source: string
+}
+
 export type Predecessor =
     | {
           readonly kind: "recognized"
           readonly name: string
           readonly by: string
           readonly year: string
+          readonly quote?: PredecessorQuote
       }
     | { readonly kind: "unknown" }
 
@@ -56,6 +63,24 @@ export function PredecessorCard({
                         Theirs
                     </p>
                     {theirs}
+                    {predecessor.quote ? (
+                        <figure className="mt-3 border-rule border-l-2 pl-3 text-xs text-ink-soft">
+                            <blockquote className="italic leading-relaxed">
+                                “{predecessor.quote.text}”
+                            </blockquote>
+                            <figcaption className="mt-1">
+                                —{" "}
+                                <a
+                                    href={predecessor.quote.source}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="underline"
+                                >
+                                    {predecessor.quote.citation}
+                                </a>
+                            </figcaption>
+                        </figure>
+                    ) : null}
                 </div>
             </div>
         </section>

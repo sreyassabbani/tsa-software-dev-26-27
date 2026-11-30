@@ -17,7 +17,8 @@ export function Chosen({
     unseen,
     message,
     context,
-    onEdit
+    onEdit,
+    onKeepUnseen
 }: {
     rule: Rule
     unseen: readonly string[]
@@ -25,10 +26,13 @@ export function Chosen({
     context: EditContext
     /** Nothing is passed when the last step is removed. */
     onEdit: (rule: Rule | undefined) => void
+    onKeepUnseen?: () => void
 }) {
     const description = describeRule(rule)
     const outputs = outputsByStep(rule, message)
     const friend = friendCheck(rule, message)
+    const replaceIndex = rule.steps.findIndex((step) => step.kind === "replace")
+    const replaceStep = replaceIndex >= 0 ? rule.steps[replaceIndex] : undefined
 
     const change = (index: number) => (step: unknown) => {
         const made = editStep(rule, index, step, context)
@@ -95,9 +99,44 @@ export function Chosen({
                 ))}
             </ol>
             {unseen.length > 0 ? (
-                <p className="mt-3 text-ink-soft text-sm">
-                    Your words never used {unseen.join(", ")}, so those letters stay as they are.
-                </p>
+                <div className="paper-slip mt-3 flex flex-col gap-2 text-sm">
+                    <p>
+                        Your examples never used{" "}
+                        <span className="font-mono">{unseen.join(", ")}</span>. What should they
+                        become?
+                    </p>
+                    {replaceStep?.kind === "replace" ? (
+                        <div className="flex flex-wrap gap-2">
+                            {unseen.slice(0, 6).map((letter) => (
+                                <label key={letter} className="flex items-center gap-1 font-mono">
+                                    <span>{letter}→</span>
+                                    <input
+                                        aria-label={`What ${letter} becomes`}
+                                        maxLength={2}
+                                        placeholder={letter}
+                                        className="field w-12 text-center font-mono uppercase"
+                                        onChange={(event) => {
+                                            const next = event.target.value.trim().toUpperCase()
+                                            if (!next) return
+                                            const table = [
+                                                ...replaceStep.table.filter(
+                                                    (entry) => entry.from !== letter
+                                                ),
+                                                { from: letter, to: next }
+                                            ]
+                                            change(replaceIndex)({ ...replaceStep, table })
+                                        }}
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                    ) : null}
+                    {onKeepUnseen ? (
+                        <Button tone="bare" className="self-start px-0" onClick={onKeepUnseen}>
+                            Keep them as they are
+                        </Button>
+                    ) : null}
+                </div>
             ) : null}
             <p className="mt-4 mb-1 section-label">What gets sent</p>
             <WhatGetsSent rule={rule} message={message} />

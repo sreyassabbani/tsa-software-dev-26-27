@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import {
     arsenal,
     createInvention,
+    dinnerObjection,
     type ParadoxEvidence,
     pairwiseMatrix,
     type VotingRule,
@@ -30,8 +31,9 @@ export function findObjection(
     const keys = new Set(seen.map(checkKey))
     for (const technique of arsenal.techniques) {
         const attempt = technique.attempt(invention)
-        if (attempt.kind === "broke" && !keys.has(checkKey(checkFromObjection(attempt.evidence)))) {
-            return attempt.evidence
+        if (attempt.kind === "broke") {
+            const { evidence } = dinnerObjection(attempt.evidence)
+            if (!keys.has(checkKey(checkFromObjection(evidence)))) return evidence
         }
     }
 }

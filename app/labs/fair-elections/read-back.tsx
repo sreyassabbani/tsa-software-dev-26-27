@@ -2,7 +2,12 @@ import { useState } from "react"
 import { maxSentence } from "@/app/translator/request"
 import { DetailPrompt } from "@/components/stage/decision-prompt"
 import { Button } from "@/components/ui/button"
-import { type DetailKey, detailQuestions, type VotingRule } from "@/labs/fair-elections"
+import {
+    type DetailKey,
+    detailQuestions,
+    rehearsedDetailAnswers,
+    type VotingRule
+} from "@/labs/fair-elections"
 import { dinner, dinnerSampleLabel } from "@/labs/fair-elections/dinner"
 import { CompareReadings, VotingPlayback } from "./playback"
 
@@ -95,10 +100,35 @@ export function MissingDetail({
 }) {
     // The question is supplied by this lab, even when the translator identifies the gap.
     const question = detailQuestions[detail].replaceAll("candidate", "place")
-    const remaining = maxSentence - text.length - 2
-    return remaining > 0 ? (
-        <DetailPrompt question={question} maxLength={remaining} onAnswer={onAnswer} />
-    ) : (
-        <p>Shorten your sentence to make room for the answer.</p>
+    const remaining = maxSentence - text.trim().length - 1
+    if (remaining <= 0) return <p>Shorten your sentence to make room for the answer.</p>
+    if (detail !== "tie-break") {
+        return <DetailPrompt question={question} maxLength={remaining} onAnswer={onAnswer} />
+    }
+    const answers = [
+        ["Use alphabetical order", rehearsedDetailAnswers.alphabetical],
+        ["Flip a coin", rehearsedDetailAnswers.draw]
+    ] as const
+    return (
+        <div className="grid max-w-xl gap-2">
+            <h2 className="text-lg font-semibold">{question}</h2>
+            <div className="flex flex-wrap gap-2">
+                {answers
+                    .filter(([, answer]) => answer.length <= remaining)
+                    .map(([label, answer]) => (
+                        <Button key={answer} tone="quiet" onClick={() => onAnswer(answer)}>
+                            {label}
+                        </Button>
+                    ))}
+            </div>
+            <details>
+                <summary className="min-h-11 py-3 font-semibold">Say it in your own words</summary>
+                <DetailPrompt
+                    question="What should happen in a tie?"
+                    maxLength={remaining}
+                    onAnswer={onAnswer}
+                />
+            </details>
+        </div>
     )
 }

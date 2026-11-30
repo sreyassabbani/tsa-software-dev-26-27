@@ -109,7 +109,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
     return (
         <Screen
             width="wide"
-            className="[--measure:58rem]"
+            className="dinner-lab [--measure:58rem]"
             top={<LabTopBar title="Where should we eat?" />}
         >
             <section ref={section} className="grid gap-5 [&_h1]:outline-none">

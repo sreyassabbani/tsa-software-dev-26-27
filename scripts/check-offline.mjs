@@ -102,12 +102,6 @@ try {
                 "send it three times",
                 "Tell your friend what you’ll send",
                 "Read it back"
-            ],
-            [
-                "/labs/fair-elections",
-                "first place is worth 2, second place worth 1, nothing else, ties by alphabet",
-                "Your way to count, in your own words",
-                "Read my words"
             ]
         ]) {
             await readingProof.goto(path)
@@ -218,10 +212,6 @@ try {
         console.log("Offline Secret Messages: unreadable → linked → revised → archive")
         const workbenches = [
             ["/labs/telegram", "How will you scramble it?"],
-            [
-                "/labs/fair-elections",
-                "How should the group pick one winner from these ranked ballots?"
-            ],
             ["/labs/torn-qr", "What will you send so a smudge can’t fool your friend?"],
             ["/labs/shorter-messages", "Give each letter its bits"],
             ["/versus", "How will you scramble it?"]
@@ -378,35 +368,7 @@ try {
         await page.reload()
         assert.equal(await page.getByLabel("Code for E", { exact: true }).inputValue(), "101")
         console.log("Offline drafts: compression code survives reload")
-        await page.goto("/labs/fair-elections")
-        const count = page.getByRole("button", { name: "Send it", exact: true })
-        assert.equal(await count.isEnabled(), false)
-        await page.getByLabel("Your way to count, in your own words").fill("first choices win")
-        await page.getByRole("button", { name: "Read my words" }).click()
-        await page.getByText(/We couldn’t read that rule right now/).waitFor()
-        await page.getByRole("button", { name: "Points for places" }).waitFor()
-        assert.equal(await page.getByRole("button", { name: "Count last places" }).count(), 0)
-        await page.getByRole("button", { name: "Points for places" }).click()
-        await page.getByRole("spinbutton", { name: "1st" }).fill("1")
-        await page.getByLabel("If candidates come out even").selectOption("alphabetical")
-        await page.getByText("Your rule picks Kurt Wright").waitFor()
-        await page.reload()
-        await page.getByText("first choices win").waitFor()
-        assert.equal(await page.getByRole("spinbutton", { name: "1st" }).inputValue(), "1")
-        await page.getByText("Your rule picks Kurt Wright").waitFor()
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth)
-        assert.equal(overflow, 390, "Fair Elections step editor overflowed")
-        await count.click()
-        await page.getByRole("button", { name: "Skip", exact: true }).click()
-        await page.getByRole("region", { name: "What broke" }).waitFor()
-        await page.reload()
-        await page.getByRole("region", { name: "What broke" }).waitFor()
-        await page.getByRole("button", { name: "Change your rule" }).click()
-        await page.getByText("first choices win").waitFor()
-        assert.equal(await count.isEnabled(), true)
-        console.log(
-            "Offline Fair Elections: words → step editor → reload → broken → reload → rule kept"
-        )
+        await checkDinner(page)
         const printVisit = await page.goto("/print/torn-qr")
         assert.ok(printVisit?.fromServiceWorker(), "Expected offline /print/torn-qr")
         await page.getByRole("heading", { name: "Torn QR prop" }).waitFor()
@@ -506,4 +468,82 @@ try {
     }
 } finally {
     await server.close()
+}
+
+async function checkDinner(page) {
+    const button = (name) => page.getByRole("button", { name, exact: true })
+    const heading = (name) => page.getByRole("heading", { name, exact: true })
+    const sentence = page.getByLabel(/How would you decide/)
+    const continueReading = async () => {
+        await heading("Here’s your rule as I read it").waitFor()
+        await heading("Is this what you meant?").waitFor()
+        assert.equal(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+            390,
+            "Dinner read-back must fit at 390px"
+        )
+    }
+
+    await page.goto("/")
+    await sentence.fill("whichever place gets the most first choices")
+    await button("Continue").click()
+    await heading("One detail is missing").waitFor()
+    await button("Use alphabetical order").click()
+    await continueReading()
+    await page.getByText("Your rule picks Pizza.", { exact: true }).waitFor()
+    await button("Yes, try it").click()
+    await heading("Is that fair?").waitFor()
+    await button("It seems unfair").click()
+    const checks = page.getByRole("region", { name: "Pinned checks" })
+    await checks.getByText("✗ Fail").waitFor()
+    await button("Change my rule").click()
+    assert.match(await sentence.inputValue(), /whichever place gets the most first choices/)
+    await sentence.fill("give 2 points for first, 1 for second")
+    await button("Read it back").click()
+    await button("Use alphabetical order").click()
+    await continueReading()
+    await button("Yes, try it").click()
+    await checks.getByText("✓ Pass").waitFor()
+    await button("See the history").click()
+    await page.getByRole("heading", { name: /Jean-Charles de Borda/ }).waitFor()
+    await button("Try it on a real vote").click()
+    await heading("Your rule, unchanged, on a real vote").waitFor()
+    assert.equal(await page.getByText(/Porcello led on points/).count(), 0)
+    await button("About the same").click()
+    await page.getByText(/Porcello led on points/).waitFor()
+    await page.getByText("See all 30 ballots").click()
+    assert.equal(await page.getByText("Roch Kubatko", { exact: true }).isVisible(), true)
+
+    const goToWords = (words) =>
+        page.goto(`/labs/fair-elections?words=${encodeURIComponent(words)}`)
+    await goToWords("drop the place with the fewest first choices and repeat")
+    await button("Flip a coin").click()
+    await continueReading()
+    await goToWords("the place that beats every other place head to head")
+    await page
+        .getByLabel("What happens if nobody wins all of their one-on-one matchups?")
+        .fill("If no place beats every other, pick the one with the most first choices.")
+    await button("Read it again").click()
+    await button("Use alphabetical order").click()
+    await continueReading()
+    await goToWords("pick the place nobody hates, ties by alphabet")
+    await heading("Which did you mean?").waitFor()
+    assert.equal(await page.getByText("Rules differ here", { exact: true }).count(), 2)
+    await button("Use reading 2").click()
+    await continueReading()
+
+    await page.goto("/")
+    await page.getByRole("link", { name: "Work it out by hand instead" }).click()
+    await heading("Write the steps").waitFor()
+    await button("Points for places").click()
+    await page.getByRole("spinbutton", { name: "1st" }).fill("1")
+    await page.getByLabel("If two places come out even").selectOption("alphabetical")
+    await page.reload()
+    assert.equal(await page.getByRole("spinbutton", { name: "1st" }).inputValue(), "1")
+    await button("Try these steps").click()
+    await continueReading()
+    await page.getByText("Your rule picks Pizza.", { exact: true }).waitFor()
+    console.log(
+        "Offline dinner: home, all five rehearsals, objection, repair, pinned check, history, baseball, and steps by hand"
+    )
 }

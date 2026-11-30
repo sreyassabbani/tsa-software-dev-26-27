@@ -1,3 +1,8 @@
+/**
+ * Where the learner builds a ranking rule from two raw choices: what a link is worth,
+ * and whether a reader can jump to any page. The sample web is ranked live as they
+ * choose, and no choice names a historical method (AGENTS.md rule 10).
+ */
 import { AdversaryLine } from "@/components/stage/adversary"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
@@ -33,6 +38,7 @@ export function RankingWorkbench({
     onChange: (next: { linkWeight: LinkWeight | ""; randomJump: boolean | undefined }) => void
     onTest: (rule: RankRule) => void
 }) {
+    // `undefined` means not chosen yet, because `false` (no jumping) is a real answer.
     const made =
         linkWeight && randomJump !== undefined
             ? createRankRule({ linkWeight, randomJump })

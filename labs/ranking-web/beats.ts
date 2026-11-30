@@ -1,3 +1,8 @@
+/**
+ * The ranking-web lab's scenes: the problem (which page belongs on top), the break,
+ * and the reveal. They are data, so the break names the page that actually won
+ * against this learner's rule.
+ */
 import { createTimeline, type StandardVisual, type Timeline } from "../../engine/timeline"
 import type { RankEvidence } from "./arsenal"
 import { brinPage } from "./history"
@@ -60,6 +65,8 @@ export function cruxFor(evidence: RankEvidence): Timeline<StandardVisual> {
     ])
 }
 
+// Every family gets a reveal, including the ones that break, so a learner whose
+// rule was fooled still learns what history did instead.
 const reveals: Record<
     RankFamilyId,
     {

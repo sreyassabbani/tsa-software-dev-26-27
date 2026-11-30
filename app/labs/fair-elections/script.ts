@@ -168,7 +168,7 @@ export const baseball = {
         `If ${writer} had swapped two names on his ballot, your new rule would have picked ${winner} instead.`,
     swapMany: (count: number, winner: string) =>
         `If ${count} writers had each swapped two names, your new rule would have picked ${winner} instead.`,
-    ask: "Verlander topped more lists. Porcello got more points. Which would you defend?",
+    ask: "Which result would you defend?",
     verlander: "Verlander",
     porcello: "Porcello",
     answerOpening: "The writers had your dinner problem.",

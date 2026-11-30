@@ -73,3 +73,21 @@ From 1883 the adversary undoes known steps and attacks a remaining secret. Sever
 - A key that continues with scrambled letters remains open until a historical source dates an attack.
 
 - **Done when:** those cases are sourced or explicitly ruled out, the benchmark stays under 400 ms on this Mac, and tests prove the dated boundaries and fresh random-key invariant.
+
+## Lab sources a person has to check
+
+The lab track softened or re-sourced these on 2026-11-29. Automated fetches could not read the pages that would settle them.
+
+- **Fair Elections:**
+  - Ware's instant runoff is cited to Appendix M (pp. 350–355) of the 1873 scan of Hare's book, which was not read in full.
+  - The official 2009 Burlington tallies (http://www.burlingtonvotes.org/20090303/, or an archived copy) were not fetched. The one-on-one counts come from RangeVoting.org (Laatu) and are labeled unofficial.
+- **Torn QR:**
+  - Hamming (1950, https://doi.org/10.1002/j.1538-7305.1950.tb00463.x) is cited for repetition, single parity, row-and-column parity and the "fewer than 7 bits" bound. Confirm the paper covers each one.
+  - The first era is labeled 1947 (relay computers halting). It is cited to the same paper, which only places it in the 1940s.
+- **Shorter Messages:** the Sardinas–Patterson IEEE page (https://ieeexplore.ieee.org/document/6770490), the Huffman 1952 DOI metadata, Kraft's 1949 thesis contents (https://dspace.mit.edu/handle/1721.1/12390), and the Library of Congress Morse papers page.
+- **Done when:** a teammate opens each page in a browser and either confirms the claim or edits it in that lab's `history.ts`.
+
+## Lab screens over the size guide
+
+- **What:** `app/labs/shorter-messages/lab.tsx` (265 lines), `app/labs/torn-qr/lab.tsx` (217) and `app/labs/fair-elections/lab.tsx` (183) still hold each lab's whole stage switch.
+- **Done when:** each is under about 150 lines, with the stage screens in their own modules, and every lab test still passes.

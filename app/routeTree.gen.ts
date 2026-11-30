@@ -29,6 +29,7 @@ import { Route as LabsSecretMessagesRouteImport } from './routes/labs.secret-mes
 import { Route as LabsShorterMessagesRouteImport } from './routes/labs.shorter-messages'
 import { Route as LabsTelegramRouteImport } from './routes/labs.telegram'
 import { Route as LabsTornQrRouteImport } from './routes/labs.torn-qr'
+import { Route as PrintTornQrRouteImport } from './routes/print.torn-qr'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -130,6 +131,11 @@ const LabsTornQrRoute = LabsTornQrRouteImport.update({
   path: '/labs/torn-qr',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrintTornQrRoute = PrintTornQrRouteImport.update({
+  id: '/print/torn-qr',
+  path: '/print/torn-qr',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -152,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
+  '/print/torn-qr': typeof PrintTornQrRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByTo {
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
+  '/print/torn-qr': typeof PrintTornQrRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -197,6 +205,7 @@ export interface FileRoutesById {
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
+  '/print/torn-qr': typeof PrintTornQrRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -221,6 +230,7 @@ export interface FileRouteTypes {
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
+    | '/print/torn-qr'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
+    | '/print/torn-qr'
   id:
     | '__root__'
     | '/'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
+    | '/print/torn-qr'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -288,6 +300,7 @@ export interface RootRouteChildren {
   LabsShorterMessagesRoute: typeof LabsShorterMessagesRoute
   LabsTelegramRoute: typeof LabsTelegramRoute
   LabsTornQrRoute: typeof LabsTornQrRoute
+  PrintTornQrRoute: typeof PrintTornQrRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -432,6 +445,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabsTornQrRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/print/torn-qr': {
+      id: '/print/torn-qr'
+      path: '/print/torn-qr'
+      fullPath: '/print/torn-qr'
+      preLoaderRoute: typeof PrintTornQrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -456,6 +476,7 @@ const rootRouteChildren: RootRouteChildren = {
   LabsShorterMessagesRoute: LabsShorterMessagesRoute,
   LabsTelegramRoute: LabsTelegramRoute,
   LabsTornQrRoute: LabsTornQrRoute,
+  PrintTornQrRoute: PrintTornQrRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

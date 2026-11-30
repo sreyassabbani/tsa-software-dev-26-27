@@ -490,7 +490,7 @@ async function checkDinner(page) {
     await heading("One detail is missing").waitFor()
     await button("Use alphabetical order").click()
     await continueReading()
-    await page.getByText("Your rule picks Pizza.", { exact: true }).waitFor()
+    await page.getByText(/^Your rule picks Pizza(?: with \d+ points)?\.$/).waitFor()
     await button("Yes, try it").click()
     await heading("Is that fair?").waitFor()
     await button("It seems unfair").click()
@@ -503,6 +503,14 @@ async function checkDinner(page) {
     await button("Read it back").click()
     await button("Use alphabetical order").click()
     await continueReading()
+    const thaiResult = page.getByText("Your rule picks Thai with 9 points.")
+    for (const visible of [thaiResult, heading("Is this what you meant?"), button("Yes, try it")]) {
+        const box = await visible.boundingBox()
+        assert(
+            box && box.y >= 0 && box.y + box.height <= 844,
+            "Dinner result must fit on the phone"
+        )
+    }
     await button("Yes, try it").click()
     await checks.getByText("✓ Pass").waitFor()
     await button("See the history").click()
@@ -610,7 +618,7 @@ async function checkDinner(page) {
     assert.equal(await page.getByRole("spinbutton", { name: "1st" }).inputValue(), "1")
     await button("Try these steps").click()
     await continueReading()
-    await page.getByText("Your rule picks Pizza.", { exact: true }).waitFor()
+    await page.getByText(/^Your rule picks Pizza(?: with \d+ points)?\.$/).waitFor()
     console.log(
         "Offline dinner: home, all five rehearsals, objection, repair, pinned check, history, baseball, and steps by hand"
     )

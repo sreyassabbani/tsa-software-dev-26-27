@@ -22,15 +22,9 @@ export function ReadBack({
 }) {
     const [ready, setReady] = useState(false)
     return (
-        <div className="grid gap-5">
-            <VotingPlayback
-                election={dinner}
-                label={dinnerSampleLabel}
-                rule={rule}
-                onReady={setReady}
-            />
+        <VotingPlayback election={dinner} label={dinnerSampleLabel} rule={rule} onReady={setReady}>
             {ready ? (
-                <div className="border-rule border-t pt-4">
+                <div className="border-rule border-t pt-3">
                     <h2 className="editorial-sub">Is this what you meant?</h2>
                     <div className="mt-2 flex flex-wrap gap-2">
                         <Button onClick={onConfirm}>Yes, try it</Button>
@@ -44,7 +38,7 @@ export function ReadBack({
                     Change my rule
                 </Button>
             )}
-        </div>
+        </VotingPlayback>
     )
 }
 

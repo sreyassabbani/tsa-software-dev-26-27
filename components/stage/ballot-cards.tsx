@@ -59,23 +59,23 @@ export function BallotCards({
                                         className={
                                             state?.kind === "dropped"
                                                 ? "flex gap-1 text-ink-soft line-through motion-safe:transition-colors"
-                                                : "flex flex-wrap items-baseline gap-x-1"
+                                                : "flex items-baseline gap-x-1"
                                         }
                                     >
                                         <span
                                             aria-hidden="true"
-                                            className="font-mono text-xs text-ink-soft"
+                                            className="shrink-0 font-mono text-xs text-ink-soft"
                                         >
                                             {index + 1}
                                         </span>
-                                        <span>{choice}</span>
+                                        <span className="min-w-0">{choice}</span>
                                         {state?.kind === "dropped" ? (
                                             <span className="sr-only"> (removed)</span>
                                         ) : null}
                                         {state?.kind === "counted" ? (
                                             <span
                                                 key={state.value}
-                                                className="ml-auto rounded bg-accent-soft px-0.5 font-mono text-xs text-accent motion-safe:animate-scene-in"
+                                                className="ml-auto shrink-0 whitespace-nowrap rounded bg-accent-soft px-0.5 font-mono text-xs text-accent motion-safe:animate-scene-in"
                                             >
                                                 {state.value}
                                             </span>

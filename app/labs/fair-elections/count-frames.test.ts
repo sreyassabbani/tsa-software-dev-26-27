@@ -1,18 +1,18 @@
 import { expect, test } from "bun:test"
 import { evaluateRule, knownRules } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
-import { countPlayback, dinnerCards, markBallot } from "./count-frames"
+import { countPlayback, dinnerCards, markBallot, playbackResult } from "./count-frames"
 
-test("points appear on the ballots before the checked totals are shown", () => {
+test("points and the matching totals appear together as ballots are marked", () => {
     const { frames, winner } = countPlayback(dinner, knownRules.borda)
     const [ballot] = dinnerCards
     const [points, , totals] = frames
     if (!points || !totals || !ballot)
         throw new Error("expected at least three frames and one ballot")
     expect(markBallot(points, ballot, "Pizza")).toEqual({ kind: "counted", value: "+2" })
-    expect(points.round).toBeUndefined()
+    expect(points.round).toEqual(totals.round)
     expect(totals.round).toEqual(evaluateRule(dinner, knownRules.borda).rounds[0])
-    expect(winner).toBe("Thai")
+    expect(playbackResult(totals, winner)).toBe("Your rule picks Thai with 9 points.")
 })
 
 test("a dropped place stays crossed out and the next active choice gets the count", () => {

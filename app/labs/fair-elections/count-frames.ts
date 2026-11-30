@@ -122,8 +122,7 @@ export function countPlayback(election: Election, rule: VotingRule) {
                   }
                 : data
         for (let step = prefix; step < steps.length - 1; step++) {
-            const assigningPoints = points && step < prefix + 2
-            push(step, assigningPoints ? { points } : step === prefix ? firstFrame : data)
+            push(step, step === prefix ? firstFrame : data)
         }
     }
 
@@ -147,4 +146,13 @@ export function markBallot(frame: Frame, ballot: BallotCard, choice: string): Ba
         return { kind: "counted", value: "Last" }
     }
     return { kind: "plain" }
+}
+
+export function playbackResult(frame: Frame, winner: string): string {
+    const score =
+        frame.round?.measure === "points"
+            ? frame.round.scores.find(({ candidate }) => candidate === winner)?.score
+            : undefined
+    if (score === undefined) return `Your rule picks ${winner}.`
+    return `Your rule picks ${winner} with ${score} ${score === 1 ? "point" : "points"}.`
 }

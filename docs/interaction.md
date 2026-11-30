@@ -5,7 +5,7 @@ The moment we're selling: **you write how you'd solve something in one plain sen
 ## Decisions
 
 1. **One lab gets excellent before any lab gets built.** Fair Elections, opened as "Where should we eat?", is the lab we show. The other labs stay as they are, and the seven designed labs (#30–#32, #37–#40) wait. A judge sees one lab for six minutes; it has to be the best thing on our table.
-2. **The model never draws the screen.** It turns the learner's sentence into the lab's rule language and nothing else. Our code checks the rule, then draws it and runs it. Reasons, in order of how much they matter:
+2. **The model never draws the screen** (provisional: the owner decides after trying this lab). It turns the learner's sentence into the lab's rule language and nothing else. Our code checks the rule, then draws it and runs it. Reasons, in order of how much they matter:
    - The attacker needs an exact rule to attack. A screen the model drew can't be attacked, tested, or replayed.
    - A model drawing the screen would "help": tidy up the method, name it, suggest the fix. That hands the learner the answer (AGENTS.md rule 10), and we couldn't stop it reliably.
    - The demo has to work with no network. A drawn-by-model screen can't.

@@ -489,10 +489,55 @@ try {
         console.log(
             "Offline School Match: immediate lock broken → repaired → survived 2005 → revealed"
         )
+        await page.goto("/labs/secrets-in-public")
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page
+            .getByRole("button", { name: "Add your secret to the public starting number" })
+            .click()
+        await page.getByRole("button", { name: "Large clock (7,919)" }).click()
+        await page.getByRole("button", { name: "Send it", exact: true }).click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByRole("button", { name: "Change your rule" }).click()
+        await page
+            .getByRole("button", {
+                name: "Multiply the number by itself your secret number of times"
+            })
+            .click()
+        await page.getByRole("button", { name: "Send it", exact: true }).click()
+        await page.getByRole("button", { name: "Test against tiny clock" }).click()
+        await page.getByRole("button", { name: "Where it runs today" }).click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByText(/Diffie–Hellman key exchange/).waitFor()
+        console.log(
+            "Offline Secrets in Public: addition broken → repaired → power-mod survived → revealed"
+        )
+        await page.goto("/labs/ranking-web")
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByRole("button", { name: "Count 1 for every incoming link" }).click()
+        await page.getByRole("button", { name: "Only follow links on pages" }).click()
+        await page.getByRole("button", { name: "Send it", exact: true }).click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByRole("button", { name: "Change your rule" }).click()
+        await page
+            .getByRole("button", {
+                name: "Each page splits its score evenly across its outgoing links"
+            })
+            .click()
+        await page
+            .getByRole("button", { name: "Allow a small random jump (15%) to any page" })
+            .click()
+        await page.getByRole("button", { name: "Send it", exact: true }).click()
+        await page.getByRole("button", { name: "Where it runs today" }).click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByText(/PageRank/).waitFor()
+        console.log(
+            "Offline Ranking the Web: raw count broken → repaired → weighted+jump survived → revealed"
+        )
         await page.goto("/classroom")
         await page.getByRole("heading", { name: "Class ranked vote" }).waitFor()
         await page.getByText("The rules pick different winners").waitFor()
-        console.log("Offline Classroom: class ranked vote runs five rules")
+        await page.getByRole("heading", { name: "Class cipher war" }).waitFor()
+        console.log("Offline Classroom: class ranked vote and class cipher war work")
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {

@@ -25,8 +25,10 @@ import { Route as ToolkitRouteImport } from './routes/toolkit'
 import { Route as VersusRouteImport } from './routes/versus'
 import { Route as ApiTranslateRouteImport } from './routes/api.translate'
 import { Route as LabsFairElectionsRouteImport } from './routes/labs.fair-elections'
+import { Route as LabsRankingWebRouteImport } from './routes/labs.ranking-web'
 import { Route as LabsSchoolMatchRouteImport } from './routes/labs.school-match'
 import { Route as LabsSecretMessagesRouteImport } from './routes/labs.secret-messages'
+import { Route as LabsSecretsInPublicRouteImport } from './routes/labs.secrets-in-public'
 import { Route as LabsShorterMessagesRouteImport } from './routes/labs.shorter-messages'
 import { Route as LabsTelegramRouteImport } from './routes/labs.telegram'
 import { Route as LabsTornQrRouteImport } from './routes/labs.torn-qr'
@@ -112,6 +114,11 @@ const LabsFairElectionsRoute = LabsFairElectionsRouteImport.update({
   path: '/labs/fair-elections',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabsRankingWebRoute = LabsRankingWebRouteImport.update({
+  id: '/labs/ranking-web',
+  path: '/labs/ranking-web',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsSchoolMatchRoute = LabsSchoolMatchRouteImport.update({
   id: '/labs/school-match',
   path: '/labs/school-match',
@@ -120,6 +127,11 @@ const LabsSchoolMatchRoute = LabsSchoolMatchRouteImport.update({
 const LabsSecretMessagesRoute = LabsSecretMessagesRouteImport.update({
   id: '/labs/secret-messages',
   path: '/labs/secret-messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabsSecretsInPublicRoute = LabsSecretsInPublicRouteImport.update({
+  id: '/labs/secrets-in-public',
+  path: '/labs/secrets-in-public',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LabsShorterMessagesRoute = LabsShorterMessagesRouteImport.update({
@@ -160,8 +172,10 @@ export interface FileRoutesByFullPath {
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
+  '/labs/ranking-web': typeof LabsRankingWebRoute
   '/labs/school-match': typeof LabsSchoolMatchRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/secrets-in-public': typeof LabsSecretsInPublicRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
@@ -184,8 +198,10 @@ export interface FileRoutesByTo {
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
+  '/labs/ranking-web': typeof LabsRankingWebRoute
   '/labs/school-match': typeof LabsSchoolMatchRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/secrets-in-public': typeof LabsSecretsInPublicRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
@@ -209,8 +225,10 @@ export interface FileRoutesById {
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
+  '/labs/ranking-web': typeof LabsRankingWebRoute
   '/labs/school-match': typeof LabsSchoolMatchRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
+  '/labs/secrets-in-public': typeof LabsSecretsInPublicRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
@@ -235,8 +253,10 @@ export interface FileRouteTypes {
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
+    | '/labs/ranking-web'
     | '/labs/school-match'
     | '/labs/secret-messages'
+    | '/labs/secrets-in-public'
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
@@ -259,8 +279,10 @@ export interface FileRouteTypes {
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
+    | '/labs/ranking-web'
     | '/labs/school-match'
     | '/labs/secret-messages'
+    | '/labs/secrets-in-public'
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
@@ -283,8 +305,10 @@ export interface FileRouteTypes {
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
+    | '/labs/ranking-web'
     | '/labs/school-match'
     | '/labs/secret-messages'
+    | '/labs/secrets-in-public'
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
@@ -308,8 +332,10 @@ export interface RootRouteChildren {
   VersusRoute: typeof VersusRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
   LabsFairElectionsRoute: typeof LabsFairElectionsRoute
+  LabsRankingWebRoute: typeof LabsRankingWebRoute
   LabsSchoolMatchRoute: typeof LabsSchoolMatchRoute
   LabsSecretMessagesRoute: typeof LabsSecretMessagesRoute
+  LabsSecretsInPublicRoute: typeof LabsSecretsInPublicRoute
   LabsShorterMessagesRoute: typeof LabsShorterMessagesRoute
   LabsTelegramRoute: typeof LabsTelegramRoute
   LabsTornQrRoute: typeof LabsTornQrRoute
@@ -430,6 +456,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabsFairElectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/labs/ranking-web': {
+      id: '/labs/ranking-web'
+      path: '/labs/ranking-web'
+      fullPath: '/labs/ranking-web'
+      preLoaderRoute: typeof LabsRankingWebRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/labs/school-match': {
       id: '/labs/school-match'
       path: '/labs/school-match'
@@ -442,6 +475,13 @@ declare module '@tanstack/react-router' {
       path: '/labs/secret-messages'
       fullPath: '/labs/secret-messages'
       preLoaderRoute: typeof LabsSecretMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labs/secrets-in-public': {
+      id: '/labs/secrets-in-public'
+      path: '/labs/secrets-in-public'
+      fullPath: '/labs/secrets-in-public'
+      preLoaderRoute: typeof LabsSecretsInPublicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/labs/shorter-messages': {
@@ -492,8 +532,10 @@ const rootRouteChildren: RootRouteChildren = {
   VersusRoute: VersusRoute,
   ApiTranslateRoute: ApiTranslateRoute,
   LabsFairElectionsRoute: LabsFairElectionsRoute,
+  LabsRankingWebRoute: LabsRankingWebRoute,
   LabsSchoolMatchRoute: LabsSchoolMatchRoute,
   LabsSecretMessagesRoute: LabsSecretMessagesRoute,
+  LabsSecretsInPublicRoute: LabsSecretsInPublicRoute,
   LabsShorterMessagesRoute: LabsShorterMessagesRoute,
   LabsTelegramRoute: LabsTelegramRoute,
   LabsTornQrRoute: LabsTornQrRoute,

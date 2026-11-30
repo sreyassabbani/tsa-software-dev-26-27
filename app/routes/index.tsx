@@ -201,6 +201,12 @@ function Home() {
                     <Link className="nav-link" to="/labs/school-match">
                         Who Gets Which School <span aria-hidden="true">→</span>
                     </Link>
+                    <Link className="nav-link" to="/labs/secrets-in-public">
+                        Secrets in Public <span aria-hidden="true">→</span>
+                    </Link>
+                    <Link className="nav-link" to="/labs/ranking-web">
+                        Ranking the Web <span aria-hidden="true">→</span>
+                    </Link>
                 </div>
             </section>
 

@@ -103,3 +103,36 @@ it("answers the dinner rehearsal offline without inventing missing details", asy
     )
     expect(ambiguous.kind === "readings" && ambiguous.readings).toHaveLength(2)
 })
+
+it("completes the rehearsed detail chains offline", async () => {
+    const { createTranslate } = await import("./client")
+    const { rehearsedDetailAnswers: answers } = await import("../../labs/fair-elections")
+    const translate = createTranslate({
+        fetch: async () => {
+            throw new Error("offline")
+        }
+    })
+    const sentences = [
+        "whichever place gets the most first choices",
+        "give 2 points for first, 1 for second",
+        "drop the place with the fewest first choices and repeat"
+    ]
+    for (const sentence of sentences)
+        for (const tie of [answers.alphabetical, answers.draw]) {
+            expect((await translate("fair-elections", `${sentence} ${tie}`)).kind).toBe("readings")
+        }
+    const head = "the place that beats every other place head to head"
+    for (const fallback of [answers.firstChoices, answers.points])
+        for (const tie of [answers.alphabetical, answers.draw]) {
+            expect(await translate("fair-elections", `${head} ${fallback}`)).toEqual({
+                kind: "needs-detail",
+                detail: "tie-break"
+            })
+            expect((await translate("fair-elections", `${head} ${fallback} ${tie}`)).kind).toBe(
+                "readings"
+            )
+            expect((await translate("fair-elections", `${head} ${tie} ${fallback}`)).kind).toBe(
+                "readings"
+            )
+        }
+})

@@ -51,6 +51,7 @@ export {
 } from "./history"
 export { knownRules } from "./known-rules"
 export { behaviorKey, mergeVotingReadings, type VotingReading, whereTheySplit } from "./readings"
+export { rehearsedDetailAnswers } from "./rehearsed"
 export type { Count, DirectCount, Removal, TieBreak, VotingRule } from "./rule"
 export { tieBreaks } from "./rule"
 export { createVotingRule, type RuleResult } from "./rule-create"

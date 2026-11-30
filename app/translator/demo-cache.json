@@ -248,55 +248,20 @@
             ]
         },
         "whichever place gets the most first choices": {
-            "kind": "readings",
-            "readings": [
-                {
-                    "count": {
-                        "kind": "points",
-                        "points": [1]
-                    },
-                    "tieBreak": null
-                }
-            ]
+            "kind": "needs-detail",
+            "detail": "tie-break"
         },
         "give 2 points for first, 1 for second": {
-            "kind": "readings",
-            "readings": [
-                {
-                    "count": {
-                        "kind": "points",
-                        "points": [2, 1]
-                    },
-                    "tieBreak": null
-                }
-            ]
+            "kind": "needs-detail",
+            "detail": "tie-break"
         },
         "drop the place with the fewest first choices and repeat": {
-            "kind": "readings",
-            "readings": [
-                {
-                    "count": {
-                        "kind": "rounds",
-                        "remove": {
-                            "kind": "fewest-first"
-                        },
-                        "until": "one-left"
-                    },
-                    "tieBreak": null
-                }
-            ]
+            "kind": "needs-detail",
+            "detail": "tie-break"
         },
         "the place that beats every other place head to head": {
-            "kind": "readings",
-            "readings": [
-                {
-                    "count": {
-                        "kind": "beats-everyone",
-                        "otherwise": null
-                    },
-                    "tieBreak": null
-                }
-            ]
+            "kind": "needs-detail",
+            "detail": "nobody-beats-all"
         },
         "pick the place nobody hates, ties by alphabet": {
             "kind": "readings",
@@ -316,6 +281,220 @@
                         "until": "one-left"
                     },
                     "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "whichever place gets the most first choices if places tie, pick the one that comes first alphabetically.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "points",
+                        "points": [1]
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "whichever place gets the most first choices if places tie, flip a coin.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "points",
+                        "points": [1]
+                    },
+                    "tieBreak": "draw"
+                }
+            ]
+        },
+        "give 2 points for first, 1 for second if places tie, pick the one that comes first alphabetically.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "points",
+                        "points": [2, 1]
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "give 2 points for first, 1 for second if places tie, flip a coin.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "points",
+                        "points": [2, 1]
+                    },
+                    "tieBreak": "draw"
+                }
+            ]
+        },
+        "drop the place with the fewest first choices and repeat if places tie, pick the one that comes first alphabetically.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "rounds",
+                        "remove": {
+                            "kind": "fewest-first"
+                        },
+                        "until": "one-left"
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "drop the place with the fewest first choices and repeat if places tie, flip a coin.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "rounds",
+                        "remove": {
+                            "kind": "fewest-first"
+                        },
+                        "until": "one-left"
+                    },
+                    "tieBreak": "draw"
+                }
+            ]
+        },
+        "the place that beats every other place head to head if no place beats every other, pick the one with the most first choices.": {
+            "kind": "needs-detail",
+            "detail": "tie-break"
+        },
+        "the place that beats every other place head to head if no place beats every other, pick the one with the most first choices. if places tie, pick the one that comes first alphabetically.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": {
+                            "kind": "points",
+                            "points": [1]
+                        }
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "the place that beats every other place head to head if no place beats every other, pick the one with the most first choices. if places tie, flip a coin.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": {
+                            "kind": "points",
+                            "points": [1]
+                        }
+                    },
+                    "tieBreak": "draw"
+                }
+            ]
+        },
+        "the place that beats every other place head to head if no place beats every other, give 2 points for first and 1 for second.": {
+            "kind": "needs-detail",
+            "detail": "tie-break"
+        },
+        "the place that beats every other place head to head if no place beats every other, give 2 points for first and 1 for second. if places tie, pick the one that comes first alphabetically.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": {
+                            "kind": "points",
+                            "points": [2, 1]
+                        }
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "the place that beats every other place head to head if no place beats every other, give 2 points for first and 1 for second. if places tie, flip a coin.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": {
+                            "kind": "points",
+                            "points": [2, 1]
+                        }
+                    },
+                    "tieBreak": "draw"
+                }
+            ]
+        },
+        "the place that beats every other place head to head if places tie, pick the one that comes first alphabetically.": {
+            "kind": "needs-detail",
+            "detail": "nobody-beats-all"
+        },
+        "the place that beats every other place head to head if places tie, pick the one that comes first alphabetically. if no place beats every other, pick the one with the most first choices.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": {
+                            "kind": "points",
+                            "points": [1]
+                        }
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "the place that beats every other place head to head if places tie, pick the one that comes first alphabetically. if no place beats every other, give 2 points for first and 1 for second.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": {
+                            "kind": "points",
+                            "points": [2, 1]
+                        }
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "the place that beats every other place head to head if places tie, flip a coin.": {
+            "kind": "needs-detail",
+            "detail": "nobody-beats-all"
+        },
+        "the place that beats every other place head to head if places tie, flip a coin. if no place beats every other, pick the one with the most first choices.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": {
+                            "kind": "points",
+                            "points": [1]
+                        }
+                    },
+                    "tieBreak": "draw"
+                }
+            ]
+        },
+        "the place that beats every other place head to head if places tie, flip a coin. if no place beats every other, give 2 points for first and 1 for second.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "beats-everyone",
+                        "otherwise": {
+                            "kind": "points",
+                            "points": [2, 1]
+                        }
+                    },
+                    "tieBreak": "draw"
                 }
             ]
         }

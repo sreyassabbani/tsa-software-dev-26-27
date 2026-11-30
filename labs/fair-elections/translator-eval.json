@@ -685,6 +685,328 @@
                     ]
                 }
             ]
+        },
+        {
+            "id": "dinner-0-alphabetical",
+            "text": "whichever place gets the most first choices If places tie, pick the one that comes first alphabetically.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "points",
+                                "points": [1]
+                            },
+                            "tieBreak": "alphabetical"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-0-draw",
+            "text": "whichever place gets the most first choices If places tie, flip a coin.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "points",
+                                "points": [1]
+                            },
+                            "tieBreak": "draw"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-1-alphabetical",
+            "text": "give 2 points for first, 1 for second If places tie, pick the one that comes first alphabetically.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "points",
+                                "points": [2, 1]
+                            },
+                            "tieBreak": "alphabetical"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-1-draw",
+            "text": "give 2 points for first, 1 for second If places tie, flip a coin.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "points",
+                                "points": [2, 1]
+                            },
+                            "tieBreak": "draw"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-2-alphabetical",
+            "text": "drop the place with the fewest first choices and repeat If places tie, pick the one that comes first alphabetically.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "rounds",
+                                "remove": {
+                                    "kind": "fewest-first"
+                                },
+                                "until": "one-left"
+                            },
+                            "tieBreak": "alphabetical"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-2-draw",
+            "text": "drop the place with the fewest first choices and repeat If places tie, flip a coin.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "rounds",
+                                "remove": {
+                                    "kind": "fewest-first"
+                                },
+                                "until": "one-left"
+                            },
+                            "tieBreak": "draw"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-fallback-0",
+            "text": "the place that beats every other place head to head If no place beats every other, pick the one with the most first choices.",
+            "accept": [
+                {
+                    "kind": "needs-detail",
+                    "detail": "tie-break"
+                }
+            ]
+        },
+        {
+            "id": "dinner-fallback-0-alphabetical",
+            "text": "the place that beats every other place head to head If no place beats every other, pick the one with the most first choices. If places tie, pick the one that comes first alphabetically.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "beats-everyone",
+                                "otherwise": {
+                                    "kind": "points",
+                                    "points": [1]
+                                }
+                            },
+                            "tieBreak": "alphabetical"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-fallback-0-draw",
+            "text": "the place that beats every other place head to head If no place beats every other, pick the one with the most first choices. If places tie, flip a coin.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "beats-everyone",
+                                "otherwise": {
+                                    "kind": "points",
+                                    "points": [1]
+                                }
+                            },
+                            "tieBreak": "draw"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-fallback-1",
+            "text": "the place that beats every other place head to head If no place beats every other, give 2 points for first and 1 for second.",
+            "accept": [
+                {
+                    "kind": "needs-detail",
+                    "detail": "tie-break"
+                }
+            ]
+        },
+        {
+            "id": "dinner-fallback-1-alphabetical",
+            "text": "the place that beats every other place head to head If no place beats every other, give 2 points for first and 1 for second. If places tie, pick the one that comes first alphabetically.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "beats-everyone",
+                                "otherwise": {
+                                    "kind": "points",
+                                    "points": [2, 1]
+                                }
+                            },
+                            "tieBreak": "alphabetical"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-fallback-1-draw",
+            "text": "the place that beats every other place head to head If no place beats every other, give 2 points for first and 1 for second. If places tie, flip a coin.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "beats-everyone",
+                                "otherwise": {
+                                    "kind": "points",
+                                    "points": [2, 1]
+                                }
+                            },
+                            "tieBreak": "draw"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-head-alphabetical",
+            "text": "the place that beats every other place head to head If places tie, pick the one that comes first alphabetically.",
+            "accept": [
+                {
+                    "kind": "needs-detail",
+                    "detail": "nobody-beats-all"
+                }
+            ]
+        },
+        {
+            "id": "dinner-head-alphabetical-0",
+            "text": "the place that beats every other place head to head If places tie, pick the one that comes first alphabetically. If no place beats every other, pick the one with the most first choices.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "beats-everyone",
+                                "otherwise": {
+                                    "kind": "points",
+                                    "points": [1]
+                                }
+                            },
+                            "tieBreak": "alphabetical"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-head-alphabetical-1",
+            "text": "the place that beats every other place head to head If places tie, pick the one that comes first alphabetically. If no place beats every other, give 2 points for first and 1 for second.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "beats-everyone",
+                                "otherwise": {
+                                    "kind": "points",
+                                    "points": [2, 1]
+                                }
+                            },
+                            "tieBreak": "alphabetical"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-head-draw",
+            "text": "the place that beats every other place head to head If places tie, flip a coin.",
+            "accept": [
+                {
+                    "kind": "needs-detail",
+                    "detail": "nobody-beats-all"
+                }
+            ]
+        },
+        {
+            "id": "dinner-head-draw-0",
+            "text": "the place that beats every other place head to head If places tie, flip a coin. If no place beats every other, pick the one with the most first choices.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "beats-everyone",
+                                "otherwise": {
+                                    "kind": "points",
+                                    "points": [1]
+                                }
+                            },
+                            "tieBreak": "draw"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "dinner-head-draw-1",
+            "text": "the place that beats every other place head to head If places tie, flip a coin. If no place beats every other, give 2 points for first and 1 for second.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "beats-everyone",
+                                "otherwise": {
+                                    "kind": "points",
+                                    "points": [2, 1]
+                                }
+                            },
+                            "tieBreak": "draw"
+                        }
+                    ]
+                }
+            ]
         }
     ]
 }

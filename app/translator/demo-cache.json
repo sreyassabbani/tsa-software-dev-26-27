@@ -233,5 +233,19 @@
                 }
             ]
         }
+    },
+    "fair-elections": {
+        "first place is worth 2, second place worth 1, nothing else, ties by alphabet": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "points",
+                        "points": [2, 1]
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        }
     }
 }

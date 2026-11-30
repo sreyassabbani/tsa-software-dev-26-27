@@ -102,3 +102,21 @@ test("limits each client for a minute", async () => {
     const handle = createHandler({ translate: service().translate, allow: () => false })
     expect((await handle(ask("hi"), "a")).status).toBe(429)
 })
+
+test("serves the rehearsed Fair Elections sentence with no adapter, and checks it", async () => {
+    const translate = createService({
+        ask: async () => ({ kind: "none", reason: "no-model" }),
+        cache: createReplyCache()
+    })
+    const result = await translate(
+        "fair-elections",
+        "First place is worth 2, second place worth 1, nothing else, ties by alphabet"
+    )
+    expect(result.kind).toBe("readings")
+    if (result.kind !== "readings") return
+    expect(result.readings).toHaveLength(1)
+    expect(result.readings[0]).toMatchObject({
+        count: { kind: "points", points: [2, 1] },
+        tieBreak: "alphabetical"
+    })
+})

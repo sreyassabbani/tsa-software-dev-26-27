@@ -10,7 +10,7 @@ The lab we show is **"Where should we eat?"** (Fair Elections). Seven friends ra
 - How it's judged, and where the 160 points are: [docs/software-dev/README.md](docs/software-dev/README.md)
 - The concept, the labs and the release plan: [docs/roadmap.md](docs/roadmap.md)
 - What we're building, and the architecture: [docs/software-dev/spec.md](docs/software-dev/spec.md)
-- How we build: [AGENTS.md](AGENTS.md); known gaps: [TODO.md](TODO.md)
+- How we build: [AGENTS.md](AGENTS.md); known gaps: [TODO.md](TODO.md); what we test and the latest results: [test report](docs/software-dev/test-report.md)
 - All docs: [docs/](docs/README.md)
 
 ## Run it

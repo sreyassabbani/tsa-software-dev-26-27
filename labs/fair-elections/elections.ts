@@ -3,6 +3,9 @@ import { createRandom } from "../../engine/random"
 import type { Election } from "./ballots"
 import { BURLINGTON_FINALISTS } from "./burlington"
 
+/** How the failure screen tells the reconstructed Burlington ballots from a small made-up set. */
+export const BURLINGTON_ELECTION_NAME = "reconstructed Burlington 2009 ballots"
+
 export type NamedElection = { readonly name: string; readonly election: Election }
 
 type Profile = readonly (readonly [ranking: string, count: number])[]
@@ -56,7 +59,7 @@ export const searchElections: readonly NamedElection[] = [
         ["BCA", 4],
         ["CAB", 3]
     ]),
-    { name: "reconstructed Burlington 2009 ballots", election: BURLINGTON_FINALISTS },
+    { name: BURLINGTON_ELECTION_NAME, election: BURLINGTON_FINALISTS },
     ...orders.flatMap((first, i) =>
         orders.slice(i + 1).flatMap((second, j) =>
             orders.slice(i + j + 2).map((third) =>
@@ -110,7 +113,7 @@ const ties: readonly NamedElection[] = [
 
 /** Rules that pick the same winner in all of these are treated as the same rule. */
 export const behaviorElections: readonly NamedElection[] = [
-    { name: "reconstructed Burlington 2009 ballots", election: BURLINGTON_FINALISTS },
+    { name: BURLINGTON_ELECTION_NAME, election: BURLINGTON_FINALISTS },
     ...ties,
     ...searchElections,
     ...varied(1883, 200)

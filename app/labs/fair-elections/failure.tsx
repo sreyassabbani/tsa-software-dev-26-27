@@ -1,5 +1,5 @@
 import { FailurePanel } from "@/components/stage/failure-panel"
-import { BURLINGTON_FINALISTS } from "@/labs/fair-elections"
+import { BURLINGTON_ELECTION_NAME } from "@/labs/fair-elections"
 import { BallotList, shortName } from "./ballots"
 import type { Outcome } from "./judged"
 import { PairwiseGrid } from "./pairwise-grid"
@@ -31,7 +31,7 @@ export function Failure({ outcome }: { outcome: Extract<Outcome, { kind: "broken
                   ],
                   explanation: `${shortName(evidence.droppedLoser)} wasn’t winning. Taking ${shortName(evidence.droppedLoser)} off every ballot changes the winner from ${shortName(evidence.originalWinner)} to ${shortName(evidence.newWinner)}.`
               }
-    const reconstructed = evidence.election === BURLINGTON_FINALISTS
+    const reconstructed = evidence.electionName === BURLINGTON_ELECTION_NAME
     return (
         <div className="flex flex-col gap-4">
             <FailurePanel

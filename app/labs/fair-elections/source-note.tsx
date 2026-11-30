@@ -8,7 +8,7 @@ export function SourceNote() {
         <p className="text-ink-soft text-(length:--text-label)">
             {burlingtonSource.label} Counts:{" "}
             <a className={link} href={burlingtonSource.source} target="_blank" rel="noreferrer">
-                published 2009 results
+                {burlingtonSource.sourceLabel}
             </a>
             . Real ballots:{" "}
             <a

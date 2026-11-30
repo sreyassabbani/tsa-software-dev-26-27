@@ -31,6 +31,7 @@ export {
     emptyDraft,
     newPart
 } from "./draft"
+export { BURLINGTON_ELECTION_NAME } from "./elections"
 export { type Evaluation, evaluateRule, type Measure, type Round } from "./evaluate"
 export { type ElectionFamilyId, families } from "./families"
 export {

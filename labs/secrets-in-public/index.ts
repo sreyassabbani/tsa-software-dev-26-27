@@ -1,3 +1,8 @@
+/**
+ * The secrets-in-public lab's public surface: its exports, the historical families
+ * a rule is recognised as, and the numbers shown about it. The families read the
+ * learner's two choices directly, and each rule matches exactly one.
+ */
 import type { Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
 import { arsenal, type KeyInvention } from "./arsenal"
@@ -19,6 +24,7 @@ export {
     runExchange
 } from "./rule"
 
+// Snag starts in 1976 with only the undo attack; the small-clock search arrives a year later.
 export const firstEra = diffieHellman.year
 
 type KeyFamily = Family<KeyInvention> & {

@@ -1,3 +1,8 @@
+/**
+ * Runs the secrets-in-public lab through the shared flow in engine/flow.ts and shows the
+ * screen for each stage. The learner's picks live here rather than in the
+ * workbench, so going back to change the rule finds them still set.
+ */
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useState } from "react"
 import { AttackingView } from "@/app/labs/shared/attacking-view"
@@ -37,6 +42,8 @@ export function SecretsInPublicLab() {
     const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
     const [revealPlayed, setRevealPlayed] = useState(false)
 
+    // A functional update, so two events sent from one handler (submit, then judge)
+    // apply in order. A refused transition means this screen has a bug, so it throws.
     const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
         if (event.type === "reveal") setRevealPlayed(false)
         setState((current) => {
@@ -54,6 +61,7 @@ export function SecretsInPublicLab() {
         setPending({ outcome, found })
         if (advanceEvent) dispatch(advanceEvent)
         else dispatch({ type: "submit" })
+        // Nothing broke, so there is no attack to play; go straight to the verdict.
         if (outcome.kind === "survived") dispatch({ type: "judge", outcome, found })
     }
 
@@ -118,6 +126,7 @@ export function SecretsInPublicLab() {
                         dispatch({ type: "finish" })
                         void navigate({ to: "/" })
                     }}
+                    // The flow has no step back from here, so trying again starts a fresh round.
                     onRetry={() => setState({ stage: "inventing", era: firstEra, attempts: 0 })}
                 />
             )

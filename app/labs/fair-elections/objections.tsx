@@ -1,13 +1,16 @@
+import { ArrowRight, CircleCheck, CircleX, ThumbsDown, ThumbsUp } from "lucide-react"
 import { useState } from "react"
+import { CrossedOutPlace, RankedBallot } from "@/components/icons/voting"
 import { BallotCards } from "@/components/stage/ballot-cards"
 import { Button } from "@/components/ui/button"
 import { pairwiseMatrix, type VotingRule, withoutCandidate } from "@/labs/fair-elections"
 import type { Check } from "@/labs/fair-elections/checks"
 import { CardHeading } from "./compose-rule"
 import { electionCards } from "./count-frames"
+import { EvidenceSummary } from "./evidence-summary"
 import { VotingPlayback } from "./playback"
 import { compareVote, type SavedVote } from "./saved-votes"
-import { change, objection, problem } from "./script"
+import { change, objection, playback, problem } from "./script"
 import type { DinnerCard, Verdict } from "./trail"
 
 function preferences(election: Check["election"], favorite: string, other: string) {
@@ -15,6 +18,11 @@ function preferences(election: Check["election"], favorite: string, other: strin
     const total = election.groups.reduce((sum, group) => sum + group.count, 0)
     return { count, total }
 }
+
+const ballotLabel = (election: Check["election"]) =>
+    election.groups.reduce((sum, group) => sum + group.count, 0) > 100
+        ? objection.reconstructed
+        : problem.ballots
 
 export function VotingObjection({
     card,
@@ -31,10 +39,7 @@ export function VotingObjection({
     const favorite = before.kind === "condorcet-failure" ? before.expectedWinner : undefined
     const after = before.kind === "spoiler" ? before.withoutLoser?.winner : undefined
     const [ready, setReady] = useState(false)
-    const sample =
-        election.groups.reduce((sum, group) => sum + group.count, 0) > 100
-            ? objection.reconstructed
-            : objection.sample
+    const sample = ballotLabel(election)
     return (
         <>
             <CardHeading mood="found" speaks>
@@ -69,11 +74,15 @@ export function VotingObjection({
                         <>
                             <p>{objection.spoiler(check.droppedLoser, winner, after)}</p>
                             <details>
-                                <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-                                    {objection.without(check.droppedLoser)}
-                                </summary>
+                                <EvidenceSummary
+                                    icon={CrossedOutPlace}
+                                    label={check.droppedLoser}
+                                    name={objection.without(check.droppedLoser)}
+                                />
                                 <BallotCards
                                     compact
+                                    label={sample}
+                                    favoriteLabel={playback.favorite}
                                     ballots={electionCards(
                                         withoutCandidate(election, check.droppedLoser)
                                     )}
@@ -90,9 +99,19 @@ export function VotingObjection({
                             </h3>
                             <div className="flex flex-wrap gap-2">
                                 <Button tone="quiet" onClick={() => onJudge("fair")}>
+                                    <ThumbsUp
+                                        size={17}
+                                        className="dinner-owner-icon"
+                                        aria-hidden="true"
+                                    />
                                     {objection.fair}
                                 </Button>
                                 <Button tone="quiet" onClick={() => onJudge("unfair")}>
+                                    <ThumbsDown
+                                        size={17}
+                                        className="dinner-owner-icon"
+                                        aria-hidden="true"
+                                    />
                                     {objection.unfair}
                                 </Button>
                             </div>
@@ -160,7 +179,7 @@ export function EarlierGroups({
         <>
             <CardHeading>{change.groups}</CardHeading>
             <ul className="grid gap-3">
-                {votes.map((vote, index) => {
+                {votes.map((vote) => {
                     const { check } = vote
                     const { before, now } = compareVote(rule, vote)
                     const winner = before.result.winner
@@ -169,21 +188,33 @@ export function EarlierGroups({
                     const evidence = favorite
                         ? preferences(check.election, favorite, winner)
                         : undefined
+                    const StatusIcon = now.passed ? CircleCheck : CircleX
+                    const status = now.passed ? change.fixed : change.stillBroken
                     return (
                         <li
                             key={JSON.stringify(check)}
                             className="grid gap-1 border-rule border-l-2 pl-3"
                         >
-                            <p>
-                                {change.comparison(
-                                    index ? change.numberedGroup(index + 1) : change.firstGroup,
-                                    winner,
-                                    now.result.winner
-                                )}
-                                {favorite && evidence
-                                    ? ` ${change.preferred(evidence.count, evidence.total, favorite)}`
-                                    : null}
+                            <p className="flex items-center gap-2 font-semibold">
+                                <span className="sr-only">
+                                    {status}. {change.comparison(winner, now.result.winner)}
+                                </span>
+                                <StatusIcon
+                                    aria-hidden="true"
+                                    size={18}
+                                    className={now.passed ? "text-pass" : "text-fail"}
+                                />
+                                <span aria-hidden="true">{winner}</span>
+                                <ArrowRight
+                                    size={15}
+                                    aria-hidden="true"
+                                    className="dinner-owner-icon"
+                                />
+                                <span aria-hidden="true">{now.result.winner}</span>
                             </p>
+                            {favorite && evidence ? (
+                                <p>{change.preferred(evidence.count, evidence.total, favorite)}</p>
+                            ) : null}
                             {now.kind === "spoiler" ? (
                                 <p>
                                     {now.withoutLoser
@@ -196,12 +227,15 @@ export function EarlierGroups({
                                 </p>
                             ) : null}
                             <details>
-                                <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-                                    {change.showVotes}
-                                </summary>
+                                <EvidenceSummary
+                                    icon={RankedBallot}
+                                    label={change.votesLabel}
+                                    name={change.showVotes}
+                                />
                                 <BallotCards
                                     compact
-                                    label={problem.ballots}
+                                    label={ballotLabel(check.election)}
+                                    favoriteLabel={playback.favorite}
                                     ballots={electionCards(check.election)}
                                 />
                             </details>

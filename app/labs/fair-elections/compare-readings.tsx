@@ -1,3 +1,4 @@
+import { ArrowDown } from "lucide-react"
 import { useMemo } from "react"
 import { type BallotCard, BallotCards } from "@/components/stage/ballot-cards"
 import { PlaybackControls, TwoReadings, usePlayback } from "@/components/stage/rule-playback"
@@ -54,7 +55,13 @@ export function CompareReadings({
         <div className="grid gap-3">
             {onChoose ? <PlaybackControls playback={playback} copy={copy} /> : null}
             <p className="text-sm text-ink-soft">
-                {label} {lastChoices ? copy.lastMark : ""}
+                {label}
+                {lastChoices ? (
+                    <span className="ml-2 inline-flex items-center gap-1">
+                        <ArrowDown aria-hidden="true" size={13} className="dinner-owner-icon" />
+                        {copy.lastChoice}
+                    </span>
+                ) : null}
             </p>
             <TwoReadings
                 left={
@@ -130,6 +137,7 @@ function Reading({
             <div>{frame.removed ? null : <CountTally frame={frame} />}</div>
             <BallotCards
                 compact
+                favoriteLabel={copy.favorite}
                 ballots={ballots}
                 mark={(ballot, choice) => markBallot(frame, ballot, choice)}
             />

@@ -1,5 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
+import { CookingArt } from "@/components/art/cooking"
+import { GroupDecisionsArt } from "@/components/art/group-decisions"
+import { MedicineArt } from "@/components/art/medicine"
+import { QrCodesArt } from "@/components/art/qr-codes"
+import { RhythmArt } from "@/components/art/rhythm"
+import { SearchArt } from "@/components/art/search"
+import { SecretsArt } from "@/components/art/secrets"
+import { VotingIconGallery } from "@/components/icons/voting-gallery"
 import { BallotCards, VisibleProblem } from "@/components/stage/ballot-cards"
 import { DetailPrompt, RulePrompt } from "@/components/stage/decision-prompt"
 import { FailurePanel } from "@/components/stage/failure-panel"
@@ -37,6 +45,16 @@ const snagMoods = {
     impressed: "Impressed",
     thinking: "Thinking"
 } satisfies Record<SnagMood, string>
+
+const questionArt = [
+    { title: "Group decisions", Art: GroupDecisionsArt },
+    { title: "Secrets", Art: SecretsArt },
+    { title: "QR codes", Art: QrCodesArt },
+    { title: "Cooking", Art: CookingArt },
+    { title: "Rhythm", Art: RhythmArt },
+    { title: "Medicine", Art: MedicineArt },
+    { title: "Search", Art: SearchArt }
+]
 
 const cardSamples = [
     {
@@ -241,6 +259,10 @@ function Gallery() {
         <Screen width="wide" top={<LabTopBar title="Component gallery · sample data" />}>
             <h1 className="editorial-title">Component gallery</h1>
 
+            <Section title="Voting icons">
+                <VotingIconGallery />
+            </Section>
+
             <Section title="Type and color">
                 <p className="editorial-sub">Section heading</p>
                 <p>
@@ -302,6 +324,19 @@ function Gallery() {
                         </figure>
                     ))}
                     <SnagBubble>Pizza wins. Four friends would rather have tacos.</SnagBubble>
+                </div>
+            </Section>
+
+            <Section title="Question illustrations">
+                <div className="flex flex-wrap gap-4">
+                    {questionArt.map(({ title, Art }) => (
+                        <figure className="w-[200px]" key={title}>
+                            <div className="overflow-hidden rounded-card">
+                                <Art />
+                            </div>
+                            <figcaption className="mt-2 text-ink-soft text-sm">{title}</figcaption>
+                        </figure>
+                    ))}
                 </div>
             </Section>
 

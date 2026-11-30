@@ -1,17 +1,12 @@
-import {
-    authoringOptions,
-    type DetailKey,
-    describeVotingRule,
-    draftOptions,
-    placeName
-} from "@/labs/fair-elections"
+import { authoringOptions, type DetailKey, draftOptions, placeName } from "@/labs/fair-elections"
+import { describeVotingSteps } from "@/labs/fair-elections/describe"
 import type { Count, TieBreak } from "@/labs/fair-elections/rule"
 
 export const problem = {
     title: "Seven friends, one dinner",
-    introduction: "Each friend ranked three places, favorite first, and they need one.",
-    ballots: "Made-up friends. 1 is each friend's favorite.",
-    prompt: "How should they decide? Say it in your own words.",
+    introduction: "They ranked three places and need to pick one.",
+    ballots: "Made up",
+    prompt: "How should they decide?",
     submit: "Show me what that does",
     byHand: "I'd rather work it out step by step"
 }
@@ -57,11 +52,8 @@ export const reading = {
 export const readBack = {
     opening: "Your sentence as steps, run on the seven votes.",
     byHand: "Here's what your steps do on the seven votes.",
-    stepsSummary: (winner: string) => `Your steps → ${winner}`,
-    summary: (sentence: string, winner: string) => ({
-        words: `You wrote: '${sentence}`,
-        result: `' → ${winner}`
-    }),
+    stepsSummary: (winner: string) => `Your steps picked ${winner}`,
+    summary: (sentence: string, winner: string) => `You wrote: ${sentence}. It picked ${winner}.`,
     result: (winner: string) => `Your rule sends them to ${winner}.`,
     favorite: (winner: string, count: number) => `${winner} was the favorite of ${count} friends.`,
     points: (winner: string, score: number) =>
@@ -75,14 +67,15 @@ export const readBack = {
         `${a} and ${b} came out even. Your way of settling ties put ${winner} first.`,
     ask: "Is that what you meant?",
     confirm: "Yes. Would it always be fair?",
-    change: "No, let me change it"
+    change: "No, let me change it",
+    yesLabel: "Yes",
+    noLabel: "No"
 }
 
 export const objection = {
     first: "Not always. Try it on this group.",
     fixed: "That one's fixed. This group still trips it up.",
     another: "This group trips up your new rule.",
-    sample: "Made-up friends.",
     reconstructed: "Example rankings adapted from the 2009 Burlington election.",
     winner: (winner: string) => `Your rule sends this group to ${winner}.`,
     prefer: (favorite: string, other: string, count: number, total: number) =>
@@ -93,8 +86,8 @@ export const objection = {
         `With ${loser}: ${before}. Without ${loser}: ${after}. Nobody changed their mind.`,
     ask: (winner: string) => `Is ${winner} fair for this group?`,
     askSpoiler: "Should a place that can't win decide who does?",
-    fair: "Yes, that's fair",
-    unfair: "No, it isn't",
+    fair: "Fair",
+    unfair: "Not fair",
     no: (winner: string, favorite: string) =>
         `It picked ${winner}, but most of this group preferred ${favorite}.`,
     yes: (favorite: string, count: number, total: number) =>
@@ -114,18 +107,19 @@ export const change = {
     steps: "Change your steps. I'll run them again.",
     submit: "Show me what this does",
     groups: "The groups you've already tried",
-    comparison: (group: string, before: string, after: string) =>
-        `${group}: your old rule picked ${before}; your new one picks ${after}.`,
-    firstGroup: "The group from before",
-    numberedGroup: (number: number) => `Group ${number}`,
+    comparison: (before: string, after: string) => `Before: ${before}. Now: ${after}.`,
+    fixed: "Fixed",
+    stillBroken: "Still broken",
     preferred: (count: number, total: number, favorite: string) =>
         `${count} of ${total} preferred ${favorite}.`,
     nowWins: (place: string) => `${place} now wins, so taking it off would take away the winner.`,
     showVotes: "See these votes",
+    votesLabel: "Votes",
     tryMore: "Does it hold up on other groups?",
     held: "I tried every kind of trouble I know. Your rule held.",
     seen: "I tried every kind of trouble I know. Nothing new turned up.",
     history: "Who came up with this first?",
+    edited: "Edited",
     summary: "You changed how they decide"
 }
 
@@ -147,6 +141,7 @@ export const history = {
         custom: "Borda also started with ranked choices. He used them to make a different way to count the same ballots."
     },
     realLife: "Show me where my rule shows up in real life",
+    shortSummary: "Who thought of it",
     summary: "Who came up with it first?"
 }
 
@@ -173,10 +168,10 @@ export const baseball = {
     porcello: "Porcello",
     answerOpening: "The writers had your dinner problem.",
     explanation: "Their rule counts every place, like Borda's. Neither answer is simply right.",
-    restart: "Try a different question",
+    restart: "New question",
     summary: "The 2016 Cy Young vote",
     defended: (name: string) => `You defended ${name}`,
-    counts: "See how your rules counted",
+    countsLabel: "Your counts",
     firstCount: "Your first rule",
     finalCount: "Your final rule",
     tally: "What the ballots say",
@@ -185,12 +180,16 @@ export const baseball = {
     secondPlace: "2nd place",
     officialPoints: "Official points",
     openTwo: "Open two ballots",
+    twoLabel: "2 ballots",
     openChanged: "See what would change on those ballots",
+    changedLabel: "Ballot changes",
     ballotPoints: "The points shown are what each pitcher got on that ballot.",
     openAll: (count: number) => `See all ${count} ballots`,
+    allLabel: (count: number) => `${count} ballots`,
     ballot: (number: number) => `Ballot ${number}`,
     ranking: "Published ballots, first choice at the top",
     published: "See the baseball writers' published votes",
+    publishedLabel: "Published votes",
     unlisted: "Unlisted",
     imagined: "Imagined ballot changes"
 }
@@ -210,7 +209,7 @@ export const playback = {
     friendOrder: (count: number) =>
         `${count} ${count === 1 ? "friend chose" : "friends chose"} this order`,
     lastChoice: "Last choice",
-    lastMark: "↓ marks a last choice.",
+    favorite: "First choice",
     picked: (winner: string) => `Picks ${winner}.`,
     countAgain: "Count last choices again.",
     countLast: "Count how often each place comes last.",
@@ -220,7 +219,7 @@ export const playback = {
         "last-places": "Last choices",
         wins: "One-on-one wins"
     },
-    steps: describeVotingRule,
+    steps: describeVotingSteps,
     place: placeName
 }
 
@@ -348,4 +347,12 @@ export function counting(count: Count): string {
             return `${action} until ${count.until === "one-left" ? "one choice is left" : "one choice has more than half the first choices"}`
         }
     }
+}
+
+export const trailCopy = {
+    title: (count: number) => `Your steps · ${count}`,
+    tie: "Ties",
+    groups: "Earlier groups",
+    held: "It held",
+    seen: "Nothing new"
 }

@@ -1,7 +1,6 @@
 import { useId } from "react"
 import { maxSentence } from "@/app/translator/request"
 import { BallotCards } from "@/components/stage/ballot-cards"
-import { RuleSteps } from "@/components/stage/rule-playback"
 import { Snag, type SnagMood } from "@/components/stage/snag"
 import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
@@ -11,6 +10,7 @@ import { stepsResult } from "./invent"
 import { change, editor, playback, problem, reading } from "./script"
 import { StepEditor } from "./step-editor"
 import type { Writing } from "./trail"
+import { VotingSteps } from "./voting-steps"
 
 export function CardHeading({
     children,
@@ -129,7 +129,12 @@ export function ComposeRule({
                         {problem.title}
                     </h1>
                     <p className="max-w-prose">{problem.introduction}</p>
-                    <BallotCards compact label={problem.ballots} ballots={dinnerCards} />
+                    <BallotCards
+                        compact
+                        favoriteLabel={playback.favorite}
+                        label={problem.ballots}
+                        ballots={dinnerCards}
+                    />
                 </>
             ) : (
                 <CardHeading>
@@ -150,7 +155,7 @@ export function ComposeRule({
                     {onDraft ? (
                         <StepEditor draft={draft} onChange={onDraft} />
                     ) : rule ? (
-                        <RuleSteps steps={playback.steps(rule, dinner)} />
+                        <VotingSteps rule={rule} election={dinner} />
                     ) : null}
                     {onRun ? (
                         <div className="flex flex-wrap gap-2">

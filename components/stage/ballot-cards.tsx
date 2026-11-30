@@ -1,3 +1,4 @@
+import { Star, Users } from "lucide-react"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
@@ -5,6 +6,7 @@ export type BallotCard = {
     readonly id?: string
     readonly label: string
     readonly choices: readonly string[]
+    readonly voters?: number
 }
 
 export type BallotMark =
@@ -21,11 +23,13 @@ export function BallotCards({
     label,
     ballots,
     compact = false,
+    favoriteLabel,
     mark
 }: {
     label?: string
     ballots: readonly BallotCard[]
     compact?: boolean
+    favoriteLabel?: string
     mark?: (ballot: BallotCard, choice: string) => BallotMark
 }) {
     return (
@@ -47,8 +51,21 @@ export function BallotCards({
                             compact ? "px-1 py-1.5 sm:p-2" : "p-2.5"
                         )}
                     >
-                        <p className="mb-1 border-rule border-b pb-1 text-sm font-semibold">
-                            {ballot.label}
+                        <p className="mb-1 flex items-center gap-1 border-rule border-b pb-1 text-sm font-semibold">
+                            {ballot.voters === undefined ? (
+                                ballot.label
+                            ) : (
+                                <>
+                                    <Users
+                                        size={15}
+                                        aria-hidden="true"
+                                        className="shrink-0"
+                                        style={{ color: "var(--owner-color, currentColor)" }}
+                                    />
+                                    <span aria-hidden="true">×{ballot.voters}</span>
+                                    <span className="sr-only">{ballot.label}</span>
+                                </>
+                            )}
                         </p>
                         <ol
                             className={cn(
@@ -58,6 +75,11 @@ export function BallotCards({
                         >
                             {ballot.choices.map((choice, index) => {
                                 const state = mark?.(ballot, choice)
+                                const rank =
+                                    state?.kind === "dropped"
+                                        ? undefined
+                                        : (state?.rank ?? index + 1)
+                                const favorite = favoriteLabel && rank === 1
                                 return (
                                     <li
                                         key={choice}
@@ -71,10 +93,21 @@ export function BallotCards({
                                             aria-hidden="true"
                                             className="shrink-0 font-mono text-xs text-ink-soft"
                                         >
-                                            {state?.kind === "dropped"
-                                                ? "–"
-                                                : (state?.rank ?? index + 1)}
+                                            {favorite ? (
+                                                <Star
+                                                    size={11}
+                                                    className="inline-block align-baseline"
+                                                    style={{
+                                                        color: "var(--owner-color, currentColor)"
+                                                    }}
+                                                />
+                                            ) : (
+                                                (rank ?? "–")
+                                            )}
                                         </span>
+                                        {favorite ? (
+                                            <span className="sr-only">{favoriteLabel}</span>
+                                        ) : null}
                                         <span
                                             key={state?.kind === "dropped" ? "removed" : "choice"}
                                             className={cn(

@@ -1,3 +1,5 @@
+import { ExternalLink, Files, SquarePen } from "lucide-react"
+import { RankedBallot } from "@/components/icons/voting"
 import { BallotCards, type BallotMark } from "@/components/stage/ballot-cards"
 import type { BallotFlip } from "@/labs/fair-elections/ballot-flip"
 import {
@@ -6,6 +8,7 @@ import {
     cyYoung2016Writers
 } from "@/labs/fair-elections/cy-young-2016"
 import { cyYoung2016Source } from "@/labs/fair-elections/history"
+import { EvidenceSummary } from "./evidence-summary"
 import { baseball, playback } from "./script"
 
 const { winner: official, points } = CY_YOUNG_2016_OFFICIAL
@@ -32,7 +35,11 @@ export function ExampleBallots({ firstPlaceLeader }: { firstPlaceLeader: string 
             : { kind: "plain" }
     return (
         <details className="border-rule border-b">
-            <summary className="min-h-11 py-3 font-semibold">{baseball.openTwo}</summary>
+            <EvidenceSummary
+                icon={RankedBallot}
+                label={baseball.twoLabel}
+                name={baseball.openTwo}
+            />
             <div className="pb-3">
                 <BallotCards label={baseball.ballotPoints} ballots={examples} mark={markPoints} />
             </div>
@@ -44,18 +51,22 @@ export function BaseballBallots() {
     return (
         <div className="divide-y divide-rule border-rule border-y">
             <details>
-                <summary className="min-h-11 py-3 font-semibold">
-                    {baseball.openAll(ballots.length)}
-                </summary>
+                <EvidenceSummary
+                    icon={Files}
+                    label={baseball.allLabel(ballots.length)}
+                    name={baseball.openAll(ballots.length)}
+                />
                 <div className="pb-3">
                     <BallotCards label={baseball.ranking} ballots={ballots} />
                 </div>
             </details>
             <a
-                className="inline-flex min-h-11 w-full items-center py-2 text-sm text-accent underline underline-offset-4"
+                className="inline-flex min-h-11 w-full items-center gap-2 py-2 text-sm text-accent underline underline-offset-4"
                 href={cyYoung2016Source.source}
+                aria-label={baseball.published}
             >
-                {baseball.published}
+                <ExternalLink size={16} aria-hidden="true" />
+                {baseball.publishedLabel}
             </a>
         </div>
     )
@@ -69,7 +80,11 @@ const position = (name: string, choices: readonly string[]) => {
 export function FlipBallots({ flip, original }: { flip: BallotFlip; original: string }) {
     return (
         <details className="border-rule border-b">
-            <summary className="min-h-11 py-2 font-semibold">{baseball.openChanged}</summary>
+            <EvidenceSummary
+                icon={SquarePen}
+                label={baseball.changedLabel}
+                name={baseball.openChanged}
+            />
             <ul aria-label={baseball.imagined} className="grid gap-2 pb-3">
                 {flip.swaps.map(({ index, ranking }) => {
                     const ballot = ballots[index]

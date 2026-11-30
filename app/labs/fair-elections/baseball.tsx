@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router"
+import { LayoutGrid, ListOrdered } from "lucide-react"
 import { useMemo } from "react"
-import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { smallestBallotFlip } from "@/labs/fair-elections/ballot-flip"
 import {
@@ -13,9 +13,11 @@ import type { VotingRule } from "@/labs/fair-elections/rule"
 import { BaseballBallots, ExampleBallots, FlipBallots } from "./baseball-ballots"
 import { BaseballTally, firstPlaceLeader, firstVotes, officialPoints } from "./baseball-tally"
 import { CardHeading } from "./compose-rule"
+import { EvidenceSummary } from "./evidence-summary"
 import { CountTally } from "./playback"
-import { baseball, counting, playback } from "./script"
+import { baseball, counting } from "./script"
 import type { Pitcher } from "./trail"
+import { VotingSteps } from "./voting-steps"
 
 const election = CY_YOUNG_2016
 const { winner: official } = CY_YOUNG_2016_OFFICIAL
@@ -24,7 +26,7 @@ function RuleCount({ label, rule, run }: { label: string; rule: VotingRule; run:
     return (
         <section className="grid gap-2">
             <h3 className="font-semibold">{label}</h3>
-            <RuleSteps steps={playback.steps(rule, election)} />
+            <VotingSteps rule={rule} election={election} />
             <ol className="grid gap-3">
                 {run.rounds.map((round, index) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: the rounds stay in the order they were run
@@ -107,9 +109,11 @@ export function Baseball({
                 </div>
                 <div className="grid min-w-0 gap-2">
                     <details className="border-rule border-b">
-                        <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-                            {baseball.counts}
-                        </summary>
+                        <EvidenceSummary
+                            icon={ListOrdered}
+                            label={baseball.countsLabel}
+                            name={baseball.countsLabel}
+                        />
                         <div className="grid gap-4 pb-3">
                             <RuleCount label={baseball.firstCount} rule={first} run={before} />
                             {revised ? (
@@ -144,6 +148,7 @@ export function BaseballAnswer({ active }: { active: boolean }) {
             <p className="max-w-prose">{baseball.explanation}</p>
             {active ? (
                 <Link to="/" className={buttonVariants({ className: "justify-self-start" })}>
+                    <LayoutGrid size={18} aria-hidden="true" />
                     {baseball.restart}
                 </Link>
             ) : null}

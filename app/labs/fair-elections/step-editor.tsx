@@ -1,12 +1,11 @@
-import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button } from "@/components/ui/button"
 import { type DetailKey, type Draft, newPart } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
 import { Select } from "./fields"
 import { stepsResult } from "./invent"
 import { PartEditor } from "./part-editor"
-
-import { editor, playback } from "./script"
+import { editor } from "./script"
+import { VotingSteps } from "./voting-steps"
 
 const missingSteps: Partial<Record<DetailKey, string>> = editor.missing
 
@@ -17,7 +16,7 @@ function Status({ draft }: { draft: Draft }) {
         return (
             <div className="paper-slip">
                 <h3 className="mb-2 font-semibold">{editor.preview}</h3>
-                <RuleSteps steps={playback.steps(made.rule, dinner)} />
+                <VotingSteps rule={made.rule} election={dinner} />
             </div>
         )
     }

@@ -18,6 +18,7 @@ The approved reference is the start page: Snag, one headline, one button, a stri
 - **Cards** are white, 18 px corners, a soft shadow, and a 2 px border in their owner's color, so you can tell yours, Snag's and history's apart at a glance.
 - **Type.** Headings in Bricolage Grotesque, weight 800, tight tracking, bundled through Fontsource so they work offline. Body text stays Inter.
 - **Motion.** Presses take 90 ms. A new card arrives in about 220 ms with a small overshoot. Tallies tick up and strike-throughs draw across. With reduced motion turned on, everything appears without movement.
+- **Icons before words.** Wherever an icon can carry the meaning, use it, and keep the word only as a short label or an `aria-label`. The library is [Lucide](https://lucide.dev) (`lucide-react`, already installed). When Lucide has nothing that fits, draw our own in `components/icons/` so it can't be told apart from Lucide: a 24×24 grid with 2 px of padding, `stroke="currentColor"`, `stroke-width` 2, round caps and joins, no fills, simple geometry. Every custom icon gets a `/dev` gallery entry next to the Lucide icons it sits beside. Icons take their owner's color (blue for yours, coral for Snag's, gold for history), never a new color.
 - **Snag**, the character who reads your idea back and then tries to break it:
   - a coral tile with one folded, torn corner (the snag), two eyes and a mouth; its own shape, never a copy of another product's mascot;
   - moods: reading, found it, impressed, thinking; it changes mood at the moment the lab changes state;

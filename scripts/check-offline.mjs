@@ -1,7 +1,6 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { chromium } from "playwright"
-import { checkMixedPractice } from "./check-mixed-practice.mjs"
 import { previewBuilt } from "./preview-built.mjs"
 
 // Exercise the judging build without spending on live requests, regardless of the shell config.
@@ -132,13 +131,15 @@ try {
         }
         // Leave the later by-hand exercises with fresh drafts.
         await readingProof.goto("/")
-        await readingProof.getByRole("button", { name: "Start fresh" }).click()
-        await readingProof.getByRole("button", { name: "Undo" }).waitFor()
+        await readingProof.evaluate(() => {
+            localStorage.removeItem("reframe:progress:v1")
+            localStorage.removeItem("reframe:secret-messages:used-pads")
+        })
         await readingProof.close()
 
         page = await context.newPage()
         for (const [path, text] of [
-            ["/", "Can you use what you learned?"],
+            ["/", "Solve a problem your way."],
             ["/dev", "Component gallery · sample data"],
             ["/offline-check/missing", "Nothing here."]
         ]) {
@@ -153,34 +154,12 @@ try {
 
         await page.getByRole("link", { name: "Back to the labs" }).click()
         await page.waitForURL("/")
-        await page.getByRole("link", { name: "Component gallery" }).click()
-        await page.waitForURL("/dev")
-        await page.getByRole("link", { name: "Home" }).click()
+        await page.getByRole("link", { name: /About Reframe/ }).click()
+        await page.waitForURL("/about")
+        await page.goBack()
         await page.waitForURL("/")
-        console.log("Offline navigation: missing route → / → /dev → /")
-        const sample = page.getByLabel("Sample private key: blue ticket means arcade")
-        await sample.selectOption("red ticket")
-        await page.getByText("Friend has no key for this", { exact: true }).waitFor()
-        await sample.selectOption("blue ticket")
-        await page.getByText("Friend reads: arcade", { exact: true }).waitFor()
-        assert.ok(
-            await page.locator(".meetup-diagram").evaluate(async (img) => {
-                await img.decode()
-                return img.naturalWidth > 0
-            }),
-            "The message diagram must load offline"
-        )
-        for (const image of await page.locator(".home-lab-art").all()) {
-            await image.scrollIntoViewIfNeeded()
-            assert.ok(
-                await image.evaluate(async (img) => {
-                    await img.decode()
-                    return img.naturalWidth > 0
-                }),
-                "Every lab illustration must load offline"
-            )
-        }
-        await page.getByRole("link", { name: "Start with the meetup" }).click()
+        console.log("Offline navigation: missing route → / → /about → /")
+        await page.getByRole("link", { name: /Hide the party location/ }).click()
         await page.getByRole("button", { name: /Hide this location/ }).click()
         await page.getByText("Waiting for your mark", { exact: true }).waitFor()
         await page.getByRole("button", { name: "Row 1, column 1" }).click()
@@ -227,112 +206,7 @@ try {
                 return img.naturalWidth > 0
             })
         )
-        await page.getByRole("link", { name: "Try the recap challenge" }).click()
-        await page.waitForURL("/recap-practice")
-        await page.getByText("Edition 1 of 2", { exact: true }).waitFor()
-        const reason = page.getByRole("textbox", { name: "What made you decide?" })
-        const advance = page.getByRole("button", { name: "Save decision and continue" })
-        assert.equal(await advance.isEnabled(), false)
-        await page.getByRole("radio", { name: "Share the chat", exact: true }).check()
-        await page.getByLabel("Speaker 2").selectOption("☂")
-        assert.equal(await advance.isEnabled(), false)
-        await reason.fill("I changed the comet because Jules uses it in the public post.")
-        await advance.press("Enter")
-        await page.getByText("Edition 2 of 2", { exact: true }).waitFor()
-        assert.equal(await page.getByText("What happened with your draft").count(), 0)
-        assert.equal(
-            await page.getByRole("radio", { name: "Share the chat", exact: true }).isChecked(),
-            false
-        )
-        await page.reload()
-        await page.getByText("Edition 2 of 2", { exact: true }).waitFor()
-        await page.setViewportSize({ width: 320, height: 700 })
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
-        await page.getByRole("radio", { name: "Share the chat", exact: true }).check()
-        assert.equal(await page.getByLabel("Speaker 2").inputValue(), "☄")
-        await reason.fill("I could keep the drawings this time. Jules’s sign is different.")
-        await page.getByRole("button", { name: "Compare both decisions" }).click()
-        await page.getByRole("heading", { name: "What could viewers work out?" }).waitFor()
-        await page.getByText("You shared the chat with Flower and Umbrella.").waitFor()
-        await page.getByText("You shared the chat with Flower and Comet.").waitFor()
-        await page
-            .getByText("The original chat gave viewers a symbol they could connect to Jules.")
-            .waitFor()
-        await page
-            .getByText("The original chat had no symbol that viewers could connect to Jules.")
-            .waitFor()
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
-        await page.setViewportSize({ width: 1440, height: 900 })
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1440)
-        await page.reload()
-        await page
-            .getByText("I changed the comet because Jules uses it in the public post.")
-            .waitFor()
-        await page
-            .getByText("I could keep the drawings this time. Jules’s sign is different.")
-            .waitFor()
-        await checkMixedPractice(page)
-        await page.getByRole("link", { name: "Review your decisions" }).waitFor()
-        await page.setViewportSize({ width: 390, height: 844 })
-        await page.getByRole("link", { name: /Weekend challenges/ }).click()
-        console.log(
-            "Offline transfer: meetup → two decisions before feedback → comparison → reload"
-        )
-        await page.getByRole("button", { name: /Open weekend drafts/ }).click()
-        await page.getByRole("button", { name: /Dinner for one/ }).click()
-        assert.equal(await page.getByText(/Same ☄ as the earlier post/).count(), 0)
-        await page.getByRole("button", { name: "Edit draft" }).click()
-        await page.getByRole("button", { name: /Edit speaker for “It said quantity one/ }).click()
-        await page.getByRole("button", { name: "Umbrella" }).click()
-        await page.getByRole("button", { name: "Keep in recap" }).click()
-        await page.getByRole("button", { name: /The skate clip/ }).click()
-        await page.getByRole("button", { name: "Play clip" }).click()
-        await page.getByRole("button", { name: "Pause clip" }).click()
-        await page.getByRole("slider").fill("6")
-        await page.getByRole("button", { name: "Keep in recap" }).click()
-        await page.getByRole("button", { name: /Tonight’s gig/ }).click()
-        await page.getByRole("combobox").selectOption("Side entrance")
-        await page.getByRole("button", { name: "Keep in recap" }).click()
-        await page.getByRole("button", { name: "Share sample recap" }).click()
-        await page.getByRole("button", { name: "See viewer replies" }).click()
-        await page.getByText(/can’t match either speaker/).waitFor()
-        await page.getByText(/That cut ends right on the landing/).waitFor()
-        await page.getByText(/Found the side door/).waitFor()
-        await page.getByRole("button", { name: "Try another edition" }).click()
-        await page.getByRole("button", { name: /Dinner for one/ }).click()
-        await page.getByRole("button", { name: "Leave out" }).click()
-        await page.getByRole("button", { name: "Share sample recap" }).click()
-        await page.getByRole("button", { name: "See viewer replies" }).click()
-        await page.getByText(/The dinner chat stayed private/).waitFor()
-        for (let edition = 0; edition < 2; edition++) {
-            await page.getByRole("button", { name: "Try another edition" }).click()
-            await page.getByText("Already on your story").click()
-            const matched = await page.getByText("☄ Jules", { exact: true }).isVisible()
-            await page.getByRole("button", { name: /Dinner for one/ }).click()
-            await page.getByRole("button", { name: "Edit draft" }).click()
-            await page
-                .getByRole("button", { name: /Edit speaker for “It said quantity one/ })
-                .click()
-            await page.getByRole("button", { name: "Umbrella" }).click()
-            await page.getByRole("button", { name: /Weekend drafts/ }).click()
-            await page.getByRole("button", { name: "Share sample recap" }).click()
-            await page.getByRole("textbox").fill("Keep the original for this comparison.")
-            await page.getByRole("button", { name: "See viewer replies" }).click()
-            await page
-                .getByText(matched ? /Same ☄ as the earlier post/ : /My original made it in/)
-                .waitFor()
-            await page.getByText("Your first decision").click()
-            await page.getByText(/Published the original · Keep the original/).waitFor()
-        }
-        await page.goto("/story")
-        await page.getByRole("button", { name: "Pause", exact: true }).click()
-        await page.getByRole("button", { name: "Resume" }).click()
-        await page.getByRole("heading", { name: "Post the weekend recap" }).waitFor()
-        await page.emulateMedia({ reducedMotion: "reduce" })
-        await page.goto("/story")
-        await page.getByText(/Jules messaged you privately/).waitFor()
-        assert.equal(await page.getByRole("button", { name: "Pause", exact: true }).count(), 0)
-        console.log("Offline meetup: unreadable → linked → revised → archive → story edit")
+        console.log("Offline Secret Messages: unreadable → linked → revised → archive")
         const workbenches = [
             ["/labs/telegram", "How will you scramble it?"],
             [
@@ -414,9 +288,7 @@ try {
         await page.getByText("✗ Your friend sees *. It could have been E or I.").waitFor()
         assert.equal(await send.isEnabled(), false)
         await page.getByRole("link", { name: "Home", exact: true }).click()
-        await page.getByRole("button", { name: "Start fresh" }).click()
-        await page.getByRole("button", { name: "Undo" }).click()
-        await page.getByRole("link", { name: /Telegram cipher/ }).click()
+        await page.getByRole("link", { name: /^Telegram/ }).click()
         await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
         assert.equal(await version.inputValue(), "W* *NT*ND TO")
 

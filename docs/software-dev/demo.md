@@ -18,7 +18,17 @@ Everything we need to do and know to run the demo at the judging table. The seve
 | MacBook, on battery | serves the app; has the code open for questions; runs the whole demo alone if every phone fails | `bun run build` done, code tour files open in the editor |
 | Second phone, if we have one | two judges at once | same as the iPhone |
 
-Also on the table: a printed QR code to scribble on (for Torn QR Codes, **not built yet**), and the printed binder: Plan of Work Log, signed Copyright Checklist, architecture diagram, test report. Everything fits in 2'×2'×2'. Measure it at home.
+Also on the table: two printed QR codes to scribble on (for Torn QR Codes; see [the QR prop](#the-torn-qr-prop)), and the printed binder: Plan of Work Log, signed Copyright Checklist, architecture diagram, test report. Everything fits in 2'×2'×2'. Measure it at home.
+
+## The Torn QR prop
+
+A judge scribbles on a real printed QR code, scans it, and it still reads. The page is a presenter tool linked from nowhere in the app.
+
+1. Run the app (`bun run dev`, or the installed build) and open `/print/torn-qr`.
+2. Print one page at 100% scale, black ink on white paper (Print button, or Ctrl/Cmd+P). It holds two copies, one per judge.
+3. Check it the night before: scan an unmarked copy with a phone camera, in airplane mode. It must show "Still readable. You scribbled on this, and it still read." Then scribble over about a tenth of one copy and scan again. Bring a spare print and two pens.
+
+The code is a static SVG at error-correction level H (restores up to about 30%; source: [qrcode.com](https://www.qrcode.com/en/about/error_correction.html)) with the text inside it, so it needs no network. To regenerate it, see `app/print/README.md`.
 
 ## Installing the app on a phone
 

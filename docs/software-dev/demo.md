@@ -5,7 +5,7 @@ Everything we need to do and know to run the demo at the judging table. The seve
 ## Network and fallback
 
 - Run the main judging path from the installed offline app once it passes rehearsal on the actual devices. Keep the battery-powered laptop ready with the same build and the code open. Print the unlabeled decision so both judges can see it during a fallback.
-- Typing a rule in words needs the MacBook's translator, reached over our own hotspot or travel router. With no network, the judge scrambles a few words by hand and the engine works out the rule; rehearse both. The rehearsed Secret Messages and Fair Elections sentences are cached in the build.
+- Typing a rule in words needs the MacBook's translator, reached over our own hotspot or travel router. With no network, the judge scrambles a few words by hand and the engine works out the rule; rehearse both. The rehearsed Secret Messages, Torn QR, and Fair Elections sentences are cached in the build.
 - The LAN command `bun run serve` and the phone command use the built router, including the translator endpoint. Rehearsed sentences work without credentials. To enable a live model on the judging network, set `TRANSLATOR_ADAPTERS` to the configured adapter on the MacBook. Keep the secret on that machine.
 - Use a network during installation and updates. The venue provides no Wi-Fi. If a hotspot is used, prepare an alternate presentation plan (guide p. 326 D). Keep one timed airplane-mode rehearsal in the final prep.
 
@@ -51,6 +51,11 @@ Reinstall after every change we want in the demo. An update reaches an installed
 ## Between judges and between rounds
 
 - Use **Start fresh** on the judging device between panels. Prepare the meetup notes and supporting labs again. Confirm both printed recap editions are ready.
+- **Rehearsed cached sentences** (in `app/translator/demo-cache.json`, no API credentials needed; see [lab-track.md](lab-track.md) for the full scripted walkthroughs):
+  - **Telegram (`/labs/telegram`):** `"move every letter one forward"` (1 reading; Al-Kindi breaks in 873); `"shift each letter by its place"` (2 readings to compare side by side); `"use the word lemon. each of its letters says how far to shift (a=0), and repeat the word"` (survives 1586, falls in 1863).
+  - **Torn QR (`/labs/torn-qr`):** `"send it three times"` (2 readings: repeat each bit vs. resend whole message; survives 1 bit flip in 1947, breaks on 2 flips in 1960); `"add one more bit so the total number of 1s is always even"` (1 reading, 5-bit even parity).
+  - **Fair Elections (`/labs/fair-elections`):** `"first place is worth 2, second place worth 1, nothing else, ties by alphabet"` (1 reading; picks Andy Montroll in reconstructed Burlington and breaks on a searched counterexample).
+  - **Shorter Messages (`/labs/shorter-messages`):** no translator needed; enter per-letter bit codes directly (for example `E=0`, `T=1`, `A=00` to trigger a 1953 collision).
 
 ## The path a judge takes
 

@@ -120,3 +120,14 @@ test("serves the rehearsed Fair Elections sentence with no adapter, and checks i
         tieBreak: "alphabetical"
     })
 })
+
+test("serves the rehearsed Torn QR sentence with no adapter, and checks it", async () => {
+    const translate = createService({
+        ask: async () => ({ kind: "none", reason: "no-model" }),
+        cache: createReplyCache()
+    })
+    const result = await translate("torn-qr", "Send it three times")
+    expect(result.kind).toBe("readings")
+    if (result.kind !== "readings") return
+    expect(result.readings).toHaveLength(2)
+})

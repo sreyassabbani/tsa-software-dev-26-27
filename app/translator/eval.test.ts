@@ -61,7 +61,8 @@ test("reads the Fair Elections cases, which list what they accept", () => {
 describe("the rehearsed sentences", () => {
     const translators = [
         ["secret-messages", secretMessages],
-        ["fair-elections", fairElections]
+        ["fair-elections", fairElections],
+        ["torn-qr", tornQr]
     ] as const
     test("are stored normalized and still pass the checks", () => {
         for (const [labId, translator] of translators) {
@@ -89,6 +90,18 @@ describe("the rehearsed sentences", () => {
         expect(sentence).toBe(normalizeSentence(testCase.text))
         const result = fairElections.validate(replies[sentence])
         expect(matches(fairElections as never, readCase(testCase), result as never)).toBe(true)
+    })
+
+    test("read the Torn QR demo sentences as the eval's accepted rules", () => {
+        const replies: Record<string, unknown> = demoCache["torn-qr"]
+        for (const [sentence, reply] of Object.entries(replies)) {
+            const testCase = (tornQrCases.cases as readonly EvalCase[]).find(
+                ({ text }) => normalizeSentence(text) === sentence
+            )
+            if (!testCase) throw new Error(`missing Torn QR eval case: ${sentence}`)
+            const result = tornQr.validate(reply)
+            expect(matches(tornQr as never, testCase, result as never)).toBe(true)
+        }
     })
 })
 

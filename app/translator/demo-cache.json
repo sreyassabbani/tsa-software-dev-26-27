@@ -247,5 +247,46 @@
                 }
             ]
         }
+    },
+    "torn-qr": {
+        "send it three times": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "starts": "message",
+                    "steps": [
+                        {
+                            "kind": "repeat",
+                            "times": 3
+                        }
+                    ]
+                },
+                {
+                    "starts": "message",
+                    "steps": [
+                        {
+                            "kind": "resend",
+                            "times": 3,
+                            "order": "same"
+                        }
+                    ]
+                }
+            ]
+        },
+        "add one more bit so the total number of 1s is always even": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "starts": "message",
+                    "steps": [
+                        {
+                            "kind": "check-bit",
+                            "covers": [0, 1, 2, 3],
+                            "when": "odd"
+                        }
+                    ]
+                }
+            ]
+        }
     }
 }

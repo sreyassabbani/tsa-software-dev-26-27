@@ -6,12 +6,14 @@ import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { emptyDraft, type VotingRule } from "@/labs/fair-elections"
 import { type Check, checkFromObjection } from "@/labs/fair-elections/checks"
+import { Baseball } from "./baseball"
 import { ComposeRule } from "./compose-rule"
-import { Baseball, HistoryReveal, saveToToolkit } from "./history-view"
+import { HistoryReveal, saveToToolkit } from "./history-view"
 import { findObjection, VotingChecks, VotingObjection } from "./objections"
 import { MissingDetail, ReadBack, Readings } from "./read-back"
 import { readDraft } from "./read-draft"
 import { phaseFor } from "./reading-state"
+import type { CheckedRules } from "./saved-draft"
 import type { SessionPhase } from "./session"
 import { useDinnerDraft } from "./use-dinner-draft"
 
@@ -27,6 +29,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
     const [text, setText] = useState(words ?? "")
     const [draft, setDraft] = useState(emptyDraft)
     const [checks, setChecks] = useState<readonly Check[]>([])
+    const [checked, setChecked] = useState<CheckedRules>()
     const [phase, setPhase] = useState<SessionPhase>(
         words ? { kind: "translating" } : { kind: byHand ? "hand" : "editing" }
     )
@@ -43,25 +46,46 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
         },
         [run]
     )
-    useEffect(() => {
-        if (words) void read(words)
-    }, [words, read])
-
     const restore = useCallback(
-        (saved: FairElectionsDraft) => {
-            if (words) return
-            const previous = readDraft(saved)?.invent
-            if (!previous) return
+        (saved: FairElectionsDraft | null) => {
+            const restored = readDraft(saved)
+            if (!restored || (words && restored.saved.checked?.entryWords !== words)) {
+                if (words) void read(words)
+                return
+            }
+            const {
+                invent: previous,
+                saved: { checked, stage }
+            } = restored
             setText(previous.text)
             setDraft(previous.draft)
-            if (byHand || previous.way === "steps") {
-                setAuthored("steps")
-                setPhase({ kind: "hand" })
+            setAuthored(byHand ? "steps" : previous.way)
+            if (checked && (!byHand || checked.entryWords === undefined)) {
+                setChecked(checked)
+                const objection = findObjection(checked.first, [])
+                if (objection) setChecks([checkFromObjection(objection)])
+                if (stage === "revealing" || stage === "applying") {
+                    setPhase({
+                        kind: stage === "revealing" ? "reveal" : "baseball",
+                        rule: checked.latest
+                    })
+                    return
+                }
             }
+            setPhase({ kind: byHand || previous.way === "steps" ? "hand" : "editing" })
         },
-        [words, byHand]
+        [words, byHand, read]
     )
-    useDinnerDraft({ way: authored, text, draft, words: { kind: "blank" } }, restore)
+    useDinnerDraft(
+        { way: authored, text, draft, words: { kind: "blank" } },
+        phase.kind === "baseball"
+            ? "applying"
+            : phase.kind === "reveal"
+              ? "revealing"
+              : "inventing",
+        checked,
+        restore
+    )
 
     const screen = phase.kind === "judged" ? "objection" : phase.kind
     // biome-ignore lint/correctness/useExhaustiveDependencies: a new screen needs its own focus and scroll position
@@ -85,6 +109,15 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
     const reveal = (rule: VotingRule) => {
         saveToToolkit(rule, checks)
         setPhase({ kind: "reveal", rule })
+    }
+    const confirm = (rule: VotingRule) => {
+        setChecked((previous) => ({
+            first: previous?.first ?? rule,
+            latest: rule,
+            entryWords: words ?? previous?.entryWords
+        }))
+        if (checks.length) setPhase({ kind: "checks", rule })
+        else openObjection(rule)
     }
 
     const compose = (hand: boolean) => (
@@ -155,11 +188,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                         <ReadBack
                             rule={phase.rule}
                             onEdit={change}
-                            onConfirm={() =>
-                                checks.length
-                                    ? setPhase({ kind: "checks", rule: phase.rule })
-                                    : openObjection(phase.rule)
-                            }
+                            onConfirm={() => confirm(phase.rule)}
                         />
                     </>
                 ) : null}
@@ -219,6 +248,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                 ) : null}
                 {phase.kind === "baseball" ? (
                     <Baseball
+                        first={checked?.first ?? phase.rule}
                         rule={phase.rule}
                         onAnswer={() => markLabCompleted("fair-elections")}
                     />

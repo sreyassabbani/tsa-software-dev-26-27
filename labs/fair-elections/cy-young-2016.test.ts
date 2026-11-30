@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 import { firstChoices, pointTotals } from "./ballots"
-import { CY_YOUNG_2016, cyYoung2016Writers } from "./cy-young-2016"
+import { CY_YOUNG_2016, CY_YOUNG_2016_OFFICIAL, cyYoung2016Writers } from "./cy-young-2016"
 import { evaluateRule } from "./evaluate"
 import { knownRule } from "./known-rules"
 
@@ -16,9 +16,9 @@ describe("2016 AL Cy Young ballots", () => {
         }
     })
     it("reproduces the published points and first-choice winners", () => {
-        const points = knownRule({ kind: "points", points: [7, 4, 3, 2, 1] })
+        const points = knownRule({ kind: "points", points: CY_YOUNG_2016_OFFICIAL.points })
         const first = knownRule({ kind: "points", points: [1] })
-        expect(evaluateRule(CY_YOUNG_2016, points).winner).toBe("Rick Porcello")
+        expect(evaluateRule(CY_YOUNG_2016, points).winner).toBe(CY_YOUNG_2016_OFFICIAL.winner)
         expect(evaluateRule(CY_YOUNG_2016, first).winner).toBe("Justin Verlander")
         expect([...pointTotals(CY_YOUNG_2016, [7, 4, 3, 2, 1]).values()]).toEqual([
             137, 132, 98, 72, 40, 14, 6, 6, 3, 1, 1

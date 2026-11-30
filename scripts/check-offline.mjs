@@ -497,6 +497,7 @@ async function checkDinner(page) {
     const checks = page.getByRole("region", { name: "Pinned checks" })
     await checks.getByText("✗ Fail").waitFor()
     await button("Change my rule").click()
+    await page.reload()
     assert.match(await sentence.inputValue(), /whichever place gets the most first choices/)
     await sentence.fill("give 2 points for first, 1 for second")
     await button("Read it back").click()
@@ -507,15 +508,59 @@ async function checkDinner(page) {
     await button("See the history").click()
     await page.getByRole("heading", { name: /Jean-Charles de Borda/ }).waitFor()
     await button("Try it on a real vote").click()
-    await heading("Your rule, unchanged, on a real vote").waitFor()
-    assert.equal(await page.getByText(/Porcello led on points/).count(), 0)
-    await button("About the same").click()
-    await page.getByText(/Porcello led on points/).waitFor()
+    await heading("Same ballots. Who wins?").waitFor()
+    await page.reload()
+    await heading("Same ballots. Who wins?").waitFor()
+    await heading("Which result would you defend to the pitchers?").waitFor()
+    const results = page.locator("article dl").first()
+    assert.match(await results.innerText(), /Your first rule\s+Justin Verlander/)
+    assert.match(await results.innerText(), /Your final rule\s+Rick Porcello/)
+    assert.match(await results.innerText(), /Official winner\s+Rick Porcello/)
+    const evidence = page.getByRole("table", { name: "What the ballots say" })
+    assert.match(
+        await evidence.getByRole("row", { name: /Rick Porcello/ }).innerText(),
+        /8\s+18\s+137/
+    )
+    assert.match(
+        await evidence.getByRole("row", { name: /Justin Verlander/ }).innerText(),
+        /14\s+2\s+132/
+    )
+    assert.equal(await page.getByText(/The writers faced the same choice/).count(), 0)
+    await page.getByText("Open two ballots").click()
+    await page.getByText("Ian Browne", { exact: true }).filter({ visible: true }).waitFor()
+    await button("Justin Verlander").click()
+    await page.getByText(/The writers faced the same choice/).waitFor()
     await page.getByText("See all 30 ballots").click()
-    assert.equal(await page.getByText("Roch Kubatko", { exact: true }).isVisible(), true)
+    assert.equal(
+        await page.getByText("Roch Kubatko", { exact: true }).filter({ visible: true }).count(),
+        2
+    )
 
     const goToWords = (words) =>
         page.goto(`/labs/fair-elections?words=${encodeURIComponent(words)}`)
+
+    await goToWords("drop the place with the fewest first choices and repeat")
+    await button("Use alphabetical order").click()
+    await continueReading()
+    await button("Yes, try it").click()
+    const unfair = button("It seems unfair")
+    await unfair.or(button("See the history")).waitFor()
+    if (await unfair.isVisible()) await unfair.click()
+    await button("Change my rule").click()
+    await sentence.fill("give 2 points for first, 1 for second")
+    await button("Read it back").click()
+    await button("Use alphabetical order").click()
+    await continueReading()
+    await button("Yes, try it").click()
+    await button("See the history").click()
+    await button("Try it on a real vote").click()
+    await page.getByText(/Both of your rules pick/).waitFor()
+    await button("Rick Porcello").click()
+    await page
+        .getByRole("list", { name: "Imagined ballot changes" })
+        .getByText("Tim Brown")
+        .waitFor()
+
     await goToWords("drop the place with the fewest first choices and repeat")
     await button("Flip a coin").click()
     await continueReading()

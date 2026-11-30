@@ -60,3 +60,9 @@ export const CY_YOUNG_2016: Election = {
         count: 1
     }))
 }
+
+/** Published by the Baseball Writers’ Association of America. */
+export const CY_YOUNG_2016_OFFICIAL = {
+    winner: pitchers.Porcello as string,
+    points: [7, 4, 3, 2, 1]
+} as const

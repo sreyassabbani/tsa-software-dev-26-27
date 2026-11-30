@@ -1,4 +1,5 @@
 /** Plain sentences for a rule, written from the rule itself and naming no method. */
+import type { Election } from "./ballots"
 import type { Count, Removal, TieBreak, VotingRule } from "./rule"
 
 export function placeName(index: number): string {
@@ -21,12 +22,17 @@ function pointLines(points: readonly number[]): string[] {
 
 const lastNote = "A ballot that leaves places off puts each of them last."
 
-function removalLines(remove: Removal): string[] {
+export const hasPartialBallots = (election: Election) =>
+    election.groups.some(({ ranking }) =>
+        election.candidates.some((candidate) => !ranking.includes(candidate))
+    )
+
+function removalLines(remove: Removal, notes: readonly string[]): string[] {
     if (remove.kind === "fewest-first") {
         return ["Each round, remove the place that is 1st on the fewest ballots."]
     }
     if (remove.kind === "most-last") {
-        return ["Each round, remove the place that is last on the most ballots.", lastNote]
+        return ["Each round, remove the place that is last on the most ballots.", ...notes]
     }
     if (remove.kind === "fewest-points") {
         return [
@@ -43,12 +49,12 @@ function removalLines(remove: Removal): string[] {
 const matchups =
     "Compare every two places one-on-one: whoever more ballots rank higher wins that matchup."
 
-function countLines(count: Count): string[] {
+function countLines(count: Count, notes: readonly string[]): string[] {
     if (count.kind === "points") {
         return [...pointLines(count.points), "Add up all the ballots. The most points wins."]
     }
     if (count.kind === "fewest-last") {
-        return ["Count how many ballots put each place last. The fewest wins.", lastNote]
+        return ["Count how many ballots put each place last. The fewest wins.", ...notes]
     }
     if (count.kind === "one-on-one-wins") {
         return [
@@ -58,7 +64,7 @@ function countLines(count: Count): string[] {
     }
     if (count.kind === "rounds") {
         return [
-            ...removalLines(count.remove),
+            ...removalLines(count.remove, notes),
             "After a removal, each ballot closes the gap: its next choice moves up.",
             count.until === "majority"
                 ? "Stop when one place is 1st on more than half of the ballots still in use."
@@ -69,7 +75,7 @@ function countLines(count: Count): string[] {
         matchups,
         "A place that wins all of its matchups wins.",
         "If nobody does:",
-        ...countLines(count.otherwise)
+        ...countLines(count.otherwise, notes)
     ]
 }
 
@@ -80,6 +86,7 @@ const tieLines: Record<TieBreak, string> = {
     draw: "When places come out even, a random draw places one ahead. The app repeats the same draw every time."
 }
 
-export function describeVotingRule(rule: VotingRule): readonly string[] {
-    return [...countLines(rule.count), tieLines[rule.tieBreak]]
+export function describeVotingRule(rule: VotingRule, election?: Election): readonly string[] {
+    const notes = !election || hasPartialBallots(election) ? [lastNote] : []
+    return [...countLines(rule.count, notes), tieLines[rule.tieBreak]]
 }

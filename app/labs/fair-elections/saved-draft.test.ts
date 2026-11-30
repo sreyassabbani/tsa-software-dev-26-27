@@ -28,6 +28,27 @@ const resumed = (draft: FairElectionsDraft) => {
 }
 
 describe("saved Fair Elections work", () => {
+    it("loads a draft from before checked rules were saved", () => {
+        const back = readDraft(JSON.parse(JSON.stringify(saved())))
+        expect(back?.saved.checked).toBeUndefined()
+        expect(back?.invent.text).toBe(picked.text)
+        expect(back && chosenRule(back.invent)).toEqual(knownRules.coombs)
+    })
+
+    it("roundtrips the first checked rule unchanged alongside the latest one", () => {
+        const checked = {
+            first: knownRules.plurality,
+            latest: knownRules.borda,
+            entryWords: "first"
+        }
+        const back = readDraft(JSON.parse(JSON.stringify(saved({ stage: "applying", checked }))))
+        expect(back?.saved.checked).toEqual(checked)
+        expect(back?.saved.stage).toBe("applying")
+        expect(Object.isFrozen(back?.saved.checked?.first)).toBe(true)
+        expect(
+            readDraft(saved({ checked: { ...checked, first: {} } }))?.saved.checked
+        ).toBeUndefined()
+    })
     it("restores the sentence, both readings and the pick", () => {
         const back = restore(stored())
         expect(back?.text).toBe(picked.text)

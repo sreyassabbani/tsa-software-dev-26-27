@@ -39,6 +39,13 @@ export type FairElectionsDraft = {
     readonly attempts: number
     readonly invent: SavedInvent
     readonly revealPlayed?: boolean
+    readonly checked?: CheckedRules
+}
+
+export type CheckedRules = {
+    readonly first: VotingRule
+    readonly latest: VotingRule
+    readonly entryWords?: string
 }
 
 export function saveInvent({ way, text, draft, words }: Invent): SavedInvent {

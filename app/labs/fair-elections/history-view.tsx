@@ -1,23 +1,19 @@
-import { useState } from "react"
 import { recordToolkitEntry } from "@/app/lib/progress"
-import { BallotCards } from "@/components/stage/ballot-cards"
-import { RuleReveal, RuleTransfer } from "@/components/stage/rule-evidence"
+import { RuleReveal } from "@/components/stage/rule-evidence"
 import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button } from "@/components/ui/button"
 import {
     createInvention,
     describeVotingRule,
-    evaluateRule,
     families,
     type VotingRule
 } from "@/labs/fair-elections"
 import { type Check, runChecks } from "@/labs/fair-elections/checks"
-import { CY_YOUNG_2016, cyYoung2016Writers } from "@/labs/fair-elections/cy-young-2016"
+import { dinner } from "@/labs/fair-elections/dinner"
 import {
     approvalExcerpt,
     bordaExcerpt,
     condorcetExcerpt,
-    cyYoung2016Source,
     wareExcerpt
 } from "@/labs/fair-elections/history"
 
@@ -68,7 +64,7 @@ export function saveToToolkit(rule: VotingRule, checks: readonly Check[]) {
         id: `fair-elections:${family?.id ?? "custom"}`,
         labId: "fair-elections",
         labTitle: "Where should we eat?",
-        summary: describeVotingRule(rule).join(" "),
+        summary: describeVotingRule(rule, dinner).join(" "),
         predecessor: family ? `${family.name} (${family.year})` : "Your own voting rule",
         status: results.length
             ? `${results.filter((result) => result.passed).length} of ${results.length} checks passed`
@@ -102,7 +98,7 @@ export function HistoryReveal({
                                 <q>{text}</q>
                             </blockquote>
                         ) : (
-                            <RuleSteps steps={describeVotingRule(rule)} />
+                            <RuleSteps steps={describeVotingRule(rule, dinner)} />
                         )}
                     </>
                 }
@@ -126,82 +122,6 @@ export function HistoryReveal({
             <Button className="justify-self-start" onClick={onContinue}>
                 Try it on a real vote
             </Button>
-        </>
-    )
-}
-
-const publishedBallots = CY_YOUNG_2016.groups.map(({ ranking }, index) => ({
-    label: cyYoung2016Writers[index] ?? `Ballot ${index + 1}`,
-    choices: ranking
-}))
-
-export function Baseball({ rule, onAnswer }: { rule: VotingRule; onAnswer: () => void }) {
-    const [answer, setAnswer] = useState<string>()
-    const { winner } = evaluateRule(CY_YOUNG_2016, rule)
-    const judge = (choice: string) => {
-        setAnswer(choice)
-        onAnswer()
-    }
-    return (
-        <>
-            <h1 className="editorial-title" tabIndex={-1}>
-                Your rule, unchanged, on a real vote
-            </h1>
-            <p className="text-ink-soft">
-                In 2016, baseball writers ranked pitchers for the American League Cy Young Award.
-            </p>
-            <RuleTransfer
-                yours={
-                    <>
-                        <p className="text-sm text-ink-soft">Your rule picks</p>
-                        <p className="editorial-sub mt-1">{winner}</p>
-                    </>
-                }
-                official={
-                    <>
-                        <p className="text-sm text-ink-soft">Official winner</p>
-                        <p className="editorial-sub mt-1">Rick Porcello</p>
-                    </>
-                }
-            >
-                {answer ? (
-                    <div aria-live="polite" className="grid max-w-prose gap-2">
-                        <p className="font-semibold">Your judgment: {answer.toLowerCase()}.</p>
-                        <p>
-                            The writers used the same idea as the dinner vote. They ranked choices
-                            on each ballot, then counted them with a rule. They gave 7, 4, 3, 2, and
-                            1 points to the five places. Porcello led on points. Justin Verlander
-                            led on first choices.
-                        </p>
-                    </div>
-                ) : (
-                    <div>
-                        <h2 className="font-semibold">Did your rule do better or worse here?</h2>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            {["Better", "Worse", "About the same"].map((choice) => (
-                                <Button key={choice} tone="quiet" onClick={() => judge(choice)}>
-                                    {choice}
-                                </Button>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </RuleTransfer>
-            <details className="border-rule border-t">
-                <summary className="min-h-11 py-3 font-semibold">
-                    See all {publishedBallots.length} ballots
-                </summary>
-                <BallotCards
-                    label="Published ballots, first choice at the top"
-                    ballots={publishedBallots}
-                />
-            </details>
-            <a
-                className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
-                href={cyYoung2016Source.source}
-            >
-                {cyYoung2016Source.label}
-            </a>
         </>
     )
 }

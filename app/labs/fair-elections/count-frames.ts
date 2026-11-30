@@ -9,6 +9,7 @@ import {
     type VotingRule,
     withoutCandidate
 } from "@/labs/fair-elections"
+import { hasPartialBallots } from "@/labs/fair-elections/describe"
 import { dinner, friends } from "@/labs/fair-elections/dinner"
 
 export const dinnerCards = friends.map(({ name, ranking }) => ({ label: name, choices: ranking }))
@@ -51,7 +52,7 @@ function comparisons(election: Election, pairs: readonly [string, string][]): Ma
 }
 
 export function countPlayback(election: Election, rule: VotingRule) {
-    const steps = describeVotingRule(rule)
+    const steps = describeVotingRule(rule, election)
     const { rounds, winner } = evaluateRule(election, rule)
     const { count } = rule
     const direct = count.kind === "beats-everyone" ? count.otherwise : count
@@ -98,7 +99,9 @@ export function countPlayback(election: Election, rule: VotingRule) {
                 push(prefix + 1, { ...data, matches })
             } else {
                 push(prefix + (points ? 2 : 0), data)
-                if (direct.remove.kind === "most-last") push(prefix + 1, data)
+                if (direct.remove.kind === "most-last" && hasPartialBallots(election)) {
+                    push(prefix + 1, data)
+                }
             }
             dropped = [...dropped, round.removed]
             current = withoutCandidate(current, round.removed)

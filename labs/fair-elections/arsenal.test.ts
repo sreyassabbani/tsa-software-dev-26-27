@@ -90,7 +90,7 @@ describe("the adversary", () => {
             ...Object.values(unlisted).map((c) => knownRule(c))
         ]
         const words = [
-            ...rules.flatMap(describeVotingRule),
+            ...rules.flatMap((rule) => describeVotingRule(rule)),
             ...draftOptions.map((option) => option.label),
             ...Object.values(detailQuestions),
             ...families.map(({ id }) => describeVotingRule(knownRules[id]).join(" "))

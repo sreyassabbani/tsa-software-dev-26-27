@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test"
+import { CY_YOUNG_2016 } from "./cy-young-2016"
 import { describeVotingRule } from "./describe"
+import { dinner } from "./dinner"
 import { knownRule, knownRules } from "./known-rules"
 import { unlisted, withEveryTieBreak } from "./rules.fixtures"
 
@@ -10,10 +12,19 @@ const every = [
 
 describe("describeVotingRule", () => {
     it("names no method and uses no jargon", () => {
-        const text = every.flatMap(describeVotingRule).join(" ")
+        const text = every.flatMap((rule) => describeVotingRule(rule)).join(" ")
         expect(text).not.toMatch(
             /plurality|borda|runoff|condorcet|copeland|approval|coombs|first-past/i
         )
+    })
+
+    it("only adds the unranked places note when the election has partial ballots", () => {
+        const note = "A ballot that leaves places off puts each of them last."
+        const counts = [knownRules.coombs, knownRule({ kind: "fewest-last" })]
+        for (const rule of counts) {
+            expect(describeVotingRule(rule, dinner)).not.toContain(note)
+            expect(describeVotingRule(rule, CY_YOUNG_2016)).toContain(note)
+        }
     })
 
     it("writes the points a rule really gives", () => {

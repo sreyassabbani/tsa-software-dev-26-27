@@ -1,6 +1,7 @@
 import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button } from "@/components/ui/button"
 import { authoringOptions, type Draft, describeVotingRule, newPart } from "@/labs/fair-elections"
+import { dinner } from "@/labs/fair-elections/dinner"
 import { Select } from "./fields"
 import { stepsResult } from "./invent"
 import { PartEditor } from "./part-editor"
@@ -12,7 +13,7 @@ function Status({ draft }: { draft: Draft }) {
         return (
             <div className="paper-slip">
                 <h3 className="mb-2 font-semibold">Here’s how your count works</h3>
-                <RuleSteps steps={describeVotingRule(made.rule)} />
+                <RuleSteps steps={describeVotingRule(made.rule, dinner)} />
             </div>
         )
     }

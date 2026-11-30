@@ -12,7 +12,7 @@ import {
     tieBreaks
 } from "@/labs/fair-elections"
 import type { Invent } from "./invent"
-import { type FairElectionsDraft, isEra, type SavedStage } from "./saved-draft"
+import { type CheckedRules, type FairElectionsDraft, isEra, type SavedStage } from "./saved-draft"
 
 type Data = Record<string, unknown>
 
@@ -80,6 +80,17 @@ export type ReadDraft = {
     readonly invent: Invent
 }
 
+function restoreChecked(value: unknown): CheckedRules | undefined {
+    if (!record(value)) return
+    const { entryWords } = value
+    if (entryWords !== undefined && typeof entryWords !== "string") return
+    const first = createVotingRule(value.first)
+    const latest = createVotingRule(value.latest)
+    if (first.kind === "valid" && latest.kind === "valid") {
+        return { first: first.rule, latest: latest.rule, entryWords }
+    }
+}
+
 export function readDraft(value: unknown): ReadDraft | undefined {
     if (!record(value)) return
     const { stage, era, attempts, revealPlayed } = value
@@ -87,7 +98,8 @@ export function readDraft(value: unknown): ReadDraft | undefined {
     if (!invent || !stages.includes(stage as SavedStage) || !isEra(era)) return
     if (!Number.isSafeInteger(attempts) || (attempts as number) < 0) return
     if (revealPlayed !== undefined && typeof revealPlayed !== "boolean") return
-    return { saved: value as FairElectionsDraft, invent }
+    const checked = restoreChecked(value.checked)
+    return { saved: { ...(value as FairElectionsDraft), checked }, invent }
 }
 
 export const readFairElectionsDraft = (value: unknown): FairElectionsDraft | undefined =>

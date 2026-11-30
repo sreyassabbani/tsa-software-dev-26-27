@@ -16,7 +16,8 @@ const { SurvivedView } = await import("./survived-view")
 
 // The learner's methods and the people behind them. Sardinas and Patterson are the adversary's
 // attack, so their credit may appear on a failure screen; it is stripped before the scan.
-const METHOD_NAMES = /huffman|morse|vail|prefix|shannon|fano|kraft|deflate|\bzip\b|\bpng\b/i
+const METHOD_NAMES =
+    /huffman|morse|vail|prefix|shannon|fano|kraft|deflate|\bzip\b|\bpng\b|ascii|fixed\.length|fixed\.width/i
 const ATTACK_ONLY = /sardinas|patterson/i
 
 const text = (html: string) => html.replace(/<[^>]*>/g, " ")

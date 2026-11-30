@@ -2,6 +2,7 @@ import { Dialog } from "@base-ui/react/dialog"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import {
     ArrowRight,
+    CircleCheck,
     CookingPot,
     Drum,
     Hourglass,
@@ -14,7 +15,10 @@ import {
     Users,
     X
 } from "lucide-react"
-import type { ComponentType } from "react"
+import { type ComponentType, useEffect, useState } from "react"
+import { IdeaShelf, questionStatus, SnagScore, WelcomeBack, XpStreak } from "@/app/home/dashboard"
+import { type LearnerRecord, localDay } from "@/app/lib/learner-record"
+import { loadProgress } from "@/app/lib/progress"
 import { CookingArt } from "@/components/art/cooking"
 import { GroupDecisionsArt } from "@/components/art/group-decisions"
 import { MedicineArt } from "@/components/art/medicine"
@@ -101,10 +105,12 @@ const upcomingCards = upcoming.filter((question) => "art" in question)
 
 function QuestionCardContent({
     question,
-    status
+    status,
+    progress = "new"
 }: {
     question: IllustratedQuestion
     status: "live" | "soon"
+    progress?: "new" | "in progress" | "done"
 }) {
     const { icon: Icon, art: Art, title = question.ask, situation } = question
     const live = status === "live"
@@ -122,7 +128,16 @@ function QuestionCardContent({
                 <p id={live ? "group-question-situation" : undefined}>{situation}</p>
                 {live ? (
                     <span id="group-question-start" className="home-card-status">
-                        Start <ArrowRight aria-hidden="true" size={15} />
+                        {progress === "done" ? (
+                            <>
+                                <CircleCheck aria-hidden="true" size={15} /> Done · Play again
+                            </>
+                        ) : (
+                            <>
+                                {progress === "in progress" ? "Continue" : "Start"}{" "}
+                                <ArrowRight aria-hidden="true" size={15} />
+                            </>
+                        )}
                     </span>
                 ) : (
                     <span className="home-card-status">Coming soon</span>
@@ -132,7 +147,7 @@ function QuestionCardContent({
     )
 }
 
-function QuestionCards() {
+function QuestionCards({ record }: { record: LearnerRecord }) {
     return (
         <section aria-label="Questions" className="home-questions">
             <ul className="home-question-list">
@@ -143,7 +158,11 @@ function QuestionCards() {
                         aria-describedby="group-question-situation"
                         className="home-card home-card-live"
                     >
-                        <QuestionCardContent question={group} status="live" />
+                        <QuestionCardContent
+                            question={group}
+                            status="live"
+                            progress={questionStatus(record, "fair-elections")}
+                        />
                     </Link>
                 </li>
                 {upcomingCards.map((question) => (
@@ -206,7 +225,15 @@ function QuestionSheet() {
     )
 }
 
+/** Progress lives on the device, so it's read after the first render. */
+function useLearnerRecord(): LearnerRecord {
+    const [record, setRecord] = useState<LearnerRecord>([])
+    useEffect(() => setRecord(loadProgress().learnerRecord ?? []), [])
+    return record
+}
+
 function Home() {
+    const record = useLearnerRecord()
     return (
         <Screen
             className="home-screen"
@@ -242,7 +269,21 @@ function Home() {
                     <QuestionSheet />
                 </div>
             </section>
-            <QuestionCards />
+            {record.length > 0 ? (
+                <section className="home-dashboard" aria-label="Your progress">
+                    <WelcomeBack record={record} />
+                    <div className="home-dashboard-stats">
+                        <XpStreak record={record} today={localDay(new Date())} />
+                        <SnagScore record={record} />
+                    </div>
+                </section>
+            ) : null}
+            <QuestionCards record={record} />
+            {record.length > 0 ? (
+                <section className="home-ideas">
+                    <IdeaShelf record={record} />
+                </section>
+            ) : null}
         </Screen>
     )
 }

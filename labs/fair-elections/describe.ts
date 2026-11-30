@@ -12,15 +12,14 @@ const list = (parts: readonly string[]) =>
     parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
 
 function pointLines(points: readonly number[]): string[] {
-    const places = points.map((value, i) =>
-        i === 0
-            ? `the ${placeName(i)} choice gets ${amount(value)}`
-            : `the ${placeName(i)} gets ${value}`
-    )
-    return [`On each ballot, ${list(places)}.`, "Any other place gets nothing."]
+    const places = points.map((value, i) => {
+        const choice = i === 0 ? "favorite" : i === 1 ? "next choice" : `${placeName(i)} choice`
+        return `their ${choice} ${amount(value)}`
+    })
+    return [`For each voter, give ${list(places)}.`, "Any other place gets no points."]
 }
 
-const lastNote = "A ballot that leaves places off puts each of them last."
+const lastNote = "If a voter skips a place, count it as a last choice."
 
 export const hasPartialBallots = (election: Election) =>
     election.groups.some(({ ranking }) =>
@@ -29,61 +28,64 @@ export const hasPartialBallots = (election: Election) =>
 
 function removalLines(remove: Removal, notes: readonly string[]): string[] {
     if (remove.kind === "fewest-first") {
-        return ["Each round, remove the place that is 1st on the fewest ballots."]
+        return ["Cross out the place the fewest voters put first."]
     }
     if (remove.kind === "most-last") {
-        return ["Each round, remove the place that is last on the most ballots.", ...notes]
-    }
-    if (remove.kind === "fewest-points") {
         return [
-            ...pointLines(remove.points),
-            "Each round, remove the place with the fewest points."
+            "Cross out the place the most voters put last. Count again using the places left.",
+            ...notes
         ]
     }
+    if (remove.kind === "fewest-points") {
+        return [...pointLines(remove.points), "Cross out the place with the fewest points."]
+    }
     return [
-        "Each round, take the two places who are 1st on the fewest ballots.",
-        "Compare those two one-on-one and remove the loser."
+        "Find the two places with the fewest first choices.",
+        "Cross out the one fewer voters prefer."
     ]
 }
 
 const matchups =
-    "Compare every two places one-on-one: whoever more ballots rank higher wins that matchup."
+    "Compare two places at a time. The one more voters put higher wins that comparison."
 
 function countLines(count: Count, notes: readonly string[]): string[] {
     if (count.kind === "points") {
-        return [...pointLines(count.points), "Add up all the ballots. The most points wins."]
+        return [
+            ...pointLines(count.points),
+            "Add up each place’s points. The place with the most wins."
+        ]
     }
     if (count.kind === "fewest-last") {
-        return ["Count how many ballots put each place last. The fewest wins.", ...notes]
+        return ["Pick the place the fewest voters put at the bottom of their lists.", ...notes]
     }
     if (count.kind === "one-on-one-wins") {
         return [
             matchups,
-            "Whoever wins the most matchups wins. An even matchup counts as half a win."
+            "The place that wins the most comparisons wins. A tie counts as half a win."
         ]
     }
     if (count.kind === "rounds") {
         return [
             ...removalLines(count.remove, notes),
-            "After a removal, each ballot closes the gap: its next choice moves up.",
+            "Move the choices below the crossed-out place up on each list.",
             count.until === "majority"
-                ? "Stop when one place is 1st on more than half of the ballots still in use."
+                ? "Stop when one place gets more than half of the remaining first choices."
                 : "Stop when only one place is left."
         ]
     }
     return [
         matchups,
-        "A place that wins all of its matchups wins.",
+        "A place wins if it beats every other place.",
         "If nobody does:",
         ...countLines(count.otherwise, notes)
     ]
 }
 
 const tieLines: Record<TieBreak, string> = {
-    alphabetical: "When places come out even, the name earlier in the alphabet is placed ahead.",
+    alphabetical: "If places tie, put the one that comes first in the alphabet ahead.",
     "fewest-last":
-        "When places come out even, the one last on fewer ballots is placed ahead, then the name earlier in the alphabet.",
-    draw: "When places come out even, a random draw places one ahead. The app repeats the same draw every time."
+        "If places tie, put the one fewer voters rank last ahead. If they still tie, go alphabetically.",
+    draw: "If places tie, draw once to put one ahead. Replaying these votes keeps the same draw."
 }
 
 export function describeVotingRule(rule: VotingRule, election?: Election): readonly string[] {

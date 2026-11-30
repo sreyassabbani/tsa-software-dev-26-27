@@ -1,5 +1,4 @@
 import { useState } from "react"
-import { AdversaryMark } from "@/components/stage/adversary"
 import { Objection } from "@/components/stage/rule-evidence"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,13 +20,12 @@ function CompareEachPlace({
     const total = evidence.election.groups.reduce((sum, group) => sum + group.count, 0)
     return (
         <div className="grid gap-1 border-rule border-l-2 pl-3">
-            <p className="font-semibold">Your rule picks {evidence.ruleWinner}.</p>
             {evidence.election.candidates
                 .filter((other) => other !== place)
                 .map((other) => (
                     <p key={other}>
-                        {matrix.get(place)?.get(other)} of these {total} friends would rather have{" "}
-                        {place} than {other}.
+                        {matrix.get(place)?.get(other)} of these {total} friends prefer {place} to{" "}
+                        {other}.
                     </p>
                 ))}
         </div>
@@ -71,23 +69,14 @@ export function VotingObjection({
                     </div>
                 ) : null
             }
-            evidence={
-                judged ? (
-                    <p className="border-rule border-l-2 pl-3">
-                        {spoiler
-                            ? `${objection.droppedLoser} was losing. Taking it off the same ballots changed the winner from ${objection.originalWinner} to ${objection.newWinner}.`
-                            : `More friends would rather have ${objection.condorcetWinner} than any other single place, yet your count gives dinner to ${objection.ruleWinner}.`}
-                    </p>
-                ) : null
-            }
         >
-            <div className="flex items-center gap-2 text-sm text-ink-soft">
-                <AdversaryMark size={20} />
-                <p>Try your rule on these ballots.</p>
-            </div>
             <VotingPlayback
                 election={objection.election}
-                label={spoiler ? "Sample ballots · all places" : "Sample ballots"}
+                label={
+                    spoiler
+                        ? "Example votes from a different group, with all the places"
+                        : "Example votes from a different group of friends"
+                }
                 rule={rule}
                 onReady={setReady}
                 showSteps={false}
@@ -95,7 +84,7 @@ export function VotingObjection({
             {spoiler ? (
                 <VotingPlayback
                     election={withoutCandidate(objection.election, objection.droppedLoser)}
-                    label={`Same sample ballots without ${objection.droppedLoser}`}
+                    label={`The same votes without ${objection.droppedLoser}`}
                     rule={rule}
                     onReady={setSecondReady}
                     showSteps={false}

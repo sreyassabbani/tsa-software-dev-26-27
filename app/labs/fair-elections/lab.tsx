@@ -52,11 +52,9 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
             const result = await run((signal) => translate("fair-elections", sentence, signal))
             if (!result) return
             const next = phaseFor(result)
-            if (next.kind === "could-not-read") {
-                const partial = draftFromDetail(detail)
-                if (partial) setDraft(partial)
-            }
-            setPhase(next)
+            setPhase(
+                next.kind === "could-not-read" ? { ...next, draft: draftFromDetail(detail) } : next
+            )
         },
         [run]
     )
@@ -156,7 +154,13 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
         <Screen
             width="wide"
             className="dinner-lab"
-            top={<LabTopBar title="Where should we eat?" />}
+            top={
+                <LabTopBar
+                    title={
+                        phase.kind === "baseball" ? "2016 Cy Young vote" : "Where should we eat?"
+                    }
+                />
+            }
         >
             <section ref={section} className="grid gap-5 [&_h1]:outline-none">
                 {phase.kind === "editing" || phase.kind === "hand"
@@ -168,13 +172,20 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                 {phase.kind === "could-not-read" ? (
                     <div className="grid max-w-xl gap-4">
                         <ReadingHeading title="We couldn’t read your rule" />
-                        <p>{messages[phase.reason]}</p>
+                        <p>
+                            {phase.reason === "unsupported" && phase.draft
+                                ? "We could read the comparison. We couldn’t turn what happens next into steps for counting votes."
+                                : messages[phase.reason]}
+                        </p>
                         <RulePrompt
                             text={text}
                             maxLength={maxSentence}
                             onChange={setText}
                             onRead={(value) => void read(value)}
-                            onByHand={() => edit("hand")}
+                            onByHand={() => {
+                                if (phase.draft) setDraft(phase.draft)
+                                edit("hand")
+                            }}
                             retry
                         />
                     </div>
@@ -245,7 +256,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                         {checks.length ? (
                             <VotingChecks rule={phase.rule} votes={votes} />
                         ) : (
-                            <p>These sample tests didn’t find a case that breaks your rule.</p>
+                            <p>Your rule held up on the example votes we tried.</p>
                         )}
                         <div className="flex flex-wrap gap-2">
                             <Button onClick={() => reveal(phase.rule)}>

@@ -1,10 +1,24 @@
 import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button } from "@/components/ui/button"
-import { authoringOptions, type Draft, describeVotingRule, newPart } from "@/labs/fair-elections"
+import {
+    authoringOptions,
+    type DetailKey,
+    type Draft,
+    describeVotingRule,
+    newPart
+} from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
 import { Select } from "./fields"
 import { stepsResult } from "./invent"
 import { PartEditor } from "./part-editor"
+
+const missingSteps: Partial<Record<DetailKey, string>> = {
+    "tie-break": "Choose what should happen if places tie.",
+    "nobody-beats-all": "Choose what to count if no place beats all the others.",
+    "how-to-win": "Choose what a place has to do to win.",
+    "remove-who": "Choose which place to cross out.",
+    "stop-when": "Choose when to stop crossing out places."
+}
 
 function Status({ draft }: { draft: Draft }) {
     if (draft.parts.length === 0) return null
@@ -17,11 +31,12 @@ function Status({ draft }: { draft: Draft }) {
             </div>
         )
     }
+    if (made.kind === "invalid" && made.detail === "points") return null
     return (
         <p className="text-(length:--text-body)">
             {made.kind === "invalid"
-                ? made.reason
-                : "A second part is only used when nobody wins every matchup. Remove it."}
+                ? (made.detail && missingSteps[made.detail]) || made.reason
+                : "Remove the second set of steps, or choose to use it when no place beats all the others."}
         </p>
     )
 }
@@ -49,7 +64,9 @@ export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
             {canAdd ? (
                 <div className="flex flex-col gap-2">
                     <p className="font-semibold text-(length:--text-mono-data)">
-                        {fallback ? "If nobody wins them all, use:" : "Start with one part:"}
+                        {fallback
+                            ? "If no place beats all the others, what should we count?"
+                            : "Choose what to do with the votes first."}
                     </p>
                     <div className="choice-grid">
                         {authoringOptions.map((option) => (
@@ -70,12 +87,12 @@ export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
                 </div>
             ) : null}
             <Select
-                label="If two places come out even"
+                label="If places tie"
                 value={draft.tieBreak}
                 options={[
                     ["alphabetical", "Earlier in the alphabet wins"],
-                    ["fewest-last", "Fewer last places, then A–Z"],
-                    ["draw", "Random draw (same each time)"]
+                    ["fewest-last", "Fewer last choices, then alphabetical"],
+                    ["draw", "Draw once. Keep the draw when replaying."]
                 ]}
                 onChange={(tieBreak) => onChange({ ...draft, tieBreak })}
             />

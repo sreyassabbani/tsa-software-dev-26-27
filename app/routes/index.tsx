@@ -30,12 +30,15 @@ function Home() {
                 <h1 id="home-title" className="home-title">
                     Where should we eat?
                 </h1>
-                <p className="home-intro">Describe your solution and see it put to the test.</p>
+                <p className="home-intro">
+                    Write one sentence about how to pick dinner. Watch it count the votes, then try
+                    it on a different group.
+                </p>
                 <p className="dinner-question">
                     Seven friends ranked three places for dinner. How should they choose one?
                 </p>
                 <div className="dinner-ballots">
-                    <p className="dinner-sample">{dinnerSampleLabel} · choices in order</p>
+                    <p className="dinner-sample">{dinnerSampleLabel}</p>
                     <ul>
                         {friends.map((friend) => (
                             <li key={friend.name}>

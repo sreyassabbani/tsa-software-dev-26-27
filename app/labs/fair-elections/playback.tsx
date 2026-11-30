@@ -20,11 +20,8 @@ export function CountTally({ frame }: { frame: Frame }) {
                 <ul aria-label="Ballots that prefer each place" className="text-sm">
                     {matches.map(({ a, b, aheadA, aheadB }) => (
                         <li key={JSON.stringify([a, b])}>
-                            {a}{" "}
-                            <span className="font-mono">
-                                {aheadA}–{aheadB}
-                            </span>{" "}
-                            {b}
+                            <span className="font-mono">{aheadA}</span> prefer {a}.{" "}
+                            <span className="font-mono">{aheadB}</span> prefer {b}.
                         </li>
                     ))}
                 </ul>

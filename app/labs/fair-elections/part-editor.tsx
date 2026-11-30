@@ -10,7 +10,7 @@ function Fields({ part, onChange }: { part: DraftPart; onChange: (part: DraftPar
     if (part.kind === "last-places") {
         return (
             <p className="text-(length:--text-body)">
-                Count the ballots that put each candidate last. The fewest wins.
+                Pick the place the fewest friends put at the bottom of their lists.
             </p>
         )
     }
@@ -18,15 +18,15 @@ function Fields({ part, onChange }: { part: DraftPart; onChange: (part: DraftPar
         return (
             <>
                 <p className="text-(length:--text-body)">
-                    Every two candidates are compared: whoever more ballots rank higher wins that
-                    matchup.
+                    For each pair of places, count how many friends put each one higher. The place
+                    more friends put higher wins that comparison.
                 </p>
                 <Select
                     label="What does it take to win?"
                     value={part.need}
                     options={[
-                        ["most", "Most matchups won"],
-                        ["all", "All of their matchups won"]
+                        ["most", "Wins the most comparisons"],
+                        ["all", "Beats every other place"]
                     ]}
                     onChange={(need) => onChange({ ...part, need })}
                 />
@@ -36,31 +36,31 @@ function Fields({ part, onChange }: { part: DraftPart; onChange: (part: DraftPar
     return (
         <>
             <Select
-                label="Who leaves in each round?"
+                label="Which place do we cross out each time?"
                 value={part.remove}
                 options={[
-                    ["fewest-first", "Name ranked 1st on the fewest ballots"],
-                    ["most-last", "Name ranked last on the most ballots"],
-                    ["fewest-points", "Name with the fewest points"],
-                    ["loses-one-on-one", "Lower-ranked of the two with fewest firsts"]
+                    ["fewest-first", "Place the fewest friends put first"],
+                    ["most-last", "Place the most friends put last"],
+                    ["fewest-points", "Place with the fewest points"],
+                    ["loses-one-on-one", "Less preferred of the two with fewest first choices"]
                 ]}
                 onChange={(remove) => onChange({ ...part, remove })}
             />
             {part.remove === "loses-one-on-one" ? (
                 <p className="text-(length:--text-body)">
-                    Find the two names ranked 1st least often. Compare them on each ballot, then
-                    remove the one ranked lower on more ballots.
+                    Take the two places with the fewest first choices. Cross out the one fewer
+                    friends prefer.
                 </p>
             ) : null}
             {part.remove === "fewest-points" ? (
                 <Places points={part.points} onChange={(points) => onChange({ ...part, points })} />
             ) : null}
             <Select
-                label="When do the rounds stop?"
+                label="When do we stop crossing out places?"
                 value={part.until}
                 options={[
-                    ["majority", "Over half the 1st places"],
-                    ["one-left", "Only one is left"]
+                    ["majority", "One place gets more than half of the first choices"],
+                    ["one-left", "One place is left"]
                 ]}
                 onChange={(until) => onChange({ ...part, until })}
             />

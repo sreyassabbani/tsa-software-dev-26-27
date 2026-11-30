@@ -19,7 +19,7 @@ describe("describeVotingRule", () => {
     })
 
     it("only adds the unranked places note when the election has partial ballots", () => {
-        const note = "A ballot that leaves places off puts each of them last."
+        const note = "If a voter skips a place, count it as a last choice."
         const counts = [knownRules.coombs, knownRule({ kind: "fewest-last" })]
         for (const rule of counts) {
             expect(describeVotingRule(rule, dinner)).not.toContain(note)
@@ -29,7 +29,7 @@ describe("describeVotingRule", () => {
 
     it("writes the points a rule really gives", () => {
         expect(describeVotingRule(knownRules.borda)[0]).toBe(
-            "On each ballot, the 1st choice gets 2 points, the 2nd gets 1 and the 3rd gets 0."
+            "For each voter, give their favorite 2 points, their next choice 1 point and their 3rd choice 0 points."
         )
     })
 
@@ -40,7 +40,7 @@ describe("describeVotingRule", () => {
 
     it("always says what happens when candidates come out even", () => {
         for (const rule of every) {
-            expect(describeVotingRule(rule).at(-1)).toStartWith("When places come out even")
+            expect(describeVotingRule(rule).at(-1)).toStartWith("If places tie")
         }
     })
 })

@@ -581,9 +581,11 @@ async function checkDinner(page) {
     await continueReading()
     await goToWords("the place that beats every other place head to head")
     await page
-        .getByLabel("What happens if nobody wins all of their one-on-one matchups?")
+        .getByLabel(
+            "What if every place loses to at least one other place? How should we pick then?"
+        )
         .fill("If no place beats every other, pick the one with the most first choices.")
-    await button("Read it again").click()
+    await button("Add this to my rule").click()
     await button("Use alphabetical order").click()
     await continueReading()
     await goToWords("pick the place nobody hates, ties by alphabet")
@@ -608,24 +610,26 @@ async function checkDinner(page) {
 
     await goToWords("the place that beats every other place head to head")
     await page
-        .getByLabel("What happens if nobody wins all of their one-on-one matchups?")
+        .getByLabel(
+            "What if every place loses to at least one other place? How should we pick then?"
+        )
         .fill("If nobody beats every other place, pick the one that comes first alphabetically.")
-    await button("Read it again").click()
+    await button("Add this to my rule").click()
     await heading("We couldn’t read your rule").waitFor()
     assert.match(await editSentence.inputValue(), /if nobody beats every other place/i)
     await button("Work it out by hand").click()
     await heading("Write the steps").waitFor()
-    await page.getByText("If nobody wins them all, use:").waitFor()
+    await page.getByText("If no place beats all the others, what should we count?").waitFor()
 
     await page.evaluate(() => localStorage.clear())
     await page.goto("/")
     await page.getByRole("link", { name: "Work it out by hand instead" }).click()
     await heading("Write the steps").waitFor()
-    await button("Points for places").click()
-    await page.getByRole("spinbutton", { name: "1st" }).fill("1")
-    await page.getByLabel("If two places come out even").selectOption("alphabetical")
+    await button("Give points by choice").click()
+    await page.getByRole("spinbutton", { name: "1st choice" }).fill("1")
+    await page.getByLabel("If places tie").selectOption("alphabetical")
     await page.reload()
-    assert.equal(await page.getByRole("spinbutton", { name: "1st" }).inputValue(), "1")
+    assert.equal(await page.getByRole("spinbutton", { name: "1st choice" }).inputValue(), "1")
     await button("Try these steps").click()
     await continueReading()
     await page.getByText(/^Your rule picks Pizza(?: with \d+ points)?\.$/).waitFor()

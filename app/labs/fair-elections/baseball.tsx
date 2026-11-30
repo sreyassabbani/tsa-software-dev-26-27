@@ -104,8 +104,8 @@ export function Baseball({
                     Same ballots. Who wins?
                 </h1>
                 <p>
-                    Your first and final rules both count the same {election.groups.length}{" "}
-                    published ballots.
+                    Baseball writers listed their picks for the American League’s best pitcher. Your
+                    first and final rules count those same {election.groups.length} published votes.
                 </p>
             </header>
             <dl className="divide-y divide-rule rounded-tile bg-surface px-3 sm:grid sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-0">

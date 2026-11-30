@@ -94,11 +94,18 @@ export function MissingDetail({
     onAnswer: (answer: string) => void
 }) {
     // The question is supplied by this lab, even when the translator identifies the gap.
-    const question = detailQuestions[detail].replaceAll("candidate", "place")
+    const question = detailQuestions[detail]
     const remaining = maxSentence - text.trim().length - 1
     if (remaining <= 0) return <p>Shorten your sentence to make room for the answer.</p>
     if (detail !== "tie-break") {
-        return <DetailPrompt question={question} maxLength={remaining} onAnswer={onAnswer} />
+        return (
+            <DetailPrompt
+                question={question}
+                maxLength={remaining}
+                onAnswer={onAnswer}
+                submitLabel="Add this to my rule"
+            />
+        )
     }
     const answers = [
         ["Use alphabetical order", rehearsedDetailAnswers.alphabetical],
@@ -120,6 +127,7 @@ export function MissingDetail({
                 <summary className="min-h-11 py-3 font-semibold">Say it in your own words</summary>
                 <DetailPrompt
                     question="What should happen in a tie?"
+                    submitLabel="Add this to my rule"
                     maxLength={remaining}
                     onAnswer={onAnswer}
                 />

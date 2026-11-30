@@ -20,12 +20,13 @@ import {
 const historyByFamily = {
     borda: {
         excerpt: bordaExcerpt,
-        connection: "Your points work like the Borda count on these ballots."
+        connection:
+            "You gave more points to higher choices. Borda also gave more points to places higher on each voter’s list."
     },
     plurality: {
         excerpt: bordaExcerpt,
         connection:
-            "Counting just first choices is called plurality voting. Borda also gave the lower places weight."
+            "Counting only first choices is called plurality voting. Borda gave points to second and third choices too."
     },
     irv: {
         excerpt: wareExcerpt,
@@ -67,7 +68,7 @@ export function saveToToolkit(rule: VotingRule, checks: readonly Check[]) {
         summary: describeVotingRule(rule, dinner).join(" "),
         predecessor: family ? `${family.name} (${family.year})` : "Your own voting rule",
         status: results.length
-            ? `${results.filter((result) => result.passed).length} of ${results.length} checks passed`
+            ? `Your rule agreed with ${results.filter((result) => result.passed).length} of ${results.length} comparisons on earlier votes`
             : "No objection found"
     })
 }
@@ -110,6 +111,11 @@ export function HistoryReveal({
                         <blockquote className="text-ink-soft">
                             <q>{excerpt.quote}</q>
                         </blockquote>
+                        {excerpt === bordaExcerpt ? (
+                            <p className="mt-2 text-sm text-ink-soft">
+                                Borda gave 3 points for first, 2 for second, and 1 for third.
+                            </p>
+                        ) : null}
                         <a
                             className="mt-2 inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
                             href={excerpt.source}

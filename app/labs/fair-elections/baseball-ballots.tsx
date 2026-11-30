@@ -62,7 +62,7 @@ export function BaseballBallots() {
                 className="inline-flex min-h-11 w-full items-center py-2 text-sm text-accent underline underline-offset-4"
                 href={cyYoung2016Source.source}
             >
-                Published by the {cyYoung2016Source.by}
+                See the baseball writers’ published votes
             </a>
         </div>
     )

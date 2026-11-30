@@ -47,16 +47,19 @@ export function Places({
     return (
         <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 font-semibold text-(length:--text-mono-data)">
-                Points for each place
+                Points by choice
             </legend>
+            <p className="text-sm text-ink-soft">
+                Enter points for the choices you add. Any choice you leave out gets zero.
+            </p>
             <div className="flex flex-wrap gap-2">
                 {points.map((value, index) => (
                     <label
                         // biome-ignore lint/suspicious/noArrayIndexKey: a box is its place on the ballot
                         key={index}
-                        className="flex w-20 flex-col gap-1 text-(length:--text-mono-data)"
+                        className="flex w-24 flex-col gap-1 text-(length:--text-mono-data)"
                     >
-                        {placeName(index)}
+                        {placeName(index)} choice
                         <input
                             className="field font-mono"
                             type="number"
@@ -74,14 +77,14 @@ export function Places({
                     disabled={points.length >= 8}
                     onClick={() => onChange([...points, ""])}
                 >
-                    Add a place
+                    Add points for {placeName(points.length)} choice
                 </Button>
                 <Button
                     tone="bare"
                     disabled={points.length <= 1}
                     onClick={() => onChange(points.slice(0, -1))}
                 >
-                    Remove a place
+                    Remove last points box
                 </Button>
             </div>
         </fieldset>

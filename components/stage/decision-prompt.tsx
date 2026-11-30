@@ -55,11 +55,13 @@ export function RulePrompt({
 export function DetailPrompt({
     question,
     maxLength,
-    onAnswer
+    onAnswer,
+    submitLabel = "Read it again"
 }: {
     question: string
     maxLength: number
     onAnswer: (answer: string) => void
+    submitLabel?: string
 }) {
     const id = useId()
     const [answer, setAnswer] = useState("")
@@ -82,7 +84,7 @@ export function DetailPrompt({
                 onChange={(event) => setAnswer(event.target.value)}
             />
             <Button type="submit" className="justify-self-start" disabled={!answer.trim()}>
-                Read it again
+                {submitLabel}
             </Button>
         </form>
     )

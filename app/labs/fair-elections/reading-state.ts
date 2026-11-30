@@ -8,7 +8,11 @@ export type ReadingPhase =
     | { kind: "detail"; detail: DetailKey }
     | { kind: "compare"; rules: readonly [VotingRule, VotingRule, ...VotingRule[]] }
     | { kind: "read-back"; rule: VotingRule }
-    | { kind: "could-not-read"; reason: Unavailable["reason"] | "named-method" | "unsupported" }
+    | {
+          kind: "could-not-read"
+          reason: Unavailable["reason"] | "named-method" | "unsupported"
+          draft?: Draft
+      }
 
 export function phaseFor(result: TranslateResult<"fair-elections">): ReadingPhase {
     if (result.kind === "readings") {

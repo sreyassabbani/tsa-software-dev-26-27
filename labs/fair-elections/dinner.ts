@@ -23,7 +23,7 @@ export const friends: readonly Friend[] = [
     { name: "Gus", ranking: ["Thai", "Tacos", "Pizza"] }
 ]
 
-export const dinnerSampleLabel = "Sample: seven made-up friends"
+export const dinnerSampleLabel = "Example votes. 1 is each friend’s favorite."
 
 /** One ballot group per friend, so a screen can point at whose ballot did what. */
 export const dinner: Election = {

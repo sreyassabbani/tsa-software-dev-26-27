@@ -37,7 +37,7 @@ export function ComposeRule({
         <>
             <VisibleProblem title={repair ? "Change your rule" : "Where should we eat?"}>
                 <p className="mb-3 text-ink-soft">
-                    Each friend ranked the places in order of preference.
+                    Each friend listed the places from favorite to least favorite.
                 </p>
                 <BallotCards compact label={dinnerSampleLabel} ballots={dinnerCards} />
             </VisibleProblem>

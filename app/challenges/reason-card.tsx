@@ -2,10 +2,21 @@ import type { learningRecord } from "@/app/lib/learning-record"
 
 export type LearningRow = ReturnType<typeof learningRecord>[number]
 
-export function ReasonCard({ row, title = row.title }: { row: LearningRow; title?: string }) {
+export function ReasonCard({
+    row,
+    title = row.title,
+    heading: Heading = "h3",
+    context
+}: {
+    row: LearningRow
+    title?: string
+    heading?: "h3" | "h4"
+    context?: string
+}) {
     return (
         <>
-            <h3 className="font-semibold">{title}</h3>
+            <Heading className="font-semibold">{title}</Heading>
+            {context && <p className="text-sm text-ink-soft">{context}</p>}
             <p>{row.decision}</p>
             {row.marks.length > 0 && (
                 <ul aria-label="Marked evidence" className="flex flex-wrap gap-2">

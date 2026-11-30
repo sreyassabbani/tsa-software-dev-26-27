@@ -79,6 +79,15 @@ Everything in the first group can start today. Pick an issue that nobody is assi
 
 Done: #23 (home page), #24 (branches for built labs), #25 (new lab designs in [new-labs.md](pathways/new-labs.md)).
 
+## Open questions (not decided yet)
+
+From a team discussion on 2026-11-29. Nothing here is an issue until it's decided.
+
+- **School subjects as a second way in.** A teammate argued we should help people understand the subject they're studying now (physics, math, chemistry), not lead them to new topics. Proposal: tag each pathway with the school subject and topic it teaches, and add a "by subject" index next to the everyday doors.
+- **Science labs.** Every lab so far is math, computer science or statistics. Candidates where you invent a way of finding something out, not a law: Archimedes' crown, Snow's cholera map, Lind's scurvy trial, measuring the speed of light, Mendeleev's missing elements. Topics whose answer is a formula still fail the blank-page test.
+- **Branches as an understanding check.** Describe branches as the last step inside a lab (does your method still work when the problem looks different?), not as links to new topics. This would change the wording of #34.
+- **How we describe the translator.** The model returns JSON in the lab's rule language, and the engine checks it; the screen is built only from the checked rule. It is not "JSON that becomes a DOM update". Use the first description with judges.
+
 ## The demo
 
 Not decided until the new labs are good enough to lead with. Current candidate: the **Friends** door into Fair Elections, ending with the branch (#26), then the **Music** door once it exists. Telegram and Torn QR stay ready as backups. #29 writes the seven minutes once this is settled.

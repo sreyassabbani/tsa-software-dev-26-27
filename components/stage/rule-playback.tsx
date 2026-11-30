@@ -1,5 +1,14 @@
+import {
+    type LucideIcon,
+    Pause,
+    Play,
+    RotateCcw,
+    SkipForward,
+    StepBack,
+    StepForward
+} from "lucide-react"
 import { type ReactNode, useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 import { cn } from "@/lib/utils"
 
 export function usePlayback(length: number, onReady?: (ready: boolean) => void, finished = false) {
@@ -47,24 +56,41 @@ export function PlaybackControls({
     copy?: typeof defaultCopy
 }) {
     const { current, end, playing, go, toggle } = playback
+    const toggleLabel = current === end ? copy.replay : playing ? copy.pause : copy.play
+    const ToggleIcon = current === end ? RotateCcw : playing ? Pause : Play
     return (
-        <fieldset aria-label={copy.label} className="flex flex-wrap items-center gap-1 sm:gap-2">
-            <Button tone="quiet" disabled={current === 0} onClick={() => go(current - 1)}>
-                {copy.back}
-            </Button>
-            <Button tone="quiet" disabled={current === end} onClick={() => go(current + 1)}>
-                {copy.next}
-            </Button>
-            <Button tone="bare" className="motion-reduce:hidden" onClick={toggle}>
-                {current === end ? copy.replay : playing ? copy.pause : copy.play}
-            </Button>
-            <Button
+        <fieldset
+            aria-label={copy.label}
+            className="flex flex-wrap items-center gap-1 sm:gap-2 [&_svg]:text-[color:var(--owner-color,var(--color-you))]"
+        >
+            <IconButton
+                tone="quiet"
+                icon={StepBack}
+                label={copy.back}
+                disabled={current === 0}
+                onClick={() => go(current - 1)}
+            />
+            <IconButton
+                tone="quiet"
+                icon={StepForward}
+                label={copy.next}
+                disabled={current === end}
+                onClick={() => go(current + 1)}
+            />
+            <IconButton
                 tone="bare"
-                className="hidden motion-reduce:inline-flex"
+                icon={ToggleIcon}
+                label={toggleLabel}
+                className="motion-reduce:hidden"
+                onClick={toggle}
+            />
+            <IconButton
+                tone="bare"
+                icon={SkipForward}
+                label={copy.result}
+                disabled={current === end}
                 onClick={() => go(end)}
-            >
-                {copy.result}
-            </Button>
+            />
         </fieldset>
     )
 }
@@ -72,35 +98,48 @@ export function PlaybackControls({
 export function RuleSteps({
     steps,
     active,
-    split
+    split,
+    icons
 }: {
     steps: readonly string[]
     active?: number
     split?: number
+    icons?: readonly LucideIcon[]
 }) {
     return (
         <ol className="space-y-1">
-            {steps.map((step, index) => (
-                <li
-                    key={step}
-                    aria-current={active === index ? "step" : undefined}
-                    className={cn(
-                        "grid grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-tile border border-transparent p-1.5 text-sm leading-snug aria-[current=step]:border-rule aria-[current=step]:bg-surface",
-                        split === index &&
-                            "border-accent bg-accent-soft aria-[current=step]:border-accent aria-[current=step]:bg-accent-soft"
-                    )}
-                >
-                    <span className="font-mono text-xs leading-5">{index + 1}.</span>
-                    <span>
-                        {split === index ? (
-                            <span className="mb-0.5 block font-semibold text-accent">
-                                Rules differ here
-                            </span>
-                        ) : null}
-                        {step}
-                    </span>
-                </li>
-            ))}
+            {steps.map((step, index) => {
+                const Icon = icons?.[index]
+                return (
+                    <li
+                        key={step}
+                        aria-current={active === index ? "step" : undefined}
+                        className={cn(
+                            "grid grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-tile border border-transparent p-1.5 text-sm leading-snug aria-[current=step]:border-rule aria-[current=step]:bg-surface",
+                            split === index &&
+                                "border-accent bg-accent-soft aria-[current=step]:border-accent aria-[current=step]:bg-accent-soft"
+                        )}
+                    >
+                        {Icon ? (
+                            <Icon
+                                size={16}
+                                aria-hidden="true"
+                                className="mt-0.5 text-[color:var(--owner-color,var(--color-you))]"
+                            />
+                        ) : (
+                            <span className="font-mono text-xs leading-5">{index + 1}.</span>
+                        )}
+                        <span>
+                            {split === index ? (
+                                <span className="mb-0.5 block font-semibold text-accent">
+                                    Rules differ here
+                                </span>
+                            ) : null}
+                            {step}
+                        </span>
+                    </li>
+                )
+            })}
         </ol>
     )
 }

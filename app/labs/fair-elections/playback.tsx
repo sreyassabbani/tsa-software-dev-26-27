@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo } from "react"
 import { BallotCards } from "@/components/stage/ballot-cards"
-import { PlaybackControls, RuleSteps, usePlayback } from "@/components/stage/rule-playback"
+import { PlaybackControls, usePlayback } from "@/components/stage/rule-playback"
 import type { Election, VotingRule } from "@/labs/fair-elections"
 import {
     countPlayback,
@@ -10,6 +10,7 @@ import {
     playbackReason
 } from "./count-frames"
 import { playback as copy, readBack } from "./script"
+import { VotingSteps } from "./voting-steps"
 
 export function CountTally({ frame }: { frame: Frame }) {
     const { round, removed, matches } = frame
@@ -74,13 +75,16 @@ export function VotingPlayback({
                 <div className="grid min-w-0 gap-3">
                     <BallotCards
                         compact
+                        favoriteLabel={copy.favorite}
                         label={label}
                         ballots={electionCards(election)}
                         mark={(ballot, choice) => markBallot(frame, ballot, choice)}
                     />
                     <CountTally frame={frame} />
                 </div>
-                {showSteps ? <RuleSteps steps={run.steps} active={frame.step} /> : null}
+                {showSteps ? (
+                    <VotingSteps rule={rule} election={election} active={frame.step} />
+                ) : null}
             </div>
             {showSteps && playback.current === playback.end ? (
                 <div aria-live="polite">

@@ -1,5 +1,4 @@
 import { RuleReveal } from "@/components/stage/rule-evidence"
-import { RuleSteps } from "@/components/stage/rule-playback"
 import { Button } from "@/components/ui/button"
 import { createInvention, families } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
@@ -11,8 +10,9 @@ import {
     wareExcerpt
 } from "@/labs/fair-elections/history"
 import { CardHeading } from "./compose-rule"
-import { history, playback } from "./script"
+import { history } from "./script"
 import type { Authored } from "./trail"
+import { VotingSteps } from "./voting-steps"
 
 const sources = {
     borda: bordaExcerpt,
@@ -49,7 +49,7 @@ export function HistoryReveal({
                                 <q>{writing.text}</q>
                             </blockquote>
                         ) : (
-                            <RuleSteps steps={playback.steps(rule, dinner)} />
+                            <VotingSteps rule={rule} election={dinner} />
                         )}
                     </div>
                 }

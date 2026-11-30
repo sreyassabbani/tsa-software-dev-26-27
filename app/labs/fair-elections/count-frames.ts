@@ -19,6 +19,7 @@ export function electionCards(election: Election): readonly BallotCard[] {
     return election.groups.map(({ ranking, count }, index) => ({
         id: String(index),
         label: playback.friendOrder(count),
+        voters: count,
         choices: ranking
     }))
 }
@@ -45,7 +46,7 @@ function comparisons(election: Election, pairs: readonly [string, string][]): Ma
 }
 
 export function countPlayback(election: Election, rule: VotingRule) {
-    const steps = playback.steps(rule, election)
+    const steps = playback.steps(rule, election).map(({ text }) => text)
     const { rounds, winner } = evaluateRule(election, rule)
     const { count } = rule
     const direct = count.kind === "beats-everyone" ? count.otherwise : count

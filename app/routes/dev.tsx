@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
+import { VotingIconGallery } from "@/components/icons/voting-gallery"
 import { BallotCards, VisibleProblem } from "@/components/stage/ballot-cards"
 import { DetailPrompt, RulePrompt } from "@/components/stage/decision-prompt"
 import { FailurePanel } from "@/components/stage/failure-panel"
@@ -240,6 +241,10 @@ function Gallery() {
     return (
         <Screen width="wide" top={<LabTopBar title="Component gallery · sample data" />}>
             <h1 className="editorial-title">Component gallery</h1>
+
+            <Section title="Voting icons">
+                <VotingIconGallery />
+            </Section>
 
             <Section title="Type and color">
                 <p className="editorial-sub">Section heading</p>

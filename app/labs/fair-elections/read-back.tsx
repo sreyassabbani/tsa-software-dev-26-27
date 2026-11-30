@@ -1,3 +1,4 @@
+import { Check, X } from "lucide-react"
 import { useState } from "react"
 import { maxSentence } from "@/app/translator/request"
 import { DetailPrompt } from "@/components/stage/decision-prompt"
@@ -36,9 +37,13 @@ export function ReadBack({
                         <h3 className="editorial-sub">{readBack.ask}</h3>
                         {onConfirm ? (
                             <div className="mt-2 flex flex-wrap gap-2">
-                                <Button onClick={onConfirm}>{readBack.confirm}</Button>
-                                <Button tone="bare" onClick={onEdit}>
-                                    {readBack.change}
+                                <Button onClick={onConfirm} aria-label={readBack.confirm}>
+                                    <Check size={18} aria-hidden="true" />
+                                    {readBack.yesLabel}
+                                </Button>
+                                <Button tone="bare" onClick={onEdit} aria-label={readBack.change}>
+                                    <X size={18} className="dinner-owner-icon" aria-hidden="true" />
+                                    {readBack.noLabel}
                                 </Button>
                             </div>
                         ) : null}

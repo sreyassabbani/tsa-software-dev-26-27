@@ -1,5 +1,8 @@
 # The dinner lab, as a script
 
+> **The live words are in [`app/labs/fair-elections/script.ts`](../../app/labs/fair-elections/script.ts)**, cut to the text budget (AGENTS.md rule 15) on 2026-11-30. This doc is the original draft; its "How it's built" rules still apply to every lab.
+
+
 Every string the learner reads in the Fair Elections lab, in the order they read it. Read it top to bottom: it should sound like one person explaining one thing. If a line only makes sense to someone who knows our code, it's wrong. Draft, 2026-11-30, for review before anyone builds it.
 
 `{braces}` are filled from what this learner actually did. Lines starting with **→** are buttons.

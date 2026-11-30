@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { LearnerPath } from "@/app/challenges/learner-path"
+import { SuggestedNext } from "@/app/challenges/suggested-next"
 import { learnerPath } from "@/app/lib/learner-path"
 import {
     clearAllDeviceProgress,
@@ -13,6 +14,7 @@ import {
 import { MeetupSample } from "@/components/stage/meetup-sample"
 import { Screen } from "@/components/stage/screen"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { suggestNextProblem } from "@/labs/mixed-challenges/next-problem"
 import { PRODUCT_NAME } from "@/lib/site"
 
 export const Route = createFileRoute("/")({ component: Home })
@@ -135,6 +137,8 @@ function Home() {
 
             <LearnerPath path={path} />
 
+            <SuggestedNext suggestion={suggestNextProblem(progress)} />
+
             <section id="labs" className="home-section" aria-labelledby="labs-heading">
                 <h2 id="labs-heading" className="editorial-sub">
                     Labs
@@ -193,6 +197,9 @@ function Home() {
                     </Link>
                     <Link className="nav-link" to="/versus">
                         Judge vs. Judge <span aria-hidden="true">→</span>
+                    </Link>
+                    <Link className="nav-link" to="/labs/school-match">
+                        Who Gets Which School <span aria-hidden="true">→</span>
                     </Link>
                 </div>
             </section>

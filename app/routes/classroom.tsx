@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { BookOpen, ClipboardCheck, Ticket } from "lucide-react"
+import { ClassVote } from "@/app/challenges/class-vote"
 import { ClassroomReview } from "@/app/challenges/classroom-review"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 
@@ -47,6 +48,7 @@ function Classroom() {
                 </li>
             </ul>
             <ClassroomReview />
+            <ClassVote />
             <details className="mt-6 border-rule border-t pt-3">
                 <summary className="min-h-11 cursor-pointer font-semibold">
                     Discussion prompts

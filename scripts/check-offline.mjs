@@ -467,6 +467,32 @@ try {
             )
         }
         console.log("Offline /print/torn-qr: opened, reloaded, and both QR copies decoded")
+        await page.goto("/labs/school-match")
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page
+            .getByRole("button", { name: "Students apply to their top choices first" })
+            .click()
+        await page.getByRole("button", { name: "Lock a seat the moment it is filled" }).click()
+        await page.getByRole("button", { name: "Send it", exact: true }).click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByRole("button", { name: "Change your rule" }).click()
+        await page
+            .getByRole("button", {
+                name: "Hold the best offer so far; trade up if a better fit arrives"
+            })
+            .click()
+        await page.getByRole("button", { name: "Send it", exact: true }).click()
+        await page.getByRole("button", { name: "Try 2005" }).click()
+        await page.getByRole("button", { name: "Where it runs today" }).click()
+        await page.getByRole("button", { name: "Skip", exact: true }).click()
+        await page.getByText(/Gale–Shapley deferred acceptance/).waitFor()
+        console.log(
+            "Offline School Match: immediate lock broken → repaired → survived 2005 → revealed"
+        )
+        await page.goto("/classroom")
+        await page.getByRole("heading", { name: "Class ranked vote" }).waitFor()
+        await page.getByText("The rules pick different winners").waitFor()
+        console.log("Offline Classroom: class ranked vote runs five rules")
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {

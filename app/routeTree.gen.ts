@@ -25,6 +25,7 @@ import { Route as ToolkitRouteImport } from './routes/toolkit'
 import { Route as VersusRouteImport } from './routes/versus'
 import { Route as ApiTranslateRouteImport } from './routes/api.translate'
 import { Route as LabsFairElectionsRouteImport } from './routes/labs.fair-elections'
+import { Route as LabsSchoolMatchRouteImport } from './routes/labs.school-match'
 import { Route as LabsSecretMessagesRouteImport } from './routes/labs.secret-messages'
 import { Route as LabsShorterMessagesRouteImport } from './routes/labs.shorter-messages'
 import { Route as LabsTelegramRouteImport } from './routes/labs.telegram'
@@ -111,6 +112,11 @@ const LabsFairElectionsRoute = LabsFairElectionsRouteImport.update({
   path: '/labs/fair-elections',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabsSchoolMatchRoute = LabsSchoolMatchRouteImport.update({
+  id: '/labs/school-match',
+  path: '/labs/school-match',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsSecretMessagesRoute = LabsSecretMessagesRouteImport.update({
   id: '/labs/secret-messages',
   path: '/labs/secret-messages',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
+  '/labs/school-match': typeof LabsSchoolMatchRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
+  '/labs/school-match': typeof LabsSchoolMatchRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
+  '/labs/school-match': typeof LabsSchoolMatchRoute
   '/labs/secret-messages': typeof LabsSecretMessagesRoute
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
+    | '/labs/school-match'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
     | '/labs/telegram'
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
+    | '/labs/school-match'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
     | '/labs/telegram'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
+    | '/labs/school-match'
     | '/labs/secret-messages'
     | '/labs/shorter-messages'
     | '/labs/telegram'
@@ -296,6 +308,7 @@ export interface RootRouteChildren {
   VersusRoute: typeof VersusRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
   LabsFairElectionsRoute: typeof LabsFairElectionsRoute
+  LabsSchoolMatchRoute: typeof LabsSchoolMatchRoute
   LabsSecretMessagesRoute: typeof LabsSecretMessagesRoute
   LabsShorterMessagesRoute: typeof LabsShorterMessagesRoute
   LabsTelegramRoute: typeof LabsTelegramRoute
@@ -417,6 +430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabsFairElectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/labs/school-match': {
+      id: '/labs/school-match'
+      path: '/labs/school-match'
+      fullPath: '/labs/school-match'
+      preLoaderRoute: typeof LabsSchoolMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/labs/secret-messages': {
       id: '/labs/secret-messages'
       path: '/labs/secret-messages'
@@ -472,6 +492,7 @@ const rootRouteChildren: RootRouteChildren = {
   VersusRoute: VersusRoute,
   ApiTranslateRoute: ApiTranslateRoute,
   LabsFairElectionsRoute: LabsFairElectionsRoute,
+  LabsSchoolMatchRoute: LabsSchoolMatchRoute,
   LabsSecretMessagesRoute: LabsSecretMessagesRoute,
   LabsShorterMessagesRoute: LabsShorterMessagesRoute,
   LabsTelegramRoute: LabsTelegramRoute,

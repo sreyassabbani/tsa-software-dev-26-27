@@ -2,11 +2,15 @@
 
 What we're building now, what's cut, and which issues can run at the same time. Updated 2026-11-29. The previous plan is in git history.
 
-## Focus right now (2026-11-29)
+## Focus right now (2026-11-30)
 
-**One lab and the home page, until both are good enough to show.** The lab is Fair Elections, opened as "Where should we eat?". How it should feel, and what "good enough" means, is in [interaction.md](interaction.md). Work on it is #41 (screens), #42 (home page), #43 (data and checks) and #28 (deleting the practice path).
+**Done:** the dinner lab is at the flagship bar (#41 closed): one trail of cards, every word in `app/labs/fair-elections/script.ts`, Snag, owner colors, icons, offline. The start page has Snag's hero; the visual system (Host Grotesk, tactile buttons, color by owner) is in [visual.md](software-dev/visual.md). The practice path is gone (#28 closed).
 
-**On hold until then** (labeled `later`): the seven designed labs #30–#32 and #37–#40, and #35. #26, #27 and #34 are folded into #41.
+**In progress (agents):** illustrated question cards on the start page; the demo-account profile page at /you with XP, streak, Snag's score, "Your ideas" and a Start over button; dashboard sections for returning visitors.
+
+**Next lab:** the secret-message question, built from [secret-script.md](software-dev/secret-script.md): sources first (#46, a teammate job), then the build (#47).
+
+**On hold** (labeled `later`): the designed labs #30–#32 and #37–#40, and the "where your ideas work" map (#45).
 
 ## What changed
 
@@ -66,28 +70,19 @@ The fanned-out picture (one idea, many places) belongs at the end of each lab, w
 
 ## Who does what
 
-Everything in the first group can start today. Pick an issue that nobody is assigned to, and follow [AGENTS.md › Picking up work](../AGENTS.md#picking-up-work).
+Pick an issue nobody is assigned to, and follow [AGENTS.md › Picking up work](../AGENTS.md#picking-up-work).
 
-| Issue | Work | Owns | Can start | Taken by |
-| --- | --- | --- | --- | --- |
-| #26 | Fair Elections runs your rule on a branch (2016 AL Cy Young ballots, from #24) | Fair Elections ending | now | open |
-| #27 | Fair Elections opens on friends choosing a restaurant | Fair Elections opener | now | open |
-| #30 | Build the Music lab | `labs/` and `app/labs/` folders named in the issue | now | open |
-| #31 | Build the Cooking lab | same | now | open |
-| #32 | Build the Clubs lab | same | now | open |
-| #33 | Screen more everyday doors | `docs/pathways/more-doors.md`, `planned.ts` | done | agent (GPT-6.2 Sol) |
-| [#37](https://github.com/sreyassabbani/tsa-sd-26-27/issues/37) | Build the [Apartment hunting lab](pathways/more-doors.md#apartment-hunting) | `apartment-offers` lab, route and translator | now | open |
-| [#38](https://github.com/sreyassabbani/tsa-sd-26-27/issues/38) | Build the [Keeping warm lab](pathways/more-doors.md#keeping-warm) | `room-temperature` lab, route and translator | now | open |
-| [#39](https://github.com/sreyassabbani/tsa-sd-26-27/issues/39) | Build the [New treatments lab](pathways/more-doors.md#new-treatments) | `treatment-comparison` lab, route and translator | now | open |
-| [#40](https://github.com/sreyassabbani/tsa-sd-26-27/issues/40) | Build the [Lab tests lab](pathways/more-doors.md#lab-tests) | `sample-testing` lab, route and translator | now | open |
-| #34 | Shared branch screen for every lab | `components/stage/branches.tsx` | now | open |
-| #35 | Rewrite the built labs' doors and openers (one lab per person) | `built.ts` door text, each lab's opener | now | open |
-| #36 | Try the home page with five adults outside the team | `docs/software-dev/user-tests.md` | now | people only |
-| #29 | Pitch and demo docs around doors | presentation, demo, judging docs | now | open |
-| #28 | Delete the practice path code | `labs/mixed-challenges/`, practice routes | now | open |
-| #18, #19 | Rehearsal on real devices; intraschool packet | | now | open |
+| Issue | Work | Can start | Taken by |
+| --- | --- | --- | --- |
+| #46 | Verify the six sources in the secret-message script | now | open (needs a browser, good for a teammate) |
+| #47 | Secret-message lab to the flagship bar | now (reveal lines wait for #46) | open |
+| #36 | Try the start page and dinner lab with five adults outside the team | now | people only |
+| #29 | Pitch and demo docs around what's on main now | now | open |
+| #18, #19 | Rehearsal on real devices; intraschool packet | now | open |
+| #45 | Map of where your ideas work | after three labs | later |
+| #30–#32, #37–#40 | Designed labs (music, cooking, clubs, apartments, heating, treatments, lab tests) | after #47 | later |
 
-Done: #23 (home page), #24 (branches for built labs), #25 (new lab designs in [new-labs.md](pathways/new-labs.md)).
+Older pathway and doors work (#23–#27, #33–#35) is closed or folded in; the history is in git.
 
 ## Open questions (not decided yet)
 

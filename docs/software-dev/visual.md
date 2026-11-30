@@ -8,6 +8,22 @@ Nothing on the rating form scores looks (see the [judging overview](README.md)).
 - **The same build at the judging table** on an iPad, and on a laptop for code questions.
 - **A light theme for the demo,** because glare is worst on dark screens.
 
+## The visual language (2026-11-30)
+
+The approved reference is the start page: Snag, one headline, one button, a strip of questions. Three pieces of text above the fold.
+
+- **Less text, more showing.** A heading is 8 words or fewer, a card body is one sentence, Snag says 12 words or fewer. The ballots, counts and crossings-out do the explaining. Anything longer sits behind a tap.
+- **Color says whose it is.** Blue `#2f5bea` is the learner's: their sentence, their rule, their buttons. Coral `#ff6a45` is Snag's: what it found. Gold `#f4b52f` is history: the inventor and the year. Green and red mean only "fixed" and "still broken". Everything else is ink on warm paper `#fbf8f2`.
+- **Tactile buttons.** Solid fill with a darker 4–5 px bottom edge (`#1d3db8` under blue, `#d1452a` under coral). On press, the button sinks by the edge's height in 90 ms. Quiet buttons are white with a 2 px warm border and the same edge. Minimum 44 px tall.
+- **Cards** are white, 18 px corners, a soft shadow, and a 2 px border in their owner's color, so you can tell yours, Snag's and history's apart at a glance.
+- **Type.** Headings in Bricolage Grotesque, weight 800, tight tracking, bundled through Fontsource so they work offline. Body text stays Inter.
+- **Motion.** Presses take 90 ms. A new card arrives in about 220 ms with a small overshoot. Tallies tick up and strike-throughs draw across. With reduced motion turned on, everything appears without movement.
+- **Snag**, the character who reads your idea back and then tries to break it:
+  - a coral tile with one folded, torn corner (the snag), two eyes and a mouth; its own shape, never a copy of another product's mascot;
+  - moods: reading, found it, impressed, thinking; it changes mood at the moment the lab changes state;
+  - it speaks in coral bubbles, with dry wit at most once per card, never inside an instruction, and never mocking the learner; it always reads the idea back fairly before attacking it;
+  - a family can join later: same shape, different color and markings, one per kind of attack or era.
+
 ## Specific spots
 
 - **The attack is a show, not a spinner.** For Secret Messages:
@@ -21,7 +37,7 @@ Nothing on the rating form scores looks (see the [judging overview](README.md)).
 - **The adversary:**
   - one mark, drawn by a teammate; until then, the plain geometric placeholder in `components/stage/adversary.tsx`;
   - it appears during attacks with its era ("1586 · knows letter counting") and one short line;
-  - its line states what it found and nothing else: no cheering and no taunting.
+  - it is Snag (see the visual language above); its line states what it found, with at most one dry line per card and never mocking the learner.
 - **Cinematic beats** (`components/stage/scene-player.tsx`):
   - full screen and vertical, with progress segments like a phone story, and captions always on since many people watch muted;
   - tap or Space pauses; Next or → jumps a scene; Skip or Escape leaves;

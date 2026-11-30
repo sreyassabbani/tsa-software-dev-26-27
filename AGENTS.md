@@ -48,6 +48,7 @@ devenv shell -- bun run phone   # build, then serve it over HTTPS on our tailnet
 
 13. **Screens tell one story.** A button is the learner's own question ("Show me where my rule shows up in real life"), and the next screen opens by answering it ("Here's one."). Every screen's first sentence connects to what the learner just did, in their terms ("the group above", "your sentence"), never in ours: no "rule", "reading", "check", "objection" or "branch" as labels, and no slogan headings. Read the strings in order before shipping; [the dinner script](docs/software-dev/dinner-script.md) is the model.
 14. **Never choose an interest for the learner.** Rule 10 keeps us from handing over a method; this keeps us from handing over a topic. The start page offers several open questions of equal weight and lets the learner pick. No single problem is the frame for the whole app.
+15. **Text budget.** A heading is 8 words or fewer, a card's body is one sentence, Snag's line is 12 words or fewer. Show it (ballots, counts, a crossing-out) instead of saying it, and put anything longer behind a tap. The start page has three pieces of text above the fold.
 
 ## Picking up work
 

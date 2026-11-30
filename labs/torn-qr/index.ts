@@ -1,3 +1,7 @@
+/**
+ * Everything the torn-QR lab exposes, gathered into one import so a caller
+ * does not need to know which file each piece lives in.
+ */
 import { modelV } from "./history"
 
 export { arsenal, type FlipEvidence } from "./arsenal"
@@ -27,4 +31,5 @@ export { type CheckWhen, type QrRule, type QrStart, type QrStep, qrLimits } from
 export { createQrRule, type QrRuleResult } from "./rule-create"
 export { qrRuleJsonSchema } from "./rule-schema"
 
+// Start in the year of the earliest attack, so Snag has one to try right away.
 export const firstEra = modelV.year

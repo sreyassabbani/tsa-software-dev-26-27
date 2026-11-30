@@ -1,3 +1,9 @@
+/**
+ * Snag's attacks on a torn-QR invention: flip one bit, then two, in every
+ * position of every codeword, and decode the result. Trying every case
+ * (instead of random noise) means the same code always breaks on the same,
+ * smallest example, which the failure screen can then show bit by bit.
+ */
 import { createArsenal, type Technique } from "../../engine/adversary"
 import { firstFailing } from "../../engine/search"
 import { type CodeEntry, decodeWord, flipBits, formatBits } from "./code"
@@ -46,12 +52,14 @@ function testNoise(
     const found = firstFailing(cases, ({ entry, indices }) => {
         const corrupted = flipBits(entry.codeword, indices)
         const decoded = decodeWord(corrupted, invention.codebook)
+        // A tie counts as a break: the reader cannot tell which word was sent.
         if (decoded.kind === "ambiguous") return true
         return formatBits(decoded.word) !== formatBits(entry.word)
     })
 
     if (found.kind === "none") return { kind: "held" }
 
+    // The search hands back only the failing case, so decode it once more to show the evidence.
     const { entry, indices } = found.failing
     const corrupted = flipBits(entry.codeword, indices)
     const decoded = decodeWord(corrupted, invention.codebook)

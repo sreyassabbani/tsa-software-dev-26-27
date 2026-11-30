@@ -52,7 +52,7 @@ export function BitFlipView({ evidence, rule }: { evidence: FlipEvidence; rule: 
                 </p>
                 <NumberedBits
                     text={evidence.sent}
-                    label="Sent bits"
+                    label={`Sent bits ${evidence.sent}`}
                     stateAt={added}
                     isAdded={isAdded}
                 />
@@ -63,13 +63,13 @@ export function BitFlipView({ evidence, rule }: { evidence: FlipEvidence; rule: 
                 </p>
                 <NumberedBits
                     text={evidence.corrupted}
-                    label={`Bits that arrived, with ${noun} ${numbers} flipped`}
+                    label={`Bits that arrived ${evidence.corrupted}, with ${noun} ${numbers} flipped`}
                     stateAt={(i) => (flipped.has(i) ? "fail" : added(i))}
                     isAdded={isAdded}
                 />
             </div>
             <p className="font-mono text-ink-soft text-[length:var(--text-label)]">
-                Plain: your message · Blue, numbered +: added bits · Red ✗: flipped
+                Plain: your message · Blue, number marked +: added bits · Red ✗: flipped
             </p>
         </div>
     )

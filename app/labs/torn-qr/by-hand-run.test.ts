@@ -44,9 +44,9 @@ test("send everything twice by hand, see the exact flipped bit, repair, try thre
     expect(recognize(first.invention, families).kind).toBe("unknown")
 
     // The flow goes judged → inventing (repair) and the draft is untouched by it.
-    const judged = transition(startFlow(firstEra), { type: "begin" })
-    if (!judged.ok) throw new Error(judged.reason)
-    const sent1 = transition(judged.state, { type: "submit" })
+    const begun = transition(startFlow(firstEra), { type: "begin" })
+    if (!begun.ok) throw new Error(begun.reason)
+    const sent1 = transition(begun.state, { type: "submit" })
     if (!sent1.ok) throw new Error(sent1.reason)
     const done = transition(sent1.state, {
         type: "judge",
@@ -56,7 +56,13 @@ test("send everything twice by hand, see the exact flipped bit, repair, try thre
     if (!done.ok) throw new Error(done.reason)
     const repaired = transition(done.state, { type: "repair" })
     expect(repaired.ok && repaired.state.stage).toBe("inventing")
-    expect(twice.examples).toHaveLength(2)
+    // Back in the draft the examples are still there, the reading is still the inferred
+    // rule, and sending that same rule again is refused as "the same as before".
+    expect(sendBlocker(twice, ruleOf(twice))).toBe("That works the same way as before.")
+    expect(twice.examples).toEqual([
+        { message: "1011", sent: "10111011" },
+        { message: "0110", sent: "01100110" }
+    ])
 
     // Revising by hand: the learner replaces their examples with three copies.
     const revised = write(

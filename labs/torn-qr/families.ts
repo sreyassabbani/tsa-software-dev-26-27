@@ -1,7 +1,7 @@
 /** Historical codes, recognized by which bits they send, in any order. */
 import type { Family } from "../../engine/recognition"
 import type { QrFamilyId } from "./beats"
-import { cardTrick, hamming, modelV, reedSolomon } from "./history"
+import { cardTrick, hamming } from "./history"
 import type { QrInvention } from "./invention"
 import { copiesEach, messagePlus } from "./sent-bits"
 
@@ -32,7 +32,7 @@ export const families = [
     {
         id: "repetition-3",
         name: "3× Repetition code",
-        by: "Triple modular redundancy",
+        by: "Repetition coding",
         year: 1950,
         source: hamming.source,
         matches: (inv) => copiesEach(inv, 3)
@@ -40,17 +40,17 @@ export const families = [
     {
         id: "repetition-5",
         name: "5× Repetition code",
-        by: "5× majority voting",
+        by: "Repetition coding",
         year: 1950,
-        source: reedSolomon.source,
+        source: hamming.source,
         matches: (inv) => copiesEach(inv, 5)
     },
     {
         id: "single-parity",
         name: "Single parity bit",
-        by: "Parity check",
-        year: 1947,
-        source: modelV.source,
+        by: "Parity checking",
+        year: 1950,
+        source: hamming.source,
         matches: (inv) => messagePlus(inv, 1, 4)
     }
 ] as const satisfies readonly QrFamily[]

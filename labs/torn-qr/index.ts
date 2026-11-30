@@ -1,7 +1,7 @@
 import { modelV } from "./history"
 
 export { arsenal, type FlipEvidence } from "./arsenal"
-export { cruxFor, open, type QrFamilyId, revealFor } from "./beats"
+export { cruxFor, open, type QrFamilyId, revealFor, revealSources } from "./beats"
 export {
     ALL_WORDS,
     type Bit,

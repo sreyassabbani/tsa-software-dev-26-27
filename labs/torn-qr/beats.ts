@@ -1,5 +1,6 @@
 import { createTimeline, type StandardVisual, type Timeline } from "../../engine/timeline"
 import type { FlipEvidence } from "./arsenal"
+import { cardTrick, hamming, qrCode, reedSolomon } from "./history"
 
 export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("open", [
     {
@@ -9,7 +10,7 @@ export const open: Timeline<StandardVisual> = createTimeline<StandardVisual>("op
             "A computer at Bell Labs stores everything as 1s and 0s. When one of them flips by mistake, it can tell something is wrong but not what, so it stops.",
         visual: {
             kind: "title",
-            kicker: "Bell Labs · 1947",
+            kicker: "Bell Labs · the 1940s",
             text: "This computer keeps quitting."
         }
     },
@@ -84,21 +85,24 @@ const reveals: Record<
         readonly story: string
         readonly theirs: readonly string[]
         readonly lesson: string
+        /** Primary sources for the dates, names and numbers above. */
+        readonly sources: readonly string[]
     }
 > = {
     "hamming-7-4": {
         kicker: "Richard Hamming · 1950",
         title: "Hamming(7,4)",
-        story: "Tired of losing weekend jobs, Hamming asked: if the machine can tell a bit is wrong, why can’t it tell which one?",
+        story: "Hamming’s relay computer could tell a bit was wrong but could only stop. He asked: if the machine can tell a bit is wrong, why can’t it tell which one?",
         theirs: [
             "4 message bits",
             "+ 3 check bits, each over a different mix",
             "7 bits total (1.75× longer)"
         ],
-        lesson: "Each check bit covers a different mix of message bits, so the checks that fail point at exactly one bit to flip back. No code can fix one flip in 4 bits using fewer than 7."
+        lesson: "Each check bit covers a different mix of message bits, so the checks that fail point at exactly one bit to flip back. No code can fix one flip in 4 bits using fewer than 7.",
+        sources: [hamming.source]
     },
     "grid-parity": {
-        kicker: "2D Parity · 1950",
+        kicker: "Row-and-column parity · 1950",
         title: "Row-and-column parity",
         story: "Lay the bits in a square and check every row and column. When one bit flips, its row and its column both fail, and they cross at that bit.",
         theirs: [
@@ -106,30 +110,36 @@ const reveals: Record<
             "+ 2 row checks and 2 column checks",
             "8 bits total (2× longer)"
         ],
-        lesson: "Easy to do by hand. It’s the card-flip magic trick. It costs one more bit than Hamming’s 7."
+        lesson: "Easy to do by hand. It’s the card-flip magic trick. It costs one more bit than Hamming’s 7.",
+        sources: [cardTrick.source, cardTrick.activitySource]
     },
     "repetition-3": {
         kicker: "Triple Modular Redundancy",
         title: "3× Repetition code",
         story: "Send every bit three times and go with the majority. One flipped copy is outvoted 2 to 1.",
         theirs: ["Every bit sent 3 times", "Majority wins", "12 bits total (3× longer)"],
-        lesson: "It fixes any single flip, but the message gets three times longer. Hamming does the same job with 7 bits instead of 12."
+        lesson: "It fixes any single flip, but the message gets three times longer. Hamming does the same job with 7 bits instead of 12.",
+        sources: [hamming.source]
     },
     "repetition-5": {
         kicker: "5× Repetition",
         title: "5× Repetition code",
         story: "Send every bit five times. Even if two copies flip, the other three outvote them.",
         theirs: ["Every bit sent 5 times", "Survives two flips", "20 bits total (5× longer)"],
-        lesson: "It survives two flips, but the message is five times longer. In 1960 Reed and Solomon found a far cheaper way, and QR codes use it today."
+        lesson: "It survives two flips, but the message is five times longer. In 1960 Reed and Solomon found a far cheaper way, and QR codes use it today.",
+        sources: [reedSolomon.source, qrCode.source, qrCode.standardSource]
     },
     "single-parity": {
         kicker: "Single Parity Check",
         title: "Overall parity bit",
         story: "Add one bit so the number of 1s is always even. If it arrives odd, something flipped.",
         theirs: ["4 message bits", "+ 1 check bit", "5 bits total (1.25× longer)"],
-        lesson: "It notices any single flip but can’t say which bit it was. That’s why Hamming’s computer could only stop."
+        lesson: "It notices any single flip but can’t say which bit it was. That’s why Hamming’s computer could only stop.",
+        sources: [hamming.source]
     }
 }
+
+export const revealSources = (familyId: QrFamilyId) => reveals[familyId].sources
 
 export function revealFor(
     familyId: QrFamilyId,

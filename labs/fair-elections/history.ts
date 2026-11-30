@@ -72,3 +72,11 @@ export const bramsFishburn = {
     source: "https://doi.org/10.2307/1955105",
     label: "Brams & Fishburn (1978), Approval Voting, American Political Science Review 72(3), 831-847"
 } as const
+
+export const cyYoung2016Source = {
+    by: "Baseball Writers' Association of America",
+    year: 2016,
+    when: "November 16, 2016",
+    source: "https://bbwaa.com/16-al-cy/",
+    label: "BBWAA: 2016 American League Cy Young Award ballots"
+} as const

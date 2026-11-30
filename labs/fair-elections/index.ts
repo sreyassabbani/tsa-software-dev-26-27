@@ -20,6 +20,7 @@ export {
     BURLINGTON_FINALISTS,
     BURLINGTON_FINALISTS_BALLOTS
 } from "./burlington"
+export { CY_YOUNG_2016, cyYoung2016Writers } from "./cy-young-2016"
 export { describeVotingRule, placeName } from "./describe"
 export { type DetailKey, detailKeys, detailQuestions } from "./details"
 export {
@@ -42,6 +43,7 @@ export {
     burlingtonSource,
     condorcet,
     coombs,
+    cyYoung2016Source,
     ware,
     westminster
 } from "./history"

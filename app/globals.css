@@ -64,6 +64,7 @@
         "Inter Variable", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
         sans-serif;
     --font-heading: "Bricolage Grotesque Variable", var(--font-sans);
+    --font-snag: var(--font-sans);
     --font-mono:
         "JetBrains Mono Variable", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
         monospace;

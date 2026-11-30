@@ -42,8 +42,8 @@ export function HistoryReveal({
             </CardHeading>
             <RuleReveal
                 yours={
-                    <>
-                        <h3 className="mb-2 font-semibold">{history.you}</h3>
+                    <div className="h-full rounded-tile bg-you-soft p-3">
+                        <h3 className="mb-2 text-you-edge">{history.you}</h3>
                         {writing.way === "words" && writing.text ? (
                             <blockquote className="whitespace-pre-line">
                                 <q>{writing.text}</q>
@@ -51,11 +51,11 @@ export function HistoryReveal({
                         ) : (
                             <RuleSteps steps={playback.steps(rule, dinner)} />
                         )}
-                    </>
+                    </div>
                 }
                 theirs={
-                    <>
-                        <h3 className="mb-2 font-semibold">{history.by(source.by, source.year)}</h3>
+                    <div className="h-full rounded-tile bg-gold-soft p-3">
+                        <h3 className="editorial-sub mb-2">{history.by(source.by, source.year)}</h3>
                         {quote ? (
                             <blockquote>
                                 <q>{quote}</q>
@@ -67,7 +67,7 @@ export function HistoryReveal({
                         >
                             {source === bordaExcerpt ? history.translation : history.source}
                         </a>
-                    </>
+                    </div>
                 }
             />
             <p className="max-w-prose">{history.connections[family]}</p>

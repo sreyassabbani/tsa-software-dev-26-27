@@ -23,7 +23,7 @@ export function ReadBack({
     const [ready, setReady] = useState(false)
     return (
         <>
-            <CardHeading>{byHand ? readBack.byHand : readBack.opening}</CardHeading>
+            <CardHeading mood="reading">{byHand ? readBack.byHand : readBack.opening}</CardHeading>
             <VotingPlayback
                 election={dinner}
                 label={problem.ballots}
@@ -66,7 +66,7 @@ export function Readings({
     const second = rules[offset + 1] ?? rules[1]
     return (
         <>
-            <CardHeading>{reading.ambiguous}</CardHeading>
+            <CardHeading mood="reading">{reading.ambiguous}</CardHeading>
             <CompareReadings
                 key={offset}
                 election={dinner}

@@ -7,6 +7,20 @@ import { baseball, change, editor, history, objection, problem, readBack, readin
 import type { DinnerCard } from "./trail"
 import { useDinnerTrail } from "./use-dinner-trail"
 
+const owners: Partial<Record<DinnerCard["kind"], "you" | "snag" | "history">> = {
+    problem: "you",
+    change: "you",
+    editor: "you",
+    "could-not-read": "you",
+    compare: "you",
+    "read-back": "you",
+    objection: "snag",
+    verdict: "snag",
+    "earlier-groups": "snag",
+    "no-new-group": "snag",
+    history: "history"
+}
+
 function summary(card: DinnerCard): ReactNode {
     switch (card.kind) {
         case "problem":
@@ -53,17 +67,33 @@ function summary(card: DinnerCard): ReactNode {
     }
 }
 
-function CompletedCard({ label, children }: { label: ReactNode; children: ReactNode }) {
-    const [open, setOpen] = useState(false)
+function CompletedCard({
+    label,
+    owner,
+    children
+}: {
+    label: ReactNode
+    owner: (typeof owners)[DinnerCard["kind"]]
+    children: ReactNode
+}) {
+    // Defer the evidence until it is opened and keep it present during the closing transition.
+    const [visited, setVisited] = useState(false)
     return (
         <details
-            className="dinner-completed"
-            onToggle={(event) => setOpen(event.currentTarget.open)}
+            className="owner-card dinner-completed"
+            data-owner={owner}
+            onToggle={(event) => {
+                if (event.currentTarget.open) setVisited(true)
+            }}
         >
             <summary>
                 <span>{label}</span>
             </summary>
-            {open ? <div className="dinner-card">{children}</div> : null}
+            {visited ? (
+                <div className="dinner-fold">
+                    <div className="dinner-card">{children}</div>
+                </div>
+            ) : null}
         </details>
     )
 }
@@ -101,7 +131,8 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                                 <article
                                     key={card.kind}
                                     ref={active}
-                                    className="dinner-card dinner-active"
+                                    className="owner-card dinner-card dinner-active"
+                                    data-owner={owners[card.kind]}
                                 >
                                     <CardContent
                                         card={card}
@@ -110,7 +141,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                                     />
                                 </article>
                             ) : (
-                                <CompletedCard label={summary(card)}>
+                                <CompletedCard label={summary(card)} owner={owners[card.kind]}>
                                     <CardContent
                                         card={card}
                                         hasGroup={hasGroup}

@@ -2,6 +2,7 @@ import { useId } from "react"
 import { maxSentence } from "@/app/translator/request"
 import { BallotCards } from "@/components/stage/ballot-cards"
 import { RuleSteps } from "@/components/stage/rule-playback"
+import { Snag, type SnagMood } from "@/components/stage/snag"
 import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
@@ -11,11 +12,31 @@ import { change, editor, playback, problem, reading } from "./script"
 import { StepEditor } from "./step-editor"
 import type { Writing } from "./trail"
 
-export function CardHeading({ children }: { children: string }) {
-    return (
-        <h2 data-card-heading tabIndex={-1} className="dinner-card-heading">
+export function CardHeading({
+    children,
+    mood,
+    speaks = false
+}: {
+    children: string
+    mood?: SnagMood
+    speaks?: boolean
+}) {
+    const heading = (
+        <h2
+            data-card-heading
+            tabIndex={-1}
+            className={speaks ? "snag-bubble dinner-speech" : "dinner-card-heading"}
+        >
             {children}
         </h2>
+    )
+    return mood ? (
+        <div className="dinner-snag-heading">
+            <Snag mood={mood} size={48} />
+            {heading}
+        </div>
+    ) : (
+        heading
     )
 }
 

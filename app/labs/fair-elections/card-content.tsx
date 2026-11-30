@@ -73,7 +73,7 @@ export function CardContent({
         case "reading":
             return (
                 <div aria-live="polite">
-                    <CardHeading>{reading.working}</CardHeading>
+                    <CardHeading mood="thinking">{reading.working}</CardHeading>
                 </div>
             )
         case "detail": {
@@ -177,7 +177,9 @@ export function CardContent({
         case "no-new-group":
             return (
                 <>
-                    <CardHeading>{change[card.result]}</CardHeading>
+                    <CardHeading mood={card.result === "held" ? "impressed" : "thinking"} speaks>
+                        {change[card.result]}
+                    </CardHeading>
                     {actions ? (
                         <Button className="justify-self-start" onClick={actions.reveal}>
                             {change.history}

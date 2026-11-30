@@ -37,7 +37,9 @@ export function VotingObjection({
             : objection.sample
     return (
         <>
-            <CardHeading>{objection[opening]}</CardHeading>
+            <CardHeading mood="found" speaks>
+                {objection[opening]}
+            </CardHeading>
             <VotingPlayback
                 election={election}
                 label={sample}
@@ -129,7 +131,9 @@ export function ObjectionVerdict({
               : objection.no(winner, favorite)
     return (
         <>
-            <CardHeading>{line}</CardHeading>
+            <CardHeading mood="found" speaks>
+                {line}
+            </CardHeading>
             <p>{objection.keepGroup}</p>
             {onChange ? (
                 <div className="flex flex-wrap gap-2">

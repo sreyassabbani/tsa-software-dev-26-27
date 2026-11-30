@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
-import { buttonVariants } from "@/components/ui/button"
 import { type NotePair, readSignal, type Spot } from "@/labs/secret-messages/meetup"
 import { openSources } from "@/labs/secret-messages/open"
 import { Ink } from "./stamp"
@@ -8,14 +7,7 @@ import { Ink } from "./stamp"
 export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) {
     const repeated = readSignal(notes[0]) === readSignal(notes[1])
     return (
-        <Screen
-            top={<LabTopBar title="Secret Messages" detail="Archive" />}
-            dock={
-                <Link to="/recap-practice" className={buttonVariants({ width: "full" })}>
-                    Try the recap challenge
-                </Link>
-            }
-        >
+        <Screen top={<LabTopBar title="Secret Messages" detail="Archive" />}>
             <Kicker>The archive · 1586</Kicker>
             <h1 className="my-3 text-3xl font-semibold">Mary’s key worked like yours</h1>
             <p>
@@ -53,9 +45,6 @@ export function MeetupHistory({ notes, spot }: { notes: NotePair; spot: Spot }) 
                 </figcaption>
             </figure>
             <div className="flex flex-wrap gap-x-5">
-                <Link className="py-3 underline" to="/challenges">
-                    Weekend challenges
-                </Link>
                 <Link className="py-3 underline" to="/labs/telegram">
                     Scramble a whole telegram
                 </Link>

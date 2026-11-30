@@ -38,10 +38,8 @@ Pinned by `labs/shorter-messages/by-hand-run.test.ts`.
 2. **Send it to the next attack (1952).** The screen reads "Tried on your code: a length check. It passed. No one has a test for mixed-up messages yet."
 3. **Send it to the next attack (1953).** The screen reads "Both arrive as 00": A, or E E. It is credited to Sardinas and Patterson, 1953.
 4. **Repair it** keeps the table. Give every letter 3 bits (`000` to `111`) and send. It is broken by *a length check*: 738 bits against 734 possible.
-5. Type E=`00`, R=`010`, O=`011`, A=`100`, N=`101`, T=`110`, S=`1110`, I=`1111`. It passes at 734 bits, and only now do the predecessor card and toolkit entry appear.
 
 ## What these checks cover
 
-- **Method names:** before the reveal, no string names the learner's method. The tests `arsenal.test.ts` (Fair Elections), `torn-qr.test.ts` and `pre-reveal-names.test.tsx` (Shorter Messages) check this. A toolkit entry is written only when the learner opens the reveal.
 - **Reload:** reloading mid-invent and on the judged screen recovers in all three labs.
 - **Keyboard:** tab order reaches every input and button on the invent and judged screens.

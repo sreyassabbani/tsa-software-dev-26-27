@@ -4,7 +4,7 @@ Known gaps, each with the test that proves it's done.
 
 ## Secret Messages, the first lab
 
-The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenges and the deeper telegram exercise at `/labs/telegram`. The remaining items below concern the telegram exercise. There, a learner goes from the open beat through invent (with custom message input and live measurements), the full-screen crux beat on every break, repair, the reveal beat (archival public-domain images + `"Yours"` vs. `"Theirs"` comparison), the predecessor card, and the cited life step, with persistent one-time pad reuse history and device `Continue` / `Start fresh` (+ `Undo`). Attacks run in a Web Worker. Still open:
+The Secret Messages opening starts at `/labs/secret-messages` and links to the deeper telegram exercise at `/labs/telegram`. There, a learner goes from the open beat through invent (with custom message input and live measurements), the full-screen crux beat on every break, repair, the reveal beat (archival public-domain images + `"Yours"` vs. `"Theirs"` comparison), the predecessor card, and the cited life step, with persistent one-time pad reuse history and device `Continue` / `Start fresh` (+ `Undo`). Attacks run in a Web Worker. Still open:
 
 - **Check the opening's facts.** `labs/secret-messages/open.ts` records `openCitations` for The National Archives Source 6 (`SP 53/22, f.1`) and Lasry et al. (2023, *Cryptologia* 47(2), pp. 101–202), but both URLs block automated fetches, so a human still has to confirm the lines directly in a browser.
   - **Done when:** a teammate confirms each caption against those pages in a browser and records any final page/section edits next to it.
@@ -17,7 +17,6 @@ The meetup lab starts at `/labs/secret-messages`. Its archive links to Challenge
 
 - **Finish the by-hand screen.** The learner can grow a worked phrase over multiple attempts and add up to three more separate examples. Explicit `"Keep them as they are"` handling for unseen letters is in place. Remaining: manual usability check with students or judges.
 - **Fair Elections:** `"last-places"` was removed from `authoringOptions` so the by-hand composer builds counting rules in smaller steps (`app/labs/fair-elections/step-editor.tsx`). Legacy drafts using `"last-places"` still load.
-- **Mixed practice (`/mix`) & follow-up (`/follow-up`):** the named-tool quiz has been replaced with open-ended contrasting cases and the festival shortlist, backed by a device-local next-problem suggestion prototype (`labs/mixed-challenges/next-problem.ts`). What remains is trying the cases with students and checking transfer on unfamiliar problems.
 
 - **Plan:** [Invent in your own words](docs/invent-in-your-words.md) replaces the menus with a blank page: the learner's own words or a worked example, read back by the engine.
 - **Done when:** for each lab, a first-time learner's first screen offers only raw moves (edit a letter's mapping, choose which bits a new bit checks, type a code per letter, write their own counting rule), no visible label names a method or a family, the method's name first appears in the reveal, and failure screens show evidence without the repair. A reviewer who has not seen the lab can't finish it by picking the most sophisticated-sounding option.
@@ -74,3 +73,8 @@ The lab track softened or re-sourced these on 2026-11-29. Automated fetches coul
   - The first era is labeled 1947 (relay computers halting). It is cited to the same paper, which only places it in the 1940s.
 - **Shorter Messages:** the Sardinas–Patterson IEEE page (https://ieeexplore.ieee.org/document/6770490), the Huffman 1952 DOI metadata, Kraft's 1949 thesis contents (https://dspace.mit.edu/handle/1721.1/12390), and the Library of Congress Morse papers page.
 - **Done when:** a teammate opens each page in a browser and either confirms the claim or edits it in that lab's `history.ts`.
+
+## Retire compatibility links and callbacks
+
+- **What:** remove the `/mix` redirect and unused Toolkit recording callback after the Fair Elections controller and other lab controllers stop calling them. Remove the Secret Messages opening when its home pathway and the shared sample no longer reference it.
+- **Done when:** no shipped route or lab imports those compatibility points, and CI and the offline check pass after they are deleted.

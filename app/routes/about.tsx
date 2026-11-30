@@ -59,11 +59,8 @@ function AboutReframe() {
             <section className="mt-6 border-rule border-t pt-4">
                 <h2 className="editorial-sub">Use it with a class</h2>
                 <p className="mt-3">
-                    Ask students to complete the meetup and recap on their own. When the comparison
-                    opens, ask them which detail changed and whether their original reasons
-                    accounted for it. On a later day, ask them to try the festival shortlist before
-                    discussing the connection. Use the learning record to review their first
-                    decisions together.
+                    Explore a voting rule or a cipher together, then discuss what each result
+                    reveals.
                 </p>
                 <div className="mt-2 flex flex-wrap gap-x-4">
                     <Link to="/classroom" className="nav-link">
@@ -72,7 +69,7 @@ function AboutReframe() {
                 </div>
             </section>
             <Link to="/labs/secret-messages" className={buttonVariants({ className: "mt-6" })}>
-                Try the meetup <ArrowRight aria-hidden="true" className="size-4" />
+                Try Secret Messages <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
         </Screen>
     )

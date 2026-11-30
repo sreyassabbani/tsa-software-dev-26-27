@@ -10,7 +10,6 @@ People often know enough to solve a problem and still can't solve it, because th
 - A strong math student can't use the math on a messy real situation.
 - An employee finishes training and freezes when something unexpected happens.
 
-Educational psychology calls this **inert knowledge**. A learner may be able to use a method when it is named and still miss when it applies. Practice grouped by topic can make this distinction hard to see. The heading already does some of the choosing for the learner. [Rohrer and Taylor, mixed practice experiments](https://link.springer.com/article/10.1007/s11251-007-9015-8)
 
 **Learning the method.** In a lab, the learner proposes an answer to a problem and sees a concrete case their answer cannot handle. A short explanation names what happened and helps them revise. Kapur's math studies give us a reason to put a problem before instruction. Our design hypothesis is that a counterexample generated from the learner's own attempt gives that explanation a clear job. [Kapur, problem solving before instruction](https://onlinelibrary.wiley.com/doi/full/10.1111/cogs.12107)
 
@@ -44,7 +43,6 @@ This keeps the five moves from the original concept: the problem is the *Encount
 
 ## A lab from start to finish: Secret Messages
 
-**Current first session.** Start at the homepage, make a private key, and send two meetup notes. See what the friend reads and what the interceptor can infer. Revise the notes and compare the key with Mary’s chart. The archive leads into recap practice, where the learner makes and explains two publishing decisions before seeing either outcome. Both drafts are identical. Only the symbol on an earlier public post changes. The final comparison shows what a viewer could work out in each edition and connects that evidence back to the meetup. Decisions stay on the device and can be reviewed from home.
 
 **Deeper telegram exercise.** The longer historical progression follows below.
 
@@ -100,8 +98,6 @@ This replaces the "quiet mascot" rule in [principles](principles.md) for this en
 
 ## Around the labs
 
-- **Challenges:** mixed problems that ask for a decision and a reason before naming a lab or method. The recap and mixed practice ask learners to describe a real action and give their reason before seeing the comparison. The mixed run interleaves the two case pairs with an ordinary schedule decision so the student cannot assume each task calls for a lab method. [Paper challenge designs](lesson-design.md#mixed-challenges-on-paper)
-- **Toolkit:** everything you've invented, who invented it first, and how it breaks.
 - **Cinematic beats:** three short full-screen moments per lab, all starring the adversary (see [where video goes](#who-its-for-and-why-a-phone)).
 - **Judge vs. judge:** two people at the table attack each other's ciphers.
 - **Class mode:** a class runs a real ranked vote through everyone's rules, or holds a cipher war. Real decisions, not invented ones.
@@ -170,7 +166,6 @@ Brilliant shows you its own representation and grades your answers. Here there's
 
 - **Inside a lab:** a repeatable test can show what the engine finds, whether a repair addresses it, and where that repair stops working.
 - **Outside the lab:** the learner's first decision and reason on an unlabeled case can show whether they used the relevant clue on that occasion. A companion case can expose a lucky answer or a rule applied everywhere.
-- **Current claim:** The meetup and recap pair provides practice in both moves. The first decisions and reasons show what the learner noticed on that occasion. Durable learning and the benefit of one teaching order over another remain open.
 
 ## Release plan
 
@@ -179,20 +174,13 @@ Brilliant shows you its own representation and grades your answers. Here there's
   - The engine primitives every lab shares: seeded randomness, counting, search, recognition, the era-locked adversary, timelines with enforced time limits, and the lab flow.
   - The interface primitives, and a component gallery at `/dev`.
   - Details in the [spec](software-dev/spec.md#architecture).
-- **Done (2026-11-29): the four State labs on screen,** offline install, the Toolkit, mixed challenges and judge vs. judge, then a responsive redesign and a copy pass.
-- **First transfer milestone:** the homepage leads from the meetup to the recap pair. Learners submit both decisions before seeing feedback, can resume after the first decision, and can review their reasons beside the evidence. The production offline check exercises the whole path.
-- **Mixed practice and teaching milestone:** `/mix` asks for a decision and a short reason in five situations. Learners can mark the records they used. It shows what the evidence supports only after the learner has answered all five. `/about` ties the practice to the TSA prompt and shows how a teacher can discuss the learner’s original decisions.
-- **Follow-up and teaching record:** the festival task asks learners to publish a usable shortlist while keeping identities private. It records the first notice and reason, then shows what viewers and finalists could infer. The learning record gathers the learner’s own decisions and evidence marks for classroom discussion or printing.
-- **Classroom milestone:** the homepage shows where the learner is in the practice sequence. Students can export completed decisions from the learning record. The classroom view opens those files locally. Teachers can compare one case across the class or read two cases within each record, including the recap and later festival shortlist.
 - **Next: continue inventing in your own words,** in the order in [the design](invent-in-your-words.md#build-order).
-- **Georgia State (freeze Feb 12, verify locally):** Telegram invented in the learner's own words (translator, by-hand path, friend check, 1883 era), and the presets removed from every lab. Polish Telegram and one Fair Elections counterexample for the live run. Prepare one unlabeled challenge. Keep Torn QR Codes and Shorter Messages ready for a short worked example if asked. Treat further lecture production, the Toolkit, and judge vs. judge as secondary to rehearsing the main path.
 - **Nationals (mid-May):** Secrets in Public, Who Gets Which School, Ranking the Web, the Deep End, class mode and a teacher view.
 
 ## Status
 
 [The plan](plan.md) lists the open issues, who owns which files, and which can run at the same time.
 
-**Judging priority.** Open with the meetup and an unlabeled recap decision to show the learning problem. Use Telegram to demonstrate how the engine tests a learner’s rule. Give Fair Elections one live rule change and the resulting counterexample. Give the remaining labs a credible working example and the option to show more if asked. The longer paper lectures are material for the learner experience. [Live presentation plan](software-dev/presentation.md)
 
 - **Proposed 2026-11-25, not yet recorded by the team.** Record the decision here.
 - **Open:** the name.

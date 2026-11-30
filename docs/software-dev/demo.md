@@ -50,7 +50,6 @@ Reinstall after every change we want in the demo. An update reaches an installed
 
 ## Between judges and between rounds
 
-- Use **Start fresh** on the judging device between panels. Prepare the meetup notes and supporting labs again. Confirm both printed recap editions are ready.
 - **Rehearsed cached sentences** (in `app/translator/demo-cache.json`, no API credentials needed; see [lab-track.md](lab-track.md) for the full scripted walkthroughs):
   - **Telegram (`/labs/telegram`):** `"move every letter one forward"` (1 reading; Al-Kindi breaks in 873); `"shift each letter by its place"` (2 readings to compare side by side); `"use the word lemon. each of its letters says how far to shift (a=0), and repeat the word"` (survives 1586, falls in 1863).
   - **Torn QR (`/labs/torn-qr`):** `"send it three times"` (2 readings: repeat each bit vs. resend whole message; survives 1 bit flip in 1947, breaks on 2 flips in 1960); `"add one more bit so the total number of 1s is always even"` (1 reading, 5-bit even parity).
@@ -84,7 +83,6 @@ Record the reset steps actually used, the device fallback that worked, and where
 
 ## The path a judge takes
 
-The run of show is in the [presentation plan](presentation.md#live-judging-rehearsal-target-615). Start with the meetup evidence, then let the judge decide what they would share in the two recaps. If a judge declines, a presenter makes the decisions live.
 
 ## If something goes wrong
 
@@ -113,6 +111,5 @@ The run of show is in the [presentation plan](presentation.md#live-judging-rehea
 
 - Verify the installed build handles a first-attempt cipher that survives and a judge who prefers that the team drive.
 - Verify the Fair Elections counterexample path within its allotted time and label the Burlington profile accurately before using it.
-- Rehearse the implemented festival shortlist as a second transfer example. Print the scenario if the table needs a paper fallback.
 - Testing the install and airplane mode on a real iPhone.
 - Timing the slowest crack on the oldest phone we'll bring.

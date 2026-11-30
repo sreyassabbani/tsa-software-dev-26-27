@@ -7,7 +7,6 @@ Started 2026-11-29. Scope is TSA Software Development only.
 | Workstream | Difficulty | Assignment | Owned files |
 | --- | --- | --- | --- |
 | Validated rule grammar, interpreter, undo checks, bounded inference from examples | Hard | One Sol agent | New `labs/secret-messages/rules/` modules and tests |
-| Draft validation, save, reload and resume | Medium | One Luna agent | `app/lib/progress*`, meetup, QR/compression/elections lab controllers |
 | Shared typography, spacing and controls | Small | Big Pickle, continuing Beam's partial edits after its free quota failed | Existing CSS and generic button primitives |
 | App integration, offline journeys, review and GitHub delivery | Integration | Parent | Telegram workbench, home, scripts and documentation |
 
@@ -39,8 +38,6 @@ The network translator, full Telegram screen replacement, captured-instructions 
 
 - Sol delivered validating grammar, interpreter, inverse and collision checks, descriptions, inference from up to four examples, and 44 new invariant tests. Supported steps are fixed shifts, progressive shifts, reversal and partial/complete letter tables, composed in bounded programs.
 - The initial Telegram by-hand panel accepts one example and displays the engine's readings. Only reversible fixed-shift readings currently apply to the existing draft/attack pipeline; the other supported grammar stays explicitly preview-only in this first UI slice.
-- Luna delivered save/reload recovery for meetup editor state and the three other lab drafts, safe hydration, constructor-checked verdict reconstruction, and reset/undo compatibility. Parent review fixed JSON-null decoding and preservation of empty check-bit coverage, with regression tests.
 - Beam's partial typography work was completed by the user-authorized Big Pickle agent after Beam hit its free limit. Shared type/control tokens now cover the existing surfaces. Parent phone review corrected the clipped sample selector and wrapped eyebrow.
-- The production offline journey verifies authored by-hand application, draft reloads, unknown meetup outcomes, sharing-choice recovery, QR/compression/election recovery, responsive layouts and reset/undo. It makes no external network requests.
 
 **Later, 2026-11-29:** the Telegram rules above were folded into the engine in `labs/secret-messages/rule*.ts`, which has one grammar, interpreter and inference. The by-hand panel was replaced by the blank invent screen.

@@ -4,21 +4,15 @@ The format and the rating form are in the [judging overview](README.md). Judges 
 
 ## Live judging rehearsal (target 6:15)
 
-Open with the meetup and recap practice. Prepare a sent pair of meetup notes for the timed demo so both judges can see the evidence immediately. Invite one judge to make the recap decisions and explain them before opening the comparison.
 
 | Time | What happens | Required heading |
 | --- | --- | --- |
-| 0:00–1:35 | Show the two meetup notes and what the observer could work out. Open recap practice and ask the judge what they would share in each edition and why. Show both decisions beside the viewer's evidence after they commit. Keep paper copies of both editions ready as a fallback. | Demonstration and design process |
-| 1:35–2:15 | Run a prepared Telegram rule through the engine and point to the evidence it finds. If the clock permits, change one part of the rule and run it again. | Demonstration |
+| 0:00–2:15 | Run a prepared Telegram rule through the engine and point to the evidence it finds. If the clock permits, change one part of the rule and run it again. | Demonstration |
 | 2:15–2:50 | Open Fair Elections in a prepared state. Let a judge pick a voting rule, or change one rank weight. Run the engine and show a searched counterexample. Say what criterion the rule fails and point to the ballots that make it fail. If the runner uses Burlington, call the built-in data a reconstructed three-finalist profile. | Demonstration |
-| 2:50–3:30 | Name the audience and the difference the two decisions illustrate. A high school student can try a method in a short session, then face a problem that gives them no chapter heading. In the recap example a symbol visible in an earlier post changes what a viewer can infer. A teacher can ask the class which evidence mattered in each edition. | End-user applications |
-| 3:30–4:35 | Show one design revision. An editor can change a symbol without checking the earlier post. The recap pair records the learner's first decision and reason in both editions before showing feedback. Explain what the live answer illustrates and that we have yet to measure durable learning. | Design process |
-| 4:35–5:50 | Trace the judge's input through the shared lab contract, the selected attack, the evidence returned, and the revised run. Open the relevant code and one automated test on the laptop. Each presenter should be able to explain an analogous path in another submitted module. | Information on the design |
+| 2:50–5:50 | Trace the judge's input through the shared lab contract, the selected attack, the evidence returned, and the revised run. Open the relevant code and one automated test on the laptop. Each presenter should be able to explain an analogous path in another submitted module. | Information on the design |
 | 5:50–6:15 | Close on the learner's decision. Use the remaining 45 seconds under the seven-minute cap to absorb an interruption or a slow interaction. | |
 
-If a judge declines, a presenter makes both choices live and a teammate explains the result. If time runs short, keep the recap comparison, design process and code segments. Every judge evaluates independently. The team can control its own run of show and prepare for questions midstream.
 
-**The three-minute version:** 90 seconds for the meetup, recap decisions and comparison, 60 seconds for the audience, design and engine, and 30 seconds for a code example and close. Fair Elections stays ready if asked.
 
 **What counts as a supporting lab.** Show one working input and its result if a judge asks for breadth. Torn QR Codes needs a bit flip with the resulting read. Shorter Messages needs two input strings that the engine actually finds share a code. Both deserve a resettable state and an explanation any teammate can give. The longer lesson scripts are for teaching and can inform the on-screen moments. There is room for one short second-domain proof in the scored run.
 

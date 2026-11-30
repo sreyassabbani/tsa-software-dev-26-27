@@ -1,4 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router"
-import { MixedPractice } from "@/app/challenges/mixed-practice"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
-export const Route = createFileRoute("/mix")({ component: MixedPractice })
+export const Route = createFileRoute("/mix")({
+    beforeLoad: () => {
+        throw redirect({ to: "/" })
+    }
+})

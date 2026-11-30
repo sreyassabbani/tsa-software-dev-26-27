@@ -30,7 +30,6 @@ Nothing on the rating form scores looks (see the [judging overview](README.md)).
 - **The open beat** runs up to 10 seconds: one image, one line of stakes, one question. It never includes the solution.
 - **The crux beat** runs up to 8 seconds, the moment the adversary breaks you: your own message collapsing into a letter count, the bit it slipped past your scheme. Then it holds on the smallest failure.
 - **The reveal beat** runs up to 75 seconds: the inventor's story, with your invention beside theirs.
-- **The empty Toolkit** shows the outline of the first card with the words "Your first invention goes here".
 - **Resetting a lab,** or **Start fresh** for the whole device, offers Undo, not "Are you sure?"
 
 ## Components

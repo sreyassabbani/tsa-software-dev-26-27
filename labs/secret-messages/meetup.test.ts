@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test"
 import { deliver, intercept, type KeyEntry } from "./meetup"
-import { readStory } from "./story"
 
 const key: KeyEntry[] = [
     { signal: "moon base", spot: "arcade" },
@@ -32,15 +31,4 @@ test("different signals for one place work on the first attempt", () => {
     const result = deliver(key, ["moon base", "nova"], "arcade")
     expect(result.arrived).toBe(true)
     expect(result.intercepted.repeated).toBe(false)
-})
-test("a public mark can link either speaker, and wiping every mark loses the exchange", () => {
-    expect(readStory(["✿", "☄"]).linkedLines[0]?.speaker).toBe(1)
-    expect(readStory(["☄", "☂"]).linkedLines[0]?.speaker).toBe(0)
-    expect(readStory(["", ""])).toEqual({ linkedLines: [], speakersDistinct: false })
-    expect(readStory(["✿", "☂"])).toEqual({ linkedLines: [], speakersDistinct: true })
-})
-
-test("an unchanged dinner draft links to Jules only in the matching edition", () => {
-    expect(readStory(["✿", "☄"], "☄").linkedLines).toHaveLength(2)
-    expect(readStory(["✿", "☄"], "♞").linkedLines).toHaveLength(0)
 })

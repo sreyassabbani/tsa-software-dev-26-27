@@ -31,7 +31,6 @@ The adversary tries every technique known in the current era, oldest first. It r
 
 ### Secret Messages (first build, and the demo)
 
-The meetup comes first. The friend decodes both signals using the learner’s private key, and the interceptor compares the outgoing notes. The learner revises, compares their key with Mary’s chart, then makes two decisions in an unlabeled recap challenge. The comparison stays hidden until both decisions and reasons are recorded.
 
 #### Telegram (the lead demo)
 
@@ -81,15 +80,12 @@ The meetup comes first. The friend decodes both signals using the learner’s pr
 
 ## Screens (phone, vertical)
 
-1. **Home:** the lab cards, the Toolkit and Challenges, plus **Continue** when a lab is in progress and **Start fresh**, which clears this device's progress for the next person (with Undo). The first tap opens the meetup workbench. At the judging table the phone starts at the meetup workbench.
 2. **Open beat:** full screen, up to 10 seconds, captions on, tap to skip.
 3. **Workbench:** a blank way in (your words, or an example worked by hand), the engine's reading of it, and a live preview (your encrypted message, your code, your rule's winner).
 4. **Attack:** the adversary's line and the attack working on screen: letters being counted, bits flipping, ballots tallying. When it breaks you, the **crux beat** (up to 8 seconds) plays full screen, then holds on the smallest failure.
 5. **Predecessor card:** "You just invented ___ (year, person)," with your invention beside theirs.
 6. **Reveal beat:** full screen and vertical, up to 75 seconds, built from the learner's own invention. Tap to pause, captions always on.
 7. **Life:** the real-world try (scan a QR code, compress your text, the class vote).
-8. **Toolkit:** each invention with its predecessor and the attack that beat it.
-9. **Challenges:** a mixed problem; pick a tool from your Toolkit, or "none fits."
 
 ## Features and the points they earn
 
@@ -101,7 +97,6 @@ The meetup comes first. The friend decodes both signals using the learner’s pr
 | Rule grammar, interpreter, undo check and inference from a worked example; a translator whose output the engine verifies, with an eval set | Complexity, Coding Explanation, Resources and AI Reflection |
 | Huffman builder (priority queue), Hamming syndrome decoder, voting-rule interpreter | Complexity, Coding Explanation |
 | Cinematic beats generated from the learner's invention, with time limits enforced in code | Creativity, Technical Skill |
-| The lab flow as an explicit state machine, and the Toolkit | Technical Skill (flow) |
 | Challenges that mix tools | benefit; the inert-knowledge claim |
 | Judge vs. judge, class mode | end-user applications |
 | Installable offline web app | Technical Skill; the no-Wi-Fi rule |
@@ -146,7 +141,6 @@ Each module stays small, pure and commented, and is listed in the root README's 
 | Interface primitives | `components/ui/` | Button | built |
 | Product primitives | `components/stage/` | screen, glyphs, tally, adversary mark and line, failure panel, predecessor card, scene player | built |
 | Labs | `labs/` | one folder per lab: its invention, attacks, families and beats, built on the contract | the four State labs built |
-| App | `app/` | routes: home, the labs, Toolkit, challenges, judge vs. judge, and the component gallery at `/dev`; lab screens in `app/labs/` | built |
 
 **Run it:**
 ```sh

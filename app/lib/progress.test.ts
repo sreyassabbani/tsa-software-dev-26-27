@@ -8,13 +8,9 @@ import {
     loadProgress,
     markLabCompleted,
     PROGRESS_KEY,
-    recordToolkitEntry,
     restoreDeviceProgress,
     saveFairElectionsDraft,
-    saveFestivalEdition,
     saveMeetupDraft,
-    savePracticeAttempt,
-    saveRecapDecision,
     saveShorterMessagesDraft,
     saveTelegramDraft,
     saveTornQrDraft,
@@ -53,74 +49,25 @@ function memoryStorage(): Storage {
 }
 
 describe("device progress and Start fresh with Undo", () => {
-    it("keeps mixed decisions alongside the recap and restores them on Undo", () => {
+    it("loads older progress with removed practice fields without losing lab drafts", () => {
         const storage = memoryStorage()
-        const first = {
-            id: "checkout-copy",
-            action: "Hold it",
-            reason: "One slip is a copy."
-        } as const
-        const recap = { kind: "leave-out", reason: "The public symbol matches." } as const
-        saveRecapDecision(0, recap, undefined, storage)
-        expect(savePracticeAttempt(first, [], storage)).toEqual([first])
-        expect(savePracticeAttempt({ ...first, action: "Bin 3" }, [], storage)).toEqual([first])
-        markLabCompleted("fair-elections", storage)
-        expect(loadProgress(storage).practiceAttempts).toEqual([first])
-        expect(loadProgress(storage).recapPractice).toEqual([recap])
-        const backup = clearAllDeviceProgress(storage)
-        expect(loadProgress(storage).practiceAttempts).toBeUndefined()
-        restoreDeviceProgress(backup, storage)
-        expect(loadProgress(storage).practiceAttempts).toEqual([first])
-    })
-
-    it("saves both festival decisions only after the second, including through reset and undo", () => {
-        const storage = memoryStorage()
-        const first = {
-            entries: [
-                { code: "P63", sendPrivately: true },
-                { code: "P42", sendPrivately: false }
-            ],
-            reason: "The old program matches."
-        } as const
-        const second = {
-            entries: [
-                { code: "P17", sendPrivately: false },
-                { code: "P42", sendPrivately: false }
-            ],
-            reason: "The old program differs."
-        } as const
-        saveFestivalEdition("first", first, storage)
-        expect(loadProgress(storage).festival).toBeUndefined()
-        expect(loadProgress(storage).festivalPending).toEqual(first)
+        storage.setItem(
+            PROGRESS_KEY,
+            JSON.stringify({
+                meetup: { scene: "friday", notes: ["old", ""], key: [] },
+                recapPractice: [{ kind: "leave-out" }],
+                practiceAttempts: [{}],
+                festival: {},
+                festivalPending: {},
+                festivalContrast: {},
+                completedLabs: ["telegram"]
+            })
+        )
+        expect(loadProgress(storage)).toMatchObject({
+            meetup: { scene: "friday", notes: ["old", ""], key: [] },
+            completedLabs: ["telegram"]
+        })
         expect(hasDeviceProgress(storage)).toBe(true)
-        saveFestivalEdition("first", second, storage)
-        expect(loadProgress(storage).festival).toBeUndefined()
-        expect(loadProgress(storage).festivalPending).toEqual(first)
-        saveFestivalEdition("second", second, storage)
-        expect(loadProgress(storage).festival).toEqual(first)
-        expect(loadProgress(storage).festivalContrast).toEqual(second)
-        expect(loadProgress(storage).festivalPending).toBeUndefined()
-        const backup = clearAllDeviceProgress(storage)
-        expect(loadProgress(storage).festival).toBeUndefined()
-        restoreDeviceProgress(backup, storage)
-        expect(loadProgress(storage).festivalContrast).toEqual(second)
-    })
-
-    it("keeps recap decisions across reload, lab completion, reset and undo", () => {
-        const storage = memoryStorage()
-        const first = { kind: "leave-out", reason: "The public post shared a symbol." } as const
-        const second = { kind: "share", badges: ["✿", "☄"], reason: "The symbols differ." } as const
-        const saved = saveRecapDecision(0, first, undefined, storage)
-        expect(hasDeviceProgress(storage)).toBe(true)
-        expect(loadProgress(storage).recapPractice).toEqual([first])
-        expect(saveRecapDecision(0, second, undefined, storage)).toEqual(saved)
-        expect(saveRecapDecision(1, second, undefined, storage)).toEqual([first, second])
-        markLabCompleted("secret-messages", storage)
-        expect(loadProgress(storage).recapPractice).toEqual([first, second])
-        const backup = clearAllDeviceProgress(storage)
-        expect(loadProgress(storage).recapPractice).toBeUndefined()
-        restoreDeviceProgress(backup, storage)
-        expect(loadProgress(storage).recapPractice).toEqual([first, second])
     })
 
     it("rejects a meetup result with no stored verdict", () => {
@@ -206,40 +153,6 @@ describe("device progress and Start fresh with Undo", () => {
         const afterMeetup = loadProgress(storage)
         expect(afterMeetup.meetup).toBeUndefined()
         expect(afterMeetup.completedLabs).toEqual(["telegram", "secret-messages"])
-    })
-
-    it("records and deduplicates Toolkit entries and clears/restores them with Start fresh", () => {
-        const storage = memoryStorage()
-        recordToolkitEntry(
-            {
-                id: "torn-qr:hamming-7-4",
-                labId: "torn-qr",
-                labTitle: "Torn QR Codes",
-                summary: "7 bits per 4 data bits",
-                predecessor: "Hamming(7,4) (1950)",
-                status: "Held in 1947"
-            },
-            storage
-        )
-        recordToolkitEntry(
-            {
-                id: "torn-qr:hamming-7-4",
-                labId: "torn-qr",
-                labTitle: "Torn QR Codes",
-                summary: "7 bits per 4 data bits",
-                predecessor: "Hamming(7,4) (1950)",
-                status: "Broken by flipping two bits at once (1960)"
-            },
-            storage
-        )
-        expect(hasDeviceProgress(storage)).toBe(true)
-        expect(loadProgress(storage).toolkit?.length).toBe(1)
-        expect(loadProgress(storage).toolkit?.[0]?.status).toContain("1960")
-
-        const backup = clearAllDeviceProgress(storage)
-        expect(hasDeviceProgress(storage)).toBe(false)
-        restoreDeviceProgress(backup, storage)
-        expect(loadProgress(storage).toolkit?.length).toBe(1)
     })
 
     it("roundtrips each validated lab draft and keeps new drafts visible to Start fresh", () => {

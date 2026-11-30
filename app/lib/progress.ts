@@ -5,19 +5,7 @@ import type { TelegramDraft } from "@/app/labs/secret-messages/saved-draft"
 import type { LabDraftStage } from "@/app/labs/shared/saved-stage"
 import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
 import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
-import {
-    appendPracticeAttempt,
-    type PracticeAttempt,
-    readPracticeAttempts
-} from "@/labs/mixed-challenges/attempts"
-import { type FestivalDecision, readFestivalDecision } from "@/labs/mixed-challenges/festival"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
-import {
-    type RecapDecision,
-    type RecapPractice,
-    readRecapPractice,
-    recordRecapDecision
-} from "@/labs/secret-messages/recap-practice"
 import type { CodeTable } from "@/labs/shorter-messages"
 
 export const PROGRESS_KEY = "reframe:progress:v1"
@@ -65,13 +53,7 @@ export type DeviceProgress = {
     readonly tornQr?: TornQrDraft
     readonly shorterMessages?: ShorterMessagesDraft
     readonly fairElections?: FairElectionsDraft
-    readonly recapPractice?: RecapPractice
-    readonly practiceAttempts?: readonly PracticeAttempt[]
-    readonly festival?: FestivalDecision
-    readonly festivalPending?: FestivalDecision
-    readonly festivalContrast?: FestivalDecision
     readonly completedLabs: readonly string[]
-    readonly toolkit?: readonly ToolkitEntry[]
 }
 
 export type DeviceBackup = {
@@ -229,27 +211,15 @@ export function loadProgress(storage?: Storage): DeviceProgress {
                 ? parsed.shorterMessages
                 : undefined,
             fairElections: readFairElectionsDraft(parsed.fairElections),
-            recapPractice: readRecapPractice(parsed.recapPractice),
-            practiceAttempts: readPracticeAttempts(parsed.practiceAttempts),
-            festival: readFestivalDecision(parsed.festival),
-            festivalPending: readFestivalDecision(parsed.festivalPending),
-            festivalContrast: readFestivalDecision(parsed.festivalContrast),
-            completedLabs,
-            toolkit: Array.isArray(parsed.toolkit) ? parsed.toolkit : undefined
+            completedLabs
         }
     } catch {
         return { completedLabs: [] }
     }
 }
 
-export function recordToolkitEntry(entry: ToolkitEntry, storage?: Storage): void {
-    const store = getStorage(storage)
-    if (!store) return
-    const current = loadProgress(store)
-    const existing = current.toolkit ?? []
-    const toolkit = [...existing.filter((item) => item.id !== entry.id), entry]
-    writeProgress({ ...current, toolkit }, store)
-}
+// Existing lab controllers still call this until their reveal flows are updated.
+export function recordToolkitEntry(_entry: ToolkitEntry, _storage?: Storage): void {}
 
 export function saveMeetupDraft(draft: MeetupDraft, storage?: Storage): void {
     const store = getStorage(storage)
@@ -283,65 +253,6 @@ export function saveFairElectionsDraft(draft: FairElectionsDraft, storage?: Stor
     writeProgress({ ...loadProgress(store), fairElections: draft }, store)
 }
 
-export function saveRecapDecision(
-    edition: 0 | 1,
-    decision: RecapDecision,
-    fallback: RecapPractice | undefined,
-    storage?: Storage
-): RecapPractice | undefined {
-    const store = getStorage(storage)
-    if (!store) return recordRecapDecision(fallback, edition, decision)
-    const current = loadProgress(store)
-    const saved =
-        (current.recapPractice?.length ?? 0) >= (fallback?.length ?? 0)
-            ? current.recapPractice
-            : fallback
-    const next = recordRecapDecision(saved, edition, decision)
-    if (next !== saved) writeProgress({ ...current, recapPractice: next }, store)
-    return next
-}
-
-export function savePracticeAttempt(
-    attempt: PracticeAttempt,
-    fallback: readonly PracticeAttempt[],
-    storage?: Storage
-): readonly PracticeAttempt[] {
-    const store = getStorage(storage)
-    if (!store) return appendPracticeAttempt(fallback, attempt)
-    const current = loadProgress(store)
-    const saved = current.practiceAttempts ?? []
-    const attempts = saved.length >= fallback.length ? saved : fallback
-    const next = appendPracticeAttempt(attempts, attempt)
-    if (next !== attempts) writeProgress({ ...current, practiceAttempts: next }, store)
-    return next
-}
-
-/** Keep the first choice private until both editions have been decided. */
-export function saveFestivalEdition(
-    edition: "first" | "second",
-    decision: FestivalDecision,
-    storage?: Storage
-): DeviceProgress | undefined {
-    const checked = readFestivalDecision(decision)
-    const store = getStorage(storage)
-    if (!checked || !store) return undefined
-    const current = loadProgress(store)
-    if (current.festival) return current
-    const first = current.festivalPending
-    // A stale tab must not submit a first-edition answer as the second edition.
-    if (edition !== (first ? "second" : "first")) return current
-    const next = first
-        ? {
-              ...current,
-              festival: first,
-              festivalContrast: checked,
-              festivalPending: undefined
-          }
-        : { ...current, festivalPending: checked }
-    writeProgress(next, store)
-    return next
-}
-
 export function markLabCompleted(labId: string, storage?: Storage): void {
     const store = getStorage(storage)
     if (!store) return
@@ -371,12 +282,7 @@ export function hasDeviceProgress(storage?: Storage): boolean {
         progress.tornQr ||
         progress.shorterMessages ||
         progress.fairElections ||
-        progress.recapPractice ||
-        (progress.practiceAttempts?.length ?? 0) > 0 ||
-        progress.festival ||
-        progress.festivalPending ||
-        progress.completedLabs.length > 0 ||
-        (progress.toolkit?.length ?? 0) > 0
+        progress.completedLabs.length > 0
     ) {
         return true
     }

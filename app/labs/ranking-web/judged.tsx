@@ -1,3 +1,8 @@
+/**
+ * The verdict, reveal and closing screens for ranking-web. A break is shown as the
+ * page that won and the trusted page it beat, so the learner sees what went wrong
+ * and works out the fix themselves.
+ */
 import { useState } from "react"
 import { FailurePanel, type FailureRow } from "@/components/stage/failure-panel"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
@@ -71,6 +76,7 @@ export function RankingJudged({
         )
     }
 
+    // Both of Snag's attacks date from 1998, so a rule that survives has no later era to face.
     return (
         <Screen
             top={top}
@@ -129,6 +135,8 @@ export function RankingRevealing({
     onReplay: () => void
     onApply: () => void
 }) {
+    // The story plays once, then gives way to the side-by-side card; the lab owns `played`
+    // so "Replay story" can reset it.
     if (found.kind === "recognized" && !played) {
         return (
             <ScenePlayer

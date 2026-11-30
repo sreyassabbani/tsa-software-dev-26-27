@@ -1,3 +1,8 @@
+/**
+ * The secrets-in-public lab's scenes: the problem (agree on a number while everyone
+ * listens), the break, and the reveal. They are data, so the break can replay the
+ * exact numbers Snag recovered from this learner's own exchange.
+ */
 import { createTimeline, type StandardVisual, type Timeline } from "../../engine/timeline"
 import type { KeyEvidence } from "./arsenal"
 import { diffieHellman, gchq } from "./history"
@@ -53,6 +58,8 @@ export function cruxFor(evidence: KeyEvidence): Timeline<StandardVisual> {
     ])
 }
 
+// Keyed by every family id, so the type checker refuses a family without a scene
+// and no rule can reach the reveal with nothing to show.
 const reveals: Record<
     KeyFamilyId,
     {

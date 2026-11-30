@@ -1,3 +1,8 @@
+/**
+ * The closing screen: the learner types any text and sees what the 1952 method
+ * saves on it, next to where it runs today (ZIP, PNG, gzip). It works on their
+ * own words so the payoff is real, not a sample.
+ */
 import { useMemo, useState } from "react"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
@@ -8,6 +13,7 @@ const DEFAULT_TEXT = "Type anything here to see how many bits it takes."
 export function CompressionLife({ onDone, onRetry }: { onDone: () => void; onRetry: () => void }) {
     const [text, setText] = useState(DEFAULT_TEXT)
     const stats = useMemo(() => compressText(text), [text])
+    // Past 256 different characters a code can need more than 8 bits each; show 0%, not a negative.
     const savedPct =
         stats.rawBits > 0
             ? Math.max(0, Math.round(((stats.rawBits - stats.huffmanBits) / stats.rawBits) * 100))

@@ -1,3 +1,9 @@
+/**
+ * Snag's two attacks on a learner's letter code: find two different messages
+ * that turn into the same bits, or show the same letters fit in fewer bits.
+ * Each attack returns the concrete case (the clashing bits, the wasted count)
+ * so the failure screen can show the evidence instead of describing it.
+ */
 import { createArsenal, type Technique } from "../../engine/adversary"
 import { bitLimit, sardinasPatterson } from "./history"
 import { buildHuffmanCodes } from "./huffman"
@@ -83,6 +89,7 @@ export const arsenal = createArsenal<CompressionInvention, CompressionEvidence>(
     optimalityTechnique
 ])
 
+/** Measures a code once, so both attacks and the screens read the same numbers. */
 export function analyzeTable(
     table: CodeTable,
     sampleLetters: string,
@@ -92,6 +99,7 @@ export function analyzeTable(
     for (const [sym, count] of Object.entries(counts)) {
         totalBits += (table[sym]?.length ?? 0) * count
     }
+    // The fewest bits these letter counts allow, so "too long" is measured, not guessed.
     const optimalTable = buildHuffmanCodes(counts)
     let optimalBits = 0
     for (const [sym, count] of Object.entries(counts)) {

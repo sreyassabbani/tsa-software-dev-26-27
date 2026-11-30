@@ -1,3 +1,8 @@
+/**
+ * Where the learner builds a key-sharing rule from two raw choices: how each
+ * person mixes in their secret, and how big the clock is. No choice names a
+ * historical method (AGENTS.md rule 10); the name only appears in the reveal.
+ */
 import { AdversaryLine } from "@/components/stage/adversary"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
@@ -38,6 +43,7 @@ export function PublicSecretsWorkbench({
 }) {
     const made = mixing && clockSize ? createKeyRule({ mixing, clockSize }) : undefined
     const rule = made?.kind === "valid" ? made.rule : undefined
+    // Running the exchange live shows whether Maya and Sam even agree before Snag listens in.
     const transcript = rule ? runExchange(rule) : undefined
     const params = clockSize ? PARAMS[clockSize] : undefined
 

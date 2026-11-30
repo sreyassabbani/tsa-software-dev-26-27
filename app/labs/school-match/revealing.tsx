@@ -1,3 +1,7 @@
+/**
+ * The reveal, then the closing screen. SchoolLife ends on New York City's real
+ * high-school match and one new case for the learner to try their thinking on.
+ */
 import { useState } from "react"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
@@ -29,6 +33,8 @@ export function SchoolRevealing({
     onReplay: () => void
     onApply: () => void
 }) {
+    // The story plays once, then gives way to the side-by-side card; the lab owns `played`
+    // so "Replay story" can reset it.
     if (found.kind === "recognized" && !played) {
         return (
             <ScenePlayer

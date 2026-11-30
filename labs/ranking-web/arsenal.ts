@@ -1,3 +1,9 @@
+/**
+ * Snag's attacks on a ranking rule. Each ranks a small hand-built web made to be
+ * gamed (fake pages all pointing at one target, or two pages that only link to each
+ * other) and wins if a planted page comes out on top. Fixed webs mean the break is
+ * the same every time.
+ */
 import { createArsenal, type Technique } from "../../engine/adversary"
 import { sampleWeb, spamRingWeb, trapWeb, type WebGraph, type WebPage } from "./graph"
 import { brinPage } from "./history"

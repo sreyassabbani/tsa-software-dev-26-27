@@ -1,3 +1,9 @@
+/**
+ * Snag's attacks on a key-sharing rule. They read only the public numbers and
+ * what Maya and Sam sent, never their secrets, and try to rebuild Maya's secret:
+ * first by undoing the public step, later by trying every power on a small clock.
+ * Each attack returns the secret and key it recovered, so the break is shown, not claimed.
+ */
 import { createArsenal, type Technique } from "../../engine/adversary"
 import { diffieHellman } from "./history"
 import { findSmallExponent, modInverse, modPow } from "./math"
@@ -14,6 +20,7 @@ export type KeyEvidence = {
     readonly methodNote: string
 }
 
+// Searching every power is only treated as possible on a clock this small or smaller.
 const smallClockLimit = 100
 
 const invertibleStep: Technique<KeyInvention, KeyEvidence> = {

@@ -1,3 +1,8 @@
+/**
+ * Where the learner builds a matching rule from two raw choices: who moves first,
+ * and what happens to a seat once it is filled. No choice names a historical
+ * method (AGENTS.md rule 10); the name only appears in the reveal.
+ */
 import { AdversaryLine } from "@/components/stage/adversary"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
@@ -38,6 +43,7 @@ export function SchoolWorkbench({
 }) {
     const made = proposer && seats ? createMatchRule({ proposer, seats }) : undefined
     const rule = made?.kind === "valid" ? made.rule : undefined
+    // Placing the sample students live lets the learner see what the rule does before Snag tests it.
     const match = rule ? evaluateMatch(sampleMarket, rule) : undefined
 
     return (

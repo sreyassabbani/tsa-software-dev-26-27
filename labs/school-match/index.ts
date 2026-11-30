@@ -1,3 +1,8 @@
+/**
+ * The school-match lab's public surface, plus how a rule becomes an invention.
+ * Every rule runs on the same small sample market (four students, four schools),
+ * so a result on screen can be checked by hand.
+ */
 import type { Measurement } from "../../engine/lab"
 import type { Family } from "../../engine/recognition"
 import type { MatchInvention } from "./arsenal"
@@ -30,6 +35,8 @@ type MatchFamily = Family<MatchInvention> & {
     readonly source: string
 }
 
+// Only five valid rules can be built, so each family reads the learner's two
+// choices directly, and every valid rule lands in exactly one family.
 export const families = [
     {
         id: "student-deferred",

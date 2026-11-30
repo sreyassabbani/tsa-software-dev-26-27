@@ -1,3 +1,8 @@
+/**
+ * The ranking-web lab's scenes: the problem (which page belongs on top), the break,
+ * and the reveal. They are data, so the break names the page that actually won
+ * against this learner's rule.
+ */
 import { createTimeline, type StandardVisual, type Timeline } from "../../engine/timeline"
 import type { RankEvidence } from "./arsenal"
 import { brinPage } from "./history"
@@ -62,6 +67,8 @@ export function cruxFor(evidence: RankEvidence): Timeline<StandardVisual> {
     ])
 }
 
+// Keyed by every family id, so the type checker refuses a family without a scene
+// and no rule can reach the reveal with nothing to show.
 const reveals: Record<
     RankFamilyId,
     {

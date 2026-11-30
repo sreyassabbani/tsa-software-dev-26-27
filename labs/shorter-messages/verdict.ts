@@ -38,11 +38,35 @@ export function passedEveryAttack(outcome: CompressionOutcome): boolean {
     return outcome.kind === "survived" && outcome.nextThreat === undefined
 }
 
-/** The button that brings the next attack. Only a readable code is told to shorten. */
-export function nextAttackLabel(invention: CompressionInvention): string {
-    return invention.uniquelyDecodable
-        ? "Now make it as short as possible"
-        : "Wait for the next attack"
+/** Says what the button does: the same table meets the next attack, with no chance to edit. */
+export function nextAttackLabel(next: { readonly year: number }): string {
+    return `Send it to the next attack (${next.year})`
+}
+
+/** The attacks known in an era, as the adversary line says them. */
+export const knowsAt = (era: number) =>
+    arsenal
+        .knownAt(era)
+        .map((t) => t.name.toLowerCase())
+        .join(" and ")
+
+/** What was actually tried on a code that survived, so a repeat screen never implies a new test. */
+export function survivalNote(
+    invention: CompressionInvention,
+    outcome: Extract<CompressionOutcome, { kind: "survived" }>,
+    era: number
+): string {
+    if (outcome.tried.length === 0) {
+        return `No attack had been published by ${era}, so nothing was tried on your code.`
+    }
+    const checked = outcome.tried.map((t) => t.name.toLowerCase()).join(" and ")
+    const passed = `Tried on your code: ${checked}. It passed.`
+    if (invention.uniquelyDecodable) {
+        return outcome.nextThreat
+            ? `${passed} Another attack is still to come.`
+            : `Tried on your code: ${checked}. It passed every one.`
+    }
+    return `${passed} No one has a test for mixed-up messages yet.`
 }
 
 export function failureRows(

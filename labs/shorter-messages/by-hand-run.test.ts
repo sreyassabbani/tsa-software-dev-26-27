@@ -2,7 +2,14 @@ import { describe, expect, it } from "bun:test"
 import { transition } from "../../engine/flow"
 import { firstEra } from "./index"
 import type { CodeTable } from "./sardinas-patterson"
-import { type CompressionFound, type CompressionOutcome, judge, passedEveryAttack } from "./verdict"
+import {
+    type CompressionFound,
+    type CompressionOutcome,
+    judge,
+    nextAttackLabel,
+    passedEveryAttack,
+    survivalNote
+} from "./verdict"
 
 type Verdict = ReturnType<typeof transition<CompressionOutcome, CompressionFound>>
 
@@ -122,5 +129,40 @@ describe("one complete by-hand run", () => {
     it("refuses an incomplete table with a reason instead of judging it", () => {
         const verdict = judge({ E: "0" }, firstEra)
         expect(verdict).toEqual({ kind: "invalid", reason: "Give T a code made of 0s and 1s." })
+    })
+
+    it("labels the next attack by what happens, never as a chance to shorten", () => {
+        for (const table of [SHORT_FOR_COMMON, THREE_BITS, SHORTER]) {
+            for (const era of [firstEra, 1952]) {
+                const { outcome, invention } = judged(table, era)
+                if (outcome.kind !== "survived" || !outcome.nextThreat) continue
+                const label = nextAttackLabel(outcome.nextThreat)
+                expect(label.toLowerCase()).not.toContain("short")
+                expect(label).toBe(`Send it to the next attack (${outcome.nextThreat.year})`)
+                // The code that already is the shortest possible gets the same honest label.
+                if (invention.totalBits === invention.optimalBits) {
+                    expect(label.toLowerCase()).not.toContain("short")
+                }
+            }
+        }
+        expect(judged(SHORTER, firstEra).invention.totalBits).toBe(734)
+    })
+
+    it("says what was tried on a code that survives, so a repeat screen is not a new test", () => {
+        const early = judged(SHORT_FOR_COMMON, firstEra)
+        const later = judged(SHORT_FOR_COMMON, 1952)
+        if (early.outcome.kind !== "survived" || later.outcome.kind !== "survived")
+            throw new Error("setup")
+        expect(survivalNote(early.invention, early.outcome, firstEra)).toBe(
+            "No attack had been published by 1844, so nothing was tried on your code."
+        )
+        expect(survivalNote(later.invention, later.outcome, 1952)).toBe(
+            "Tried on your code: a length check. It passed. No one has a test for mixed-up messages yet."
+        )
+        const done = judged(SHORTER, 1953)
+        if (done.outcome.kind !== "survived") throw new Error("setup")
+        expect(survivalNote(done.invention, done.outcome, 1953)).toBe(
+            "Tried on your code: a length check and finding two messages with the same code. It passed every one."
+        )
     })
 })

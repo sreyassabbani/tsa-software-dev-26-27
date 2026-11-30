@@ -2,22 +2,18 @@ import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useEffect, useState } from "react"
 import { loadProgress, markLabCompleted, saveShorterMessagesDraft } from "@/app/lib/progress"
 import { FailurePanel } from "@/components/stage/failure-panel"
-import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
 import {
-    arsenal,
     type CodeTable,
     type CompressionFamilyId,
     type CompressionInvention,
     cruxFor,
     firstEra,
     open,
-    revealFor,
-    SAMPLE_NOTE,
-    SYMBOLS
+    revealFor
 } from "@/labs/shorter-messages"
 import {
     type CompressionFound,
@@ -25,41 +21,18 @@ import {
     failureExplanation,
     failureRows,
     judge,
-    nextAttackLabel,
-    passedEveryAttack
+    knowsAt
 } from "@/labs/shorter-messages/verdict"
 import { CompressionVisual } from "./collision-view"
 import { CompressionLife } from "./life"
-import { SurvivalHeading } from "./survival-heading"
+import { LabPredecessor, summarizeTable } from "./predecessor-parts"
+import { SurvivedView } from "./survived-view"
 import { recordCodeInToolkit } from "./toolkit-entry"
 import { CompressionWorkbench } from "./workbench"
 
 type Outcome = CompressionOutcome
 type Found = CompressionFound
 type State = FlowState<Outcome, Found>
-
-const knowsAt = (era: number) =>
-    arsenal
-        .knownAt(era)
-        .map((t) => t.name.toLowerCase())
-        .join(" and ")
-
-/** History's side of the comparison, taken from the reveal so the two can't drift apart. */
-function Theirs({ family }: { family: CompressionFamilyId }) {
-    const compare = revealFor(family, []).scenes.find(({ visual }) => visual.kind === "compare")
-    if (compare?.visual.kind !== "compare") return null
-    return (
-        <ul className="flex flex-col gap-1 text-sm">
-            {compare.visual.right.rows.map((row) => (
-                <li key={row}>{row}</li>
-            ))}
-        </ul>
-    )
-}
-
-function summarizeTable(table: CodeTable): readonly string[] {
-    return SYMBOLS.map((sym) => `${sym} → ${table[sym] ?? "?"}`)
-}
 
 export function ShorterMessagesLab() {
     const navigate = useNavigate()
@@ -189,7 +162,6 @@ export function ShorterMessagesLab() {
             return null
         case "judged": {
             const { outcome, found } = state
-            const yoursLines = summarizeTable(table)
             if (outcome.kind === "broken") {
                 const ev = outcome.evidence
                 return (
@@ -226,74 +198,17 @@ export function ShorterMessagesLab() {
                 )
             }
 
-            const next = outcome.nextThreat
+            if (!lastInvention) return null
             return (
-                <Screen
-                    top={<LabTopBar title="Shorter Messages" detail={String(era)} />}
-                    dock={
-                        <div className="flex flex-col gap-2">
-                            {next ? (
-                                <Button
-                                    width="full"
-                                    onClick={() =>
-                                        runAttack(next.year, {
-                                            type: "advanceEra",
-                                            era: next.year
-                                        })
-                                    }
-                                >
-                                    {lastInvention ? nextAttackLabel(lastInvention) : "Next attack"}
-                                </Button>
-                            ) : null}
-                            <Button
-                                tone={next ? "bare" : "primary"}
-                                width="full"
-                                onClick={() => reveal(outcome, found)}
-                            >
-                                {next ? "Stop here" : "Where it runs today"}
-                            </Button>
-                        </div>
-                    }
-                >
-                    <SurvivalHeading
-                        uniquelyDecodable={lastInvention?.uniquelyDecodable === true}
-                    />
-                    {passedEveryAttack(outcome) ? (
-                        <PredecessorCard
-                            predecessor={
-                                found.kind === "recognized"
-                                    ? {
-                                          kind: "recognized",
-                                          name: found.family.name,
-                                          by: found.family.by,
-                                          year: String(found.family.year)
-                                      }
-                                    : { kind: "unknown" }
-                            }
-                            yours={
-                                <ul className="flex flex-col gap-1 font-mono text-sm">
-                                    {yoursLines.slice(0, 4).map((line) => (
-                                        <li key={line}>{line}</li>
-                                    ))}
-                                </ul>
-                            }
-                            theirs={
-                                found.kind === "recognized" ? (
-                                    <Theirs family={found.family.id as CompressionFamilyId} />
-                                ) : undefined
-                            }
-                        />
-                    ) : null}
-                    <p className="mt-6 text-sm">
-                        Your code sends the sample passage in {lastInvention?.totalBits} bits.
-                        {lastInvention && passedEveryAttack(outcome)
-                            ? ` The shortest possible is ${lastInvention.optimalBits}.`
-                            : null}
-                    </p>
-                    <p className="mt-2 break-words font-mono text-ink-soft text-xs">
-                        {SAMPLE_NOTE}
-                    </p>
-                </Screen>
+                <SurvivedView
+                    era={era}
+                    table={table}
+                    invention={lastInvention}
+                    outcome={outcome}
+                    found={found}
+                    onNext={(year) => runAttack(year, { type: "advanceEra", era: year })}
+                    onReveal={() => reveal(outcome, found)}
+                />
             )
         }
         case "revealing": {
@@ -329,30 +244,7 @@ export function ShorterMessagesLab() {
                         </div>
                     }
                 >
-                    <PredecessorCard
-                        predecessor={
-                            state.found.kind === "recognized"
-                                ? {
-                                      kind: "recognized",
-                                      name: state.found.family.name,
-                                      by: state.found.family.by,
-                                      year: String(state.found.family.year)
-                                  }
-                                : { kind: "unknown" }
-                        }
-                        yours={
-                            <ul className="flex flex-col gap-1 font-mono text-sm">
-                                {yoursLines.slice(0, 4).map((line) => (
-                                    <li key={line}>{line}</li>
-                                ))}
-                            </ul>
-                        }
-                        theirs={
-                            state.found.kind === "recognized" ? (
-                                <Theirs family={state.found.family.id as CompressionFamilyId} />
-                            ) : undefined
-                        }
-                    />
+                    <LabPredecessor found={state.found} table={table} />
                 </Screen>
             )
         }

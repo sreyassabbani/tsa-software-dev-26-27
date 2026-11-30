@@ -1,14 +1,9 @@
 import { describe, expect, mock, test } from "bun:test"
 import { renderToStaticMarkup } from "react-dom/server"
 import type { StandardVisual, Timeline } from "@/engine/timeline"
-import { arsenal, createInvention, cruxFor, open, PRESET_TABLES } from "@/labs/shorter-messages"
+import { arsenal, cruxFor, open, PRESET_TABLES } from "@/labs/shorter-messages"
 import { sardinasPatterson } from "@/labs/shorter-messages/history"
-import {
-    failureExplanation,
-    failureRows,
-    judge,
-    nextAttackLabel
-} from "@/labs/shorter-messages/verdict"
+import { failureExplanation, failureRows, judge, knowsAt } from "@/labs/shorter-messages/verdict"
 import { CompressionVisual } from "./collision-view"
 import { SurvivalHeading } from "./survival-heading"
 
@@ -17,6 +12,7 @@ mock.module("@tanstack/react-router", () => ({
     Link: ({ children }: { children?: unknown }) => <a href="/">{children as string}</a>
 }))
 const { CompressionWorkbench } = await import("./workbench")
+const { SurvivedView } = await import("./survived-view")
 
 // The learner's methods and the people behind them. Sardinas and Patterson are the adversary's
 // attack, so their credit may appear on a failure screen; it is stripped before the scan.
@@ -84,24 +80,65 @@ describe("nothing before the reveal names the learner's method", () => {
 
     test("the workbench in every era, and the buttons after a verdict", () => {
         for (const era of [1844, 1952, 1953]) {
-            const knows = arsenal
-                .knownAt(era)
-                .map((t) => t.name.toLowerCase())
-                .join(" and ")
             const html = renderToStaticMarkup(
                 <CompressionWorkbench
                     table={PRESET_TABLES.fixed}
                     era={String(era)}
-                    knows={knows}
+                    knows={knowsAt(era)}
                     onChange={() => {}}
                     onTest={() => {}}
                 />
             )
             expectClean(`workbench ${era}`, text(html))
         }
-        const made = createInvention(PRESET_TABLES.fixed)
-        if (made.kind !== "valid") throw new Error(made.reason)
-        expectClean("next button", nextAttackLabel(made.invention))
         expectClean("survival", text(renderToStaticMarkup(<SurvivalHeading uniquelyDecodable />)))
+    })
+
+    test("a survived screen that has not passed every attack shows no predecessor", () => {
+        const cases: [string, keyof typeof PRESET_TABLES, number][] = [
+            ["ambiguous in 1844", "short-common", 1844],
+            ["ambiguous in 1952", "short-common", 1952],
+            ["readable but long in 1844", "fixed", 1844],
+            ["shortest, attacks still to come", "huffman", 1844],
+            ["shortest, in 1952", "huffman", 1952]
+        ]
+        for (const [label, preset, era] of cases) {
+            const verdict = judge(PRESET_TABLES[preset], era)
+            if (verdict.kind !== "judged" || verdict.outcome.kind !== "survived") {
+                throw new Error(`${label} should survive`)
+            }
+            const html = renderToStaticMarkup(
+                <SurvivedView
+                    era={era}
+                    table={PRESET_TABLES[preset]}
+                    invention={verdict.invention}
+                    outcome={verdict.outcome}
+                    found={verdict.found}
+                    onNext={() => {}}
+                    onReveal={() => {}}
+                />
+            )
+            expectClean(label, text(html))
+            expect(html, label).not.toContain("You just invented")
+            expect(html, label).not.toContain("Theirs")
+        }
+    })
+
+    test("a code that passed every attack does get its predecessor", () => {
+        const verdict = judge(PRESET_TABLES.huffman, 1953)
+        if (verdict.kind !== "judged" || verdict.outcome.kind !== "survived")
+            throw new Error("setup")
+        const html = renderToStaticMarkup(
+            <SurvivedView
+                era={1953}
+                table={PRESET_TABLES.huffman}
+                invention={verdict.invention}
+                outcome={verdict.outcome}
+                found={verdict.found}
+                onNext={() => {}}
+                onReveal={() => {}}
+            />
+        )
+        expect(html).toContain("You just invented")
     })
 })

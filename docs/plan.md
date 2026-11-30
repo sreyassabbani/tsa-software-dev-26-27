@@ -2,15 +2,26 @@
 
 What we're building now, what's cut, and which issues can run at the same time. Updated 2026-11-29. The previous plan is in git history.
 
-## Focus right now (2026-11-30)
+## Handoff (2026-11-30, afternoon)
 
-**Done:** the dinner lab is at the flagship bar (#41 closed): one trail of cards, every word in `app/labs/fair-elections/script.ts`, Snag, owner colors, icons, offline. The start page has Snag's hero; the visual system (Host Grotesk, tactile buttons, color by owner) is in [visual.md](software-dev/visual.md). The practice path is gone (#28 closed).
+**Start here if you're picking up work.** Run it with `devenv shell -- bun run dev` and open http://127.0.0.1:3000. The rules for every change are in [AGENTS.md](../AGENTS.md); read rules 10–15 before touching any screen.
 
-**In progress (agents):** illustrated question cards on the start page; the demo-account profile page at /you with XP, streak, Snag's score, "Your ideas" and a Start over button; dashboard sections for returning visitors.
+**On main and working** (612 tests, offline check passes):
+- **Start page:** Snag's hero ("Every famous idea started as a plain sentence."), seven illustrated question cards (only group decisions is live), and the "Write yours" sheet. Returning visitors also see Snag's welcome line, XP, level, streak, Snag's score and "Your ideas".
+- **The dinner lab** (`/labs/fair-elections`): a gut pick, then a sentence; the read-back plays one step at a time on the ballots; Snag's objection; repair, with earlier groups rerun; Borda's words; both of your rules on the real 2016 Cy Young ballots. Every word is in `app/labs/fair-elections/script.ts`.
+- **Profile** (`/you`): the "demo account" field, real stats, and **Start over** (wipes the device, with undo). Use it between judges.
+- **Look:** Host Grotesk, tactile buttons, color by owner (blue yours, coral Snag's, gold history), Lucide icons plus our three custom ones, light theme only. Spec: [visual.md](software-dev/visual.md).
+- **Judging prep:** [presentation](software-dev/presentation.md), [code questions drill](software-dev/code-questions.md), [test report](software-dev/test-report.md), [user-test kit](software-dev/user-tests.md), and the demo recorder (`bun run record:demo` → `recordings/dinner-demo.webm`).
 
-**Next lab:** the secret-message question, built from [secret-script.md](software-dev/secret-script.md): sources first (#46, a teammate job), then the build (#47).
+**In flight:** the secret-message lab (#47), being built by Aarav's agent on `feat/secret-lab` (draft PR #48). Its reveal lines wait for the source checks (#46).
 
-**On hold** (labeled `later`): the designed labs #30–#32 and #37–#40, and the "where your ideas work" map (#45).
+**Open, for people (not agents):**
+- #46: verify six sources in a real browser (secret-message script).
+- #36: five adults outside the team try the start page and dinner lab (kit: user-tests.md).
+- #18: rehearse on the judging MacBook and the actual iPhone (`bun run phone`). Live translation needs `TRANSLATOR_ADAPTERS` set on the MacBook; `serve` and `phone` start with no model.
+- #19: the intraschool packet and AI reflection (recording script done in #50).
+
+**On hold** (`later`): the map of where your ideas work (#45), and the designed labs #30–#32 and #37–#40. Build them after #47, one at a time, each from a script edited to the dinner script's standard.
 
 ## What changed
 
@@ -70,19 +81,7 @@ The fanned-out picture (one idea, many places) belongs at the end of each lab, w
 
 ## Who does what
 
-Pick an issue nobody is assigned to, and follow [AGENTS.md › Picking up work](../AGENTS.md#picking-up-work).
-
-| Issue | Work | Can start | Taken by |
-| --- | --- | --- | --- |
-| #46 | Verify the six sources in the secret-message script | now | open (needs a browser, good for a teammate) |
-| #47 | Secret-message lab to the flagship bar | now (reveal lines wait for #46) | open |
-| #36 | Try the start page and dinner lab with five adults outside the team | now | people only |
-| #29 | Pitch and demo docs around what's on main now | now | open |
-| #18, #19 | Rehearsal on real devices; intraschool packet | now | open |
-| #45 | Map of where your ideas work | after three labs | later |
-| #30–#32, #37–#40 | Designed labs (music, cooking, clubs, apartments, heating, treatments, lab tests) | after #47 | later |
-
-Older pathway and doors work (#23–#27, #33–#35) is closed or folded in; the history is in git.
+See the handoff at the top. Pick an issue nobody is assigned to, and follow [AGENTS.md › Picking up work](../AGENTS.md#picking-up-work).
 
 ## Open questions (not decided yet)
 

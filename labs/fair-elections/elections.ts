@@ -26,7 +26,7 @@ function small(profile: Profile): NamedElection {
 const orders = ["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"] as const
 
 /** Smallest first, so the first failure found is one a person can check by hand. */
-export const searchElections: readonly NamedElection[] = [
+const attackElections: readonly NamedElection[] = [
     small([
         ["ABC", 3],
         ["BCA", 2]
@@ -80,6 +80,13 @@ export const searchElections: readonly NamedElection[] = [
         ["CBA", 1]
     ])
 ]
+
+/** Try every existing profile, with the fewest individual ballots first. */
+export const searchElections: readonly NamedElection[] = [...attackElections].sort(
+    (a, b) =>
+        a.election.groups.reduce((n, g) => n + g.count, 0) -
+        b.election.groups.reduce((n, g) => n + g.count, 0)
+)
 
 /** Elections with ties and short ballots, which tell nearly identical rules apart. */
 function varied(seed: number, howMany: number): readonly NamedElection[] {

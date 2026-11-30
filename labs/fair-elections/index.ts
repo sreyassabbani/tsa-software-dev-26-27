@@ -24,6 +24,7 @@ export { type Check, type CheckResult, checkFromObjection, runChecks } from "./c
 export { CY_YOUNG_2016, cyYoung2016Writers } from "./cy-young-2016"
 export { describeVotingRule, placeName } from "./describe"
 export { type DetailKey, detailKeys, detailQuestions } from "./details"
+export { dinnerObjection } from "./dinner-objection"
 export {
     authoringOptions,
     buildDraft,

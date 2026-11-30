@@ -62,7 +62,10 @@ export const readBack = {
     opening: "Here's your sentence as steps, run on the seven votes.",
     byHand: "Here's what your steps do on the seven votes.",
     stepsSummary: (winner: string) => `Your steps → ${winner}`,
-    summary: (sentence: string, winner: string) => `You wrote: '${sentence}' → ${winner}`,
+    summary: (sentence: string, winner: string) => ({
+        words: `You wrote: '${sentence}`,
+        result: `' → ${winner}`
+    }),
     result: (winner: string) => `Your rule sends them to ${winner}.`,
     favorite: (winner: string, count: number) =>
         `${winner} was the favorite of ${count} friends, more than any other place.`,

@@ -7,7 +7,7 @@ import { baseball, change, editor, history, objection, problem, readBack, readin
 import type { DinnerCard } from "./trail"
 import { useDinnerTrail } from "./use-dinner-trail"
 
-function summary(card: DinnerCard): string {
+function summary(card: DinnerCard): ReactNode {
     switch (card.kind) {
         case "problem":
             return problem.title
@@ -25,9 +25,14 @@ function summary(card: DinnerCard): string {
             return reading.choose
         case "read-back": {
             const winner = evaluateRule(dinner, card.rule).winner
-            return card.writing.way === "words"
-                ? readBack.summary(card.writing.text, winner)
-                : readBack.stepsSummary(winner)
+            if (card.writing.way === "steps") return readBack.stepsSummary(winner)
+            const { words, result } = readBack.summary(card.writing.text, winner)
+            return (
+                <span className="dinner-result-summary">
+                    <span className="dinner-summary-words">{words}</span>
+                    <span>{result}</span>
+                </span>
+            )
         }
         case "objection":
             return objection.summary(
@@ -48,7 +53,7 @@ function summary(card: DinnerCard): string {
     }
 }
 
-function CompletedCard({ label, children }: { label: string; children: ReactNode }) {
+function CompletedCard({ label, children }: { label: ReactNode; children: ReactNode }) {
     const [open, setOpen] = useState(false)
     return (
         <details

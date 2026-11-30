@@ -511,6 +511,16 @@ async function checkDinner(page) {
     assert.deepEqual(await summaries.allTextContents(), earlier)
     assert.match(await sentence.inputValue(), /whichever place gets the most first choices/)
     const firstCount = page.locator('[data-card="read-back"]').first()
+    const winnerFits = await firstCount
+        .getByText("' → Pizza", { exact: true })
+        .evaluate((winner) => {
+            const summary = winner.closest("summary")
+            const text = winner.getBoundingClientRect()
+            return (
+                !!summary && text.width > 0 && text.right <= summary.getBoundingClientRect().right
+            )
+        })
+    assert(winnerFits, "A long sentence must leave room for the winner in the folded card")
     await firstCount.locator("summary").press("Space")
     await firstCount.getByText("Your rule sends them to Pizza.").waitFor()
     assert.equal(await firstCount.getByRole("button").count(), 0)

@@ -50,6 +50,22 @@
     font-weight: 600;
 }
 
+.dinner-result-summary {
+    display: inline-flex;
+    max-inline-size: calc(100% - 1.25em);
+    vertical-align: bottom;
+}
+
+.dinner-summary-words {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dinner-result-summary > :last-child {
+    flex: none;
+}
+
 .dinner-completed[open] > summary {
     border-bottom: 1px solid var(--color-rule);
 }

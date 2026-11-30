@@ -1,11 +1,6 @@
 import { useNavigate } from "@tanstack/react-router"
 import { useCallback, useEffect, useState } from "react"
-import {
-    loadProgress,
-    markLabCompleted,
-    recordToolkitEntry,
-    saveTornQrDraft
-} from "@/app/lib/progress"
+import { loadProgress, markLabCompleted, saveTornQrDraft } from "@/app/lib/progress"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { LabTopBar, Screen } from "@/components/stage/screen"
@@ -29,6 +24,7 @@ import { blankDraft, yourRows } from "./invent-state"
 import { Broken, type Found, type Outcome, predecessorOf, Survived, Yours } from "./judged"
 import { QrLife } from "./life"
 import { resume } from "./saved-draft"
+import { recordCodeInToolkit } from "./toolkit-entry"
 
 type State = FlowState<Outcome, Found>
 
@@ -96,29 +92,18 @@ export function TornQrLab() {
         setInvention(made.invention)
         setPending({ outcome, found })
 
-        recordToolkitEntry({
-            id: `torn-qr:${found.kind === "recognized" ? found.family.id : "custom"}`,
-            labId: "torn-qr",
-            labTitle: "Torn QR Codes",
-            summary: [
-                ...yourRows(draft),
-                `Sends ${made.invention.codewordLength} bits for every 4`
-            ].join(" · "),
-            predecessor:
-                found.kind === "recognized"
-                    ? `${found.family.name} (${found.family.year})`
-                    : "Your own rule",
-            status:
-                outcome.kind === "broken"
-                    ? `Broken by ${outcome.technique.name.toLowerCase()} (${outcome.technique.when ?? outcome.technique.year})`
-                    : `Held in ${era}`
-        })
-
         dispatch(event)
         if (outcome.kind === "survived") dispatch({ type: "judge", outcome, found })
     }
 
     const era = "era" in state ? state.era : firstEra
+
+    // The toolkit names the historical code, so it is written only once the learner asks.
+    const reveal = (outcome: Outcome, found: Found) => {
+        if (invention)
+            recordCodeInToolkit({ lines: yourRows(draft), invention, outcome, found, era })
+        dispatch({ type: "reveal" })
+    }
 
     switch (state.stage) {
         case "opening":
@@ -151,7 +136,7 @@ export function TornQrLab() {
                     invention={invention}
                     era={era}
                     onRepair={() => dispatch({ type: "repair" })}
-                    onReveal={() => dispatch({ type: "reveal" })}
+                    onReveal={() => reveal(outcome, found)}
                 />
             ) : (
                 <Survived
@@ -163,7 +148,7 @@ export function TornQrLab() {
                     onNext={(year) =>
                         attack(invention.rule, year, { type: "advanceEra", era: year })
                     }
-                    onReveal={() => dispatch({ type: "reveal" })}
+                    onReveal={() => reveal(outcome, found)}
                 />
             )
         }

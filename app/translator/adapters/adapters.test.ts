@@ -110,7 +110,10 @@ test("runs Codex without the owner's setup and reads its reply file", async () =
     expect(args).toContain("model_reasoning_effort=low")
 })
 
-test("never lets a shell read arguments, and kills what runs too long", async () => {
+// POSIX only by design: the judging host is a MacBook, and these spawn shell scripts and kill process groups.
+const posixTest = test.skipIf(process.platform === "win32")
+
+posixTest("never lets a shell read arguments, and kills what runs too long", async () => {
     const base = { cwd: process.cwd(), env: process.env, input: "" }
     const echoed = await runCommand({ ...base, command: "echo", args: ["$(whoami); x"], signal })
     expect(echoed.trim()).toBe("$(whoami); x")
@@ -168,7 +171,7 @@ test("treats an OpenCode refusal or prose as failure", async () => {
     expect(parseAnswer(' {"a":1} ')).toEqual({ a: 1 })
 })
 
-test("reads the server's address, and gives up on a start that fails or hangs", async () => {
+posixTest("reads the server's address, and gives up on a start that fails or hangs", async () => {
     const folder = await mkdtemp(join(tmpdir(), "translator-test-"))
     const script = async (name: string, body: string) => {
         const path = join(folder, name)

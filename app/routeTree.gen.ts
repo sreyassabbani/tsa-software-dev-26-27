@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ClassroomRouteImport } from './routes/classroom'
 import { Route as DevRouteImport } from './routes/dev'
-import { Route as MixRouteImport } from './routes/mix'
 import { Route as VersusRouteImport } from './routes/versus'
 import { Route as ApiTranslateRouteImport } from './routes/api.translate'
 import { Route as LabsFairElectionsRouteImport } from './routes/labs.fair-elections'
@@ -44,11 +43,6 @@ const ClassroomRoute = ClassroomRouteImport.update({
 const DevRoute = DevRouteImport.update({
   id: '/dev',
   path: '/dev',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MixRoute = MixRouteImport.update({
-  id: '/mix',
-  path: '/mix',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VersusRoute = VersusRouteImport.update({
@@ -112,7 +106,6 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/classroom': typeof ClassroomRoute
   '/dev': typeof DevRoute
-  '/mix': typeof MixRoute
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
@@ -130,7 +123,6 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/classroom': typeof ClassroomRoute
   '/dev': typeof DevRoute
-  '/mix': typeof MixRoute
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
@@ -149,7 +141,6 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/classroom': typeof ClassroomRoute
   '/dev': typeof DevRoute
-  '/mix': typeof MixRoute
   '/versus': typeof VersusRoute
   '/api/translate': typeof ApiTranslateRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
@@ -169,7 +160,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/classroom'
     | '/dev'
-    | '/mix'
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
@@ -187,7 +177,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/classroom'
     | '/dev'
-    | '/mix'
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
@@ -205,7 +194,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/classroom'
     | '/dev'
-    | '/mix'
     | '/versus'
     | '/api/translate'
     | '/labs/fair-elections'
@@ -224,7 +212,6 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ClassroomRoute: typeof ClassroomRoute
   DevRoute: typeof DevRoute
-  MixRoute: typeof MixRoute
   VersusRoute: typeof VersusRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
   LabsFairElectionsRoute: typeof LabsFairElectionsRoute
@@ -266,13 +253,6 @@ declare module '@tanstack/react-router' {
       path: '/dev'
       fullPath: '/dev'
       preLoaderRoute: typeof DevRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mix': {
-      id: '/mix'
-      path: '/mix'
-      fullPath: '/mix'
-      preLoaderRoute: typeof MixRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/versus': {
@@ -360,7 +340,6 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   ClassroomRoute: ClassroomRoute,
   DevRoute: DevRoute,
-  MixRoute: MixRoute,
   VersusRoute: VersusRoute,
   ApiTranslateRoute: ApiTranslateRoute,
   LabsFairElectionsRoute: LabsFairElectionsRoute,

@@ -135,17 +135,18 @@ export function markBallot(frame: Frame, ballot: BallotCard, choice: string): Ba
     if (frame.dropped.includes(choice)) return { kind: "dropped" }
     const ranking = ballot.choices.filter((candidate) => !frame.dropped.includes(candidate))
     const place = ranking.indexOf(choice)
-    if (frame.points?.[place]) return { kind: "counted", value: `+${frame.points[place]}` }
+    const rank = frame.dropped.length ? place + 1 : undefined
+    if (frame.points?.[place]) return { kind: "counted", value: `+${frame.points[place]}`, rank }
     if (frame.round?.measure === "first-choices" && place === 0)
-        return { kind: "counted", value: "+1" }
+        return { kind: "counted", value: "+1", rank }
     if (
         frame.round?.measure === "last-places" &&
         ranking.length === frame.round.scores.length &&
         place === ranking.length - 1
     ) {
-        return { kind: "counted", value: "Last" }
+        return { kind: "counted", value: "↓", label: "Last choice", rank }
     }
-    return { kind: "plain" }
+    return { kind: "plain", rank }
 }
 
 export function playbackResult(frame: Frame, winner: string): string {

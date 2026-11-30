@@ -1,12 +1,6 @@
 import { type ReactNode, useMemo } from "react"
 import { BallotCards } from "@/components/stage/ballot-cards"
-import {
-    PlaybackControls,
-    RuleSteps,
-    TwoReadings,
-    usePlayback
-} from "@/components/stage/rule-playback"
-import { Button } from "@/components/ui/button"
+import { PlaybackControls, RuleSteps, usePlayback } from "@/components/stage/rule-playback"
 import type { Election, VotingRule } from "@/labs/fair-elections"
 import {
     countPlayback,
@@ -143,52 +137,6 @@ function PlaybackRun({
                     <RuleSteps steps={steps} active={frame.step} />
                 </details>
             ) : null}
-        </div>
-    )
-}
-
-export function CompareReadings({
-    election,
-    label,
-    rules,
-    onChoose
-}: {
-    election: Election
-    label: string
-    rules: readonly [VotingRule, VotingRule]
-    onChoose: (rule: VotingRule) => void
-}) {
-    const runs = useMemo(
-        () => rules.map((rule) => countPlayback(election, rule)),
-        [rules, election]
-    )
-    const [a, b] = runs
-    if (!a || !b) throw new Error("two readings are needed")
-    const split = a.steps.findIndex((line, index) => line !== b.steps[index])
-    const playback = usePlayback(Math.max(a.frames.length, b.frames.length))
-    const side = (run: typeof a, rule: VotingRule, number: number) => {
-        const index = Math.min(playback.current, run.frames.length - 1)
-        const frame = run.frames[index]
-        if (!frame) return null
-        return (
-            <div className="grid gap-3">
-                <h2 className="font-semibold">Reading {number}</h2>
-                <RuleSteps steps={run.steps} active={frame.step} split={split} compare />
-                <CountTally frame={frame} />
-                {index === run.frames.length - 1 ? (
-                    <p className="font-semibold">Picks {run.winner}.</p>
-                ) : null}
-                <Button tone="quiet" onClick={() => onChoose(rule)}>
-                    Use reading {number}
-                </Button>
-            </div>
-        )
-    }
-    return (
-        <div className="grid gap-5">
-            <BallotCards compact label={label} ballots={electionCards(election)} />
-            <TwoReadings left={side(a, rules[0], 1)} right={side(b, rules[1], 2)} />
-            <PlaybackControls playback={playback} />
         </div>
     )
 }

@@ -581,8 +581,11 @@ async function checkDinner(page) {
     await continueReading()
     await goToWords("pick the place nobody hates, ties by alphabet")
     await heading("Which did you mean?").waitFor()
-    assert.equal(await page.getByText("Rules differ here", { exact: true }).count(), 2)
-    await button("Use reading 2").click()
+    await page.getByText("Cross out Pizza. Move the other choices up.").waitFor()
+    const countAgain = page.getByRole("region", { name: "Second reading" })
+    await countAgain.getByText("(removed)", { exact: true }).first().waitFor({ state: "attached" })
+    await page.getByText("Both pick Thai on these votes.").waitFor()
+    await button("Cross off the most last choices").click()
     await continueReading()
 
     const fallbackSentence = "Choose dinner by the weather"

@@ -8,9 +8,14 @@ export type BallotCard = {
 }
 
 export type BallotMark =
-    | { readonly kind: "counted"; readonly value: string }
+    | {
+          readonly kind: "counted"
+          readonly value: string
+          readonly rank?: number
+          readonly label?: string
+      }
     | { readonly kind: "dropped" }
-    | { readonly kind: "plain" }
+    | { readonly kind: "plain"; readonly rank?: number }
 
 export function BallotCards({
     label,
@@ -18,14 +23,14 @@ export function BallotCards({
     compact = false,
     mark
 }: {
-    label: string
+    label?: string
     ballots: readonly BallotCard[]
     compact?: boolean
     mark?: (ballot: BallotCard, choice: string) => BallotMark
 }) {
     return (
         <figure className="min-w-0">
-            <figcaption className="mb-2 text-sm text-ink-soft">{label}</figcaption>
+            {label ? <figcaption className="mb-2 text-sm text-ink-soft">{label}</figcaption> : null}
             <ul
                 className={cn(
                     "grid gap-2",
@@ -66,9 +71,20 @@ export function BallotCards({
                                             aria-hidden="true"
                                             className="shrink-0 font-mono text-xs text-ink-soft"
                                         >
-                                            {index + 1}
+                                            {state?.kind === "dropped"
+                                                ? "–"
+                                                : (state?.rank ?? index + 1)}
                                         </span>
-                                        <span className="min-w-0">{choice}</span>
+                                        <span
+                                            key={state?.kind === "dropped" ? "removed" : "choice"}
+                                            className={cn(
+                                                "min-w-0",
+                                                state?.kind === "dropped" &&
+                                                    "motion-safe:animate-scene-in"
+                                            )}
+                                        >
+                                            {choice}
+                                        </span>
                                         {state?.kind === "dropped" ? (
                                             <span className="sr-only"> (removed)</span>
                                         ) : null}
@@ -77,7 +93,12 @@ export function BallotCards({
                                                 key={state.value}
                                                 className="ml-auto shrink-0 whitespace-nowrap rounded bg-accent-soft px-0.5 font-mono text-xs text-accent motion-safe:animate-scene-in"
                                             >
-                                                {state.value}
+                                                <span aria-hidden={state.label ? true : undefined}>
+                                                    {state.value}
+                                                </span>
+                                                {state.label ? (
+                                                    <span className="sr-only"> {state.label}</span>
+                                                ) : null}
                                             </span>
                                         ) : null}
                                     </li>

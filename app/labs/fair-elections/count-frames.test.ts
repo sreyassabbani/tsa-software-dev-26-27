@@ -9,7 +9,11 @@ test("points and the matching totals appear together as ballots are marked", () 
     const [points, , totals] = frames
     if (!points || !totals || !ballot)
         throw new Error("expected at least three frames and one ballot")
-    expect(markBallot(points, ballot, "Pizza")).toEqual({ kind: "counted", value: "+2" })
+    expect(markBallot(points, ballot, "Pizza")).toEqual({
+        kind: "counted",
+        value: "+2",
+        rank: undefined
+    })
     expect(points.round).toEqual(totals.round)
     expect(totals.round).toEqual(evaluateRule(dinner, knownRules.borda).rounds[0])
     expect(playbackResult(totals, winner)).toBe("Your rule picks Thai with 9 points.")
@@ -23,5 +27,5 @@ test("a dropped place stays crossed out and the next active choice gets the coun
     if (!drop || !next || !ballot) throw new Error("expected a removal and a recount")
     expect(markBallot(drop, ballot, "Thai").kind).toBe("dropped")
     expect(markBallot(next, ballot, "Thai").kind).toBe("dropped")
-    expect(markBallot(next, ballot, "Tacos")).toEqual({ kind: "counted", value: "+1" })
+    expect(markBallot(next, ballot, "Tacos")).toEqual({ kind: "counted", value: "+1", rank: 1 })
 })

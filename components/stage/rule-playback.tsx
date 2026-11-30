@@ -56,13 +56,11 @@ export function PlaybackControls({ playback }: { playback: ReturnType<typeof use
 export function RuleSteps({
     steps,
     active,
-    split,
-    compare = false
+    split
 }: {
     steps: readonly string[]
     active?: number
     split?: number
-    compare?: boolean
 }) {
     return (
         <ol className="space-y-1">
@@ -72,7 +70,6 @@ export function RuleSteps({
                     aria-current={active === index ? "step" : undefined}
                     className={cn(
                         "grid grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-tile border border-transparent p-1.5 text-sm leading-snug aria-[current=step]:border-rule aria-[current=step]:bg-surface",
-                        compare && active !== index && split !== index && "max-sm:hidden",
                         split === index &&
                             "border-accent bg-accent-soft aria-[current=step]:border-accent aria-[current=step]:bg-accent-soft"
                     )}
@@ -92,7 +89,15 @@ export function RuleSteps({
     )
 }
 
-export function TwoReadings({ left, right }: { left: ReactNode; right: ReactNode }) {
+export function TwoReadings({
+    left,
+    right,
+    choices
+}: {
+    left: ReactNode
+    right: ReactNode
+    choices?: readonly [ReactNode, ReactNode]
+}) {
     return (
         <div className="grid grid-cols-2 items-start gap-3 sm:gap-8">
             <section aria-label="First reading" className="min-w-0 border-rule border-t pt-3">
@@ -101,6 +106,7 @@ export function TwoReadings({ left, right }: { left: ReactNode; right: ReactNode
             <section aria-label="Second reading" className="min-w-0 border-rule border-t pt-3">
                 {right}
             </section>
+            {choices}
         </div>
     )
 }

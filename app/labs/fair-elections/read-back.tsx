@@ -9,7 +9,8 @@ import {
     type VotingRule
 } from "@/labs/fair-elections"
 import { dinner, dinnerSampleLabel } from "@/labs/fair-elections/dinner"
-import { CompareReadings, VotingPlayback } from "./playback"
+import { CompareReadings } from "./compare-readings"
+import { VotingPlayback } from "./playback"
 
 export function ReadBack({
     rule,

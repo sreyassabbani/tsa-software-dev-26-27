@@ -20,8 +20,8 @@ export {
     BURLINGTON_FINALISTS,
     BURLINGTON_FINALISTS_BALLOTS
 } from "./burlington"
+export { type Check, type CheckResult, checkFromObjection, runChecks } from "./checks"
 export { CY_YOUNG_2016, cyYoung2016Writers } from "./cy-young-2016"
-export { type Check, checkFromObjection, type CheckResult, runChecks } from "./checks"
 export { describeVotingRule, placeName } from "./describe"
 export { type DetailKey, detailKeys, detailQuestions } from "./details"
 export {

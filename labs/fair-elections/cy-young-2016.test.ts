@@ -20,7 +20,9 @@ describe("2016 AL Cy Young ballots", () => {
         const first = knownRule({ kind: "points", points: [1] })
         expect(evaluateRule(CY_YOUNG_2016, points).winner).toBe("Rick Porcello")
         expect(evaluateRule(CY_YOUNG_2016, first).winner).toBe("Justin Verlander")
-        expect([...pointTotals(CY_YOUNG_2016, [7, 4, 3, 2, 1]).values()]).toEqual([137, 132, 98, 72, 40, 14, 6, 6, 3, 1, 1])
+        expect([...pointTotals(CY_YOUNG_2016, [7, 4, 3, 2, 1]).values()]).toEqual([
+            137, 132, 98, 72, 40, 14, 6, 6, 3, 1, 1
+        ])
         expect(firstChoices(CY_YOUNG_2016).get("Justin Verlander")).toBe(14)
     })
 })

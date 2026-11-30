@@ -6,7 +6,10 @@ import { knownRules } from "./known-rules"
 
 describe("pinned checks", () => {
     it("replays each kind of objection and keeps its evidence", () => {
-        for (const [rule, kind] of [[knownRules.plurality, "condorcet-failure"], [knownRules.condorcet, "spoiler"]] as const) {
+        for (const [rule, kind] of [
+            [knownRules.plurality, "condorcet-failure"],
+            [knownRules.condorcet, "spoiler"]
+        ] as const) {
             const attack = arsenal.attack(createInvention(rule), 1951)
             if (attack.kind !== "broken") throw new Error("expected an objection")
             expect(attack.evidence.kind).toBe(kind)

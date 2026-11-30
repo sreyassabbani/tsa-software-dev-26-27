@@ -7,6 +7,8 @@ export type BallotCard = {
     readonly label: string
     readonly choices: readonly string[]
     readonly voters?: number
+    /** Names shown on a card that stands for several people with the same list. */
+    readonly people?: string
 }
 
 export type BallotMark =
@@ -52,7 +54,19 @@ export function BallotCards({
                         )}
                     >
                         <p className="mb-1 flex items-center gap-1 border-rule border-b pb-1 text-sm font-semibold">
-                            {ballot.voters === undefined ? (
+                            {ballot.people ? (
+                                <>
+                                    <span className="min-w-0">{ballot.people}</span>
+                                    {ballot.voters && ballot.voters > 1 ? (
+                                        <span
+                                            aria-hidden="true"
+                                            className="ml-auto shrink-0 font-mono text-xs font-normal text-ink-soft"
+                                        >
+                                            ×{ballot.voters}
+                                        </span>
+                                    ) : null}
+                                </>
+                            ) : ballot.voters === undefined ? (
                                 ballot.label
                             ) : (
                                 <>

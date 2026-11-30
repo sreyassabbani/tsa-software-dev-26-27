@@ -144,7 +144,7 @@ Here's one. Groups that rank their choices aren't only friends at dinner. Every 
 - After the group of friends that showed the problem, you changed it to **{giving points for second place too}**. That picks **{Justin Verlander}**.
 - The writers' own rule gives points to all five places. That picks **Rick Porcello**, {137} to {132}. He got the award.
 
-*(If both of the learner's rules agree:)* Both of your rules pick {Verlander}. If {Tim Brown} had swapped two names on his ballot, your new rule would have picked {Porcello} instead.
+*(If both of the learner's rules agree:)* Both of your rules pick {Verlander}. If {Tim Brown} had swapped two names on their ballot, your new rule would have picked {Porcello} instead.
 
 *[the counts, and the ballots that made the difference, open on tap]*
 

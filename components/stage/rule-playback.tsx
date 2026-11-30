@@ -7,7 +7,7 @@ import {
     StepBack,
     StepForward
 } from "lucide-react"
-import { type ReactNode, useEffect, useState } from "react"
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react"
 import { IconButton } from "@/components/ui/icon-button"
 import { cn } from "@/lib/utils"
 
@@ -58,8 +58,25 @@ export function PlaybackControls({
     const { current, end, playing, go, toggle } = playback
     const toggleLabel = current === end ? copy.replay : playing ? copy.pause : copy.play
     const ToggleIcon = current === end ? RotateCcw : playing ? Pause : Play
+    const box = useRef<HTMLFieldSetElement>(null)
+    // A step button that disables itself (Next at the end, Show result) would drop keyboard
+    // focus to the top of the page. Hand it to the first control that can still be used.
+    const goKeepingFocus = (index: number, event: MouseEvent<HTMLButtonElement>) => {
+        const hadFocus = document.activeElement === event.currentTarget
+        go(index)
+        if (!hadFocus) return
+        requestAnimationFrame(() => {
+            const active = document.activeElement
+            if (active instanceof HTMLButtonElement && !active.disabled) return
+            const usable = [...(box.current?.querySelectorAll("button") ?? [])].find(
+                (button) => !button.disabled && button.offsetParent !== null
+            )
+            usable?.focus()
+        })
+    }
     return (
         <fieldset
+            ref={box}
             aria-label={copy.label}
             className="flex flex-wrap items-center gap-1 sm:gap-2 [&_svg]:text-[color:var(--owner-color,var(--color-you))]"
         >
@@ -68,14 +85,14 @@ export function PlaybackControls({
                 icon={StepBack}
                 label={copy.back}
                 disabled={current === 0}
-                onClick={() => go(current - 1)}
+                onClick={(event) => goKeepingFocus(current - 1, event)}
             />
             <IconButton
                 tone="quiet"
                 icon={StepForward}
                 label={copy.next}
                 disabled={current === end}
-                onClick={() => go(current + 1)}
+                onClick={(event) => goKeepingFocus(current + 1, event)}
             />
             <IconButton
                 tone="bare"
@@ -89,7 +106,7 @@ export function PlaybackControls({
                 icon={SkipForward}
                 label={copy.result}
                 disabled={current === end}
-                onClick={() => go(end)}
+                onClick={(event) => goKeepingFocus(end, event)}
             />
         </fieldset>
     )

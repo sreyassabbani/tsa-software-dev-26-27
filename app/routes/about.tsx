@@ -1,53 +1,55 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { ArrowRight, Columns2, FlaskConical, ScanSearch } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { buttonVariants } from "@/components/ui/button"
 
 export const Route = createFileRoute("/about")({ component: AboutReframe })
 
+// Describes what the learner does, never which method they'll end up with (AGENTS.md rule 10).
 const steps = [
-    {
-        title: "Try an idea",
-        detail: "Build a rule and see what it can handle.",
-        Icon: FlaskConical
-    },
-    { title: "Spot the clue", detail: "Make a decision in a new situation.", Icon: ScanSearch },
-    {
-        title: "Compare the evidence",
-        detail: "See whether a changed fact changes your decision.",
-        Icon: Columns2
-    }
+    "You get a small problem with the data in front of you: seven friends, three places to eat, and everyone's choices in order.",
+    "You say how they should decide, in your own words. If you'd rather, you can build it one step at a time.",
+    "Reframe reads your sentence back as numbered steps and plays them on the votes, so you can check it understood you.",
+    "Snag looks for a group of friends where your rule gives an answer most of them would argue with. You decide whether that's fair. If you change your rule, every group you've already seen is counted again.",
+    "Then you find out who had your idea first, and run your rule, unchanged, on a real published vote."
 ]
 
 function AboutReframe() {
     return (
-        <Screen width="wide" top={<LabTopBar title="About Reframe" />}>
-            <h1 className="scene-title mt-3">Knowing when to use what you know</h1>
+        <Screen width="reading" top={<LabTopBar title="About Reframe" />}>
+            <h1 className="scene-title mt-3">Say it in a sentence. Watch it run.</h1>
             <p className="mt-4 max-w-prose text-lg">
-                A student can explain an idea in class and miss the chance to use it outside the
-                lesson. This gap is called inert knowledge. Reframe gives high school students
-                practice spotting when an idea applies.
+                Most of the ideas we learn about started as someone's plain answer to an ordinary
+                problem. In Reframe you write your own answer first, see exactly what it does, and
+                fix it when it breaks. The famous version comes last.
             </p>
+
             <section className="mt-6 border-rule border-t pt-4">
-                <h2 className="editorial-sub">How the practice works</h2>
-                <ol className="mt-3 grid gap-2 md:grid-cols-3">
-                    {steps.map(({ title, detail, Icon }) => (
-                        <li key={title} className="sheet flex items-start gap-3">
-                            <Icon aria-hidden="true" className="mt-1 size-6 shrink-0 text-accent" />
-                            <div>
-                                <strong>{title}</strong>
-                                <p className="mt-1 text-ink-soft">{detail}</p>
-                            </div>
-                        </li>
+                <h2 className="editorial-sub">What happens in a lab</h2>
+                <ol className="mt-3 grid list-decimal gap-2 pl-6 marker:text-ink-soft">
+                    {steps.map((step) => (
+                        <li key={step}>{step}</li>
                     ))}
                 </ol>
             </section>
+
+            <section className="mt-6 border-rule border-t pt-4">
+                <h2 className="editorial-sub">Where the language model fits</h2>
+                <p className="mt-3">
+                    A language model does one job: it turns your sentence into a small rule
+                    language. Our own code checks that rule, draws it, runs it and looks for where
+                    it breaks. Nothing the model writes is shown to you, and the same sentence
+                    always gives the same result. The step-by-step editor and the rehearsed
+                    sentences work with no internet at all.
+                </p>
+            </section>
+
             <section className="mt-6 border-rule border-t pt-4">
                 <h2 className="editorial-sub">The TSA challenge</h2>
                 <p className="mt-3">
                     TSA asks teams to build software that improves how people learn, teach,
-                    practice, or develop a skill. Reframe helps students recognize when familiar
-                    knowledge can help with an unfamiliar problem.
+                    practice, or develop a skill. Reframe is practice at turning a hunch into a
+                    method and testing it honestly.
                 </p>
                 <a
                     className="nav-link"
@@ -56,11 +58,12 @@ function AboutReframe() {
                     Read the TSA Software Development prompt
                 </a>
             </section>
+
             <section className="mt-6 border-rule border-t pt-4">
                 <h2 className="editorial-sub">Use it with a class</h2>
                 <p className="mt-3">
-                    Explore a voting rule or a cipher together, then discuss what each result
-                    reveals.
+                    Run a ranked vote or a cipher contest with the whole room, then talk about why
+                    the results came out the way they did.
                 </p>
                 <div className="mt-2 flex flex-wrap gap-x-4">
                     <Link to="/classroom" className="nav-link">
@@ -68,8 +71,14 @@ function AboutReframe() {
                     </Link>
                 </div>
             </section>
-            <Link to="/labs/secret-messages" className={buttonVariants({ className: "mt-6" })}>
-                Try Secret Messages <ArrowRight aria-hidden="true" className="size-4" />
+
+            <Link
+                to="/labs/fair-elections"
+                search={{ words: undefined, by: undefined }}
+                className={buttonVariants({ className: "mt-6" })}
+            >
+                Try it: seven friends, one dinner{" "}
+                <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
         </Screen>
     )

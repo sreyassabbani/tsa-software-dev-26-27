@@ -12,7 +12,27 @@ import { hasPartialBallots } from "@/labs/fair-elections/describe"
 import { dinner, friends } from "@/labs/fair-elections/dinner"
 import { playback, readBack } from "./script"
 
-export const dinnerCards = friends.map(({ name, ranking }) => ({ label: name, choices: ranking }))
+/**
+ * Friends with the same list share one card: three cards instead of seven, so the
+ * whole problem fits above the answer box on a phone. Marks still read per friend.
+ */
+function groupFriends(): readonly BallotCard[] {
+    const groups = new Map<string, { names: string[]; choices: readonly string[] }>()
+    for (const { name, ranking } of friends) {
+        const key = JSON.stringify(ranking)
+        const group = groups.get(key)
+        if (group) group.names.push(name)
+        else groups.set(key, { names: [name], choices: ranking })
+    }
+    return [...groups.values()].map(({ names, choices }) => ({
+        label: names.join(", "),
+        people: names.join(", "),
+        voters: names.length,
+        choices
+    }))
+}
+
+export const dinnerCards = groupFriends()
 
 export function electionCards(election: Election): readonly BallotCard[] {
     if (election === dinner) return dinnerCards

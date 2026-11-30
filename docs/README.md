@@ -7,7 +7,10 @@
 - [software-dev/intraschool-submission-plan.md](software-dev/intraschool-submission-plan.md): the Google Docs outline, whiteboard drawings, and demo video plan.
 - [lesson-design.md](lesson-design.md): the longer paper lectures and unlabeled challenge drafts.
 - [software-dev/spec.md](software-dev/spec.md): the lab contract, the Georgia State labs, screens, features and the first build.
-- [software-dev/presentation.md](software-dev/presentation.md): the seven minutes, code questions, the table, and rehearsal.
+- [software-dev/presentation.md](software-dev/presentation.md): the seven minutes around the dinner lab, the three-minute version, expected questions, the table, and rehearsal.
+- [software-dev/code-questions.md](software-dev/code-questions.md): the cold-pick drill: the files judges are likely to pick, what each does, and questions to practice.
+- [software-dev/test-report.md](software-dev/test-report.md): what we test, how, and the latest results. Goes in the binder.
+- [software-dev/user-tests.md](software-dev/user-tests.md): the protocol and sheets for testing with adults outside the team (#36).
 - [software-dev/demo.md](software-dev/demo.md): demo day checklist: the network, devices, installing on a phone, settings, the judge's path, and what to do when something breaks.
 - [software-dev/visual.md](software-dev/visual.md): specific interface details.
 - [principles.md](principles.md): how we decide, and the taste rules. Shared with the Webmaster entry; each repo keeps its own copy.

@@ -10,7 +10,7 @@ import {
     playbackReason
 } from "./count-frames"
 import { playback as copy, readBack } from "./script"
-import { VotingSteps } from "./voting-steps"
+import { CurrentStep, VotingSteps } from "./voting-steps"
 
 export function CountTally({ frame }: { frame: Frame }) {
     const { round, removed, matches } = frame
@@ -69,24 +69,34 @@ export function VotingPlayback({
     const playback = usePlayback(run.frames.length, onReady, finished)
     const frame = run.frames[playback.current]
     if (!frame) return null
+    const done = playback.current === playback.end
     return (
         <div className="grid min-w-0 gap-3">
-            <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                <div className="grid min-w-0 gap-3">
-                    <BallotCards
-                        compact
-                        favoriteLabel={copy.favorite}
-                        label={label}
-                        ballots={electionCards(election)}
-                        mark={(ballot, choice) => markBallot(frame, ballot, choice)}
-                    />
-                    <CountTally frame={frame} />
-                </div>
-                {showSteps ? (
-                    <VotingSteps rule={rule} election={election} active={frame.step} />
-                ) : null}
-            </div>
-            {showSteps && playback.current === playback.end ? (
+            {showSteps && !done ? (
+                <CurrentStep rule={rule} election={election} active={frame.step} />
+            ) : null}
+            <BallotCards
+                compact
+                favoriteLabel={copy.favorite}
+                label={label}
+                ballots={electionCards(election)}
+                mark={(ballot, choice) => markBallot(frame, ballot, choice)}
+            />
+            <CountTally frame={frame} />
+            {showSteps && done ? (
+                finished ? (
+                    // A card opened from the trail is for reviewing, so its steps stay listed.
+                    <VotingSteps rule={rule} election={election} />
+                ) : (
+                    <details>
+                        <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+                            {copy.allSteps(run.steps.length)}
+                        </summary>
+                        <VotingSteps rule={rule} election={election} />
+                    </details>
+                )
+            ) : null}
+            {showSteps && done ? (
                 <div aria-live="polite">
                     <p className="text-lg font-semibold">{readBack.result(run.winner)}</p>
                     <p>{playbackReason(election, run, rule)}</p>

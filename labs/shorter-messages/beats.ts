@@ -77,7 +77,7 @@ export function cruxFor(evidence: CompressionEvidence): Timeline<StandardVisual>
             id: "yours",
             durationMs: 2400,
             caption:
-                "Every message reads only one way. This is how long the whole test passage comes out.",
+                "Every message reads only one way. This is how long the whole sample passage comes out.",
             visual: {
                 kind: "title",
                 kicker: "Your code",

@@ -7,15 +7,6 @@ import type { Arsenal, AttackOutcome } from "./adversary"
 import type { Family, Recognition } from "./recognition"
 import type { StandardVisual, Timeline } from "./timeline"
 
-/** A piece the learner invents with. */
-export type BlockSpec = {
-    readonly id: string
-    /** A verb phrase on the chip: "Swap letters". */
-    readonly name: string
-    /** One line under it: "Each letter always becomes the same other letter." */
-    readonly summary: string
-}
-
 /** One number that says what an invention costs or achieves, measured on real data. */
 export type Measurement = {
     readonly id: string
@@ -37,7 +28,6 @@ export type Lab<Invention, Evidence, Visual = StandardVisual> = {
     readonly title: string
     /** The question the learner answers by inventing: "Make a cipher nobody can read." */
     readonly question: string
-    readonly blocks: readonly BlockSpec[]
     readonly arsenal: Arsenal<Invention, Evidence>
     /** Historical methods, most specific first. */
     readonly families: readonly Family<Invention>[]

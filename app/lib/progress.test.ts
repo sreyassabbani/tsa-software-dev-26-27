@@ -65,9 +65,26 @@ describe("device progress and Start fresh with Undo", () => {
         )
         expect(loadProgress(storage)).toMatchObject({
             meetup: { scene: "friday", notes: ["old", ""], key: [] },
-            completedLabs: ["telegram"]
+            completedLabs: ["telegram"],
+            learnerRecord: []
         })
         expect(hasDeviceProgress(storage)).toBe(true)
+    })
+
+    it("adds learner events alongside the dinner draft without losing older progress", () => {
+        const storage = memoryStorage()
+        storage.setItem(PROGRESS_KEY, JSON.stringify({ completedLabs: ["telegram"] }))
+        const draft = { stage: "inventing", era: 1951, attempts: 0, invent: pointsInvent } as const
+        const events = [
+            { kind: "rule-written", id: "dinner-1", labId: "fair-elections", day: 1 }
+        ] as const
+        saveFairElectionsDraft(draft, storage, events)
+        saveFairElectionsDraft(draft, storage, events)
+        expect(loadProgress(storage)).toMatchObject({
+            fairElections: draft,
+            completedLabs: ["telegram"],
+            learnerRecord: events
+        })
     })
 
     it("rejects a meetup result with no stored verdict", () => {

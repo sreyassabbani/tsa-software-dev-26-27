@@ -7,6 +7,7 @@ import { readTornQrDraft } from "@/app/labs/torn-qr/read-draft"
 import type { TornQrDraft } from "@/app/labs/torn-qr/saved-draft"
 import type { Delivery, KeyEntry, NotePair } from "@/labs/secret-messages/meetup"
 import type { CodeTable } from "@/labs/shorter-messages"
+import { appendLearnerEvents, type LearnerRecord, readLearnerRecord } from "./learner-record"
 
 export const PROGRESS_KEY = "reframe:progress:v1"
 export const USED_PADS_KEY = "reframe:secret-messages:used-pads"
@@ -54,6 +55,7 @@ export type DeviceProgress = {
     readonly shorterMessages?: ShorterMessagesDraft
     readonly fairElections?: FairElectionsDraft
     readonly completedLabs: readonly string[]
+    readonly learnerRecord?: LearnerRecord
 }
 
 export type DeviceBackup = {
@@ -211,7 +213,8 @@ export function loadProgress(storage?: Storage): DeviceProgress {
                 ? parsed.shorterMessages
                 : undefined,
             fairElections: readFairElectionsDraft(parsed.fairElections),
-            completedLabs
+            completedLabs,
+            learnerRecord: readLearnerRecord(parsed.learnerRecord)
         }
     } catch {
         return { completedLabs: [] }
@@ -247,10 +250,22 @@ export function saveShorterMessagesDraft(draft: ShorterMessagesDraft, storage?: 
     writeProgress({ ...loadProgress(store), shorterMessages: draft }, store)
 }
 
-export function saveFairElectionsDraft(draft: FairElectionsDraft, storage?: Storage): void {
+export function saveFairElectionsDraft(
+    draft: FairElectionsDraft,
+    storage?: Storage,
+    events: LearnerRecord = []
+): void {
     const store = getStorage(storage)
     if (!store) return
-    writeProgress({ ...loadProgress(store), fairElections: draft }, store)
+    const current = loadProgress(store)
+    writeProgress(
+        {
+            ...current,
+            fairElections: draft,
+            learnerRecord: appendLearnerEvents(current.learnerRecord ?? [], events)
+        },
+        store
+    )
 }
 
 export function markLabCompleted(labId: string, storage?: Storage): void {
@@ -281,7 +296,8 @@ export function hasDeviceProgress(storage?: Storage): boolean {
         progress.tornQr ||
         progress.shorterMessages ||
         progress.fairElections ||
-        progress.completedLabs.length > 0
+        progress.completedLabs.length > 0 ||
+        (progress.learnerRecord?.length ?? 0) > 0
     ) {
         return true
     }

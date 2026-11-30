@@ -117,8 +117,16 @@ export function readDraft(value: unknown): ReadDraft | undefined {
     const trail = restoreTrail(value.trail, validDraft)
     const entryWords = typeof value.entryWords === "string" ? value.entryWords : undefined
     const trailId = typeof value.trailId === "string" ? value.trailId : undefined
+    const recordRunId = typeof value.recordRunId === "string" ? value.recordRunId : undefined
     return {
-        saved: { ...(value as FairElectionsDraft), checked, trail, entryWords, trailId },
+        saved: {
+            ...(value as FairElectionsDraft),
+            checked,
+            trail,
+            entryWords,
+            trailId,
+            recordRunId
+        },
         invent
     }
 }

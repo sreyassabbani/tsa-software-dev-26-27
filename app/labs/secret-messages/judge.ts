@@ -46,6 +46,8 @@ export type JudgeRequest = {
     readonly era: number
     readonly seed: number
     readonly usedPadKeys?: readonly string[]
+    /** Also try every technique known by `era` on its own, past the first break. */
+    readonly every?: boolean
 }
 
 export type Judgement =
@@ -56,6 +58,8 @@ export type Judgement =
           readonly outcome: Outcome
           readonly found: Found
           readonly usedPadKeys: readonly string[]
+          /** With `every`: the ids of each technique that read the message on its own. */
+          readonly broke?: readonly string[]
       }
 
 /** How a year reads on screen when the data gives no wording of its own. */
@@ -67,7 +71,7 @@ function dated(item: { id: string; name: string; by: string; year: number; when?
     return { id: item.id, name: item.name, by: item.by, when: item.when ?? yearText(item.year) }
 }
 
-export function judge({ text, rule, era, seed, usedPadKeys }: JudgeRequest): Judgement {
+export function judge({ text, rule, era, seed, usedPadKeys, every }: JudgeRequest): Judgement {
     const message = createMessage(text)
     if (message.kind === "too-short") {
         return {
@@ -107,6 +111,16 @@ export function judge({ text, rule, era, seed, usedPadKeys }: JudgeRequest): Jud
             recognition.kind === "recognized"
                 ? { kind: "recognized", family: dated(recognition.family) }
                 : { kind: "unknown" },
-        usedPadKeys: made.usedPadKeys
+        usedPadKeys: made.usedPadKeys,
+        ...(every && {
+            broke: arsenal
+                .knownAt(era)
+                .filter((technique) =>
+                    attack.kind === "broken" && attack.technique === technique
+                        ? true
+                        : technique.attempt(invention).kind === "broke"
+                )
+                .map(({ id }) => id)
+        })
     }
 }

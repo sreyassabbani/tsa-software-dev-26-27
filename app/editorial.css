@@ -1,15 +1,17 @@
 .editorial-title,
 .scene-title,
 .parcel-title {
+    font-family: var(--font-heading);
     font-size: var(--text-page-title);
-    font-weight: 720;
+    font-weight: 800;
     line-height: var(--leading-page-title);
     letter-spacing: -0.045em;
 }
 
 .editorial-sub {
+    font-family: var(--font-heading);
     font-size: var(--text-section-heading);
-    font-weight: 680;
+    font-weight: 800;
     line-height: var(--leading-section-heading);
     letter-spacing: -0.03em;
 }
@@ -73,7 +75,6 @@ a.index-row:hover {
     gap: 0.5rem;
 }
 
-.choice-button,
 .choice-row {
     display: flex;
     align-items: flex-start;
@@ -91,11 +92,6 @@ a.index-row:hover {
         border-color 140ms ease;
 }
 
-.choice-button {
-    border: 1px solid var(--color-control);
-    border-radius: var(--radius-tile);
-}
-
 .choice-row {
     border-bottom: 1px solid var(--color-rule);
 }
@@ -104,32 +100,14 @@ a.index-row:hover {
     border-top: 1px solid var(--color-rule);
 }
 
-.choice-description {
-    display: block;
-    margin-top: 0.2rem;
-    color: var(--color-ink-soft);
-    font-size: var(--text-label);
-    line-height: var(--leading-label);
-}
-
-.choice-indicator {
-    flex: none;
-    color: var(--color-ink-soft);
-    font-family: var(--font-mono);
-    font-weight: 650;
-}
-
-.choice-button:hover:not(:disabled),
 .choice-row:hover:not(:disabled) {
     background: var(--color-paper-deep);
 }
 
-.choice-button:active,
 .choice-row:active {
     opacity: 0.75;
 }
 
-.choice-button[aria-pressed="true"],
 .choice-row[data-state="active"] {
     background: var(--color-accent-soft);
     border-color: var(--color-accent);

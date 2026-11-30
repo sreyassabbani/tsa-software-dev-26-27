@@ -1,23 +1,6 @@
-/**
- * The adversary's mark. This is a placeholder until a teammate draws the
- * character: geometric on purpose, with no face and nothing generated.
- */
-export function AdversaryMark({ size = 40, className }: { size?: number; className?: string }) {
-    return (
-        <svg
-            role="img"
-            aria-label="The adversary"
-            width={size}
-            height={size}
-            viewBox="0 0 40 40"
-            className={className}
-        >
-            <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="2.5" />
-            <path d="M9 20 H31" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-            <circle cx="26" cy="20" r="4.5" fill="currentColor" />
-        </svg>
-    )
-}
+import { Snag, SnagBubble } from "./snag"
+
+export { Snag as AdversaryMark }
 
 /**
  * What the adversary says: one short line in its era. It says what it found.
@@ -37,12 +20,13 @@ export function AdversaryLine({
 }) {
     return (
         <div className="flex items-start gap-3">
-            <div>
+            <Snag mood="found" />
+            <div className="min-w-0">
                 <p className="font-mono text-ink-soft text-xs uppercase tracking-wider">
                     {era}
                     {knows ? ` · knows ${knows}` : ""}
                 </p>
-                <p className="text-[17px] leading-snug">{line}</p>
+                <SnagBubble className="mt-1">{line}</SnagBubble>
             </div>
         </div>
     )

@@ -4,6 +4,16 @@
 @import "./editorial.css";
 @import "./layout.css";
 @import "./home.css";
+@import "./visual.css";
+
+@font-face {
+    font-family: "Bricolage Grotesque Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 800;
+    src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2")
+        format("woff2");
+}
 
 @font-face {
     font-family: "Inter Variable";
@@ -23,29 +33,45 @@
 }
 
 /* Shared light interface. Inverse surfaces are reserved for scenes. */
-@theme {
-    --color-paper: #faf8f3;
-    --color-surface: #fffdf8;
+@theme static {
+    --color-paper: #fbf8f2;
+    --color-surface: #fff;
     --color-paper-deep: #f0ece3;
-    --color-ink: #212329;
-    --color-ink-soft: #575b63;
-    --color-rule: #d7d2c7;
+    --color-ink: #1d1f27;
+    --color-ink-soft: #5c606b;
+    --color-rule: #ece6da;
     --color-control: #898782;
-    --color-accent: #3248a5;
-    --color-accent-soft: #e7ebfb;
-    --color-pass: #236744;
-    --color-fail: #a32e27;
+    --color-quiet-edge: #e4dfd4;
+    --color-you: #2f5bea;
+    --color-you-edge: #1d3db8;
+    --color-you-soft: #e8eeff;
+    --color-snag: #ff6a45;
+    --color-snag-edge: #d1452a;
+    --color-snag-soft: #fff0ea;
+    --color-gold: #f4b52f;
+    --color-gold-edge: #c88a0c;
+    --color-gold-soft: #fff6dd;
+    --color-pass: #17955a;
+    --color-fail: #de3b33;
+    --color-pass-ink: #236744;
+    --color-fail-ink: #a32e27;
+    --color-accent: var(--color-you);
+    --color-accent-soft: var(--color-you-soft);
     --color-scene: #222c49;
     --color-scene-ink: #f6f4ed;
 
     --font-sans:
         "Inter Variable", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
         sans-serif;
+    --font-heading: "Bricolage Grotesque Variable", var(--font-sans);
     --font-mono:
         "JetBrains Mono Variable", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
         monospace;
 
     --radius-tile: 0.5rem;
+    --radius-button: 14px;
+    --radius-card: 18px;
+    --shadow-card: 0 1px 0 rgb(0 0 0 / 0.04), 0 8px 24px rgb(40 30 10 / 0.07);
 
     --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
     --animate-scene-in: scene-in 320ms var(--ease-out-soft);
@@ -92,6 +118,9 @@
     --control-min-height: 2.75rem;
     --pad-control-y: 0.625rem;
     --pad-control-x: 0.75rem;
+    --duration-press: 90ms;
+    --duration-arrive: 220ms;
+    --ease-arrive: cubic-bezier(0.2, 0.9, 0.3, 1.12);
 }
 
 html,
@@ -109,7 +138,13 @@ body {
 
     h1,
     h2,
-    h3 {
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        letter-spacing: -0.02em;
         text-wrap: balance;
     }
 
@@ -144,6 +179,15 @@ body {
     :where(input, textarea, select) {
         scroll-margin-block-end: 6rem;
     }
+}
+
+/* Status colors stay vivid in graphics and use darker shades for small text. */
+.text-pass {
+    color: var(--color-pass-ink);
+}
+
+.text-fail {
+    color: var(--color-fail-ink);
 }
 
 /* Reduced motion must win over every component's own animation, so it uses !important. */

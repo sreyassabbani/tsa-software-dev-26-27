@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
-import { AdversaryLine, AdversaryMark } from "@/components/stage/adversary"
 import { BallotCards, VisibleProblem } from "@/components/stage/ballot-cards"
 import { DetailPrompt, RulePrompt } from "@/components/stage/decision-prompt"
 import { FailurePanel } from "@/components/stage/failure-panel"
@@ -15,8 +14,11 @@ import {
 } from "@/components/stage/rule-playback"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { Kicker, LabTopBar, Screen } from "@/components/stage/screen"
+import { Snag, SnagBubble, type SnagMood } from "@/components/stage/snag"
 import { Tally } from "@/components/stage/tally"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { ChoiceButton } from "@/components/ui/choice-button"
 import { countOccurrences, rankCounts } from "@/engine/counting"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
 import { type Beat, createTimeline, type StandardVisual, type Timeline } from "@/engine/timeline"
@@ -28,6 +30,34 @@ import { type Beat, createTimeline, type StandardVisual, type Timeline } from "@
 export const Route = createFileRoute("/dev")({ component: Gallery })
 
 const SAMPLE_TEXT = "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG"
+
+const snagMoods = {
+    reading: "Reading",
+    found: "Found it",
+    impressed: "Impressed",
+    thinking: "Thinking"
+} satisfies Record<SnagMood, string>
+
+const cardSamples = [
+    {
+        owner: "you",
+        label: "You wrote",
+        title: "Count the first choices",
+        detail: "Pizza is the first choice of three friends."
+    },
+    {
+        owner: "snag",
+        label: "Snag found",
+        title: "Four friends prefer tacos",
+        detail: "Pizza still wins when you count only first choices."
+    },
+    {
+        owner: "history",
+        label: "History",
+        title: "Points for each choice",
+        detail: "Each place gets points based on its position on the ballot."
+    }
+] as const
 
 const sampleTally = rankCounts(countOccurrences(SAMPLE_TEXT.replaceAll(" ", "")))
     .slice(0, 6)
@@ -229,13 +259,50 @@ function Gallery() {
             </Section>
 
             <Section title="Buttons">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-3">
                     <Button>Primary</Button>
+                    <Button tone="snag">Snag</Button>
                     <Button tone="quiet">Quiet</Button>
                     <Button tone="bare">Bare</Button>
+                    <Button data-press-preview="">Pressed</Button>
                     <Button disabled>Disabled</Button>
                 </div>
                 <Button width="full">Full width</Button>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <ChoiceButton aria-pressed={false} description="Count only these votes.">
+                        First choices
+                    </ChoiceButton>
+                    <ChoiceButton aria-pressed>Second choices</ChoiceButton>
+                </div>
+            </Section>
+
+            <Section title="Cards">
+                <div className="grid gap-3 sm:grid-cols-3">
+                    {cardSamples.map(({ owner, label, title, detail }) => (
+                        <Card key={owner} owner={owner}>
+                            <p className="font-bold text-ink-soft text-xs uppercase tracking-wider">
+                                {label}
+                            </p>
+                            <h3 className="mt-1 mb-1.5 text-[17px]">{title}</h3>
+                            <p className="text-ink-soft text-sm">{detail}</p>
+                        </Card>
+                    ))}
+                </div>
+            </Section>
+
+            <Section title="Snag">
+                <div className="flex flex-wrap items-end gap-[18px]">
+                    {(Object.keys(snagMoods) as SnagMood[]).map((mood) => (
+                        <figure
+                            key={mood}
+                            className="text-center font-semibold text-ink-soft text-xs"
+                        >
+                            <Snag mood={mood} size={84} />
+                            <figcaption>{snagMoods[mood]}</figcaption>
+                        </figure>
+                    ))}
+                    <SnagBubble>Pizza wins. Four friends would rather have tacos.</SnagBubble>
+                </div>
             </Section>
 
             <Section title="Glyphs">
@@ -250,15 +317,6 @@ function Gallery() {
                     entries={sampleTally}
                     highlight={sampleTally[0]?.label}
                     caption={`Letter counts in a sample sentence (${SAMPLE_TEXT.length} characters).`}
-                />
-            </Section>
-
-            <Section title="Adversary">
-                <AdversaryMark size={56} />
-                <AdversaryLine
-                    era="Sample era"
-                    knows="one technique"
-                    line="One short line. Never a cheer."
                 />
             </Section>
 

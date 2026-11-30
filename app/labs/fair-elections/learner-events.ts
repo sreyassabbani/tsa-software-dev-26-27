@@ -31,7 +31,7 @@ function inventorFor(rule: VotingRule) {
 
 const sentence = ({ writing, rule }: Authored) =>
     writing.way === "words" && writing.text.trim()
-        ? writing.text.trim().replace(/\s+/g, " ")
+        ? writing.text.trim()
         : playback
               .steps(rule, dinner)
               .map(({ text }) => text)

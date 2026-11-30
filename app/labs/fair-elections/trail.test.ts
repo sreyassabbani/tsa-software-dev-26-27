@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import { knownRules } from "@/labs/fair-elections"
+import { dinnerLearnerEvents } from "./learner-events"
 import { readDraft } from "./read-draft"
 import { resumeTrail, startTrail } from "./resume-trail"
 import { type FairElectionsDraft, saveInvent } from "./saved-draft"
@@ -77,4 +78,23 @@ test("can resume an interrupted translation on the same browser entry", () => {
         kind: "reading",
         writing: { text: second }
     })
+})
+
+test("records the restaurant Snag found and never awards XP when resuming a card", () => {
+    const read = reviseCard(initial, readBack)
+    const broken = appendCard(read, { kind: "objection", vote, opening: "first" })
+    expect(dinnerLearnerEvents(initial, read, "run", 1)).toMatchObject([{ kind: "rule-written" }])
+    expect(dinnerLearnerEvents(read, broken, "run", 1)).toMatchObject([
+        { kind: "snag-broke", place: "Pizza" }
+    ])
+    expect(dinnerLearnerEvents(undefined, broken, "run", 2)).toEqual([])
+    expect(dinnerLearnerEvents(broken, broken, "run", 2)).toEqual([])
+})
+
+test("awards a hold only when the dinner check reports a hold", () => {
+    const read = reviseCard(initial, readBack)
+    const seen = appendCard(read, { kind: "no-new-group", result: "seen" })
+    const held = appendCard(read, { kind: "no-new-group", result: "held" })
+    expect(dinnerLearnerEvents(read, seen, "run", 1)).toEqual([])
+    expect(dinnerLearnerEvents(read, held, "run", 1)).toMatchObject([{ kind: "rule-held" }])
 })

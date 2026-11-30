@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
+import { DashboardGallery } from "@/app/home/dashboard-gallery"
 import { CookingArt } from "@/components/art/cooking"
 import { GroupDecisionsArt } from "@/components/art/group-decisions"
 import { MedicineArt } from "@/components/art/medicine"
@@ -258,6 +259,10 @@ function Gallery() {
     return (
         <Screen width="wide" top={<LabTopBar title="Component gallery · sample data" />}>
             <h1 className="editorial-title">Component gallery</h1>
+
+            <Section title="Learner dashboard · samples">
+                <DashboardGallery />
+            </Section>
 
             <Section title="Voting icons">
                 <VotingIconGallery />

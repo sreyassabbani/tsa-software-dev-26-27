@@ -58,9 +58,11 @@ export type DeviceProgress = {
     readonly learnerRecord?: LearnerRecord
 }
 
+type SavedKeys = readonly (readonly [key: string, raw: string])[]
+
 export type DeviceBackup = {
-    readonly progressRaw: string | null
-    readonly usedPadsRaw: string | null
+    readonly local: SavedKeys
+    readonly session: SavedKeys
 }
 
 function getStorage(storage?: Storage): Storage | undefined {
@@ -311,24 +313,50 @@ export function hasDeviceProgress(storage?: Storage): boolean {
     }
 }
 
-export function clearAllDeviceProgress(storage?: Storage): DeviceBackup {
-    const store = getStorage(storage)
-    if (!store) return { progressRaw: null, usedPadsRaw: null }
-    const backup: DeviceBackup = {
-        progressRaw: store.getItem(PROGRESS_KEY),
-        usedPadsRaw: store.getItem(USED_PADS_KEY)
+function getSessionStorage(): Storage | undefined {
+    try {
+        return typeof window === "undefined" ? undefined : window.sessionStorage
+    } catch {
+        return undefined
     }
-    store.removeItem(PROGRESS_KEY)
-    store.removeItem(USED_PADS_KEY)
+}
+
+function readReframeKeys(store: Storage | undefined): SavedKeys {
+    if (!store) return []
+    const entries: [string, string][] = []
+    for (let index = 0; index < store.length; index++) {
+        const key = store.key(index)
+        if (!key?.startsWith("reframe:")) continue
+        const raw = store.getItem(key)
+        if (raw !== null) entries.push([key, raw])
+    }
+    return entries
+}
+
+export function clearAllDeviceProgress(
+    storage?: Storage,
+    session = storage ? undefined : getSessionStorage()
+): DeviceBackup {
+    const local = getStorage(storage)
+    const backup = { local: readReframeKeys(local), session: readReframeKeys(session) }
+    for (const [key] of backup.local) local?.removeItem(key)
+    for (const [key] of backup.session) session?.removeItem(key)
     return backup
 }
 
-export function restoreDeviceProgress(backup: DeviceBackup, storage?: Storage): void {
-    const store = getStorage(storage)
+function restoreKeys(store: Storage | undefined, keys: SavedKeys): void {
     if (!store) return
-    if (backup.progressRaw === null) store.removeItem(PROGRESS_KEY)
-    else store.setItem(PROGRESS_KEY, backup.progressRaw)
+    for (const [key, raw] of keys) {
+        // A new visit may have written progress in another tab after the reset.
+        if (key.startsWith("reframe:") && store.getItem(key) === null) store.setItem(key, raw)
+    }
+}
 
-    if (backup.usedPadsRaw === null) store.removeItem(USED_PADS_KEY)
-    else store.setItem(USED_PADS_KEY, backup.usedPadsRaw)
+export function restoreDeviceProgress(
+    backup: DeviceBackup,
+    storage?: Storage,
+    session = storage ? undefined : getSessionStorage()
+): void {
+    restoreKeys(getStorage(storage), backup.local)
+    restoreKeys(session, backup.session)
 }

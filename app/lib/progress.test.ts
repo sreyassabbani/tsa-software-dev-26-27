@@ -152,6 +152,23 @@ describe("device progress and Start fresh with Undo", () => {
         expect(storage.getItem(USED_PADS_KEY)).toBe(JSON.stringify(["SECRETKEY"]))
     })
 
+    it("clears every Reframe key from both stores and preserves other app data", () => {
+        const local = memoryStorage()
+        const session = memoryStorage()
+        local.setItem("other:settings", "keep")
+        local.setItem("reframe:unknown-draft", "old draft")
+        session.setItem("reframe:dinner-entry:1", "history snapshot")
+        session.setItem("other:tab", "keep")
+        const backup = clearAllDeviceProgress(local, session)
+        expect(local.length).toBe(1)
+        expect(session.length).toBe(1)
+        expect(local.getItem("other:settings")).toBe("keep")
+        expect(session.getItem("other:tab")).toBe("keep")
+        restoreDeviceProgress(backup, local, session)
+        expect(local.getItem("reframe:unknown-draft")).toBe("old draft")
+        expect(session.getItem("reframe:dinner-entry:1")).toBe("history snapshot")
+    })
+
     it("clears only the finished lab's draft when marking completion", () => {
         const storage = memoryStorage()
         saveMeetupDraft({ scene: "saturday", notes: ["nova", ""], key: [] }, storage)

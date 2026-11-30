@@ -148,6 +148,11 @@ try {
 
         await page.getByRole("link", { name: "Back to the labs" }).click()
         await page.waitForURL("/")
+        await page.getByRole("link", { name: "Your profile" }).press("Enter")
+        await page.waitForURL("/you")
+        await page.getByText("0 XP", { exact: true }).waitFor()
+        await page.goBack()
+        await page.waitForURL("/")
         await page.getByRole("link", { name: "About", exact: true }).click()
         await page.waitForURL("/about")
         await page.goBack()
@@ -594,6 +599,11 @@ async function checkDinner(page) {
     await card.getByRole("link", { name: "New question" }).waitFor()
     assert.deepEqual(await summaries.allTextContents(), completed)
 
+    await checkProfileReset(page)
+    await page.goBack()
+    await card.getByRole("link", { name: "New question" }).waitFor()
+    assert.deepEqual(await summaries.allTextContents(), completed)
+
     await goToWords("drop the place with the fewest first choices and repeat")
     await button("Flip a coin").click()
     await card.getByText(/^Your rule sends them to /).waitFor()
@@ -654,5 +664,69 @@ async function checkDinner(page) {
     await fits()
     console.log(
         "Offline dinner: six sentences, keyboard history, repair, the real vote, reload, browser back and forward, and the step editor"
+    )
+}
+
+async function checkProfileReset(page) {
+    const testKeys = async () =>
+        page.evaluate(() => {
+            const read = (store) =>
+                Object.fromEntries(
+                    Object.keys(store)
+                        .filter((key) => key.startsWith("reframe:"))
+                        .map((key) => [key, store.getItem(key)])
+                )
+            return { local: read(localStorage), session: read(sessionStorage) }
+        })
+
+    await page.getByRole("link", { name: "Your profile" }).click()
+    await page.waitForURL("/you")
+    assert.equal(await page.getByLabel("Username").inputValue(), "demo account")
+    assert.equal(await page.getByLabel("Username").isDisabled(), true)
+    await page.getByText("1 question finished", { exact: true }).waitFor()
+    await page.getByText("35 XP", { exact: true }).waitFor()
+    await page.getByText("Level 1", { exact: true }).waitFor()
+    await page.getByText("1 day in a row", { exact: true }).waitFor()
+    await page.getByText("Snag 2", { exact: true }).waitFor()
+    await page.getByText("You 0", { exact: true }).waitFor()
+    await page.getByText("Jean-Charles de Borda", { exact: true }).waitFor()
+    await page.getByText(/give 2 points for first, 1 for second/).waitFor()
+
+    await page.evaluate(() => {
+        localStorage.setItem("reframe:future-key", "keep for Undo")
+        localStorage.setItem("other-app:preferences", "keep through reset")
+    })
+    const before = await testKeys()
+    assert.ok(Object.keys(before.session).some((key) => key.startsWith("reframe:dinner-entry:")))
+    const reset = page.getByRole("button", { name: "Start over", exact: true })
+    const dialog = page.getByRole("dialog", { name: "Start over?" })
+    await reset.press("Space")
+    await dialog.getByRole("button", { name: "Cancel" }).press("Enter")
+    assert.deepEqual(await testKeys(), before)
+    await reset.press("Enter")
+    await dialog.getByRole("button", { name: "Clear progress" }).press("Enter")
+    for (const text of [
+        "0 questions finished",
+        "0 XP",
+        "Level 0",
+        "0 days in a row",
+        "Snag 0",
+        "You 0",
+        "Finish a question to save your first idea."
+    ]) {
+        await page.getByText(text, { exact: true }).waitFor()
+    }
+    assert.deepEqual(await testKeys(), { local: {}, session: {} })
+    assert.equal(
+        await page.evaluate(() => localStorage.getItem("other-app:preferences")),
+        "keep through reset"
+    )
+
+    await page.getByRole("button", { name: "Undo", exact: true }).press("Enter")
+    await page.getByText("35 XP", { exact: true }).waitFor()
+    await page.getByText("1 question finished", { exact: true }).waitFor()
+    assert.deepEqual(await testKeys(), before)
+    console.log(
+        "Offline profile: earned dinner stats, confirmed full reset, and restored drafts with Undo"
     )
 }

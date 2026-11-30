@@ -483,7 +483,7 @@ async function checkDinner(page) {
         page.goto(`/labs/fair-elections?words=${encodeURIComponent(words)}`)
     const agree = () => button("Yes. Would it always be fair?").click()
     const unfair = () => button("No, it isn't").click()
-    const keep = () => button("Keep my rule. Who came up with it first?").click()
+    const keep = () => button("Keep it. Who thought of it first?").click()
     const realLife = () => button("Show me where my rule shows up in real life").click()
     const fits = async () =>
         assert.equal(
@@ -554,17 +554,15 @@ async function checkDinner(page) {
     await card.getByText("3 friends chose this order").waitFor()
     assert.deepEqual((await summaries.allTextContents()).slice(0, earlier.length), earlier)
     await button("Does it hold up on other groups?").click()
-    await heading(
-        "It fixed that one. Here's a different group where your new rule runs into trouble."
-    ).waitFor()
+    await heading("That one's fixed. This group still trips it up.").waitFor()
     await button("Yes, that's fair").click()
-    await card.getByText(/Plenty of people would agree with you/).waitFor()
+    await card.getByText(/Fair enough\./).waitFor()
     await keep()
     await heading("Jean-Charles de Borda, 1770").waitFor()
     await realLife()
     await card.getByText(/You started by counting only favorites.*Justin Verlander/).waitFor()
     await card
-        .getByText(/you changed it to giving points for second place too.*Rick Porcello/)
+        .getByText(/you switched to giving points for second place too.*Rick Porcello/)
         .waitFor()
     await card.getByText(/Rick Porcello, 137 to 132/).waitFor()
     const evidence = card.getByRole("table", { name: "What the ballots say" })
@@ -580,7 +578,7 @@ async function checkDinner(page) {
     await card.getByText("Ian Browne", { exact: true }).filter({ visible: true }).waitFor()
     await fits()
     await button("Verlander").click()
-    await card.getByText(/The writers faced the same choice/).waitFor()
+    await card.getByText(/The writers had your dinner problem/).waitFor()
     const completed = await summaries.allTextContents()
     await page.reload()
     await card.getByRole("link", { name: "Try a different question" }).waitFor()
@@ -609,7 +607,7 @@ async function checkDinner(page) {
     await goToWords("pick the place nobody hates, ties by alphabet")
     await heading("Which did you mean?").waitFor()
     await card.getByText("Cross out Pizza. Move the other choices up.").waitFor()
-    await card.getByText("On these votes both pick Thai. On other votes they won't.").waitFor()
+    await card.getByText("Both pick Thai here, but not on every set of votes.").waitFor()
     await button("Keep crossing out the least-liked place").click()
     await card.getByText("Your rule sends them to Thai.").waitFor()
     await fits()
@@ -628,11 +626,7 @@ async function checkDinner(page) {
         .getByLabel("What should happen then?")
         .fill("If nobody beats every other place, pick the one that comes first alphabetically.")
     await button("Add this to my sentence").click()
-    await card
-        .getByText(
-            "I could follow the comparisons, but I couldn't turn what happens next into steps for counting votes."
-        )
-        .waitFor()
+    await card.getByText("I followed the comparisons but lost you after that.").waitFor()
     await button("Work it out step by step instead").click()
     await card.getByText("If no place beats all the others, what should we count?").waitFor()
 

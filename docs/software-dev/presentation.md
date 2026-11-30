@@ -41,9 +41,9 @@ Hand the phone to a judge, already open on **Seven friends, one dinner**.
 
 B says as little as possible and lets the screen talk. If the judge wants to type their own sentence, let them. Every sentence below also works offline.
 
-1. **The problem.** "Seven friends ranked three places. How should they decide? Type it like you'd say it." If the judge hesitates, suggest a sentence: *"whichever place gets the most first choices."*
+1. **The problem.** "Seven friends ranked three places." The app first asks *Quick: where would you send them?* The judge taps a place. Then it asks *Why Pizza? Say it so anyone could follow it.* "Type it like you'd say it." If the judge hesitates, suggest a sentence: *"whichever place gets the most first choices."*
 2. **One missing detail.** The app asks *What if two places end up even?* Tap **Pick whichever comes first in the alphabet**.
-3. **The read-back.** The steps play on the ballots. "Those steps came from our code, not from the AI. It's showing you what it understood." The rule picks **Pizza**. Tap **Yes**.
+3. **The read-back.** The steps play on the ballots one at a time, each pinned above the cards it changes. "Those steps came from our code, not from the AI. It's showing you what it understood." The rule picks **Pizza**. Tap **Yes**.
 4. **The objection.** *Not always. Try it on this group.* "Snag found a group where your rule picks Pizza, but most of them would rather have Tacos." Ask the judge: *Is that fair?* Whatever they answer, the app keeps that group.
 5. **The fix.** Tap **Let me change my rule** and type *"give 2 points for first, 1 for second."* The saved group reruns: **Fixed. Before: Pizza. Now: Tacos.** "That's a test that stays. Every group you've seen reruns after every change."
 6. **It still isn't perfect.** **Does it hold up on other groups?** Snag finds a new group where the points rule picks Tacos while most prefer Pizza. "There's no perfect rule here. That's the real lesson." Tap **Keep it. Who thought of it first?**

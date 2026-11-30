@@ -13,8 +13,8 @@ Everything we need to do and know to run the demo at the judging table. The seve
 
 | Device | Role | Ready when |
 | --- | --- | --- |
-| iPhone | primary judge interaction | installed from the Home Screen icon, staged on the Telegram workbench |
-| iPad | second view or device fallback | same build, ready on Fair Elections or Telegram |
+| iPhone | primary judge interaction | installed from the Home Screen icon, open on **Seven friends, one dinner** with an empty trail |
+| iPad | second view or device fallback | same build, open on the same screen |
 | MacBook, on battery | serves the app; has the code open for questions; runs the whole demo alone if every phone fails | `bun run build` done, code tour files open in the editor |
 | Second phone, if we have one | two judges at once | same as the iPhone |
 
@@ -51,9 +51,9 @@ Reinstall after every change we want in the demo. An update reaches an installed
 ## Between judges and between rounds
 
 - **Rehearsed cached sentences** (in `app/translator/demo-cache.json`, no API credentials needed; see [lab-track.md](lab-track.md) for the full scripted walkthroughs):
+  - **The dinner lab (`/labs/fair-elections`), the main demo:** `"whichever place gets the most first choices"` (picks Pizza; the objection shows Tacos beating Pizza 4–3); `"give 2 points for first, 1 for second"` (picks Thai 9–6–6; fixes the first group); `"drop the place with the fewest first choices and repeat"`; `"the place that beats every other place head to head"` (asks what happens when nobody does); `"pick the place nobody hates, ties by alphabet"` (two readings side by side); `"Go wherever the fewest people put it last"`. The offline check walks all six. The script is in [presentation.md](presentation.md#040340--the-demo-b-with-the-judge).
   - **Telegram (`/labs/telegram`):** `"move every letter one forward"` (1 reading; Al-Kindi breaks in 873); `"shift each letter by its place"` (2 readings to compare side by side); `"use the word lemon. each of its letters says how far to shift (a=0), and repeat the word"` (survives 1586, falls in 1863).
   - **Torn QR (`/labs/torn-qr`):** `"send it three times"` (2 readings: repeat each bit vs. resend whole message; survives 1 bit flip in 1947, breaks on 2 flips in 1960); `"add one more bit so the total number of 1s is always even"` (1 reading, 5-bit even parity).
-  - **Fair Elections (`/labs/fair-elections`):** `"first place is worth 2, second place worth 1, nothing else, ties by alphabet"` (1 reading; picks Andy Montroll in reconstructed Burlington and breaks on a searched counterexample).
   - **Shorter Messages (`/labs/shorter-messages`):** no translator needed; enter per-letter bit codes directly (for example `E=0`, `T=1`, `A=00` to trigger a 1953 collision).
 
 ### By-hand fallback checks
@@ -62,9 +62,9 @@ Reinstall after every change we want in the demo. An update reaches an installed
 | --- | --- | --- |
 | Telegram | For `WE INTEND TO`, enter `ZH LQWHQG WR` and choose **Check my words**. | The reader moves each letter three places forward. **Send it** shows the count that gave the message away. |
 | Torn QR | For `1011` enter `10111011`. For `0110` enter `01100110`. | The reader shows two copies. A single flipped bit leaves the friend unable to tell what was sent. |
-| Fair Elections | Give first place 2 points and second place 1. Resolve ties alphabetically. | The rule picks B in a five-voter example where A beats both other candidates head to head. |
+| Dinner lab | Tap **I'd rather work it out step by step**, give points by choice with 2 for 1st and 1 for 2nd, and choose **Earlier in the alphabet wins** for ties. | The rule picks Thai on the seven votes. Then a group of five where it picks Tacos although 3 of 5 prefer Pizza. |
 
-Use **Start fresh** on Home between runs. After using Undo during a practice round, reset again before handing the device over.
+**Reset between judges: not built yet.** The dinner trail is saved on the device, so the next judge would see the last judge's cards. The profile page's Start over button is in progress (see [plan.md](../plan.md)). Until it ships, the reset is to remove the Home Screen app and install it again, or on the MacBook to use a fresh private window. Check the reset before every panel.
 
 ## Record the physical rehearsal
 
@@ -75,7 +75,8 @@ Run this on the judging MacBook and install on the oldest demo iPhone and the iP
 | Install and cold open from Home Screen | Oldest iPhone, then iPad, on intended network | |
 | Send an uncached typed rule with the configured adapter | Phone to MacBook over intended network | |
 | Force-quit, switch on airplane mode, reopen and send a rule by hand | Oldest iPhone | |
-| Time the slowest Telegram run and the Fair Elections counterexample | Oldest iPhone, airplane mode | |
+| Time a first-time guest through the dinner lab, from the home page to the real vote (target about six minutes) | Oldest iPhone, airplane mode | |
+| Time the slowest Telegram run | Oldest iPhone, airplane mode | |
 | Team drives the complete demo including reset | Actual judging setup | |
 | A guest drives the complete demo, then the team resets it | Actual judging setup | |
 
@@ -92,7 +93,7 @@ Record the reset steps actually used, the device fallback that worked, and where
 | The phone app won't open or freezes | Close it and reopen it from the icon. If that fails, hand over the iPad. |
 | Every phone fails | Run the demo on the MacBook in the browser, at phone width. |
 | A judge taps something unexpected | Let it play out. The adversary attacks whatever they made, which is the point. |
-| Running late | Use the [three-minute version](presentation.md#live-judging-rehearsal-target-615). |
+| Running late | Use the [three-minute version](presentation.md#the-three-minute-version). |
 
 ## Rules that cost points
 
@@ -109,7 +110,7 @@ Record the reset steps actually used, the device fallback that worked, and where
 
 ## Before we can demo, still missing
 
-- Verify the installed build handles a first-attempt cipher that survives and a judge who prefers that the team drive.
-- Verify the Fair Elections counterexample path within its allotted time and label the Burlington profile accurately before using it.
+- A way to reset the dinner trail between judges without reinstalling (the Start over button above).
+- A timed first-time run of the dinner lab by someone outside the team ([user-tests.md](user-tests.md)).
 - Testing the install and airplane mode on a real iPhone.
 - Timing the slowest crack on the oldest phone we'll bring.

@@ -133,7 +133,7 @@ try {
 
         page = await context.newPage()
         for (const [path, text] of [
-            ["/", "Where should we eat?"],
+            ["/", "How would you solve it?"],
             ["/dev", "Component gallery · sample data"],
             ["/offline-check/missing", "Nothing here."]
         ]) {
@@ -148,21 +148,15 @@ try {
 
         await page.getByRole("link", { name: "Back to the labs" }).click()
         await page.waitForURL("/")
-        await page.getByRole("link", { name: /About Reframe/ }).click()
+        await page.getByRole("link", { name: "About", exact: true }).click()
         await page.waitForURL("/about")
         await page.goBack()
         await page.waitForURL("/")
-        const dinnerWords = "Let everyone explain their choices."
-        await page.getByLabel("How would you decide? Say it in your own words.").fill(dinnerWords)
-        await page.getByRole("button", { name: "Continue" }).click()
-        await page.waitForURL(
-            (url) =>
-                url.pathname === "/labs/fair-elections" &&
-                url.searchParams.get("words") === dinnerWords
-        )
+        await page.getByRole("link", { name: /How should a group decide\?/ }).click()
+        await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
         await page.goto("/")
         console.log("Offline navigation: missing route → / → /about → /")
-        await page.getByRole("link", { name: /Hide the party location/ }).click()
+        await page.goto("/labs/secret-messages")
         await page.getByRole("button", { name: /Hide this location/ }).click()
         await page.getByText("Waiting for your mark", { exact: true }).waitFor()
         await page.getByRole("button", { name: "Row 1, column 1" }).click()
@@ -286,8 +280,7 @@ try {
         await page.getByRole("button", { name: "Check my words" }).click()
         await page.getByText("✗ Your friend sees *. It could have been E or I.").waitFor()
         assert.equal(await send.isEnabled(), false)
-        await page.getByRole("link", { name: "Home", exact: true }).click()
-        await page.getByRole("link", { name: /watched letter/ }).click()
+        await page.goto("/labs/telegram")
         await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
         assert.equal(await version.inputValue(), "W* *NT*ND TO")
 
@@ -484,9 +477,9 @@ async function checkDinner(page) {
         )
     }
 
-    await page.goto("/")
+    await page.goto("/labs/fair-elections")
     await sentence.fill("whichever place gets the most first choices")
-    await button("Continue").click()
+    await button("Read it back").click()
     await heading("One detail is missing").waitFor()
     await button("Use alphabetical order").click()
     await continueReading()
@@ -636,8 +629,11 @@ async function checkDinner(page) {
     await page.getByText("If no place beats all the others, what should we count?").waitFor()
 
     await page.evaluate(() => localStorage.clear())
-    await page.goto("/")
-    await page.getByRole("link", { name: "Work it out by hand instead" }).click()
+    await page.goto("/labs/fair-elections")
+    await page
+        .getByRole("button", { name: "Work it out by hand instead" })
+        .or(page.getByRole("link", { name: "Work it out by hand instead" }))
+        .click()
     await heading("Write the steps").waitFor()
     await button("Give points by choice").click()
     await page.getByRole("spinbutton", { name: "1st choice" }).fill("1")

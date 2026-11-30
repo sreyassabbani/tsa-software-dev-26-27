@@ -31,147 +31,84 @@
     font-size: var(--text-body);
     line-height: var(--leading-body);
 }
-.dinner-question {
-    margin-top: 1.15rem;
-    font-weight: 650;
-    line-height: 1.4;
-}
-.dinner-ballots {
-    margin-top: 1rem;
-}
-.dinner-sample {
-    color: var(--color-ink-soft);
-    font-size: 0.8rem;
-    font-weight: 600;
-}
-.dinner-ballots > ul {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.4rem;
-    padding: 0;
-    margin: 0.5rem 0 0;
-    list-style: none;
-}
-.dinner-ballots > ul > li {
-    min-width: 0;
-    padding: 0.5rem;
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-tile);
-    background: var(--color-paper-deep);
-    font-size: 0.8rem;
-    line-height: 1.35;
-}
-.dinner-ballots ol {
-    padding-left: 1.15rem;
-    margin: 0.25rem 0 0;
-    list-style: decimal;
-}
-.dinner-form {
-    max-width: 42rem;
-    margin-top: 1.1rem;
-}
-.dinner-form label {
-    display: block;
-    font-weight: 700;
-    line-height: 1.35;
-}
-.dinner-form textarea {
-    display: block;
-    width: 100%;
-    min-height: 4.5rem;
-    margin-top: 0.5rem;
-    padding: 0.65rem;
-    resize: vertical;
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-tile);
-    background: var(--color-paper);
-    color: var(--color-ink);
-}
-.dinner-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 1rem;
-    margin-top: 0.65rem;
-}
-.dinner-actions button {
-    min-height: 44px;
-    padding: 0.6rem 1.15rem;
-    border: 1px solid var(--color-accent);
-    border-radius: var(--radius-tile);
-    background: var(--color-accent);
-    color: var(--color-paper);
-    font-weight: 700;
-}
-.dinner-actions button:disabled {
-    opacity: 0.5;
-}
-.dinner-actions a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--color-ink-soft);
-    font-size: 0.875rem;
-    text-underline-offset: 0.2em;
-}
-@media (min-width: 700px) {
-    .dinner-ballots > ul {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-    }
-}
 .home-section {
     margin-top: 3rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--color-rule);
 }
-.more-list {
-    padding: 0;
-    margin: 0.75rem 0 0;
-    list-style: none;
-}
-.more-list a {
+.question-grid {
     display: grid;
-    grid-template-columns: 7.5rem 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
     gap: 0.75rem;
-    min-height: 44px;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid var(--color-rule);
+}
+.question-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 1.1rem 1.1rem 1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-tile);
+    background: var(--color-paper-deep);
     color: var(--color-ink);
     text-decoration: none;
 }
-.more-list a:hover .more-problem {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+a.question-card {
+    border-color: var(--color-accent);
+    transition:
+        background-color 150ms ease,
+        transform 150ms ease;
 }
-.more-list a:focus-visible {
+a.question-card:hover {
+    background: var(--color-accent-soft);
+    transform: translateY(-1px);
+}
+a.question-card:focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
 }
-.more-place {
-    color: var(--color-ink-soft);
-    font-size: var(--text-label);
+.question-ask {
+    font-size: 1.15rem;
     font-weight: 700;
-    line-height: 1.6;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
 }
-.more-problem {
+.question-situation {
+    color: var(--color-ink-soft);
     line-height: 1.45;
 }
-.more-coming {
-    margin-top: 1rem;
+.question-status {
+    margin-top: auto;
+    padding-top: 0.6rem;
     color: var(--color-ink-soft);
-    font-size: 0.875rem;
+    font-size: 0.85rem;
+    font-weight: 600;
 }
-@media (max-width: 480px) {
-    .more-list a {
-        grid-template-columns: 1fr;
-        gap: 0.15rem;
+.question-ready {
+    color: var(--color-accent);
+}
+.question-later .question-ask {
+    color: var(--color-ink-soft);
+}
+.how-steps {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 44rem;
+    padding-left: 1.4rem;
+    margin: 0.9rem 0 0;
+    list-style: decimal;
+    line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+    a.question-card {
+        transition: none;
+    }
+    a.question-card:hover {
+        transform: none;
     }
 }
-.home-footer {
-    margin-top: 2rem;
-    border-top: 1px solid var(--color-rule);
-}
+
 @media (prefers-color-scheme: dark) {
     :root:has(.home-screen) {
         color-scheme: dark;

@@ -1,27 +1,26 @@
 import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useEffect, useState } from "react"
-import { loadProgress, markLabCompleted, saveFairElectionsDraft } from "@/app/lib/progress"
+import { useCallback, useState } from "react"
+import { type FairElectionsDraft, markLabCompleted } from "@/app/lib/progress"
 import { ScenePlayer } from "@/components/stage/scene-player"
 import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
 import { recognize } from "@/engine/recognition"
 import {
     arsenal,
     createInvention,
-    cruxFor,
-    describeVotingRule,
-    type ElectionFamilyId,
     type ElectionInvention,
     families,
     firstEra,
-    open,
-    revealFor
+    open
 } from "@/labs/fair-elections"
+import { AttackingView } from "./attacking"
 import { chosenRule, startInvent } from "./invent"
-import { type Found, JudgedScreen, type Outcome, RevealScreen } from "./judged"
+import { type Found, JudgedScreen, type Outcome } from "./judged"
 import { ElectionLife } from "./life"
 import { readDraft } from "./read-draft"
-import { resume, saveInvent } from "./saved-draft"
+import { RevealingView } from "./revealing"
+import { resume } from "./saved-draft"
 import { recordRuleInToolkit } from "./toolkit-entry"
+import { useSavedDraft } from "./use-saved-draft"
 import { ElectionWorkbench } from "./workbench"
 
 type State = FlowState<Outcome, Found>
@@ -33,32 +32,16 @@ export function FairElectionsLab() {
     const [lastInvention, setLastInvention] = useState<ElectionInvention>()
     const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
     const [revealPlayed, setRevealPlayed] = useState(false)
-    const [ready, setReady] = useState(false)
 
-    useEffect(() => {
-        const draft = loadProgress().fairElections
-        if (draft) {
-            const invent = readDraft(draft)?.invent ?? startInvent
-            const resumed = resume(draft, invent)
-            setInvent(invent)
-            setLastInvention(resumed.invention)
-            setRevealPlayed(draft.revealPlayed ?? false)
-            setState(resumed.state)
-        }
-        setReady(true)
+    const onResume = useCallback((draft: FairElectionsDraft) => {
+        const invent = readDraft(draft)?.invent ?? startInvent
+        const resumed = resume(draft, invent)
+        setInvent(invent)
+        setLastInvention(resumed.invention)
+        setRevealPlayed(draft.revealPlayed ?? false)
+        setState(resumed.state)
     }, [])
-
-    useEffect(() => {
-        // Saving before the saved work is loaded would overwrite it.
-        if (!ready || state.stage === "finished") return
-        saveFairElectionsDraft({
-            stage: state.stage,
-            era: "era" in state ? state.era : firstEra,
-            attempts: state.stage === "opening" ? 0 : state.attempts,
-            invent: saveInvent(invent),
-            revealPlayed
-        })
-    }, [ready, state, invent, revealPlayed])
+    useSavedDraft(state, invent, revealPlayed, onResume)
 
     const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
         if (event.type === "reveal") setRevealPlayed(false)
@@ -116,21 +99,12 @@ export function FairElectionsLab() {
                 />
             )
         case "attacking":
-            if (pending && pending.outcome.kind === "broken") {
-                return (
-                    <ScenePlayer
-                        timeline={cruxFor(pending.outcome.evidence)}
-                        onClose={() =>
-                            dispatch({
-                                type: "judge",
-                                outcome: pending.outcome,
-                                found: pending.found
-                            })
-                        }
-                    />
-                )
-            }
-            return null
+            return (
+                <AttackingView
+                    outcome={pending?.outcome}
+                    onClose={() => pending && dispatch({ type: "judge", ...pending })}
+                />
+            )
         case "judged":
             if (!lastInvention) return null
             return (
@@ -144,28 +118,18 @@ export function FairElectionsLab() {
                     onNext={(year) => runAttack(year, { type: "advanceEra", era: year })}
                 />
             )
-        case "revealing": {
+        case "revealing":
             if (!lastInvention) return null
-            if (state.found.kind === "recognized" && !revealPlayed) {
-                return (
-                    <ScenePlayer
-                        timeline={revealFor(
-                            state.found.family.id as ElectionFamilyId,
-                            describeVotingRule(lastInvention.rule)
-                        )}
-                        onClose={() => setRevealPlayed(true)}
-                    />
-                )
-            }
             return (
-                <RevealScreen
+                <RevealingView
                     invention={lastInvention}
                     found={state.found}
-                    onApply={() => dispatch({ type: "apply" })}
+                    played={revealPlayed}
+                    onPlayed={() => setRevealPlayed(true)}
                     onReplay={() => setRevealPlayed(false)}
+                    onApply={() => dispatch({ type: "apply" })}
                 />
             )
-        }
         case "applying":
             return (
                 <ElectionLife

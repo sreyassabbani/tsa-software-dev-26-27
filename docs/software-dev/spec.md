@@ -158,7 +158,7 @@ Inventing in your own words, in the order in [the design](../invent-in-your-word
 
 - AI chat or AI grading. The core has to be code we can explain, and it has to run offline. The only AI feature is the translator, which turns a learner's sentence into a program the engine verifies; model text never reaches the screen.
 - AI-generated lessons, faces or voices.
-- Accounts, sign-up and a server, including a pretend shared account. Progress stays on the device, which already feels like "yours" with nothing to log in to. A fake login is staged interface, and a judge who asks "is that a real account?" would catch it.
+- Accounts, sign-up and a server. Progress stays on the device. Changed 2026-11-30: the profile page shows a fixed, disabled username field reading "demo account", the way TSA demos stay anonymous. It is a label for the device's own progress, not a login, and nothing on it pretends otherwise.
 - Leaderboards and ratings.
 
 ## Risks

@@ -263,6 +263,35 @@
             "kind": "needs-detail",
             "detail": "nobody-beats-all"
         },
+        "go wherever the fewest people put it last": {
+            "kind": "needs-detail",
+            "detail": "tie-break"
+        },
+        "the place that beats every other place head to head if nobody beats every other place, pick the one that comes first alphabetically.": {
+            "kind": "unsupported"
+        },
+        "go wherever the fewest people put it last if places tie, pick the one that comes first alphabetically.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "fewest-last"
+                    },
+                    "tieBreak": "alphabetical"
+                }
+            ]
+        },
+        "go wherever the fewest people put it last if places tie, flip a coin.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "fewest-last"
+                    },
+                    "tieBreak": "draw"
+                }
+            ]
+        },
         "pick the place nobody hates, ties by alphabet": {
             "kind": "readings",
             "readings": [

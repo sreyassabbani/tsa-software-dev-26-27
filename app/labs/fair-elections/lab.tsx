@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslationRequest } from "@/app/labs/shared/use-translation-request"
 import { type FairElectionsDraft, markLabCompleted } from "@/app/lib/progress"
 import { translate } from "@/app/translator/client"
+import { maxSentence } from "@/app/translator/request"
+import { RulePrompt } from "@/components/stage/decision-prompt"
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Button } from "@/components/ui/button"
-import { emptyDraft, type VotingRule } from "@/labs/fair-elections"
+import { type DetailKey, emptyDraft, type VotingRule } from "@/labs/fair-elections"
 import { type Check, checkFromObjection } from "@/labs/fair-elections/checks"
 import { Baseball } from "./baseball"
 import { ComposeRule } from "./compose-rule"
@@ -12,16 +14,19 @@ import { HistoryReveal, saveToToolkit } from "./history-view"
 import { findObjection, VotingChecks, VotingObjection } from "./objections"
 import { MissingDetail, ReadBack, Readings } from "./read-back"
 import { readDraft } from "./read-draft"
-import { phaseFor } from "./reading-state"
+import { draftFromDetail, phaseFor } from "./reading-state"
 import type { CheckedRules } from "./saved-draft"
 import type { SessionPhase } from "./session"
 import { useDinnerDraft } from "./use-dinner-draft"
 
 const messages = {
-    unavailable: "We couldn’t read that rule right now. You can still enter the steps by hand.",
-    "named-method": "Describe what you’d do to count the ballots, step by step.",
-    unsupported:
-        "We couldn’t turn those words into a rule. Try rephrasing or enter the steps by hand."
+    offline:
+        "Reading this sentence needs a connection. Try again when you’re online, or work it out by hand now.",
+    "no-model": "Reading sentences is unavailable here. You can still work out your rule by hand.",
+    timeout: "Reading this sentence took too long. Try again or work it out by hand.",
+    error: "Reading this sentence didn’t work right now. Try again or work it out by hand.",
+    "named-method": "We need the steps in your own words to count the votes.",
+    unsupported: "We couldn’t turn this sentence into steps for counting these votes."
 }
 
 export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: boolean }) {
@@ -37,12 +42,18 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
     const section = useRef<HTMLElement>(null)
 
     const read = useCallback(
-        async (sentence: string) => {
+        async (sentence: string, detail?: DetailKey) => {
             setText(sentence)
             setAuthored("words")
             setPhase({ kind: "translating" })
             const result = await run((signal) => translate("fair-elections", sentence, signal))
-            if (result) setPhase(phaseFor(result))
+            if (!result) return
+            const next = phaseFor(result)
+            if (next.kind === "could-not-read") {
+                const partial = draftFromDetail(detail)
+                if (partial) setDraft(partial)
+            }
+            setPhase(next)
         },
         [run]
     )
@@ -153,12 +164,18 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                     <ReadingHeading title="Reading your rule…" text={text} />
                 ) : null}
                 {phase.kind === "could-not-read" ? (
-                    <>
-                        <output className="border-rule border-l-2 pl-3">
-                            {messages[phase.reason]}
-                        </output>
-                        {compose(phase.reason === "unavailable")}
-                    </>
+                    <div className="grid max-w-xl gap-4">
+                        <ReadingHeading title="We couldn’t read your rule" />
+                        <p>{messages[phase.reason]}</p>
+                        <RulePrompt
+                            text={text}
+                            maxLength={maxSentence}
+                            onChange={setText}
+                            onRead={(value) => void read(value)}
+                            onByHand={() => edit("hand")}
+                            retry
+                        />
+                    </div>
                 ) : null}
                 {phase.kind === "detail" ? (
                     <>
@@ -166,7 +183,9 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
                         <MissingDetail
                             detail={phase.detail}
                             text={text}
-                            onAnswer={(answer) => void read(`${text.trim()}\n${answer}`)}
+                            onAnswer={(answer) =>
+                                void read(`${text.trim()}\n${answer}`, phase.detail)
+                            }
                         />
                     </>
                 ) : null}

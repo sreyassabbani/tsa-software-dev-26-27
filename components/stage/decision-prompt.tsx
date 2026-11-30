@@ -6,13 +6,15 @@ export function RulePrompt({
     maxLength,
     onChange,
     onRead,
-    onByHand
+    onByHand,
+    retry = false
 }: {
     text: string
     maxLength: number
     onChange: (text: string) => void
     onRead: (text: string) => void
     onByHand: () => void
+    retry?: boolean
 }) {
     const id = useId()
     return (
@@ -24,10 +26,12 @@ export function RulePrompt({
             }}
         >
             <label htmlFor={id} className="text-lg font-semibold">
-                How would you decide?
-                <span className="block text-sm font-normal text-ink-soft">
-                    Say it in your own words.
-                </span>
+                {retry ? "Edit your sentence" : "How would you decide?"}
+                {retry ? null : (
+                    <span className="block text-sm font-normal text-ink-soft">
+                        Say it in your own words.
+                    </span>
+                )}
             </label>
             <textarea
                 id={id}
@@ -38,10 +42,10 @@ export function RulePrompt({
             />
             <div className="flex flex-wrap items-center gap-x-2">
                 <Button type="submit" disabled={!text.trim()}>
-                    Read it back
+                    {retry ? "Try again" : "Read it back"}
                 </Button>
                 <Button tone="bare" onClick={onByHand}>
-                    Work it out by hand instead
+                    {retry ? "Work it out by hand" : "Work it out by hand instead"}
                 </Button>
             </div>
         </form>

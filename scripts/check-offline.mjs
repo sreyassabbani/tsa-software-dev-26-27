@@ -577,6 +577,29 @@ async function checkDinner(page) {
     await button("Use reading 2").click()
     await continueReading()
 
+    const fallbackSentence = "Choose dinner by the weather"
+    await goToWords(fallbackSentence)
+    await heading("We couldn’t read your rule").waitFor()
+    const editSentence = page.getByLabel("Edit your sentence")
+    assert.equal(await editSentence.inputValue(), fallbackSentence)
+    await editSentence.fill("Go wherever the fewest people put it last")
+    await button("Try again").click()
+    await button("Use alphabetical order").click()
+    await continueReading()
+    await page.getByText("Your rule picks Thai.", { exact: true }).waitFor()
+
+    await goToWords("the place that beats every other place head to head")
+    await page
+        .getByLabel("What happens if nobody wins all of their one-on-one matchups?")
+        .fill("If nobody beats every other place, pick the one that comes first alphabetically.")
+    await button("Read it again").click()
+    await heading("We couldn’t read your rule").waitFor()
+    assert.match(await editSentence.inputValue(), /if nobody beats every other place/i)
+    await button("Work it out by hand").click()
+    await heading("Write the steps").waitFor()
+    await page.getByText("If nobody wins them all, use:").waitFor()
+
+    await page.evaluate(() => localStorage.clear())
     await page.goto("/")
     await page.getByRole("link", { name: "Work it out by hand instead" }).click()
     await heading("Write the steps").waitFor()

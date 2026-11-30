@@ -1,5 +1,5 @@
-import type { TranslateResult } from "@/app/translator/client"
-import type { DetailKey, VotingRule } from "@/labs/fair-elections"
+import type { TranslateResult, Unavailable } from "@/app/translator/client"
+import type { DetailKey, Draft, VotingRule } from "@/labs/fair-elections"
 
 export type ReadingPhase =
     | { kind: "editing" }
@@ -8,7 +8,7 @@ export type ReadingPhase =
     | { kind: "detail"; detail: DetailKey }
     | { kind: "compare"; rules: readonly [VotingRule, VotingRule, ...VotingRule[]] }
     | { kind: "read-back"; rule: VotingRule }
-    | { kind: "could-not-read"; reason: "unavailable" | "named-method" | "unsupported" }
+    | { kind: "could-not-read"; reason: Unavailable["reason"] | "named-method" | "unsupported" }
 
 export function phaseFor(result: TranslateResult<"fair-elections">): ReadingPhase {
     if (result.kind === "readings") {
@@ -17,8 +17,16 @@ export function phaseFor(result: TranslateResult<"fair-elections">): ReadingPhas
         if (first) return { kind: "read-back", rule: first }
     }
     if (result.kind === "needs-detail") return { kind: "detail", detail: result.detail }
-    if (result.kind === "unavailable" || result.kind === "named-method") {
+    if (result.kind === "unavailable") return { kind: "could-not-read", reason: result.reason }
+    if (result.kind === "named-method") {
         return { kind: "could-not-read", reason: result.kind }
     }
     return { kind: "could-not-read", reason: "unsupported" }
+}
+
+/** A question about missing comparisons confirms the first part, even if its answer fails. */
+export function draftFromDetail(detail?: DetailKey): Draft | undefined {
+    if (detail === "nobody-beats-all") {
+        return { parts: [{ kind: "one-on-one", need: "all" }], tieBreak: "" }
+    }
 }

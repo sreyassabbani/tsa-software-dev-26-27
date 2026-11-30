@@ -38,7 +38,14 @@ describe("recognition by behavior", () => {
         expect(named(points(5, 4, 0))).toBe("unknown")
     })
 
-    it("gives a source for every family", () => {
-        for (const family of families) expect(family.source).toStartWith("https://")
+    it("gives each family its own source, never a homepage", () => {
+        for (const family of families) {
+            expect(family.source).toStartWith("https://")
+            // A bare host ("https://example.org/") is a homepage, not a source for a claim.
+            expect(new URL(family.source).pathname.length).toBeGreaterThan(1)
+            expect(family.source).not.toContain("burlingtonvt.gov")
+        }
+        const sources = families.map((family) => family.source)
+        expect(new Set(sources).size).toBe(sources.length)
     })
 })

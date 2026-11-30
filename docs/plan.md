@@ -2,6 +2,12 @@
 
 What we're building now, what's cut, and which issues can run at the same time. Updated 2026-11-29. The previous plan is in git history.
 
+## Focus right now (2026-11-29)
+
+**One lab and the home page, until both are good enough to show.** The lab is Fair Elections, opened as "Where should we eat?". How it should feel, and what "good enough" means, is in [interaction.md](interaction.md). Work on it is #41 (screens), #42 (home page), #43 (data and checks) and #28 (deleting the practice path).
+
+**On hold until then** (labeled `later`): the seven designed labs #30–#32 and #37–#40, and #35. #26, #27 and #34 are folded into #41.
+
 ## What changed
 
 The home page used to lead with the theory (people know things they can't use) and with codes. A stranger couldn't tell what the app does. The theory stays in the pitch as the problem statement. The product now starts from something you already do.
@@ -90,7 +96,7 @@ From a team discussion on 2026-11-29. Nothing here is an issue until it's decide
 - **School subjects as a second way in.** A teammate argued we should help people understand the subject they're studying now (physics, math, chemistry), not lead them to new topics. Proposal: tag each pathway with the school subject and topic it teaches, and add a "by subject" index next to the everyday doors.
 - **Science labs.** Every lab so far is math, computer science or statistics. Candidates where you invent a way of finding something out, not a law: Archimedes' crown, Snow's cholera map, Lind's scurvy trial, measuring the speed of light, Mendeleev's missing elements. Topics whose answer is a formula still fail the blank-page test.
 - **Branches as an understanding check.** Describe branches as the last step inside a lab (does your method still work when the problem looks different?), not as links to new topics. This would change the wording of #34.
-- **How we describe the translator.** The model returns JSON in the lab's rule language, and the engine checks it; the screen is built only from the checked rule. It is not "JSON that becomes a DOM update". Use the first description with judges.
+- **How we describe the translator:** decided. See [interaction.md](interaction.md#decisions).
 
 ## The demo
 

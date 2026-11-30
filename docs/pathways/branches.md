@@ -1,0 +1,66 @@
+# Where each lab’s method works again
+
+A branch keeps the learner’s rule fixed. It can rename the inputs or give the same rule fresh data. The examples below say which lab rules fit and what the engine can run. A branch can show where a learner’s particular rule falls short, even when the method transfers.
+
+## Secret Messages
+
+The lab’s shared key gives a whole signal one meaning. Two different signals can send a friend to the same place.
+
+- **Baseball signs.** A catcher and pitcher can agree on different gestures for the same pitch. Treat each whole gesture as the signal and the pitch as its meaning. The lookup is the same as reading the two party tickets. MLB records players carrying matching cards and changing their signs during games. **Data:** Use a labeled sample key with distinct gestures. The source describes the cards and their use but gives no full set of gesture-to-pitch entries. [MLB interviews on changing signs](https://www.mlb.com/amp/news/how-pitchers-combat-sign-stealing.html).
+- **Radio operators.** The Navajo Code Talkers could say the same letter with different words. Treat each spoken word as a whole signal and the letter as its meaning. **Data:** Yes. The archived code excerpt and its accompanying text give real word-to-letter entries, including alternate words for A. A small replay can use two of those words or rerun the learner’s own key with A replacing the arcade as the meaning. [Marine Corps code excerpt and National Archives account](https://www.archives.gov/publications/prologue/2001/winter/navajo-code-talkers.html).
+- ~~Trail markers~~. A published trail legend is designed to help everyone who sees it, so it fails the private-message test.
+
+## Telegram
+
+The lab acts on letters. A branch that fits a fixed shift or a replacement table needs that family of rules. A different surviving cipher can still create its own hint or puzzle when the two people agree on how to undo it.
+
+- **Geocaching.** A hiding-place hint can stay unreadable at a glance. Geocaching’s website uses a fixed shift of 13. That is a Telegram rule, including the fact that applying the shift again reveals the hint. **Data:** Real hints exist, and the help page gives the exact alphabet mapping. The lab currently requires 300 letters in a message. Use a long hint or a labeled batch of hints for fixed shifts, which work independently on each letter. No lab-length fixture was verified. [Geocaching Help Center, “Hints are hidden or encrypted”](https://www.geocaching.com/help/index.php?id=19&pg=kb.printer.friendly).
+- **Treasure stories.** The fictional puzzle in Poe’s *The Gold-Bug* uses the same symbol for each occurrence of a letter. A learner’s fixed replacement table can make a new version of that puzzle. **Data:** Yes. Poe prints both the puzzle and its solution. The decoded clue is shorter than the lab minimum. For a replay through the current entry point, take a longer passage from the story and apply the learner’s table to that passage. The original puzzle remains a historical example. [Poe, *The Gold-Bug*, 1845 text](https://eapoe.org/works/tales/goldbgc.htm).
+- ~~Private web browsing~~. Scrambling letters with the lab’s rules cannot stand in for the authenticated encryption used to protect a website session.
+
+## Torn QR
+
+The learner sends a protected four-bit word and sees whether changing a bit can turn it into another valid word.
+
+- **Card tricks.** Put four two-sided cards in a square. The two row checks and two column checks locate a single flip where the failed row and column meet. The published trick uses a larger grid and an extra corner card. A two-by-two version with four check cards reuses the lab’s exact rule. **Data:** No recorded round is needed. Use a labeled sample flip or a flip the learner makes, and run the same four-bit code. [CS Unplugged, “Card Flip Magic”](https://classic.csunplugged.org/documents/activities/error-detection/unplugged-04-error_detection.pdf).
+- **Weather sensors.** A radio sender can protect a four-bit piece of a reading against one wrong bit. LoRa’s 4/7 option uses the same four data bits plus three Hamming checks, up to bit ordering, before the radio places the bits on the air. **Data:** The authors publish a working radio implementation. No measured weather-sensor trace with matching sent and received codewords was verified. Use a labeled sample nibble and flip one bit for a replay. [Tapparel et al., LoRa physical-layer prototype, § III.B.2](https://arxiv.org/pdf/2002.08208).
+- ~~RFID tag frame~~. The EM4100 checks ten rows and four columns across its frame. The lab’s four-bit rule cannot recreate the checks that span that larger frame. [EM Microelectronic EM4100 datasheet, p. 5](https://www.mouser.com/datasheet/2/272/rfid_card_125khz_em4100_datasheet-2488956.pdf).
+- ~~Full QR and scratched discs~~. The lab’s four-bit word and single-bit repair do not supply the symbol-level corrections used to recover those formats.
+
+## Fair Elections
+
+- **Baseball awards — pick for #26.** Each sportswriter’s ordered list is a ballot. Run the saved rule on the 2016 American League Cy Young award and compare its winner with the published one. The writers’ points put Rick Porcello first, while Justin Verlander had more first-place votes than anyone else. **Data:** Yes. Import all 30 five-name ballots with one count per writer. The 11 names across the ballots are the candidates. Leave unranked pitchers off each individual ballot, so the engine’s existing rules for partial ballots apply. Keep the trace visible so the learner can see which ballots made the difference. [BBWAA ballot table and official tally](https://bbwaa.com/16-al-cy/).
+- **Figure skating.** Each judge’s placements are a ballot. The learner’s rule can choose a winner for the short program from those ballots, through whatever count and tie-break they built. **Data:** Yes. The 2002 Olympic pairs short-program sheet gives each judge’s ordinal on the fourth line for each pair. Sort the pairs by those ordinals within each judge’s column. For a compact replay, restrict each column to a named subset of pairs and label the result as a recount of that subset. [ISU pairs short-program results](https://web.archive.org/web/20200907063105/http://www.icecalc.com/events/owg2002/results/SEG005.HTM).
+- ~~Today’s skating scorecard~~. Modern component scores and trimmed means answer a different question. Using only the published final placements would discard the individual judges’ preferences. [ISU figure-skating rules](https://www.isu.org/en/figure-skating/rules/figure-skating-rules/figure-skating-rule).
+
+## Shorter Messages
+
+The learner makes an eight-entry table. Use that exact table to count the bits for a new stream of eight symbols. The result measures the symbol-coding step. File framing, other symbols and other compression stages are outside that measurement.
+
+- **Digital books.** In a compressed book entry, DEFLATE assigns bit strings to literals and other tokens. At that step a literal in the learner’s eight-letter alphabet takes exactly as many bits as their saved table says. **Data:** Yes. Start with actual book text, such as *Pride and Prejudice*, and count a filtered literal stream. The saved table may be less effective at the book’s frequencies, which the engine can show directly. [EPUB 3.3 ZIP requirements](https://www.w3.org/TR/epub-33/#sec-zip-container-zipreqs), [RFC 1951, § 2](https://www.rfc-editor.org/rfc/rfc1951.html#section-2), [Project Gutenberg book files](https://www.gutenberg.org/ebooks/1342).
+- **Digital photos.** In JPEG’s Huffman stage, certain numbers describing the picture become symbols with bit strings. Select eight symbols from a photo’s coding stream and relabel them with the lab’s eight letters. The same table and readability checks apply to that stream. **Data:** Yes. The libjpeg-turbo reference project publishes test JPEGs. Extract their symbol stream and use the learner’s table to score the selected symbols. [ITU-T T.81, Annexes C and F](https://www.w3.org/Graphics/JPEG/itu-t81.pdf), [libjpeg-turbo test images](https://api.github.com/repos/libjpeg-turbo/libjpeg-turbo/contents/testimages).
+- ~~Live HTTP headers~~. HPACK specifies a single fixed table for its encoded string literals, so the learner’s own table cannot replace it in a working exchange. [RFC 7541, § 5.2 and Appendix B](https://www.rfc-editor.org/rfc/rfc7541.html#section-5.2).
+
+## Secrets in Public
+
+The transferable rule is taking powers modulo a shared public number. Both sides end by raising the other side’s public result to their own secret power.
+
+- **Computer labs.** In finite-field SSH, a client and server use the same two public powers to reach one shared value before login. The transfer covers that computation. SSH adds identity checks and derives session keys separately. **Data:** Published finite-field test vectors exist. They are test data, and the lab’s two fixed number-sized parameter sets cannot take the standard-sized values as inputs. A live login has no public record of both private exponents. [RFC 4253, § 8](https://www.rfc-editor.org/rfc/rfc4253#section-8), [RFC 5114, Appendix A](https://www.rfc-editor.org/rfc/rfc5114#appendix-A).
+- **Passport control.** The finite-field chip-authentication option combines the chip’s long-lived secret and the reader’s temporary secret. The chip and reader still do the same second exponentiation to arrive at a shared value. **Data:** The specification has the message sequence and public parameter formats. No replayable passport dataset was verified. The current engine can show the operation with its labeled sample numbers. [ICAO Doc 9303, Part 11, §§ 6.2 and 9.4.3](https://www.icao.int/publications/documents/9303_p11_cons_en.pdf).
+- ~~Elliptic-curve exchange~~. The elliptic-curve option changes the operation to scalar multiplication on curve points. The lab’s modular power rule cannot run it.
+
+## Ranking the Web
+
+The engine knows a list of nodes and where each node points. A new branch changes the nodes and edges, leaving the saved score and jump settings intact.
+
+- **College basketball.** Point from the losing team to the winner once for each game. Repeated matchups can appear as repeated links. The saved rule can compare teams that never met by passing score through the games they did play. **Data:** Yes. The BYU exercise describes season CSVs with one winner and loser per game. It uses equal weight per game and the same treatment of teams without outgoing links. [BYU ACME, basketball exercise](https://labs.acme.byu.edu/Volume1/PageRank/PageRank.html#problem-5).
+- **Science papers.** Point from the citing paper to the cited paper. The learner’s rule scores the graph with the same settings it used for web links. The published study uses this transfer with its own jump setting. **Data:** Yes. Stanford’s arXiv physics data gives directed citation pairs. A small subgraph can run as-is once those pairs are turned into neighbor lists. Any ranking displayed is for that subgraph. [Chen et al., “Finding scientific gems with Google’s PageRank algorithm”](https://homes.luddy.indiana.edu/jbollen/I501F13/readings/chen_finding_scientific_gems_JOI1_1_2007.pdf), [Stanford SNAP citation data](https://snap.stanford.edu/data/cit-HepTh.html).
+- ~~Keener’s football rating~~. Keener builds rating matrices from results and scores. His methods do not use the lab’s equal split across outgoing links and uniform random jumps. [Keener, “The Perron-Frobenius Theorem and the Ranking of Football Teams”](https://www2.math.upenn.edu/~kazdan/312S14/Notes/Perron-Frobenius-football-SIAM1993.pdf).
+
+## Who Gets Which School
+
+The engine matches two sides, with at most one assignment per person or place. Each side gives preference lists.
+
+- **Hospital training.** Take independent applicants and programs with one opening apiece. An applicant tries their preferred program and can be displaced by someone that program prefers. That is the lab’s applicant-proposing rule with tentative places. **Data:** The matching program publishes a worked example. Individual real preference lists for a compatible market were not verified. Use a labeled sample with mutual, strict ranks, since the engine assumes ranked partners are acceptable. [National Resident Matching Program, “How It Works”](https://www.nrmp.org/intro-to-the-match/how-matching-algorithm-works/).
+- **Matchmaking.** Two disjoint groups rank the people in the other group. Both sides have one place per person. Whichever group proposes, the same holds and rejections find a pairing with no two people who would both prefer to switch. **Data:** Gale and Shapley give complete preference matrices that the engine can replay directly as labeled examples. These are illustrative, and no actual participants’ rankings were verified. [Gale and Shapley, “College Admissions and the Stability of Marriage,” § 2](https://www-users.cse.umn.edu/~reiner/Classes/GaleShapleyOriginalArticle.pdf).
+- ~~Picking roommates from one group~~. The same person can be any other person’s partner. Splitting the group in two would rule out valid choices, and a stable pairing may not exist. [Gale and Shapley, Example 3](https://www-users.cse.umn.edu/~reiner/Classes/GaleShapleyOriginalArticle.pdf).

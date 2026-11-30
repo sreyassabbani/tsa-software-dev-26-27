@@ -8,17 +8,29 @@ const server = await previewBuilt({ host: "127.0.0.1", port: 0 })
 try {
     const baseUrl = server.resolvedUrls.local[0]
     assert.ok(baseUrl, "Vite preview must provide a local URL")
-    const translate = (text) =>
+    const translate = (lab, text) =>
         fetch(new URL("/api/translate", baseUrl), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lab: "secret-messages", text })
+            body: JSON.stringify({ lab, text })
         })
-    const rehearsed = await translate("move every letter one forward")
-    assert.equal(rehearsed.status, 200)
-    assert.equal(rehearsed.headers.get("cache-control"), "no-store")
-    assert.equal((await rehearsed.json()).kind, "readings")
-    console.log("Production translator serves a checked, built-in reading")
+    for (const [lab, text, count] of [
+        ["secret-messages", "move every letter one forward", 1],
+        ["torn-qr", "send it three times", 2],
+        [
+            "fair-elections",
+            "first place is worth 2, second place worth 1, nothing else, ties by alphabet",
+            1
+        ]
+    ]) {
+        const rehearsed = await translate(lab, text)
+        assert.equal(rehearsed.status, 200)
+        assert.equal(rehearsed.headers.get("cache-control"), "no-store")
+        const payload = await rehearsed.json()
+        assert.equal(payload.kind, "readings")
+        assert.equal(payload.readings.length, count)
+    }
+    console.log("Production translator serves checked, built-in readings for all three labs")
     const browser = await chromium.launch()
 
     try {
@@ -438,6 +450,23 @@ try {
         console.log(
             "Offline Fair Elections: words → step editor → reload → broken → reload → rule kept"
         )
+        const printVisit = await page.goto("/print/torn-qr")
+        assert.ok(printVisit?.fromServiceWorker(), "Expected offline /print/torn-qr")
+        await page.getByRole("heading", { name: "Torn QR prop" }).waitFor()
+        const printReload = await page.reload()
+        assert.ok(printReload?.fromServiceWorker(), "Expected offline reload for /print/torn-qr")
+        const qrImages = await page.locator('img[src="/print/torn-qr-still-readable.svg"]').all()
+        assert.equal(qrImages.length, 2, "Expected two printable Torn QR copies")
+        for (const image of qrImages) {
+            assert.ok(
+                await image.evaluate(async (img) => {
+                    await img.decode()
+                    return img.naturalWidth > 0
+                }),
+                "Printable Torn QR SVG must decode offline"
+            )
+        }
+        console.log("Offline /print/torn-qr: opened, reloaded, and both QR copies decoded")
         assert.deepEqual(pageErrors, [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
     } finally {

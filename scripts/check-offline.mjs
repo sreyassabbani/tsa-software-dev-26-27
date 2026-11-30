@@ -505,6 +505,12 @@ async function checkDinner(page) {
     await button("Back a step").press("Enter")
     await button("Show result").press("Enter")
     await card.getByText("Your rule sends them to Pizza.").waitFor()
+    // Regression: on a phone the confirmation used to stay below the fold after playback.
+    await page.waitForFunction(
+        (confirm) => confirm.getBoundingClientRect().bottom <= window.innerHeight,
+        await button("Yes. Would it always be fair?").elementHandle(),
+        { timeout: 3000 }
+    )
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await fits()
     await agree()

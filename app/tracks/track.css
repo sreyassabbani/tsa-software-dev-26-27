@@ -1,0 +1,239 @@
+.track-screen {
+    --measure: 35rem;
+    --track-gold-ink: #795000;
+}
+
+.track-screen .screen-header {
+    min-height: 4rem;
+    border-bottom: 1px solid var(--color-rule);
+}
+
+.track-heading {
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.5rem;
+}
+
+.track-heading h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: clamp(1.85rem, 6vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+}
+
+.track-heading h1 svg {
+    flex: none;
+    color: var(--track-gold-ink);
+}
+
+.track-heading p {
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.track-heading progress {
+    appearance: none;
+    width: min(100%, 11rem);
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-you-soft);
+}
+
+.track-heading progress::-webkit-progress-bar {
+    background: var(--color-you-soft);
+}
+
+.track-heading progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: var(--color-you);
+}
+
+.track-heading progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: var(--color-you);
+}
+
+.track-map {
+    position: relative;
+    isolation: isolate;
+    margin-top: 1.5rem;
+}
+
+.track-grid {
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(30deg, transparent 0 31px, var(--color-paper-deep) 31px 32px),
+        repeating-linear-gradient(-30deg, transparent 0 31px, var(--color-paper-deep) 31px 32px);
+    mask-image: radial-gradient(ellipse 52% 53% at center, black 45%, transparent 100%);
+    opacity: 0.7;
+}
+
+.track-list {
+    position: relative;
+}
+
+.track-list > li {
+    position: relative;
+}
+
+.track-connector {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-paper-deep);
+    stroke-linecap: round;
+    stroke-width: 7px;
+    pointer-events: none;
+}
+
+.track-connector [data-reached="false"] {
+    stroke-dasharray: 3 11;
+}
+
+.track-connector [data-reached="true"] {
+    stroke: var(--color-you-soft);
+}
+
+.track-tile-position {
+    position: absolute;
+    width: clamp(7rem, 37%, 10rem);
+    translate: -50%;
+}
+
+.track-tile {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.track-tile:focus-visible {
+    outline: 2px solid var(--color-you-edge);
+    outline-offset: 3px;
+}
+
+.track-tile-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.track-tile-slab {
+    position: relative;
+}
+
+.track-tile-glow {
+    position: absolute;
+    inset: -18px 12px 5px;
+    background: linear-gradient(transparent, var(--color-you-soft) 60%, transparent);
+    filter: blur(5px);
+}
+
+.track-tile-snag {
+    position: absolute;
+    right: -33px;
+    bottom: 4px;
+    rotate: 9deg;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-next] .track-tile-slab {
+        animation: track-float 2.8s ease-in-out infinite;
+    }
+
+    .track-tile-glow {
+        animation: track-glow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes track-glow {
+        50% {
+            opacity: 0.65;
+        }
+    }
+
+    @keyframes track-float {
+        50% {
+            translate: 0 -5px;
+        }
+    }
+
+    .track-tile:active .track-tile-art {
+        translate: 0 3px;
+    }
+}
+
+.track-tile-title {
+    padding-inline: 4px;
+    border-radius: 4px;
+    background: var(--color-paper);
+    font-size: 0.875rem;
+    font-weight: 750;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.track-tile:hover .track-tile-title,
+.track-tile[data-popup-open] .track-tile-title {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.track-tile-label {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-paper-deep);
+    color: var(--color-ink-soft);
+    font-size: 0.75rem;
+    font-weight: 750;
+}
+
+.track-tile[data-capstone] {
+    color: var(--track-gold-ink);
+}
+
+.track-tile[data-capstone] .track-tile-label {
+    background: var(--color-gold-soft);
+    color: var(--track-gold-ink);
+}
+
+.track-tile[data-next] .track-tile-label {
+    background: var(--color-you);
+    color: white;
+}
+
+.track-popover-positioner {
+    z-index: 5;
+}
+
+.track-popover {
+    width: min(15rem, var(--available-width));
+    padding: 0.75rem 0.875rem;
+    border: 2px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.track-popover h2 {
+    margin-bottom: 0.2rem;
+    font-size: 0.875rem;
+}
+
+.track-popover p {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+}

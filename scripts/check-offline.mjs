@@ -96,7 +96,7 @@ try {
         await maya.fill("move every letter one forward")
         await readingProof.getByRole("button", { name: "What would that do to my note?" }).click()
         const afterSteps = readingProof.getByRole("heading", {
-            name: "Here's your note after your steps."
+            name: "Here's what your steps do."
         })
         await afterSteps.waitFor()
         await readingProof.reload()
@@ -178,8 +178,15 @@ try {
         await page.goto("/")
         const cards = page.getByRole("region", { name: "Questions" })
         assert.equal(await cards.getByRole("img").count(), 7)
-        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 6)
+        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 5)
         assert.equal(await cards.getByRole("link").count(), 7)
+        await cards
+            .getByRole("link", { name: "How do you keep a message secret? Start" })
+            .press("Enter")
+        await page.waitForURL("/tracks/secrets")
+        await page.getByRole("link", { name: "Pass a note across the table Start" }).press("Enter")
+        await page.waitForURL("/labs/telegram")
+        await page.goto("/")
         await cards.getByRole("link", { name: "How should a group decide? Start" }).press("Enter")
         await page.waitForURL("/tracks/group-decisions")
         await page.getByRole("heading", { name: "Voting theory" }).waitFor()
@@ -291,7 +298,6 @@ try {
         }
 
         await page.setViewportSize({ width: 390, height: 700 })
-        await checkSecretNote(page)
         console.log(
             "Offline workbenches and the secret note: 320px phone, tablet, landscape and desktop"
         )
@@ -441,6 +447,7 @@ try {
         await page.getByText("The rules pick different winners").waitFor()
         await page.getByRole("heading", { name: "Class cipher war" }).waitFor()
         console.log("Offline Classroom: class ranked vote and class cipher war work")
+        await checkSecretNote(page)
         assert.deepEqual(pageErrors, [])
         assert.deepEqual([...externalRequests], [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
@@ -732,31 +739,35 @@ async function checkProfileReset(page) {
 /** The note to Maya, offline on a phone: by hand, stuck, broken, repaired, replayed and revealed. */
 async function checkSecretNote(page) {
     const tap = (name) => page.getByRole("button", { name, exact: true }).click()
-    const stepsShown = page.getByRole("heading", { name: "Here's your note after your steps." })
+    const stepsShown = page.getByRole("heading", { name: "Here's what your steps do." })
     const yours = () => page.getByLabel("Your scrambled words").last()
     await page.goto("/labs/telegram")
+    await page.setViewportSize({ width: 390, height: 844 })
     // No translator can be reached, so the sentence stays and the by-hand way is offered.
-    await page.getByLabel("What would you tell Maya?").fill("Move every letter three places along.")
+    await page.getByLabel("What would you tell Maya?").fill("I'd draw something Maya recognizes.")
     await tap("What would that do to my note?")
     await page.getByText(/can't work out new sentences while this device is offline/).waitFor()
     assert.equal(
         await page.getByLabel("What would you tell Maya?").inputValue(),
-        "Move every letter three places along."
+        "I'd draw something Maya recognizes."
     )
+    await tap("Can I get a hint?")
+    await page.getByText("What would Maya do first?", { exact: true }).waitFor()
     await tap("Can I show you by hand?")
     assert.equal(await page.locator("[data-given]").last().textContent(), "The birthday card")
     // One star for A, E and I: Maya can't tell them apart, and the card shows where.
     await yours().fill("TH* B*RTHD*Y C*RD")
     await tap("What would that do to my note?")
     await page
-        .getByRole("heading", { name: /Here's your note after your steps|didn't show/ })
+        .getByRole("heading", { name: /Here's what your steps do|What about the other letters/ })
         .waitFor()
     const leave = page.getByRole("button", { name: "Leave them as they are" })
     if (await leave.count()) await leave.click()
     await tap("Can Maya get my note back?")
     const stuck = page.getByRole("heading", { name: "Maya gets stuck at step 1." })
     await stuck.waitFor()
-    await page.getByText("She sees * where you wrote E. It could stand for A, E or I.").waitFor()
+    await page.getByText("She sees * where you wrote E.", { exact: true }).waitFor()
+    await page.getByText("Could stand for A, E or I", { exact: true }).waitFor()
     await page.reload()
     await stuck.waitFor()
     await tap("Can I change how I scramble it?")
@@ -778,7 +789,7 @@ async function checkSecretNote(page) {
     await page.getByLabel("What would you tell Maya?").fill("shift each letter by its place")
     await tap("What does my change do to the note?")
     // The whole note or each word: two readings wait side by side.
-    await page.getByText("I found 2 ways to make sense of your sentence.").waitFor()
+    await page.getByRole("heading", { name: "Your words could mean different things." }).waitFor()
     await tap("I meant way 1")
     await stepsShown.waitFor()
     await tap("Can Maya get my note back?")
@@ -788,7 +799,7 @@ async function checkSecretNote(page) {
     // The replay table fits the narrowest phone without sideways scrolling.
     await page.setViewportSize({ width: 320, height: 700 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
-    await page.setViewportSize({ width: 390, height: 700 })
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.reload()
     await page.getByText("I couldn't read it this time.").waitFor()
     await tap("Could you read it in 1863?")
@@ -812,6 +823,8 @@ async function checkSecretNote(page) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
     await tap("Can I try a different question?")
     await page.waitForURL((url) => url.pathname === "/")
+    await page.getByRole("link", { name: /How do you keep a message secret\? Done/ }).press("Enter")
+    await page.getByRole("link", { name: "Pass a note across the table Done" }).waitFor()
     console.log(
         "Offline secret note: by hand → Maya stuck → shift read in 1586 → same → place survives to 1883 → replay → Caesar → geocache"
     )

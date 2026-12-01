@@ -4,14 +4,17 @@
  * screen is worked out again from the saved rule, and an interrupted attack
  * resumes before it.
  */
+import type { AttackOutcome } from "@/engine/adversary"
 import { type FlowState, startFlow } from "@/engine/flow"
-import { recognize } from "@/engine/recognition"
-import { arsenal, families, firstEra } from "@/labs/torn-qr"
+import { type Recognition, recognize } from "@/engine/recognition"
+import { arsenal, type FlipEvidence, families, firstEra } from "@/labs/torn-qr"
 import { createInvention, type QrInvention } from "@/labs/torn-qr/invention"
 import { behaviorOf } from "@/labs/torn-qr/readings"
 import type { QrRule } from "@/labs/torn-qr/rule"
 import type { InventDraft } from "./invent-state"
-import type { Found, Outcome } from "./judged"
+
+type Outcome = AttackOutcome<QrInvention, FlipEvidence>
+type Found = Recognition<QrInvention>
 
 export type SavedStage = "opening" | "inventing" | "attacking" | "judged" | "revealing" | "applying"
 

@@ -30,26 +30,75 @@ export const hintLabs: Record<LabId, HintLab> = {
     "secret-messages": {
         notes: {
             situation:
-                "The student wants to write a note their friend can read and someone else can't."
+                "The student is passing a note to Maya and wants Maya to read it before Dad can.",
+            examples: [
+                {
+                    sentence: "I'd move each letter a bit further",
+                    hint: "How would Maya know how far you moved a letter?",
+                    understood: ["move each letter"],
+                    unclear: ["a bit further"]
+                },
+                {
+                    sentence: "Use our word",
+                    hint: 'What would Maya do with "our word" when she gets the note?',
+                    understood: [],
+                    unclear: ["our word"]
+                },
+                {
+                    sentence: "make it look weird",
+                    hint: "What would the first letter look like when you're done?",
+                    understood: [],
+                    unclear: ["look weird"]
+                }
+            ]
         },
         names: secretNames,
         moves: [
-            /\bshift|\bmove\w*\s+(?:each|every|the)\s+letter|\bskip/i,
+            /\bshift|\bmov(?:e|es|ed|ing)\b.*\b(?:letter|places?)\b|\bskip/i,
             /\bswap|\bsubstitut|\breplac|\bswitch/i,
-            /\bkey(?:word)?s?\b|\bpad\b|\bpassword/i,
-            /\brevers|\bbackwards?\b|\bscrambl|\bshuffl/i,
-            /\bnumbers?\b|\balphabet/i
+            /\bkey(?:word)?s?\b|\bpad\b|\bpassword|\bsecret\s+word/i,
+            /\brevers|\bbackwards?\b|\bshuffl|\bout of order|\blast to first/i,
+            /\bnumbers?\b|\bdigits?\b/i,
+            /\balphabet/i,
+            /\brows?\b|\bcolumns?\b|\bgrid\b/i,
+            /\bextra\b|\bdecoy|\bdumm(?:y|ies)\b|\b(?:add|insert)\w*\s+(?:\w+\s+){0,2}letters?\b/i,
+            /\brandom|\bfresh\s+(?:letters?|list)|\bonce\s+per\s+note/i,
+            /\brepeat|\bagain and again\b|\bloop|\bcycl(?:e|ing)/i
         ]
     },
     "torn-qr": {
         notes: {
-            situation: "The student decides how to send a message that might get smudged."
+            situation:
+                "A café menu opens from a smudged QR code. The student wants a phone to read four 0-or-1 squares when one square changes.",
+            examples: [
+                {
+                    sentence: "send a spare copy in reverse or something",
+                    hint: "Which square comes first in your spare copy?",
+                    understood: ["send a spare copy"],
+                    unclear: ["in reverse or something"]
+                },
+                {
+                    sentence: "put another square after the message",
+                    hint: "What tells you whether your new square shows 0 or 1?",
+                    understood: ["after the message"],
+                    unclear: ["another square"]
+                },
+                {
+                    sentence: "what if it just works",
+                    hint: "What would you send for 1011?",
+                    understood: [],
+                    unclear: []
+                }
+            ]
         },
         names: qrNames,
         moves: [
             /\bparity\b|\beven\b|\bodd\b|\badd\w*\s+up\b|\bsum\b|\bcount/i,
-            /\bextra\b|\brepeat|\bcop(?:y|ies)\b|\bduplicat|\btwice\b|\bbackup/i,
-            /\bchecks?\b|\bchecksum|\bverif/i
+            /\bextra\b|\brepeat|\bcop(?:y|ies)\b|\bduplicat|\bbackup/i,
+            /\btwice\b|\b(?:two|three|four|five|[2-5]) times\b/i,
+            /\bchecks?\b|\bchecksum|\bverif/i,
+            /\bgroups?\b|\boverlap|\brows?\b|\bcolumns?\b/i,
+            /\bopposite\b|\brevers|\bbackwards?\b/i
         ]
     }
 }

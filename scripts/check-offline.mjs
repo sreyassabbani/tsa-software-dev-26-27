@@ -7,6 +7,7 @@ import { previewBuilt } from "./preview-built.mjs"
 process.env.TRANSLATOR_ADAPTERS = ""
 process.env.TRANSLATOR_PER_MINUTE = "30"
 const server = await previewBuilt({ host: "127.0.0.1", port: 0 })
+const notePrompt = "How would you scramble it so only Maya can read it?"
 
 try {
     const baseUrl = server.resolvedUrls.local[0]
@@ -41,9 +42,8 @@ try {
         const telegramPage = await browser.newPage({ baseURL: baseUrl })
         try {
             await telegramPage.goto("/labs/telegram")
-            await telegramPage.getByRole("button", { name: "Skip", exact: true }).click()
             await telegramPage
-                .getByLabel("Tell your friend what to do")
+                .getByLabel(notePrompt)
                 .fill(`Turn every vowel into a star on ticket ${randomUUID()}.`)
             const [response] = await Promise.all([
                 telegramPage.waitForResponse(
@@ -51,13 +51,15 @@ try {
                         reply.url() === new URL("/api/translate", baseUrl).href &&
                         reply.request().method() === "POST"
                 ),
-                telegramPage.getByRole("button", { name: "Read it back" }).click()
+                telegramPage.getByRole("button", { name: "What would that do to my note?" }).click()
             ])
             assert.equal(response.status(), 200)
             assert.deepEqual(await response.json(), { kind: "unavailable", reason: "no-model" })
-            await telegramPage.getByText(/We couldn’t read that rule right now/).waitFor()
-            await telegramPage.getByLabel("Your scrambled version").waitFor()
-            console.log("Connected Telegram: no model opens the by-hand editor")
+            await telegramPage.getByText(/couldn't work out that sentence just now/).waitFor()
+            await telegramPage.getByRole("button", { name: "Can I show you by hand?" }).waitFor()
+            console.log(
+                "Connected secret note: no model keeps the sentence and offers the by-hand way"
+            )
         } finally {
             await telegramPage.close()
         }
@@ -90,44 +92,24 @@ try {
 
         // Start with a freshly installed app and prove the bundle can read the rehearsal sentences.
         const readingProof = await context.newPage()
-        for (const [path, sentence, input, request] of [
-            [
-                "/labs/telegram",
-                "move every letter one forward",
-                "Tell your friend what to do",
-                "Read it back"
-            ],
-            [
-                "/labs/torn-qr",
-                "send it three times",
-                "Tell your friend what you’ll send",
-                "Read it back"
-            ]
-        ]) {
-            await readingProof.goto(path)
-            await readingProof.getByRole("button", { name: "Skip", exact: true }).click()
-            const text = readingProof.getByLabel(input)
-            await text.fill(sentence)
-            await readingProof.getByRole("button", { name: request }).click()
-            const send = readingProof.getByRole("button", { name: "Send it", exact: true })
-            if (path === "/labs/torn-qr") {
-                const firstReading = readingProof.getByRole("button", { name: "I meant way 1" })
-                await firstReading.waitFor()
-                assert.equal(await send.isEnabled(), false)
-                await firstReading.click()
-            }
-            const ready = send.and(readingProof.locator(":enabled"))
-            await ready.waitFor()
-            await readingProof.reload()
-            await ready.waitFor()
-            assert.equal(await text.inputValue(), sentence)
-            console.log(`Offline cached reading survives reload: ${path}`)
-        }
+        await readingProof.goto("/labs/telegram")
+        const maya = readingProof.getByLabel(notePrompt)
+        await maya.fill("move every letter one forward")
+        await readingProof.getByRole("button", { name: "What would that do to my note?" }).click()
+        const afterSteps = readingProof.getByRole("heading", {
+            name: "Here's what your steps do."
+        })
+        await afterSteps.waitFor()
+        await readingProof.reload()
+        await afterSteps.waitFor()
+        await readingProof.getByRole("button", { name: "Can Maya get my note back?" }).waitFor()
+        console.log("Offline cached reading survives reload: /labs/telegram")
         // Leave the later by-hand exercises with fresh drafts.
         await readingProof.goto("/")
         await readingProof.evaluate(() => {
             localStorage.removeItem("reframe:progress:v1")
             localStorage.removeItem("reframe:secret-messages:used-pads")
+            localStorage.removeItem("reframe:secret-note:v1")
         })
         await readingProof.close()
 
@@ -170,8 +152,15 @@ try {
         await page.goto("/")
         const cards = page.getByRole("region", { name: "Questions" })
         assert.equal(await cards.getByRole("img").count(), 7)
-        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 6)
+        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 4)
         assert.equal(await cards.getByRole("link").count(), 7)
+        await cards
+            .getByRole("link", { name: "How do you keep a message secret? Start" })
+            .press("Enter")
+        await page.waitForURL("/tracks/secrets")
+        await page.getByRole("link", { name: "Pass a note across the table Start" }).press("Enter")
+        await page.waitForURL("/labs/telegram")
+        await page.goto("/")
         await cards.getByRole("link", { name: "How should a group decide? Start" }).press("Enter")
         await page.waitForURL("/tracks/group-decisions")
         await page.getByRole("heading", { name: "Voting theory" }).waitFor()
@@ -247,8 +236,6 @@ try {
         )
         console.log("Offline Secret Messages: unreadable → linked → revised → archive")
         const workbenches = [
-            ["/labs/telegram", "How will you scramble it?"],
-            ["/labs/torn-qr", "What will you send so a smudge can’t fool your friend?"],
             ["/labs/shorter-messages", "Give each letter its bits"],
             ["/versus", "How will you scramble it?"]
         ]
@@ -274,129 +261,18 @@ try {
                 assert.equal(layout.pageWidth, width, `${path} overflowed at ${width}px`)
                 assert.equal(layout.columns, width >= 832 ? 2 : 1, `${path} at ${width}px`)
             }
+            await page.goto("/labs/telegram")
+            await page.getByRole("heading", { name: "Get this note to Maya." }).waitFor()
+            assert.equal(
+                await page.evaluate(() => document.documentElement.scrollWidth),
+                width,
+                `/labs/telegram overflowed at ${width}px`
+            )
         }
 
         await page.setViewportSize({ width: 390, height: 700 })
-        await page.goto("/labs/telegram")
-        await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
-        const send = page.getByRole("button", { name: "Send it", exact: true })
-        assert.equal(await send.isEnabled(), false)
-
-        // No translator can be reached, so typing falls back to the by-hand way.
-        const sentence = "Move every letter three places along."
-        await page.getByLabel("Tell your friend what to do").fill(sentence)
-        await page.getByRole("button", { name: "Read it back" }).click()
-        await page.getByText(/We couldn’t read that rule right now/).waitFor()
-        assert.equal(await page.locator("[data-given]").textContent(), "We intend to")
-        const version = page.getByLabel("Your scrambled version")
-        await version.fill("ZH LQWHQG WR")
-        await page.getByRole("button", { name: "Check my words" }).click()
-        const reading = page.getByRole("heading", { name: "Here’s what your friend will do" })
-        await reading.waitFor()
-        await page.getByText(/Move each letter 3 places forward/).waitFor()
-        assert.equal(await send.isEnabled(), true)
-        await send.click()
-        const repair = page.getByRole("button", { name: "Repair it", exact: true })
-        await repair.waitFor()
-        await repair.click()
-        await reading.waitFor()
-        assert.equal(await version.inputValue(), "ZH LQWHQG WR")
-        await page.getByText("That works the same way as before.").waitFor()
-        assert.equal(await send.isEnabled(), false)
-        await page.getByRole("button", { name: "Or describe it in words" }).click()
-        assert.equal(await page.getByLabel("Tell your friend what to do").inputValue(), sentence)
-        await page.getByText("Change step 1").click()
-        await page.getByRole("button", { name: /one more$/ }).click()
-        assert.equal(await send.isEnabled(), true)
-
-        // One word backwards fits two rules, which wait side by side.
-        await page.getByRole("button", { name: "Remove this step" }).click()
-        await page.getByRole("button", { name: "Or scramble the first few words yourself" }).click()
-        await version.fill("EW DNETNI OT")
-        await page.getByRole("button", { name: "Check my words" }).click()
-        await reading.waitFor()
-        await page.getByText(/Write each word backwards/).waitFor()
-
-        // Two letters becoming the same mark can't be undone by the friend.
-        await version.fill("W* *NT*ND TO")
-        await page.getByRole("button", { name: "Check my words" }).click()
-        await page.getByText("✗ Your friend sees *. It could have been E or I.").waitFor()
-        assert.equal(await send.isEnabled(), false)
-        await page.goto("/labs/telegram")
-        await page.getByRole("heading", { name: "How will you scramble it?" }).waitFor()
-        assert.equal(await version.inputValue(), "W* *NT*ND TO")
-
-        // A long repeating word needs more words than first shown; each answer is kept.
-        const secret = "QUARTZBLIMP"
-        const scrambled = [..."WEINTENDTOBEGIN"].map((letter, i) =>
-            String.fromCharCode(
-                65 + ((letter.charCodeAt(0) + secret.charCodeAt(i % secret.length) - 130) % 26)
-            )
-        )
-        for (const letters of [10, 15]) {
-            await version.fill(scrambled.slice(0, letters).join(""))
-            await page.getByRole("button", { name: "Check my words" }).click()
-            if (letters === 15) break
-            await page.getByText("Scramble one more word, so the pattern is clear.").waitFor()
-            const given = await page.locator("[data-given]").textContent()
-            await page.reload()
-            assert.equal(await page.locator("[data-given]").textContent(), given)
-            assert.equal(await version.inputValue(), scrambled.slice(0, letters).join(""))
-        }
-        await reading.waitFor()
-        await page.getByText(/matching letter of QUARTZBLIMP/).waitFor()
-        await page.reload()
-        await reading.waitFor()
-        assert.equal(await send.isEnabled(), true)
-        console.log("Offline by hand: examples survive reload until one settles the rule")
         console.log(
-            "Offline workbenches: 320px phone, tablet, landscape and desktop. Telegram by hand: send, break, repair, edit and reset/undo passed."
-        )
-        await page.goto("/labs/torn-qr")
-        // The layout pass above left an empty draft, so the lab resumes without its opening.
-        const sendBits = page.getByRole("button", { name: "Send it", exact: true })
-        assert.equal(await sendBits.isEnabled(), false)
-        const words = page.getByLabel("Tell your friend what you’ll send")
-        await words.fill("say every bit three times")
-        await page.getByRole("button", { name: "Read it back" }).click()
-        await page.getByText(/We couldn’t read that rule right now/).waitFor()
-        const asked = (message) =>
-            page.getByLabel(`Write what you’d send for the message ${message}`)
-        const checkIt = page.getByRole("button", { name: "Check it" })
-        await asked("1011").fill("111000111111")
-        await checkIt.click()
-        await asked("0110").fill("000111")
-        await page.reload()
-        assert.equal(await asked("0110").inputValue(), "000111")
-        await page.getByRole("list", { name: "What you wrote" }).getByText("111000111111").waitFor()
-        await asked("0110").fill("000111111000")
-        await checkIt.click()
-        const readBack = page.getByRole("heading", { name: "Here’s what you’ll send" })
-        await readBack.waitFor()
-        await page.reload()
-        await readBack.waitFor()
-        await page.getByRole("button", { name: "Or describe it in words" }).click()
-        assert.equal(await words.inputValue(), "say every bit three times")
-        await sendBits.click()
-        const harder = page.getByRole("button", { name: "Now flip two at once" })
-        await harder.waitFor()
-        await page.reload()
-        await harder.click()
-        const skip = page.getByRole("button", { name: "Skip", exact: true })
-        await skip.waitFor()
-        // Leaving during the attack shows no verdict on return.
-        await page.reload()
-        await readBack.waitFor()
-        const repairBits = page.getByRole("button", { name: "Repair it", exact: true })
-        assert.equal(await repairBits.count(), 0)
-        await sendBits.click()
-        await skip.click()
-        await repairBits.waitFor()
-        await page.reload()
-        await repairBits.click()
-        await page.getByText("That works the same way as before.").waitFor()
-        console.log(
-            "Offline Torn QR: words and examples survive reload, attacked twice, no verdict replayed"
+            "Offline workbenches and the secret note: 320px phone, tablet, landscape and desktop"
         )
         await page.goto("/labs/shorter-messages")
         await page.getByLabel("Code for E", { exact: true }).fill("101")
@@ -404,9 +280,10 @@ try {
         assert.equal(await page.getByLabel("Code for E", { exact: true }).inputValue(), "101")
         console.log("Offline drafts: compression code survives reload")
         await checkDinner(page)
+        await checkTornQr(page)
         const printVisit = await page.goto("/print/torn-qr")
         assert.ok(printVisit?.fromServiceWorker(), "Expected offline /print/torn-qr")
-        await page.getByRole("heading", { name: "Torn QR prop" }).waitFor()
+        await page.getByRole("heading", { name: "Try a smudge on paper" }).waitFor()
         const printReload = await page.reload()
         assert.ok(printReload?.fromServiceWorker(), "Expected offline reload for /print/torn-qr")
         // `all()` doesn't wait, so counting straight after a reload could see half a page.
@@ -498,6 +375,7 @@ try {
         await page.getByText("The rules pick different winners").waitFor()
         await page.getByRole("heading", { name: "Class cipher war" }).waitFor()
         console.log("Offline Classroom: class ranked vote and class cipher war work")
+        await checkSecretNote(page)
         assert.deepEqual(pageErrors, [])
         assert.deepEqual([...externalRequests], [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
@@ -506,6 +384,108 @@ try {
     }
 } finally {
     await server.close()
+}
+
+async function checkTornQr(page) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/")
+    await page.getByRole("link", { name: "Why does this QR code scan? Start" }).click()
+    await page.waitForURL("/tracks/qr-codes")
+    await page
+        .getByRole("list", { name: "Questions" })
+        .getByRole("link", {
+            name: "Why does this QR code scan? Start"
+        })
+        .click()
+    await page.waitForURL("/labs/torn-qr")
+    const active = page.locator("article[data-active]")
+    const action = (name) => active.getByRole("button", { name, exact: true })
+    const heading = (name) => active.getByRole("heading", { name, exact: true })
+    const headingTitle = "Why does this QR code scan?"
+    await heading(headingTitle).waitFor()
+    for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 844 })
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    const opening = active.getByRole("textbox")
+    await opening.fill("send it three times")
+    await action("What would the phone read?").press("Enter")
+    await heading("I can read that 2 ways").waitFor()
+    await page.reload()
+    await action("Can I edit my words?").press("Enter")
+    assert.equal(await active.getByRole("textbox").inputValue(), "send it three times")
+    await active
+        .getByRole("textbox")
+        .fill("add one square that is 1 if there are an odd number of 1s")
+    await action("What would this change?").press("Enter")
+    await heading("Here’s what your idea sends").waitFor()
+    await active
+        .getByRole("group", { name: "Phone sees" })
+        .getByRole("button", { name: "Square 5, 1" })
+        .press("Space")
+    await active.getByText("Something changed. Which square?", { exact: true }).waitFor()
+    assert.equal(
+        await active.getByRole("list", { name: "Possible squares" }).getByRole("listitem").count(),
+        5
+    )
+    await action("Where would this fail?").press("Enter")
+    await heading("Here’s where it fails").waitFor()
+    await active
+        .getByText("You spotted one weak spot. This smudge does something different.")
+        .waitFor()
+    await active.getByText("Read it wrong without noticing").waitFor()
+    await page.reload()
+    await heading("Here’s where it fails").waitFor()
+    await action("Can I change what I send?").press("Enter")
+    await action("Can I build it by hand?").press("Enter")
+    await action("Remove step 1").press("Enter")
+    for (const [i, group] of [
+        [1, [1, 2, 3]],
+        [2, [1, 2, 4]],
+        [3, [1, 3, 4]]
+    ]) {
+        await action("Add a square").press("Enter")
+        const added = active.getByRole("group", { name: `Extra square ${i}` })
+        for (const position of group) {
+            await added
+                .getByRole("button", { name: `Use message square ${position}` })
+                .press("Space")
+        }
+        await added.getByRole("combobox").selectOption("odd")
+    }
+    await action("What would these steps do?").press("Enter")
+    await active
+        .getByRole("group", { name: "Phone sees" })
+        .getByRole("button", { name: /^Square 7,/ })
+        .press("Space")
+    await active.getByText("Found and fixed square 7").waitFor()
+    await action("Where would this fail?").press("Enter")
+    await heading("Here are your earlier smudges").waitFor()
+    assert.equal(await active.getByText("Fixed", { exact: true }).count(), 1)
+    assert.equal(await active.getByText("Still breaks", { exact: true }).count(), 1)
+    await action("Where would this fail now?").press("Enter")
+    await active
+        .getByText("Every one-square smudge held up. Here’s another two-square smudge.")
+        .waitFor()
+    await action("Who worked on this first?").press("Enter")
+    await heading("You found Hamming’s idea").waitFor()
+    await action("Where else would this work?").press("Enter")
+    await action("Can my friend flip one?").press("Enter")
+    await active.getByRole("button", { name: /^Square 7,/ }).press("Space")
+    await action("Which card does my idea find?").press("Enter")
+    await active.getByText("Your idea found card 7.").waitFor()
+    await page.reload()
+    await active.getByText("Your idea found card 7.").waitFor()
+    await active.getByRole("link", { name: "What comes after this?" }).press("Enter")
+    await page.waitForURL("/tracks/qr-codes")
+    await page.getByRole("link", { name: /Why does this QR code scan\? Done/ }).waitFor()
+    await page.getByRole("progressbar", { name: /^1 of / }).waitFor()
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    console.log(
+        "Offline QR: noticed and missed flips, hand-built repair, inventor, saved card flip and map progress"
+    )
 }
 
 async function checkDinner(page) {
@@ -566,8 +546,10 @@ async function checkDinner(page) {
     await unfair()
     await button("Let me change my rule").click()
     const summaries = page.locator(".stage-completed > summary")
+    await sentence.waitFor()
     const earlier = await summaries.allTextContents()
     await page.reload()
+    await sentence.waitFor()
     assert.deepEqual(await summaries.allTextContents(), earlier)
     assert.match(await sentence.inputValue(), /whichever place gets the most first choices/)
     const steps = page.getByRole("button", { name: /^Your steps/ })
@@ -783,5 +765,117 @@ async function checkProfileReset(page) {
     assert.deepEqual(await testKeys(), before)
     console.log(
         "Offline profile: earned dinner stats, confirmed full reset, and restored drafts with Undo"
+    )
+}
+
+/** The note to Maya, offline on a phone: by hand, stuck, broken, repaired, replayed and revealed. */
+async function checkSecretNote(page) {
+    const tap = (name) => page.getByRole("button", { name, exact: true }).click()
+    const stepsShown = page.getByRole("heading", { name: "Here's what your steps do." })
+    const yours = () => page.getByLabel("Your scrambled words").last()
+    await page.goto("/labs/telegram")
+    await page.setViewportSize({ width: 390, height: 844 })
+    // No translator can be reached, so the sentence stays and the by-hand way is offered.
+    await page.getByLabel(notePrompt).fill("I'd draw something Maya recognizes.")
+    await tap("What would that do to my note?")
+    await page.getByText(/can't work out new sentences while this device is offline/).waitFor()
+    assert.equal(
+        await page.getByLabel("What would you tell Maya?").inputValue(),
+        "I'd draw something Maya recognizes."
+    )
+    await tap("Can I get a hint?")
+    await page.getByText("What would Maya do first?", { exact: true }).waitFor()
+    await tap("Can I show you by hand?")
+    assert.equal(await page.locator("[data-given]").last().textContent(), "The birthday card")
+    // One star for A, E and I: Maya can't tell them apart, and the card shows where.
+    await yours().fill("TH* B*RTHD*Y C*RD")
+    await tap("What would that do to my note?")
+    await page
+        .getByRole("heading", { name: /Here's what your steps do|What about the other letters/ })
+        .waitFor()
+    const leave = page.getByRole("button", { name: "Leave them as they are" })
+    if (await leave.count()) await leave.click()
+    await tap("Can Maya get my note back?")
+    const stuck = page.getByRole("heading", { name: "Maya gets stuck at step 1." })
+    await stuck.waitFor()
+    await page.getByText("She sees * where you wrote E.", { exact: true }).waitFor()
+    await page.getByText("Could stand for A, E or I", { exact: true }).waitFor()
+    await page.reload()
+    await stuck.waitFor()
+    await tap("Can I change how I scramble it?")
+    await yours().fill("WKH ELUWKGDB FDUG")
+    await tap("What does my change do to the note?")
+    await stepsShown.waitFor()
+    await tap("Can Maya get my note back?")
+    await tap("Could someone else read it?")
+    const read = page.getByText("I read your note. Here's what gave it away.")
+    await read.waitFor()
+    await page.getByText(/^I counted \S+ \d+ times and tried it as /).waitFor()
+    assert.equal(await page.getByRole("button", { name: "Who else had this idea?" }).count(), 0)
+    const counts = page.getByRole("figure", { name: "Most common symbols in your note" })
+    assert.equal(
+        await counts.locator(":scope > :first-child").evaluate((el) => el.tagName),
+        "FIGCAPTION"
+    )
+    // The same steps again: Snag says so instead of trying them again.
+    await tap("Can I change how I scramble it?")
+    assert.equal(await yours().inputValue(), "WKH ELUWKGDB FDUG")
+    await tap("What does my change do to the note?")
+    await page.getByText("These words scramble the note the same way as before.").waitFor()
+    await tap("Can I change it again?")
+    await tap("Can I explain it in words instead?")
+    await page.getByLabel("What would you tell Maya?").fill("shift each letter by its place")
+    await tap("What does my change do to the note?")
+    // The whole note or each word: two readings wait side by side.
+    await page.getByRole("heading", { name: "Your words could mean different things." }).waitFor()
+    await tap("I meant way 1")
+    await stepsShown.waitFor()
+    await tap("Can Maya get my note back?")
+    await tap("Can you try the same things again?")
+    await page.getByText("I couldn't read it this time.").waitFor()
+    await page.getByRole("row", { name: /Counting symbols · 1586/ }).waitFor()
+    // The replay table fits the narrowest phone without sideways scrolling.
+    await page.setViewportSize({ width: 320, height: 700 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    await page.getByText("I couldn't read it this time.").waitFor()
+    await tap("Could you read it later?")
+    await read.waitFor()
+    await page.getByText("See the years it held", { exact: true }).click()
+    await page.getByText("I couldn't read your note with what I had in 1863.").waitFor()
+    await page.getByText("The instructions I had").waitFor()
+    // Back to one shift for every letter: the earlier clue still reads it in 1883.
+    await tap("Can I change how I scramble it?")
+    await page.getByLabel("What would you tell Maya?").fill("move every letter one forward")
+    await tap("What does my change do to the note?")
+    await stepsShown.waitFor()
+    await tap("Can Maya get my note back?")
+    await tap("Can you try the same things again?")
+    await page.getByText("I could still read it by counting symbols.").waitFor()
+    await page.getByRole("row", { name: /Everything I had · 1863/ }).waitFor()
+    await page.getByRole("row", { name: /Reading your instructions · 1883/ }).waitFor()
+    await tap("Who else had this idea?")
+    await page.getByText("Caesar shift", { exact: true }).waitFor()
+    const active = page.locator("[data-active]")
+    await active.getByText("move every letter one forward", { exact: true }).waitFor()
+    await active
+        .getByText("Caesar moved each letter three places, and you moved yours 1 place.")
+        .waitFor()
+    await tap("Where would this help outside this room?")
+    await tap("Can I read my hint back?")
+    await active.getByText("Under the bench", { exact: true }).waitFor()
+    assert.equal(await active.getByText("Haqre gur orapu", { exact: true }).count(), 2)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+    await page.reload()
+    await active.getByRole("link", { name: "What comes after this?" }).click()
+    await page.waitForURL("**/tracks/secrets")
+    await page.getByRole("link", { name: "Pass a note across the table Done" }).waitFor()
+    await page.goBack()
+    await active.getByRole("link", { name: "New question" }).click()
+    await page.waitForURL((url) => url.pathname === "/")
+    await page.getByRole("link", { name: /How do you keep a message secret\? Done/ }).waitFor()
+    console.log(
+        "Offline secret note: by hand → Maya stuck → shift read in 1586 → same → place survives to 1883 → replay → Caesar → geocache"
     )
 }

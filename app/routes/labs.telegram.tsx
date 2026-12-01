@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { SecretMessagesLab } from "@/app/labs/secret-messages/lab"
+import { SecretNoteLab } from "@/app/labs/secret-note/lab"
+import "@/app/labs/fair-elections/dinner-theme.css"
+import "@/app/labs/secret-note/note-theme.css"
 
-export const Route = createFileRoute("/labs/telegram")({ component: SecretMessagesLab })
+export const Route = createFileRoute("/labs/telegram")({ component: SecretNoteLab })

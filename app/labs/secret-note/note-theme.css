@@ -1,0 +1,237 @@
+/* The secret-note lab reuses the dinner trail's cards; these are its own pieces. */
+
+.note-slip {
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+    box-shadow: 0 1px 0 var(--color-rule);
+}
+
+.note-slip > summary {
+    display: grid;
+    gap: 0.375rem;
+    min-block-size: 44px;
+    padding: 0.75rem 0.875rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.note-slip > summary::-webkit-details-marker {
+    display: none;
+}
+
+.note-slip-label,
+.note-slip-open,
+.note-more > summary,
+.note-row-label,
+.note-letters > figcaption {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--color-ink-soft);
+    font-size: var(--text-label);
+}
+
+.note-slip-first {
+    font-family: var(--font-mono, ui-monospace), monospace;
+}
+
+.note-slip[open] .note-slip-first {
+    display: none;
+}
+
+.note-slip[open] .dinner-chevron {
+    rotate: 180deg;
+}
+
+.note-slip > p {
+    padding: 0 0.875rem 0.875rem;
+    font-family: var(--font-mono, ui-monospace), monospace;
+    line-height: 1.6;
+}
+
+.note-more > summary {
+    display: flex;
+    width: fit-content;
+    min-block-size: 44px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.note-more[open] > summary svg {
+    rotate: 180deg;
+}
+
+.note-more-body {
+    display: grid;
+    gap: 0.5rem;
+    max-inline-size: 60ch;
+}
+
+.note-sources {
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--text-label);
+}
+
+.note-sources a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--color-ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.note-letters {
+    display: grid;
+    gap: 0.25rem;
+    min-inline-size: 0;
+}
+
+.note-steps,
+.note-ways,
+.note-step-lines,
+.note-tried,
+.note-quote {
+    display: grid;
+    gap: 0.75rem;
+    min-inline-size: 0;
+}
+
+.note-step-lines,
+.note-tried {
+    gap: 0.375rem;
+}
+
+.note-tried > li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.note-steps > li,
+.note-stuck,
+.note-row {
+    display: grid;
+    gap: 0.375rem;
+    min-inline-size: 0;
+    overflow: hidden;
+}
+
+.note-row [role="img"] > span {
+    min-inline-size: 1.2rem;
+}
+
+.note-lab [data-owner="snag"] {
+    --tally-highlight: var(--color-snag-edge);
+}
+
+.note-repeat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.note-repeat mark,
+.note-unclear {
+    background: color-mix(in srgb, var(--color-snag) 20%, transparent);
+    color: inherit;
+}
+
+.note-understood {
+    background: var(--color-you-soft);
+    color: inherit;
+}
+
+.note-unclear {
+    text-decoration: underline dashed var(--color-snag-edge);
+    text-underline-offset: 0.2em;
+}
+
+.note-step-number {
+    margin-inline-end: 0.5rem;
+    color: var(--color-ink-soft);
+    font-family: var(--font-mono, ui-monospace), monospace;
+    font-size: var(--text-label);
+}
+
+.note-ways > li {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.875rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+}
+
+.note-ways > li[data-picked] {
+    border-color: var(--owner-color, var(--color-you));
+}
+
+.note-quote q {
+    display: block;
+}
+
+.note-method {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-section-heading);
+    font-weight: 700;
+    color: var(--color-history, inherit);
+}
+
+.note-compare {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (width >= 48rem) {
+    .note-compare {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.note-compare > section {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-inline-size: 0;
+}
+
+.note-replay {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+}
+
+.note-replay th,
+.note-replay td {
+    padding: 0.5rem 0.25rem;
+    border-block-end: 1px solid var(--color-rule);
+    text-align: start;
+    vertical-align: top;
+}
+
+.note-replay thead th {
+    color: var(--color-ink-soft);
+    font-size: var(--text-label);
+    font-weight: 600;
+}
+
+.note-verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.note-verdict[data-read="true"] {
+    color: var(--color-fail);
+}
+
+.note-verdict[data-read="false"] {
+    color: var(--color-pass);
+}

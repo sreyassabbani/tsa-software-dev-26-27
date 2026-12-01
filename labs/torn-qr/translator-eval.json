@@ -671,6 +671,101 @@
             "expect": {
                 "kind": "unsupported"
             }
+        },
+        {
+            "category": "phone rehearsal",
+            "text": "send the four squares as they are",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "starts": "message",
+                        "steps": []
+                    }
+                ]
+            }
+        },
+        {
+            "category": "phone rehearsal",
+            "text": "send the whole strip twice",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "starts": "message",
+                        "steps": [
+                            {
+                                "kind": "resend",
+                                "order": "same",
+                                "times": 2
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "category": "phone rehearsal",
+            "text": "add one square that is 1 if there are an odd number of 1s",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "starts": "message",
+                        "steps": [
+                            {
+                                "kind": "check-bit",
+                                "covers": [0, 1, 2, 3],
+                                "when": "odd"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "category": "phone rehearsal",
+            "text": "add three squares, each 1 if its group has an odd number of 1s: 1 2 3, 1 2 4, and 1 3 4",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "starts": "message",
+                        "steps": [
+                            {
+                                "kind": "check-bit",
+                                "covers": [0, 1, 2],
+                                "when": "odd"
+                            },
+                            {
+                                "kind": "check-bit",
+                                "covers": [0, 1, 3],
+                                "when": "odd"
+                            },
+                            {
+                                "kind": "check-bit",
+                                "covers": [0, 2, 3],
+                                "when": "odd"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "category": "phone rehearsal",
+            "text": "make it waterproof",
+            "expect": {
+                "kind": "unsupported"
+            }
+        },
+        {
+            "category": "phone rehearsal",
+            "text": "i would add a tiny square",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "bit-meaning"
+            }
         }
     ]
 }

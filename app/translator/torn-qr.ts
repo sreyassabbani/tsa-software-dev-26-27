@@ -13,10 +13,10 @@ import {
 const promptNotes = `The sentence describes what a student sends for a message of 4 bits (each bit is a 1 or a 0), so that a friend can still read it if one bit gets changed on the way. A reading is {"starts": ..., "steps": [...]}, applied in order. At most 24 bits may be sent.
 
 "starts":
-- "message": the 4 message bits go out first, in order, and the steps add to them. Use this unless the student says otherwise.
+- "message": the 4 message bits go out first, in order, and the steps add to them. Use this unless the student says otherwise. Sending just the original four squares is a valid reading with no steps.
 - "empty": only what the steps add is sent, for example "send only how many 1s there are", or when the extra bits go before or between the message bits (then copy each message bit with a check-bit that covers just that bit).
 
-Bit positions in "covers" count from 0: the student's 1st bit is 0 and their 4th bit is 3.
+The learner may say squares, marks, boxes, tiles or bits for the same thing. Bit positions in "covers" count from 0: the student's 1st bit is 0 and their 4th bit is 3.
 
 Steps:
 - "repeat": each bit so far goes out several times in a row (1011 becomes 111000111111).
@@ -28,7 +28,7 @@ Steps:
 - "check-bit": one added bit, 1 when the covered bits hold an odd (or even) number of 1s. "add whether the number of 1s is even" is when "even". "add 1 if there is an odd number of 1s" is "odd". "make the total number of 1s even" is when "odd".
 - "add a bit that says if the 1s are odd or even" without saying which value means which: give both readings.
 - A copy of one bit is a check-bit with that one bit and when "odd". Its opposite is when "even".
-- Several extra bits are several steps, in the order sent.
+- Several extra bits are several steps, in the order sent. Apply a shared instruction separately to every group the learner explicitly lists. Never fill in a missing group.
 - "count": add how many 1s there are, written in binary. Use it only for a count written in binary. "add the count of 1s" without saying how it is written is also "count".
 - "table-bit": any other rule for one added bit, given as the list of all messages (out of the 16) that make it 1. For "1 when at least three bits are 1", list all five such messages.
 

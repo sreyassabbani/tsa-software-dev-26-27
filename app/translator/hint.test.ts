@@ -2,6 +2,7 @@ import { expect, test } from "bun:test"
 import { type Adapter, createChain } from "./chain"
 import { createHandler } from "./handler"
 import { hintSpans, noHint, readHint } from "./hint"
+import { hintLabs } from "./hint-labs"
 import { createHintService } from "./hint-service"
 
 const lab = "fair-elections"
@@ -9,6 +10,25 @@ const sentence = "Count the first picks if it's really close."
 const understood = ["Count the first picks"]
 const unclear = ["really close"]
 const good = { hint: 'What do you mean by "really close"?', understood, unclear }
+
+test("secret-note hints clarify the learner's own moves", () => {
+    const lab = "secret-messages"
+    for (const { sentence, ...example } of hintLabs[lab].notes.examples ?? []) {
+        expect(readHint(lab, example, sentence)).toEqual({ kind: "hint", ...example })
+    }
+    for (const hint of [
+        "Could Caesar help?",
+        "How far would you move the first letter?",
+        "Would you put it in rows?",
+        "Where could you insert extra letters?",
+        "What if you used a random list?",
+        "Could you repeat a secret word?",
+        "How would Maya read it backwards?",
+        'What did you mean by "hide it"?'
+    ]) {
+        expect(readHint(lab, { ...noHint, kind: "hint", hint }, "Make it weird")).toEqual(noHint)
+    }
+})
 
 test("checks exact, sorted spans against the sentence as written", () => {
     const result = readHint(lab, good, sentence)
@@ -135,4 +155,29 @@ test("a failed model request falls back without asking another adapter", async (
     )
     expect(await hint(lab, sentence)).toEqual(noHint)
     expect(calls).toBe(1)
+})
+
+test("QR hints ask about the learner’s marks without supplying a move", () => {
+    const sentence = "send a spare copy in reverse or something"
+    const spans = { understood: ["send a spare copy"], unclear: ["in reverse or something"] }
+    expect(
+        readHint(
+            "torn-qr",
+            { ...spans, hint: "Which square comes first in your spare copy?" },
+            sentence
+        )
+    ).toMatchObject({ kind: "hint", ...spans })
+    for (const hint of [
+        "Could you add a check-bit?",
+        "Would parity help?",
+        "Would Reed–Solomon help?",
+        "Could you add a square for each group?",
+        "What if you count the rows?",
+        "Could you repeat the whole thing three times?"
+    ]) {
+        expect(readHint("torn-qr", { ...spans, hint }, sentence)).toMatchObject({
+            kind: "fallback",
+            ...spans
+        })
+    }
 })

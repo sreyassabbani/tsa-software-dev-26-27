@@ -1,5 +1,13 @@
 {
     "secret-messages": {
+        "move every letter three places along.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "steps": [{ "kind": "move", "amount": { "kind": "fixed", "by": 3 } }]
+                }
+            ]
+        },
         "move every letter one forward": {
             "kind": "readings",
             "readings": [
@@ -579,6 +587,77 @@
                     ]
                 }
             ]
+        },
+        "send the four squares as they are": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "starts": "message",
+                    "steps": []
+                }
+            ]
+        },
+        "send the whole strip twice": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "starts": "message",
+                    "steps": [
+                        {
+                            "kind": "resend",
+                            "order": "same",
+                            "times": 2
+                        }
+                    ]
+                }
+            ]
+        },
+        "add one square that is 1 if there are an odd number of 1s": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "starts": "message",
+                    "steps": [
+                        {
+                            "kind": "check-bit",
+                            "covers": [0, 1, 2, 3],
+                            "when": "odd"
+                        }
+                    ]
+                }
+            ]
+        },
+        "add three squares, each 1 if its group has an odd number of 1s: 1 2 3, 1 2 4, and 1 3 4": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "starts": "message",
+                    "steps": [
+                        {
+                            "kind": "check-bit",
+                            "covers": [0, 1, 2],
+                            "when": "odd"
+                        },
+                        {
+                            "kind": "check-bit",
+                            "covers": [0, 1, 3],
+                            "when": "odd"
+                        },
+                        {
+                            "kind": "check-bit",
+                            "covers": [0, 2, 3],
+                            "when": "odd"
+                        }
+                    ]
+                }
+            ]
+        },
+        "make it waterproof": {
+            "kind": "unsupported"
+        },
+        "i would add a tiny square": {
+            "kind": "needs-detail",
+            "detail": "bit-meaning"
         }
     }
 }

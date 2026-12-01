@@ -6,7 +6,7 @@ export type LabProgressMoment = {
     step: number
     day: number
 }
-type Inventor = Extract<LearnerEvent, { kind: "question-finished" }>["inventor"]
+type Inventor = Pick<Extract<LearnerEvent, { kind: "inventor-met" }>, "name" | "year">
 type Detail<Event = LearnerEvent> = Event extends LearnerEvent
     ? Omit<Event, "id" | "labId" | "day">
     : never

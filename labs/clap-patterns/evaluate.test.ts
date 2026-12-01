@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
-import { createClapRule } from "./rule-create"
 import { evaluateClaps } from "./evaluate"
+import { createClapRule } from "./rule-create"
 import { findUnevenWindows } from "./windows"
 
 test("counter instructions work deterministically across supported loops", () => {

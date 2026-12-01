@@ -17,8 +17,17 @@ export function createClapRule(input: unknown): ClapRuleResult {
     if (value.kind === "counter" && Object.keys(value).length === 2) {
         return { kind: "valid", rule: Object.freeze({ kind: "counter", start }) as ClapRule }
     }
-    if (value.kind === "stride" && Object.keys(value).length === 3 && Number.isInteger(value.every) && (value.every as number) >= 1 && (value.every as number) <= 16) {
-        return { kind: "valid", rule: Object.freeze({ kind: "stride", start, every: value.every }) as ClapRule }
+    if (
+        value.kind === "stride" &&
+        Object.keys(value).length === 3 &&
+        Number.isInteger(value.every) &&
+        (value.every as number) >= 1 &&
+        (value.every as number) <= 16
+    ) {
+        return {
+            kind: "valid",
+            rule: Object.freeze({ kind: "stride", start, every: value.every }) as ClapRule
+        }
     }
     return { kind: "invalid", reason: "Give a whole number of beats between claps." }
 }

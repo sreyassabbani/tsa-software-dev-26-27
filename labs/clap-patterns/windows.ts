@@ -18,11 +18,13 @@ export function findUnevenWindows(pattern: readonly boolean[]): UnevenWindows | 
         })
         for (let first = 0; first < size; first++) {
             for (let second = first + 1; second < size; second++) {
-                if (Math.abs(counts[first] - counts[second]) > 1) {
+                const firstCount = counts[first] ?? 0
+                const secondCount = counts[second] ?? 0
+                if (Math.abs(firstCount - secondCount) > 1) {
                     return {
                         length,
-                        first: { start: first, count: counts[first] },
-                        second: { start: second, count: counts[second] }
+                        first: { start: first, count: firstCount },
+                        second: { start: second, count: secondCount }
                     }
                 }
             }

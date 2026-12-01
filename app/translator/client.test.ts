@@ -38,6 +38,23 @@ test("answers rehearsed sentences without the network", async () => {
     }
 })
 
+test("reads the dinner sentence's second-choice tie-break offline", async () => {
+    const offline = createTranslate({
+        fetch: async () => {
+            throw new TypeError("offline")
+        }
+    })
+    expect(
+        await offline(
+            "fair-elections",
+            "the most number of first-place picks\nif places tie, then count number of second-place picks of the same food"
+        )
+    ).toEqual({
+        kind: "readings",
+        readings: [{ count: { kind: "points", points: [1] }, tieBreak: "next-choices" }]
+    } as never)
+})
+
 test("maps every failure to a reason instead of throwing", async () => {
     const failing = (error: Error) =>
         createTranslate({

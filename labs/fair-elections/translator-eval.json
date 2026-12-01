@@ -66,6 +66,60 @@
             ]
         },
         {
+            "id": "firsts-next-choices",
+            "text": "the most number of first-place picks\nif places tie, then count number of second-place picks of the same food",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "points",
+                                "points": [1]
+                            },
+                            "tieBreak": "next-choices"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "firsts-next-choices-paraphrase",
+            "text": "Pick the food with the most first choices. If they tie, count which of those foods got more second choices.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "points",
+                                "points": [1]
+                            },
+                            "tieBreak": "next-choices"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "firsts-next-choices-later-ranks",
+            "text": "Most favorites wins. Compare the tied foods by how often each comes second, then third if they're still even.",
+            "accept": [
+                {
+                    "kind": "readings",
+                    "readings": [
+                        {
+                            "count": {
+                                "kind": "points",
+                                "points": [1]
+                            },
+                            "tieBreak": "next-choices"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "id": "race",
             "text": "Points like a race: 3 for first, 2 for second, 1 for third, ties alphabetical",
             "accept": [

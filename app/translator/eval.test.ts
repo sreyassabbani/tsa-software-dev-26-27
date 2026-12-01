@@ -82,14 +82,14 @@ describe("the rehearsed sentences", () => {
         }
     })
 
-    test("read the Fair Elections demo sentence as the eval's accepted rule", () => {
-        const testCase = fairCases.cases.find(({ id }) => id === "first-only-weighted")
-        if (!testCase) throw new Error("missing eval case")
-        const [sentence = ""] = Object.keys(demoCache["fair-elections"])
+    test("read the Fair Elections demo sentences as the eval's accepted rules", () => {
         const replies: Record<string, unknown> = demoCache["fair-elections"]
-        expect(sentence).toBe(normalizeSentence(testCase.text))
-        const result = fairElections.validate(replies[sentence])
-        expect(matches(fairElections as never, readCase(testCase), result as never)).toBe(true)
+        for (const id of ["first-only-weighted", "firsts-next-choices"]) {
+            const testCase = fairCases.cases.find((item) => item.id === id)
+            if (!testCase) throw new Error(`missing eval case: ${id}`)
+            const result = fairElections.validate(replies[normalizeSentence(testCase.text)])
+            expect(matches(fairElections as never, readCase(testCase), result as never)).toBe(true)
+        }
     })
 
     test("read the Torn QR demo sentences as the eval's accepted rules", () => {

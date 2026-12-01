@@ -235,6 +235,18 @@
         }
     },
     "fair-elections": {
+        "the most number of first-place picks if places tie, then count number of second-place picks of the same food": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "count": {
+                        "kind": "points",
+                        "points": [1]
+                    },
+                    "tieBreak": "next-choices"
+                }
+            ]
+        },
         "first place is worth 2, second place worth 1, nothing else, ties by alphabet": {
             "kind": "readings",
             "readings": [

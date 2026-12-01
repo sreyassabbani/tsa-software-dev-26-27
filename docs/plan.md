@@ -26,7 +26,7 @@ The other questions on each map stay "Coming soon". Build more only if time allo
 - #46: verify six sources in a real browser (secret-message script).
 - #52: swap the reveal quotes that are really our paraphrases for the checked wording on `archive/primary-source-quotes` (Condorcet first).
 - #36: five adults outside the team try the start page and dinner lab (kit: user-tests.md).
-- #18: rehearse on the judging MacBook and the actual iPhone (`bun run phone`). Live translation needs `TRANSLATOR_ADAPTERS` set on the MacBook; `serve` and `phone` start with no model.
+- #18: rehearse on the judging MacBook and the actual iPhone (`bun run phone`). With OpenCode signed in on the MacBook, `dev`, `serve`, and `phone` use live Terra at low reasoning by default. Rehearse a new sentence and a dinner hint while connected, then reopen the installed app offline and finish with a rehearsed sentence and the by-hand editor.
 - #19: the intraschool packet and AI reflection (recording script done in #50).
 
 **On hold:** the map of where your ideas work (#45). Closed as not this season: #32, #37, #38 and #40.

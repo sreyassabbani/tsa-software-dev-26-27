@@ -104,7 +104,7 @@ export function SentenceForm({
 
 function GutPick({ picked, onPick }: { picked?: string; onPick: (place: string) => void }) {
     return (
-        <fieldset className="grid max-w-xl gap-2">
+        <fieldset className="dinner-gut grid max-w-xl gap-2">
             <legend className="mb-2 font-semibold">{problem.gutAsk}</legend>
             {dinnerPlaces.map((place) => (
                 <Button

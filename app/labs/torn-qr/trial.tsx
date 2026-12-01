@@ -44,7 +44,7 @@ export function TryStrip({
                 onToggle={onToggle}
             />
             {onNext ? (
-                <div className="grid gap-2">
+                <div className="qr-actions grid gap-2">
                     <Button type="button" onClick={onNext}>
                         {run.more}
                     </Button>

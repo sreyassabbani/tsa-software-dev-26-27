@@ -9,7 +9,7 @@ export function SecretNoteLab() {
     const actions = useNoteTrail()
     const { trail, results, refused, ready } = actions
     return (
-        <Screen width="wide" className="dinner-lab note-lab" top={<LabTopBar title={note.title} />}>
+        <Screen width="lab" className="note-lab" top={<LabTopBar title={note.title} />}>
             <Trail
                 cards={trail}
                 ready={ready}

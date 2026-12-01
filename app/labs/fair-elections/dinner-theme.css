@@ -1,7 +1,3 @@
-.screen.dinner-lab[data-width="wide"] {
-    --measure: 62rem;
-}
-
 .dinner-snag-heading {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -20,4 +16,10 @@
 .dinner-owner-icon {
     flex: none;
     color: var(--owner-color, var(--color-you));
+}
+
+@container stage-card (width >= 38rem) {
+    .dinner-gut {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }

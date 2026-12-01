@@ -157,7 +157,7 @@ function Content({
 export function TornQrLab() {
     const actions = useQrTrail()
     return (
-        <Screen className="qr-lab" top={<LabTopBar title={opening.top} />}>
+        <Screen width="lab" className="qr-lab" top={<LabTopBar title={opening.top} />}>
             <Trail
                 cards={actions.cards}
                 describe={describe}

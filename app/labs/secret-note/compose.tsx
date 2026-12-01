@@ -30,17 +30,19 @@ export function FoldedNote() {
 export function NoteIntro() {
     return (
         <>
-            <div>
+            <div className="note-intro">
                 <h1 data-card-heading tabIndex={-1} className="editorial-title">
                     {note.title}
                 </h1>
                 <p className="mt-1 max-w-prose text-ink-soft">{note.subtitle}</p>
             </div>
-            <div className="dinner-snag-heading">
-                <Snag mood="thinking" size={48} />
-                <p className="snag-bubble dinner-speech">{note.snag}</p>
+            <div className="note-opening-evidence">
+                <div className="dinner-snag-heading">
+                    <Snag mood="thinking" size={48} />
+                    <p className="snag-bubble dinner-speech">{note.snag}</p>
+                </div>
+                <FoldedNote />
             </div>
-            <FoldedNote />
         </>
     )
 }
@@ -71,7 +73,7 @@ export function WordsForm({
     const [submit, ...rest] = choices
     return (
         <form
-            className="grid max-w-xl gap-3"
+            className="note-words grid max-w-xl gap-3"
             onSubmit={(event) => {
                 event.preventDefault()
                 if (writing.sentence.trim()) submit?.onClick()

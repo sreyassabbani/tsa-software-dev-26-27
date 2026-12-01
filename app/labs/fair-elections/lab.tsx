@@ -13,7 +13,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
         (trail[0].carried?.votes.length ?? 0) > 0 || (firstGroup !== -1 && firstGroup < index)
 
     return (
-        <Screen width="wide" className="dinner-lab" top={<LabTopBar title={problem.title} />}>
+        <Screen width="lab" className="dinner-lab" top={<LabTopBar title={problem.title} />}>
             <Trail
                 cards={trail}
                 describe={describeDinnerCard}

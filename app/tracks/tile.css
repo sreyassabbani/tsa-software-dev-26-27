@@ -1,5 +1,6 @@
 .track-tile-position {
     position: absolute;
+    left: var(--tile-x);
     width: clamp(7rem, 37%, 10rem);
     translate: -50%;
 }
@@ -132,4 +133,21 @@
 .track-popover p {
     color: var(--color-ink-soft);
     font-size: 0.875rem;
+}
+
+@media (width >= 64rem) {
+    .track-tile-position {
+        top: var(--tile-top);
+        left: 50%;
+        width: min(100%, 11rem);
+    }
+
+    .track-tile-slab svg {
+        width: 8rem;
+        height: auto;
+    }
+
+    .track-tile-title {
+        font-size: 1rem;
+    }
 }

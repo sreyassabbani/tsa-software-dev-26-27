@@ -43,7 +43,7 @@ export function SentenceBox({
 
     return (
         <form
-            className="grid gap-2.5"
+            className="qr-sentence grid gap-2.5"
             onSubmit={async (event) => {
                 event.preventDefault()
                 if (exceeds || !text || busy === "read") return
@@ -78,7 +78,7 @@ export function SentenceBox({
                     {writing.tooLong(maxSentence)}
                 </p>
             ) : null}
-            <div className="grid gap-2">
+            <div className="qr-actions grid gap-2">
                 <Button type="submit" disabled={exceeds || !text || busy === "read"}>
                     {submit}
                 </Button>

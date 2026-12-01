@@ -134,18 +134,22 @@ export function AttackPlayback({
     const counting = evidence.kind === "letter-counting"
     const countGuess = stage >= 3 && counting ? evidence.frequency.symbol : undefined
     return (
-        <div className="grid min-w-0 gap-3">
+        <div className="note-attack-playback grid min-w-0 gap-3">
             {stage === 0 ? (
                 <Letters label={attack.sees} text={ciphertextPreview(ciphertext)} />
             ) : null}
             {counting && stage > 0 ? (
-                <Counts
-                    ciphertext={ciphertext}
-                    through={Math.min(1, stage / 3)}
-                    highlight={countGuess}
-                />
-            ) : null}
-            {stage >= (counting ? 3 : 1) ? (
+                <div className="note-count-evidence grid min-w-0 content-start gap-3">
+                    <Counts
+                        ciphertext={ciphertext}
+                        through={Math.min(1, stage / 3)}
+                        highlight={countGuess}
+                    />
+                    {stage >= 3 ? (
+                        <AttackClue evidence={evidence} rule={rule} ciphertext={ciphertext} />
+                    ) : null}
+                </div>
+            ) : !counting && stage > 0 ? (
                 <AttackClue evidence={evidence} rule={rule} ciphertext={ciphertext} />
             ) : null}
             {stage >= 4 ? (

@@ -9,33 +9,43 @@ import type { DetailKey } from "@/labs/secret-messages/details"
 const quoted = (words: string) => `“${words}”`
 
 export const note = {
-    title: "Get this note to Maya.",
-    subtitle: "Dad will read anything.",
-    snag: "Dad has never met a folded note he didn't open.",
+    title: "Can you hide a note?",
+    subtitle: "Scramble a note Maya can undo before Dad peeks, then see if Snag can read it.",
     sample: "Sample note",
     /** Not in the script: the tap that unfolds the note. */
     open: "Unfold the note",
     text: "The birthday card is in the hall closet on the shelf above the shoes, inside the bag with the spare wrapping paper. Can you get it when Dad goes to put the kettle on? Ask everyone to sign the inside and leave the front blank so Leo has room to draw. There is a blue pen in the kitchen drawer by the tea towels. Put the card back in the bag when you are done. I will bring it out with the cake after we clear the plates.",
-    prompt: "How would you scramble it so only Maya can read it?",
-    box: "What would you tell Maya?",
-    submit: "What would that do to my note?",
-    byHand: "Can I show you by hand?",
+    art: "A folded note passes between Dad and Maya.",
+    dad: "Dad",
+    maya: "Maya",
+    to: "For Maya",
+    box: "How would you scramble the note?",
+    placeholder: "Tell Maya what to do with the letters",
+    submit: "What would Maya get?",
+    byHand: "Can I show an example?",
     nudge: "Start small. What would you do to one letter?"
 }
 
+export const milestones = {
+    label: "Your progress",
+    write: "Scramble",
+    test: "Test",
+    history: "Meet the inventor",
+    use: "Use it"
+}
+
 export const reading = {
-    working: "I'm turning your words into steps.",
-    /** Not in the script: lets a slow reading be abandoned. */
-    stop: "Stop"
+    working: "Trying your idea on the note…",
+    stop: "Can I show an example instead?"
 }
 
 export const hand = {
-    firstTitle: "Yes. Scramble these first few words the way you'd want Maya to get them.",
+    firstTitle: "Show what Maya should get.",
     given: "Words from your note",
     becomes: "Your scrambled words",
     submit: note.submit,
     another: "Can I add another example?",
-    words: "Can I explain it in words instead?",
+    words: "Can I describe my idea?",
     anotherOpening: "Yes. Give me another pair of words to compare.",
     pairGiven: "Words you start with",
     pairBecomes: "Your scrambled words",
@@ -51,7 +61,7 @@ export const hand = {
     unseenLabel: (letter: string) => `What ${letter} becomes`,
     useLetters: "Use the letters I put in",
     leaveLetters: "Leave them as they are",
-    wordsTitle: "Yes. Tell me what you did to those words, the way you'd tell Maya."
+    wordsTitle: "Yes. Describe what you did to the letters."
 }
 
 export const detail = {
@@ -59,6 +69,7 @@ export const detail = {
     said: "What you told Maya",
     tooLong: "Shorten your sentence to make room for your answer.",
     opening: (sentence: string) => `I can start from ${quoted(sentence)}.`,
+    codeWord: "What would Maya do with the code word?",
     questions: {
         "what-happens": "What happens to the letter E?",
         "shift-amount": "How many places does a letter move?",
@@ -70,13 +81,13 @@ export const detail = {
         "decoy-letters": "Which letters do you add?",
         "letters-table": "Which letter turns into which?"
     } satisfies Record<DetailKey, string>,
-    box: "What you'd tell Maya",
-    submit: "What does it do with that added?"
+    box: "Your answer",
+    submit: note.submit
 }
 
 export const compare = {
-    title: "Your words could mean different things.",
-    handTitle: "Your example could mean different things.",
+    title: "Which note did you mean?",
+    handTitle: "Which note did you mean?",
     sample: "Short sample",
     same: "They give Maya the same note here.",
     samples: [
@@ -85,7 +96,7 @@ export const compare = {
         "Aaa aa a aaaaaaaa"
     ],
     more: "See the other steps",
-    each: "Here's what each does to your note.",
+    each: "Pick the one that matches what you meant.",
     /** The script's short descriptions aren't written by the engine, so ways are numbered. */
     way: (n: number) => `Way ${n}`,
     meant: (n: number) => `I meant way ${n}`,
@@ -96,17 +107,17 @@ export const compare = {
 }
 
 export const unreadable = {
-    title: "I got stuck on your sentence.",
-    namedMethod: "What would Maya do with a pencil and the note?",
+    title: "Can you show what Maya gets?",
+    namedMethod: "Tell Maya what to do with the letters.",
     notACipher: {
         hiding: "What would you put on the note for Maya to read?",
-        "code-words": "Your idea gives a whole word a different meaning.",
+        "code-words": "This note uses changes to letters.",
         other: undefined
     } satisfies Record<NotACipher, string | undefined>,
-    unsupported: "Could you show me what you'd write for the first few words?",
-    offline: "I can't work out new sentences while this device is offline.",
-    unavailable: "I couldn't work out that sentence just now.",
-    retry: "Can you try these words again?",
+    unsupported: "Show what you would write for the first few words.",
+    offline: "You can show your idea by hand while you're offline.",
+    unavailable: "Reading new sentences is paused.",
+    retry: "Can I try these words?",
     askHint: "Can I get a hint?",
     pending: "I'm looking at your words again.",
     understood: "I followed this part:",
@@ -117,7 +128,8 @@ export const unreadable = {
 }
 
 export const steps = {
-    opening: "Here's what your steps do.",
+    opening: "Here's what Maya would get.",
+    said: "Your idea",
     layout: "I added the spaces and punctuation back here.",
     start: "Your note",
     step: (n: number) => `Step ${n}`,
@@ -140,7 +152,7 @@ export const playback = {
 }
 
 export const maya = {
-    yes: "Yes.",
+    yes: "Yes, Maya gets it back.",
     /** Not in the script: labels the two rows of the undo. */
     sees: "What Maya gets",
     undoes: "After she undoes your steps",
@@ -151,17 +163,17 @@ export const maya = {
     spaces: "Maya uses the original word lengths here.",
     before: "Before this step",
     after: "What Maya sees",
-    someoneElse: "Could someone else read it?",
-    again: "Can you try the same things again?",
+    someoneElse: "Could Snag read it too?",
+    again: "Could Snag read this version?",
     change: "Can I change how I scramble it?"
 }
 
 export type Era = 1586 | 1863 | 1883 | 1922 | 1925
 
 /** Snag's opening for each year, then the sourced line behind a tap. */
-export const years: Record<Era, { speech: string; known: string; sources: readonly Link[] }> = {
+export const years: Record<Era, { tool: string; known: string; sources: readonly Link[] }> = {
     1586: {
-        speech: "My turn. It's 1586, and I've got the scrambled note.",
+        tool: "Letter counts",
         known: "I can try taking out extra letters, as Thomas Phelippes did in 1586.",
         sources: [
             {
@@ -171,14 +183,14 @@ export const years: Record<Era, { speech: string; known: string; sources: readon
         ]
     },
     1863: {
-        speech: "In 1863, I'll try that same note again.",
+        tool: "Repeated letters",
         known: "In 1863, Friedrich Kasiski published a way to use the gaps between repeated chunks of letters.",
         sources: [
             { label: "Kasiski's book", url: "https://books.google.com/books?id=fB5dAAAAcAAJ" }
         ]
     },
     1883: {
-        speech: "In 1883, I've got a copy of your instructions.",
+        tool: "Your instructions",
         known: "In 1883, Auguste Kerckhoffs wrote that a message should stay safe even if the other side knows how you scrambled it. If your instructions use a separate secret, Maya still keeps it.",
         sources: [
             {
@@ -188,7 +200,7 @@ export const years: Record<Era, { speech: string; known: string; sources: readon
         ]
     },
     1922: {
-        speech: "It's 1922, and I still have your instructions.",
+        tool: "Comparing counts",
         known: "This time I can also compare sets of letter counts, using a method William F. Friedman published in 1922.",
         sources: [
             {
@@ -198,7 +210,7 @@ export const years: Record<Era, { speech: string; known: string; sources: readon
         ]
     },
     1925: {
-        speech: "In 1925, I'll try once more with your instructions.",
+        tool: "Starting words",
         known: "In 1925, Marcel Givierge described how to work out a short starting word.",
         sources: [
             {
@@ -212,6 +224,13 @@ export const years: Record<Era, { speech: string; known: string; sources: readon
 export type Link = { readonly label: string; readonly url: string }
 
 export const attack = {
+    opening: "Snag tries to read your note.",
+    later: "Snag tries again with newer clues.",
+    timeline: "Clues available by year",
+    available: (tool: string) => `Now trying: ${tool.toLowerCase()}`,
+    sealed: "Held",
+    opened: "Read",
+    trying: "Trying",
     /** Not in the script: the tap that opens the sourced line. */
     known: (year: number) => `What I know in ${year}`,
     simulation: "This simulation uses a modern search to test its guesses.",
@@ -220,7 +239,7 @@ export const attack = {
     progress: (era: number) => `the note to Maya in ${era}`,
     fullRead: "See the whole note I read",
     repeatGap: (gap: number) => `${gap} letters apart`,
-    read: "I read your note. Here's what gave it away.",
+    read: "I read your note.",
     counting: (symbol: string, count: number, guess: string) =>
         `I counted ${symbol} ${count} times and tried it as ${guess}.`,
     order: (width: number) =>
@@ -236,7 +255,7 @@ export const attack = {
     held: (year: number) => `I couldn't read your note with what I had in ${year}.`,
     change: maya.change,
     who: "Who else had this idea?",
-    next: "Could you read it later?",
+    next: "Could Snag read it with newer clues?",
     earlierYears: "See the years it held",
     /** Not in the script: labels for the evidence. */
     had: "The instructions I had",
@@ -275,8 +294,8 @@ export const hidden = {
 }
 
 export const change = {
-    opening: "Yes, here's what you told Maya.",
-    submit: "What does my change do to the note?",
+    opening: "Yes, try changing what Maya gets.",
+    submit: "What would Maya get this time?",
     same: "These words scramble the note the same way as before.",
     again: "Can I change it again?"
 }
@@ -418,10 +437,10 @@ export const reveals = {
 export type RevealId = keyof typeof reveals
 
 export const elsewhere = {
-    opening: "Here's one.",
+    opening: "Here's where your idea shows up.",
     geocache: {
         body: "On the Geocaching website, a hint can stay scrambled until a finder asks to read it.",
-        match: "Geocaching moves each letter forward just as you did, by 13 places.",
+        match: "Geocaching uses the same idea with a distance of 13 places.",
         distance: 13,
         source: {
             label: "Geocaching Help Center, “Hints are hidden or encrypted”",
@@ -430,7 +449,6 @@ export const elsewhere = {
         label: "Sample hint",
         sample: "Under the bench",
         theirs: "On Geocaching",
-        atDistance: "Your move, 13 places",
         scrambled: "Haqre gur orapu",
         read: "Can I read my hint back?"
     },
@@ -443,7 +461,9 @@ export const elsewhere = {
         read: "Can I read my directions back?"
     },
     yours: "With your steps",
-    answer: "Yes, it reads the same.",
+    answer: "Yes, your idea works here too.",
+    geocacheEnding: "Here's your idea on a sample Geocaching hint.",
+    directionsEnding: "Here's your idea on sample treasure directions.",
     caption: "After undoing your steps",
     readOn: "How do websites keep messages secret?",
     tls: {
@@ -457,14 +477,14 @@ export const elsewhere = {
     },
     /** Not in the script: the tap that opens the longer lines. */
     how: "How it matches",
-    map: "What comes after this?",
+    map: "More about secret messages",
     restart: "New question"
 }
 
 /** Folded cards, one line each. Not in the script beyond "I read the note in {year}". */
 export const folded = {
-    title: (count: number) => `So far · ${count}`,
-    note: note.title,
+    title: "What you've tried",
+    note: "Your note to Maya",
     hand: "Your scrambled words",
     reading: reading.working,
     detail: (question: string) => question,

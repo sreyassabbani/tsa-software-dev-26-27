@@ -26,10 +26,13 @@ export function DetailCard({
 }) {
     const id = useId()
     const tooLong = spoken(addAnswer(writing, question, answer)).length > sentenceLimit
+    const prompt =
+        question === "what-happens" && /\b(?:code|secret) word\b/i.test(writing.sentence)
+            ? detail.codeWord
+            : detail.questions[question]
     return (
         <>
             <Opening>{detail.title}</Opening>
-            <p className="font-semibold">{detail.questions[question]}</p>
             {onAnswer ? (
                 <form
                     className="grid max-w-xl gap-3"
@@ -38,18 +41,20 @@ export function DetailCard({
                         if (answer.trim() && !tooLong) onSubmit?.()
                     }}
                 >
-                    <label htmlFor={id} className="text-ink-soft text-sm">
-                        {detail.box}
+                    <label htmlFor={id} className="font-semibold">
+                        {prompt}
                     </label>
                     <input
                         id={id}
                         className="field"
+                        aria-label={`${prompt} ${detail.box}`}
                         value={answer}
                         maxLength={120}
                         onChange={(event) => onAnswer(event.target.value)}
                     />
                     {tooLong ? <output>{detail.tooLong}</output> : null}
                     <Choices
+                        submitFirst
                         choices={[
                             {
                                 label: detail.submit,
@@ -61,7 +66,9 @@ export function DetailCard({
                     />
                 </form>
             ) : (
-                answer && <p className="break-words">{answer}</p>
+                <p className="break-words">
+                    {prompt} {answer}
+                </p>
             )}
             <More label={detail.said}>
                 <p className="break-words">{detail.opening(writing.sentence.trim())}</p>
@@ -111,7 +118,7 @@ export function CompareCard({
                     {compare.sample} · {sample}
                 </p>
             ) : null}
-            <ol className="note-ways">
+            <ol className="note-ways" data-count={rules.length}>
                 {rules.map((rule, at) => {
                     const [first, ...rest] = describeRule(rule)
                     return (

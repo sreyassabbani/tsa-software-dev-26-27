@@ -1,0 +1,139 @@
+.note-archive {
+    display: grid;
+    gap: 0.45rem;
+    max-inline-size: 36rem;
+    padding: 0.65rem;
+    border: 1px solid #e2d2b5;
+    border-radius: 0.65rem;
+    background: #faf1de;
+}
+
+.note-archive > ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+}
+
+.note-archive li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.2rem;
+    min-block-size: 2rem;
+    padding: 0.25rem;
+    border: 1px dashed #ccb990;
+    border-radius: 0.3rem;
+    color: #604c35;
+    font-family: var(--font-mono);
+    font-size: clamp(0.65rem, 2.8vw, 0.9rem);
+}
+
+.note-archive li[data-status] {
+    border-style: solid;
+    background: #fffdf8;
+}
+
+.note-archive li[aria-current] {
+    border-color: #c48115;
+    background: #f9dda0;
+    font-weight: 750;
+}
+
+.note-archive li[data-status="held"] {
+    color: var(--color-pass);
+}
+
+.note-archive li[data-status="read"] {
+    color: var(--color-fail);
+}
+
+.note-archive > p {
+    color: #604c35;
+    font-size: var(--text-label);
+}
+
+.note-attack-playback,
+.note-attack-proof {
+    display: grid;
+    min-inline-size: 0;
+    gap: 0.75rem;
+}
+
+.note-attack-proof:empty {
+    display: none;
+}
+
+.note-attack-input .paper-tape {
+    border-style: dashed;
+}
+
+.note-ending {
+    display: grid;
+    align-items: end;
+    gap: 0.45rem;
+    max-inline-size: 52rem;
+    color: var(--color-you-edge);
+}
+
+.note-ending > svg {
+    margin-inline-start: 0.625rem;
+}
+
+@container stage-card (width >= 37rem) {
+    .note-ending {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .note-ending > svg {
+        align-self: end;
+        margin: 0 0 1.25rem;
+    }
+}
+
+.note-recovered {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 0.65rem;
+    border: 1px solid #e9a08f;
+    border-radius: 0.6rem;
+    background: #fff0e9;
+}
+
+.note-recovered > output {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #8b2d20;
+    font-weight: 750;
+}
+
+.note-lab .note-recovered .paper-tape {
+    border-color: #eaceb6;
+    background: #fff9ee;
+}
+
+@media (width < 40rem) {
+    .note-lab .stage-active[data-card="attack"],
+    .note-attack-proof {
+        gap: 0.625rem;
+    }
+
+    .note-attack-playback {
+        gap: 0.5rem;
+    }
+
+    .note-attack-playback .paper-tape {
+        padding: 0.5rem 0.625rem;
+    }
+}
+
+@container stage-card (width >= 41rem) {
+    .note-attack-proof {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 1.25rem;
+    }
+}

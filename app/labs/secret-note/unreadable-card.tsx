@@ -1,7 +1,7 @@
 import { hintSpans } from "@/app/translator/hint"
 import { SnagBubble } from "@/components/stage/snag"
 import { WordsForm } from "./compose"
-import { More, Opening } from "./parts"
+import { Choices, More, Opening } from "./parts"
 import { unreadable } from "./script"
 import type { NoteCard, Unreadable } from "./trail"
 import type { Writing } from "./writing"
@@ -38,6 +38,7 @@ export function UnreadableCard({
 }) {
     const { help, reason, writing } = card
     const sentence = writing.sentence.trim()
+    const paused = reason.kind === "offline" || reason.kind === "unavailable"
     const spans = help && help.kind !== "pending" ? hintSpans(help, sentence) : []
     const question =
         help?.kind === "hint" && help.hint.trim().split(/\s+/).length <= 12
@@ -45,9 +46,15 @@ export function UnreadableCard({
             : unreadable.hintFallback
     return (
         <>
-            <Opening title={unreadable.title} mood="thinking">
-                {unreadableLine(reason)}
-            </Opening>
+            <Opening title={unreadable.title}>{unreadableLine(reason)}</Opening>
+            <Choices
+                choices={[
+                    byHand && { label: unreadable.byHand, onClick: byHand },
+                    !help && hint && sentence
+                        ? { label: unreadable.askHint, quiet: true, onClick: hint }
+                        : false
+                ]}
+            />
             <div aria-live="polite">
                 {help ? (
                     <SnagBubble>
@@ -79,17 +86,8 @@ export function UnreadableCard({
                 writing={writing}
                 label={unreadable.box}
                 onChange={edit}
-                choices={
-                    read && byHand
-                        ? [
-                              { label: unreadable.retry, onClick: read },
-                              { label: unreadable.byHand, quiet: true, onClick: byHand },
-                              ...(!help && hint && sentence
-                                  ? [{ label: unreadable.askHint, quiet: true, onClick: hint }]
-                                  : [])
-                          ]
-                        : []
-                }
+                hint={false}
+                choices={read ? [{ label: unreadable.retry, quiet: paused, onClick: read }] : []}
             />
         </>
     )

@@ -1,3 +1,4 @@
+import { BookOpen } from "lucide-react"
 import { useState } from "react"
 import { inLayout, symbolsOf } from "@/app/labs/secret-messages/rule-view"
 import { PlaybackControls, usePlayback } from "@/components/stage/rule-playback"
@@ -6,8 +7,8 @@ import { countOccurrences, rankCounts } from "@/engine/counting"
 import type { Evidence } from "@/labs/secret-messages/arsenal"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { capturedInstructions } from "./instructions"
-import { Letters, More } from "./parts"
-import { attack, playback, steps } from "./script"
+import { Letters } from "./parts"
+import { attack, playback } from "./script"
 import { message } from "./writing"
 
 export function recoveredText(plaintext: string) {
@@ -17,8 +18,9 @@ export function recoveredText(plaintext: string) {
 export function ciphertextPreview(ciphertext: string): string {
     const parts = symbolsOf(ciphertext)
     const split = ciphertext.includes(" ")
-    const shown = parts.slice(0, split ? 19 : 30).join(split ? " " : "")
-    return parts.length > (split ? 19 : 30) ? `${shown}…` : shown
+    const limit = split ? 12 : 24
+    const shown = parts.slice(0, limit).join(split ? " " : "")
+    return parts.length > limit ? `${shown}…` : shown
 }
 
 function Counts({
@@ -134,41 +136,42 @@ export function AttackPlayback({
     const counting = evidence.kind === "letter-counting"
     const countGuess = stage >= 3 && counting ? evidence.frequency.symbol : undefined
     return (
-        <div className="note-attack-playback grid min-w-0 gap-3">
-            {stage === 0 ? (
+        <div className="note-attack-playback">
+            <div className="note-attack-input">
                 <Letters label={attack.sees} text={ciphertextPreview(ciphertext)} />
-            ) : null}
-            {counting && stage > 0 ? (
-                <div className="note-count-evidence grid min-w-0 content-start gap-3">
-                    <Counts
-                        ciphertext={ciphertext}
-                        through={Math.min(1, stage / 3)}
-                        highlight={countGuess}
-                    />
-                    {stage >= 3 ? (
-                        <AttackClue evidence={evidence} rule={rule} ciphertext={ciphertext} />
-                    ) : null}
-                </div>
-            ) : !counting && stage > 0 ? (
-                <AttackClue evidence={evidence} rule={rule} ciphertext={ciphertext} />
-            ) : null}
-            {stage >= 4 ? (
-                <Letters
-                    label={attack.got}
-                    text={`${recoveredText(evidence.plaintext)
-                        .split(" ")
-                        .slice(0, done ? 7 : 3)
-                        .join(" ")}…`}
-                />
-            ) : null}
-            {done ? <output className="font-semibold">{attack.read}</output> : null}
+            </div>
+            <div className="note-attack-proof">
+                {counting && stage > 0 ? (
+                    <div className="note-count-evidence grid min-w-0 content-start gap-3">
+                        <Counts
+                            ciphertext={ciphertext}
+                            through={Math.min(1, stage / 3)}
+                            highlight={countGuess}
+                        />
+                        {stage >= 3 ? (
+                            <AttackClue evidence={evidence} rule={rule} ciphertext={ciphertext} />
+                        ) : null}
+                    </div>
+                ) : !counting && stage > 0 ? (
+                    <AttackClue evidence={evidence} rule={rule} ciphertext={ciphertext} />
+                ) : null}
+                {stage >= 4 ? (
+                    <div className="note-recovered">
+                        <output>
+                            <BookOpen size={16} aria-hidden="true" />
+                            {attack.read}
+                        </output>
+                        <Letters
+                            label={attack.got}
+                            text={`${recoveredText(evidence.plaintext)
+                                .split(" ")
+                                .slice(0, done ? 5 : 3)
+                                .join(" ")}…`}
+                        />
+                    </div>
+                ) : null}
+            </div>
             {!finished && !reduce ? <PlaybackControls playback={view} copy={playback} /> : null}
-            {done ? (
-                <More label={attack.fullRead}>
-                    <p>{steps.layout}</p>
-                    <Letters label={attack.got} text={recoveredText(evidence.plaintext)} />
-                </More>
-            ) : null}
         </div>
     )
 }

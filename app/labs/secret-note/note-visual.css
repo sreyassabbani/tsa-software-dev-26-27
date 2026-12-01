@@ -1,0 +1,182 @@
+.note-progress {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.2rem;
+    margin-block-end: clamp(0.75rem, 2vw, 1.25rem);
+    padding: 0.375rem;
+    border: 1px solid #e5d9c9;
+    border-radius: 0.75rem;
+    background: #f5eddf;
+    color: #5c5146;
+    font-size: clamp(0.6875rem, 1.4vw, 0.875rem);
+    font-weight: 670;
+    line-height: 1.1;
+}
+
+.note-progress > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0.125rem;
+    border-radius: 0.5rem;
+    text-align: center;
+}
+
+.note-progress > li[aria-current] {
+    background: #fff;
+    color: var(--color-you-edge);
+    box-shadow:
+        inset 0 -2px var(--color-you),
+        0 1px 3px #45301615;
+}
+
+.note-lab .note-intro h1 {
+    color: #262019;
+    font-size: clamp(2.1rem, 4.25vw, 4.4rem);
+    letter-spacing: -0.07em;
+    line-height: 0.98;
+}
+
+.note-intro p {
+    max-inline-size: 56ch;
+    margin-block-start: 0.55rem;
+    color: #5c5146;
+    text-wrap: pretty;
+}
+
+.note-art {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 17rem;
+    border: 1px solid #e7d2b6;
+    border-radius: 0.75rem;
+    background: linear-gradient(#fdf8ec, #f7ebd9);
+}
+
+.note-art-name {
+    fill: #594438;
+    font-weight: 750;
+    font-size: 16px;
+}
+
+.note-address {
+    fill: #554334;
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 650;
+}
+
+.note-lab .note-words {
+    max-inline-size: 42rem;
+}
+
+.note-words > label,
+.note-snag-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+}
+
+.note-words > label svg {
+    color: var(--color-you-edge);
+    flex: none;
+}
+
+.note-words > textarea {
+    min-block-size: 5.5rem;
+    background-color: #fffdf8;
+    background-image: repeating-linear-gradient(
+        transparent 0 1.55em,
+        #eeeadf 1.55em calc(1.55em + 1px)
+    );
+    background-origin: content-box;
+    line-height: calc(1.55em + 1px);
+}
+
+.note-nudge {
+    color: var(--color-ink-soft);
+    font-size: var(--text-label);
+}
+
+.note-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+}
+
+.note-actions button {
+    block-size: auto;
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    white-space: normal;
+}
+
+.note-speech {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.note-idea {
+    min-inline-size: 0;
+    max-inline-size: 70ch;
+    padding: 0.5rem 0.875rem;
+    border-inline-start: 3px solid var(--color-you);
+    background: var(--color-you-soft);
+    overflow-wrap: anywhere;
+}
+
+.note-idea figcaption,
+.note-archive figcaption {
+    color: var(--color-ink-soft);
+    font-size: var(--text-label);
+    font-weight: 650;
+}
+
+.note-playback {
+    display: grid;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    padding: clamp(0.65rem, 2vw, 1.25rem);
+    border: 1px solid #e1d3bf;
+    border-radius: 0.75rem;
+    background: #fcf7ec;
+}
+
+.note-playback-action {
+    margin-block-end: 0.25rem;
+    font-weight: 700;
+}
+
+.note-playback-arrow {
+    margin-inline-start: 0.125rem;
+    color: var(--color-you-edge);
+}
+
+@media (width >= 64rem) {
+    .note-progress {
+        max-inline-size: 42rem;
+    }
+
+    .note-progress > li {
+        flex-direction: row;
+        gap: 0.5rem;
+    }
+
+    .note-lab .stage-active[data-card="note"] {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        column-gap: clamp(2rem, 5vw, 5rem);
+    }
+
+    .note-lab [data-card="note"] .note-words {
+        align-self: stretch;
+        align-content: center;
+    }
+
+    .note-lab [data-card="note"] .note-words > textarea {
+        min-block-size: 7rem;
+    }
+}

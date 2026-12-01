@@ -1,5 +1,7 @@
 .note-opening-evidence {
-    display: contents;
+    display: grid;
+    gap: 0.625rem;
+    min-inline-size: 0;
 }
 
 @media (width >= 64rem) {
@@ -12,46 +14,23 @@
         grid-column: 1 / -1;
     }
 
-    .note-lab .stage-active .note-opening-evidence {
-        display: grid;
-        gap: 1rem;
-    }
-
     .note-lab .stage-fold .note-compare {
         grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-@container stage-card (width >= 40rem) {
-    .note-attack-playback:has(> .note-count-evidence + .note-letters) {
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-        column-gap: 1.5rem;
-        align-items: start;
-    }
-
-    .note-attack-playback:has(> .note-count-evidence + .note-letters) > :nth-child(n + 3) {
-        grid-column: 1 / -1;
-    }
-
-    .note-count-evidence .tally-track {
-        height: 0.875rem;
-    }
-
-    .note-count-evidence .tally-rows {
-        font-size: 1rem;
     }
 }
 
 .note-slip {
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-card);
-    background: var(--color-paper);
+    background: #fff9eb;
     box-shadow: 0 1px 0 var(--color-rule);
 }
 
 .note-slip > summary {
     display: grid;
-    gap: 0.375rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.3rem 0.625rem;
     min-block-size: 44px;
     padding: 0.75rem 0.875rem;
     cursor: pointer;
@@ -75,6 +54,8 @@
 }
 
 .note-slip-first {
+    grid-column: 1 / -1;
+    grid-row: 2;
     font-family: var(--font-mono, ui-monospace), monospace;
 }
 
@@ -82,7 +63,7 @@
     display: none;
 }
 
-.note-slip[open] .dinner-chevron {
+.note-slip[open] .note-slip-open svg {
     rotate: 180deg;
 }
 
@@ -209,6 +190,12 @@
 
 .note-ways > li[data-picked] {
     border-color: var(--owner-color, var(--color-you));
+}
+
+@container stage-card (width >= 34rem) {
+    .note-ways[data-count="2"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .note-quote q {

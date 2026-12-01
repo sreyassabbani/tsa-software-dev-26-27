@@ -7,7 +7,7 @@ import { previewBuilt } from "./preview-built.mjs"
 process.env.TRANSLATOR_ADAPTERS = ""
 process.env.TRANSLATOR_PER_MINUTE = "30"
 const server = await previewBuilt({ host: "127.0.0.1", port: 0 })
-const notePrompt = "How would you scramble it so only Maya can read it?"
+const notePrompt = "How would you scramble the note?"
 
 try {
     const baseUrl = server.resolvedUrls.local[0]
@@ -51,12 +51,12 @@ try {
                         reply.url() === new URL("/api/translate", baseUrl).href &&
                         reply.request().method() === "POST"
                 ),
-                telegramPage.getByRole("button", { name: "What would that do to my note?" }).click()
+                telegramPage.getByRole("button", { name: "What would Maya get?" }).click()
             ])
             assert.equal(response.status(), 200)
             assert.deepEqual(await response.json(), { kind: "unavailable", reason: "no-model" })
-            await telegramPage.getByText(/couldn't work out that sentence just now/).waitFor()
-            await telegramPage.getByRole("button", { name: "Can I show you by hand?" }).waitFor()
+            await telegramPage.getByText(/Reading new sentences is paused/).waitFor()
+            await telegramPage.getByRole("button", { name: "Can I show an example?" }).waitFor()
             console.log(
                 "Connected secret note: no model keeps the sentence and offers the by-hand way"
             )
@@ -94,16 +94,16 @@ try {
         const readingProof = await context.newPage()
         await readingProof.goto("/labs/telegram")
         const maya = readingProof.getByLabel(notePrompt)
-        await maya.fill("move every letter one forward")
-        await readingProof.getByRole("button", { name: "What would that do to my note?" }).click()
+        await maya.fill("swap each letter for the next one")
+        await readingProof.getByRole("button", { name: "What would Maya get?" }).click()
         const afterSteps = readingProof.getByRole("heading", {
-            name: "Here's what your steps do."
+            name: "Here's what Maya would get."
         })
         await afterSteps.waitFor()
         await readingProof.reload()
         await afterSteps.waitFor()
         await readingProof.getByRole("button", { name: "Can Maya get my note back?" }).waitFor()
-        console.log("Offline cached reading survives reload: /labs/telegram")
+        console.log("Offline local sentence survives reload: /labs/telegram")
         // Leave the later by-hand exercises with fresh drafts.
         await readingProof.goto("/")
         await readingProof.evaluate(() => {
@@ -273,7 +273,7 @@ try {
                 assert.equal(layout.columns, width >= 832 ? 2 : 1, `${path} at ${width}px`)
             }
             await page.goto("/labs/telegram")
-            await page.getByRole("heading", { name: "Get this note to Maya." }).waitFor()
+            await page.getByRole("heading", { name: "Can you hide a note?" }).waitFor()
             assert.equal(
                 await page.evaluate(() => document.documentElement.scrollWidth),
                 width,
@@ -782,27 +782,27 @@ async function checkProfileReset(page) {
 /** The note to Maya, offline on a phone: by hand, stuck, broken, repaired, replayed and revealed. */
 async function checkSecretNote(page) {
     const tap = (name) => page.getByRole("button", { name, exact: true }).click()
-    const stepsShown = page.getByRole("heading", { name: "Here's what your steps do." })
+    const stepsShown = page.getByRole("heading", { name: "Here's what Maya would get." })
     const yours = () => page.getByLabel("Your scrambled words").last()
     await page.goto("/labs/telegram")
     await page.setViewportSize({ width: 390, height: 844 })
     // No translator can be reached, so the sentence stays and the by-hand way is offered.
     await page.getByLabel(notePrompt).fill("I'd draw something Maya recognizes.")
-    await tap("What would that do to my note?")
-    await page.getByText(/can't work out new sentences while this device is offline/).waitFor()
+    await tap("What would Maya get?")
+    await page.getByText(/You can show your idea by hand while you're offline/).waitFor()
     assert.equal(
-        await page.getByLabel("What would you tell Maya?").inputValue(),
+        await page.getByLabel("How would you scramble the note?").inputValue(),
         "I'd draw something Maya recognizes."
     )
     await tap("Can I get a hint?")
     await page.getByText("What would Maya do first?", { exact: true }).waitFor()
-    await tap("Can I show you by hand?")
+    await tap("Can I show an example?")
     assert.equal(await page.locator("[data-given]").last().textContent(), "The birthday card")
     // One star for A, E and I: Maya can't tell them apart, and the card shows where.
     await yours().fill("TH* B*RTHD*Y C*RD")
-    await tap("What would that do to my note?")
+    await tap("What would Maya get?")
     await page
-        .getByRole("heading", { name: /Here's what your steps do|What about the other letters/ })
+        .getByRole("heading", { name: /Here's what Maya would get|What about the other letters/ })
         .waitFor()
     const leave = page.getByRole("button", { name: "Leave them as they are" })
     if (await leave.count()) await leave.click()
@@ -815,11 +815,11 @@ async function checkSecretNote(page) {
     await stuck.waitFor()
     await tap("Can I change how I scramble it?")
     await yours().fill("WKH ELUWKGDB FDUG")
-    await tap("What does my change do to the note?")
+    await tap("What would Maya get this time?")
     await stepsShown.waitFor()
     await tap("Can Maya get my note back?")
-    await tap("Could someone else read it?")
-    const read = page.getByText("I read your note. Here's what gave it away.")
+    await tap("Could Snag read it too?")
+    const read = page.getByText("I read your note.")
     await read.waitFor()
     await page.getByText(/^I counted \S+ \d+ times and tried it as /).waitFor()
     assert.equal(await page.getByRole("button", { name: "Who else had this idea?" }).count(), 0)
@@ -831,18 +831,18 @@ async function checkSecretNote(page) {
     // The same steps again: Snag says so instead of trying them again.
     await tap("Can I change how I scramble it?")
     assert.equal(await yours().inputValue(), "WKH ELUWKGDB FDUG")
-    await tap("What does my change do to the note?")
+    await tap("What would Maya get this time?")
     await page.getByText("These words scramble the note the same way as before.").waitFor()
     await tap("Can I change it again?")
-    await tap("Can I explain it in words instead?")
-    await page.getByLabel("What would you tell Maya?").fill("shift each letter by its place")
-    await tap("What does my change do to the note?")
+    await tap("Can I describe my idea?")
+    await page.getByLabel("How would you scramble the note?").fill("shift each letter by its place")
+    await tap("What would Maya get this time?")
     // The whole note or each word: two readings wait side by side.
-    await page.getByRole("heading", { name: "Your words could mean different things." }).waitFor()
+    await page.getByRole("heading", { name: "Which note did you mean?" }).waitFor()
     await tap("I meant way 1")
     await stepsShown.waitFor()
     await tap("Can Maya get my note back?")
-    await tap("Can you try the same things again?")
+    await tap("Could Snag read this version?")
     await page.getByText("I couldn't read it this time.").waitFor()
     await page.getByRole("row", { name: /Counting symbols · 1586/ }).waitFor()
     // The replay table fits the narrowest phone without sideways scrolling.
@@ -851,18 +851,18 @@ async function checkSecretNote(page) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.reload()
     await page.getByText("I couldn't read it this time.").waitFor()
-    await tap("Could you read it later?")
+    await tap("Could Snag read it with newer clues?")
     await read.waitFor()
     await page.getByText("See the years it held", { exact: true }).click()
     await page.getByText("I couldn't read your note with what I had in 1863.").waitFor()
     await page.getByText("The instructions I had").waitFor()
     // Back to one shift for every letter: the earlier clue still reads it in 1883.
     await tap("Can I change how I scramble it?")
-    await page.getByLabel("What would you tell Maya?").fill("move every letter one forward")
-    await tap("What does my change do to the note?")
+    await page.getByLabel("How would you scramble the note?").fill("move every letter one forward")
+    await tap("What would Maya get this time?")
     await stepsShown.waitFor()
     await tap("Can Maya get my note back?")
-    await tap("Can you try the same things again?")
+    await tap("Could Snag read this version?")
     await page.getByText("I could still read it by counting symbols.").waitFor()
     await page.getByRole("row", { name: /Everything I had · 1863/ }).waitFor()
     await page.getByRole("row", { name: /Reading your instructions · 1883/ }).waitFor()
@@ -876,10 +876,12 @@ async function checkSecretNote(page) {
     await tap("Where would this help outside this room?")
     await tap("Can I read my hint back?")
     await active.getByText("Under the bench", { exact: true }).waitFor()
-    assert.equal(await active.getByText("Haqre gur orapu", { exact: true }).count(), 2)
+    await active.getByText("Voefs uif cfodi", { exact: true }).waitFor()
+    await active.getByText("How it matches", { exact: true }).click()
+    await active.getByText("Haqre gur orapu", { exact: true }).waitFor()
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
     await page.reload()
-    await active.getByRole("link", { name: "What comes after this?" }).click()
+    await active.getByRole("link", { name: "More about secret messages" }).click()
     await page.waitForURL("**/tracks/secrets")
     await page.getByRole("link", { name: "Pass a note across the table Done" }).waitFor()
     await page.goBack()

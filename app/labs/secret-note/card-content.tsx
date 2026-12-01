@@ -46,6 +46,7 @@ export function CardContent(props: CardProps) {
             return (
                 <StepsCard
                     rule={card.rule}
+                    writing={card.writing}
                     choices={
                         actions && [
                             {

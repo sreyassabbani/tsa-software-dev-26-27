@@ -26,7 +26,8 @@ describe("text budget (AGENTS.md rule 15)", () => {
     test("headings are eight words or fewer", () => {
         for (const heading of [
             note.title,
-            note.subtitle,
+            attack.opening,
+            attack.later,
             ...Object.values(reveals).map(({ name }) => name),
             elsewhere.geocache.label,
             elsewhere.goldBug.label
@@ -36,20 +37,14 @@ describe("text budget (AGENTS.md rule 15)", () => {
     })
 
     test("Snag says twelve words or fewer", () => {
-        const lines = [
-            note.snag,
-            note.nudge,
-            attack.read,
-            retry.opening,
-            ...Object.values(years).map(({ speech }) => speech)
-        ]
+        const lines = [note.nudge, attack.read, retry.opening]
         for (const line of lines) expect(words(line)).toBeLessThanOrEqual(12)
     })
 
     test("anything past one sentence sits behind a tap", () => {
         // Year lines and reveal comparisons open from a tap; the visible line is one sentence.
         for (const line of [
-            note.prompt,
+            note.subtitle,
             history.exact,
             elsewhere.geocache.body,
             elsewhere.tls.body

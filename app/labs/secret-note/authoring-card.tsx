@@ -59,7 +59,7 @@ export function AuthoringCard({ card, actions }: Pick<CardProps, "actions"> & { 
                     <NoteIntro />
                     <WordsForm
                         writing={card.writing}
-                        label={note.prompt}
+                        label={note.box}
                         onChange={actions && ((writing) => revise({ ...card, writing }))}
                         choices={wordChoices(card.writing)}
                     />
@@ -100,13 +100,9 @@ export function AuthoringCard({ card, actions }: Pick<CardProps, "actions"> & { 
         case "reading":
             return (
                 <div aria-live="polite" className="grid gap-3">
-                    <Opening mood="thinking" speaks>
-                        {reading.working}
-                    </Opening>
+                    <Opening>{reading.working}</Opening>
                     <Choices
-                        choices={
-                            actions && [{ label: reading.stop, quiet: true, onClick: actions.stop }]
-                        }
+                        choices={actions && [{ label: reading.stop, onClick: actions.stop }]}
                     />
                 </div>
             )

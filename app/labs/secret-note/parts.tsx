@@ -27,14 +27,14 @@ export function Opening({
           ? [children, ""]
           : splitOpening(children)
     const heading = speaks ? (
-        <SnagBubble as={TrailHeading} className="dinner-speech min-w-0">
+        <SnagBubble as={TrailHeading} className="note-speech min-w-0">
             {first}
         </SnagBubble>
     ) : (
         <TrailHeading className="stage-trail-card-heading break-words">{first}</TrailHeading>
     )
     const opening = mood ? (
-        <div className="dinner-snag-heading">
+        <div className="note-snag-heading">
             <Snag mood={mood} size={48} />
             {heading}
         </div>
@@ -61,18 +61,24 @@ export type Choice = {
 /** The learner's next questions. A finished card shows none. */
 export type ChoiceList = readonly (Choice | false | undefined)[]
 
-export function Choices({ choices }: { choices?: ChoiceList }) {
+export function Choices({
+    choices,
+    submitFirst = false
+}: {
+    choices?: ChoiceList
+    submitFirst?: boolean
+}) {
     const shown = choices?.filter((choice): choice is Choice => !!choice) ?? []
     if (!shown.length) return null
     return (
-        <div className="flex flex-wrap gap-2">
-            {shown.map(({ label, onClick, quiet, disabled }) => (
+        <div className="note-actions">
+            {shown.map(({ label, onClick, quiet, disabled }, at) => (
                 <Button
                     key={label}
-                    type="button"
+                    type={submitFirst && at === 0 ? "submit" : "button"}
                     tone={quiet ? "bare" : "primary"}
                     disabled={disabled}
-                    onClick={onClick}
+                    onClick={submitFirst && at === 0 ? undefined : onClick}
                 >
                     {label}
                 </Button>

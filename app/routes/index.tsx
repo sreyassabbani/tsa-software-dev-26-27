@@ -77,6 +77,18 @@ const qr = {
     link: { to: "/labs/torn-qr" }
 } as const
 
+const searchQuestion = {
+    icon: Search,
+    art: SearchArt,
+    ask: "Which page should a search engine show first?",
+    title: "Which page should show up first?",
+    situation: "Lots of pages match your search, and some link to each other.",
+    trackId: "search",
+    link: { to: "/labs/ranking-web" }
+} as const
+
+const liveQuestions = [group, secret, qr, searchQuestion] as const
+
 const upcoming: readonly (Question | IllustratedQuestion)[] = [
     {
         icon: CookingPot,
@@ -103,24 +115,19 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         situation: "Some people felt better after taking it, and you want to know why.",
         trackId: "medicine"
     },
-    {
-        icon: Search,
-        art: SearchArt,
-        ask: "Which page should a search engine show first?",
-        title: "Which page should show up first?",
-        situation: "Lots of pages match your search, and some link to each other.",
-        trackId: "search"
-    },
     { icon: Lock, ask: "How do strangers agree on a secret out loud?" }
 ]
 
 const upcomingCards = upcoming.filter((question) => "art" in question)
 const fieldsById = new Map(tracks.map(({ id, field }) => [id, field]))
-const liveLabs = new Map<string, string>([
-    [group.trackId, "fair-elections"],
-    [secret.trackId, "telegram"],
-    [qr.trackId, "torn-qr"]
-])
+const liveLabIdByTrack = new Map<string, string>(
+    tracks.flatMap((track) => {
+        const first = track.steps[0]
+        return first?.lab.kind === "live"
+            ? [[track.id, first.lab.route.replace(/^\/labs\//, "")]]
+            : []
+    })
+)
 
 function QuestionCardContent({
     question,
@@ -180,9 +187,9 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
     return (
         <section aria-label="Questions" className="home-questions">
             <ul className="home-question-list">
-                {[group, secret, qr, ...upcomingCards].map((question) => {
+                {[...liveQuestions, ...upcomingCards].map((question) => {
                     const { trackId } = question
-                    const labId = liveLabs.get(trackId)
+                    const labId = liveLabIdByTrack.get(trackId)
                     const live = labId !== undefined
                     return (
                         <li key={trackId}>
@@ -196,7 +203,7 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
                                 <QuestionCardContent
                                     question={question}
                                     status={live ? "live" : "soon"}
-                                    progress={labId ? questionStatus(record, labId) : "new"}
+                                    progress={live ? questionStatus(record, labId) : "new"}
                                 />
                             </Link>
                         </li>
@@ -231,27 +238,48 @@ function QuestionSheet() {
                             }
                         />
                     </header>
-                    <Link
-                        {...group.link}
-                        className={buttonVariants({ width: "full", className: "question-open" })}
-                    >
-                        <group.icon size={20} aria-hidden="true" />
-                        {group.ask}
-                    </Link>
-                    <Link
-                        {...secret.link}
-                        className={buttonVariants({ width: "full", className: "question-open" })}
-                    >
-                        <secret.icon size={20} aria-hidden="true" />
-                        {secret.ask}
-                    </Link>
-                    <Link
-                        {...qr.link}
-                        className={buttonVariants({ width: "full", className: "question-open" })}
-                    >
-                        <qr.icon size={20} aria-hidden="true" />
-                        {qr.ask}
-                    </Link>
+                    <div className="grid gap-2">
+                        <Link
+                            {...group.link}
+                            className={buttonVariants({
+                                width: "full",
+                                className: "question-open"
+                            })}
+                        >
+                            <group.icon size={20} aria-hidden="true" />
+                            {group.ask}
+                        </Link>
+                        <Link
+                            {...secret.link}
+                            className={buttonVariants({
+                                width: "full",
+                                className: "question-open"
+                            })}
+                        >
+                            <secret.icon size={20} aria-hidden="true" />
+                            {secret.ask}
+                        </Link>
+                        <Link
+                            {...qr.link}
+                            className={buttonVariants({
+                                width: "full",
+                                className: "question-open"
+                            })}
+                        >
+                            <qr.icon size={20} aria-hidden="true" />
+                            {qr.ask}
+                        </Link>
+                        <Link
+                            {...searchQuestion.link}
+                            className={buttonVariants({
+                                width: "full",
+                                className: "question-open"
+                            })}
+                        >
+                            <searchQuestion.icon size={20} aria-hidden="true" />
+                            {searchQuestion.ask}
+                        </Link>
+                    </div>
                     <section aria-labelledby="upcoming-questions" className="question-upcoming">
                         <h3 id="upcoming-questions">Coming soon</h3>
                         <ul>

@@ -63,7 +63,7 @@ function Profile() {
     const finished = questionsFinished(record)
 
     return (
-        <Screen top={<LabTopBar />}>
+        <Screen width="wide" top={<LabTopBar />}>
             <div className="grid gap-6">
                 <div className="flex items-center gap-4">
                     <span className="grid size-16 shrink-0 place-items-center rounded-[18px] border-2 border-you bg-you-soft text-you-edge">
@@ -71,38 +71,42 @@ function Profile() {
                     </span>
                     <h1 className="editorial-title">Your profile</h1>
                 </div>
-                <label className="grid max-w-sm gap-1 font-bold">
-                    Username
-                    <input
-                        className="min-h-11 rounded-tile border-2 border-rule bg-paper-deep px-3 font-normal text-ink-soft italic"
-                        value="demo account"
-                        disabled
-                    />
-                </label>
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
+                    <div className="grid min-w-0 gap-6">
+                        <label className="grid max-w-sm gap-1 font-bold">
+                            Username
+                            <input
+                                className="min-h-11 rounded-tile border-2 border-rule bg-paper-deep px-3 font-normal text-ink-soft italic"
+                                value="demo account"
+                                disabled
+                            />
+                        </label>
 
-                <section aria-labelledby="your-progress" className="grid gap-3">
-                    <h2 id="your-progress" className="editorial-sub">
-                        Your progress
-                    </h2>
-                    <div className="grid gap-3 rounded-[18px] border-2 border-rule bg-surface p-4 shadow-sm">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <p className="inline-flex items-center gap-2 font-bold">
-                                <BookOpenCheck
-                                    size={22}
-                                    className="text-you-edge"
-                                    aria-hidden="true"
-                                />
-                                <span>
-                                    {finished} {finished === 1 ? "question" : "questions"} finished
-                                </span>
-                            </p>
-                            <SnagScore record={record} showEmpty />
-                        </div>
-                        <XpStreak record={record} today={today} showEmpty />
+                        <section aria-labelledby="your-progress" className="grid gap-3">
+                            <h2 id="your-progress" className="editorial-sub">
+                                Your progress
+                            </h2>
+                            <div className="grid gap-3 rounded-[18px] border-2 border-rule bg-surface p-4 shadow-sm">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <p className="inline-flex items-center gap-2 font-bold">
+                                        <BookOpenCheck
+                                            size={22}
+                                            className="text-you-edge"
+                                            aria-hidden="true"
+                                        />
+                                        <span>
+                                            {finished} {finished === 1 ? "question" : "questions"}{" "}
+                                            finished
+                                        </span>
+                                    </p>
+                                    <SnagScore record={record} showEmpty />
+                                </div>
+                                <XpStreak record={record} today={today} showEmpty />
+                            </div>
+                        </section>
                     </div>
-                </section>
-
-                <IdeaShelf record={record} showEmpty />
+                    <IdeaShelf record={record} showEmpty />
+                </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                     <Link to="/classroom" className={buttonVariants({ tone: "quiet" })}>

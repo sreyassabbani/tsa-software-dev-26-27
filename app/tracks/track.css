@@ -101,3 +101,55 @@
 .track-connector [data-reached="true"] {
     stroke: var(--color-you-soft);
 }
+
+.track-connector[data-desktop] {
+    display: none;
+}
+
+@media (width >= 64rem) {
+    .track-screen {
+        --measure: 87rem;
+        --gutter: clamp(1.5rem, 3vw, 2.75rem);
+    }
+
+    .track-heading {
+        grid-template-columns: minmax(0, 1fr) auto;
+        justify-items: start;
+        align-items: center;
+    }
+
+    .track-heading h1 {
+        grid-row: span 2;
+    }
+
+    .track-heading progress {
+        width: 11rem;
+    }
+
+    .track-map {
+        min-height: 14rem;
+        margin-block-start: 1.75rem;
+        border: 1px solid var(--color-rule);
+        border-radius: var(--radius-card);
+        background: color-mix(in srgb, var(--color-surface) 55%, var(--color-paper));
+    }
+
+    .track-grid {
+        mask-image: radial-gradient(ellipse at center, black 50%, transparent 98%);
+    }
+
+    .track-list {
+        display: grid;
+        grid-template-columns: repeat(var(--track-count), minmax(0, 1fr));
+        min-height: inherit;
+    }
+
+    .track-connector {
+        display: none;
+        stroke: var(--color-quiet-edge);
+    }
+
+    .track-connector[data-desktop] {
+        display: block;
+    }
+}

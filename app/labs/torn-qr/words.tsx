@@ -23,19 +23,26 @@ function Opening() {
         <>
             <h1 className="editorial-title">{opening.title}</h1>
             <p>{opening.story}</p>
-            <div className="qr-scan" aria-hidden="true">
-                <div className="qr-scan-code">
-                    <img width={116} height={116} src="/print/torn-qr-still-readable.svg" alt="" />
+            <div className="qr-opening-evidence">
+                <div className="qr-scan" aria-hidden="true">
+                    <div className="qr-scan-code">
+                        <img
+                            width={116}
+                            height={116}
+                            src="/print/torn-qr-still-readable.svg"
+                            alt=""
+                        />
+                    </div>
+                    <div className="qr-scan-menu flex items-center gap-2 rounded-tile bg-white p-2 font-bold text-sm">
+                        <ScanLine className="shrink-0 text-green-800" size={20} />
+                        {opening.menu}
+                    </div>
                 </div>
-                <div className="qr-scan-menu flex items-center gap-2 rounded-tile bg-white p-2 font-bold text-sm">
-                    <ScanLine className="shrink-0 text-green-800" size={20} />
-                    {opening.menu}
+                <p>{opening.setup}</p>
+                <div className="grid gap-1">
+                    <p className="font-semibold text-sm">{opening.sample}</p>
+                    <Strip label={opening.sample} cells={messageCells(sampleMessage)} />
                 </div>
-            </div>
-            <p>{opening.setup}</p>
-            <div className="grid gap-1">
-                <p className="font-semibold text-sm">{opening.sample}</p>
-                <Strip label={opening.sample} cells={messageCells(sampleMessage)} />
             </div>
         </>
     )

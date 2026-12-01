@@ -1,0 +1,91 @@
+.screen[data-width="lab"] {
+    --measure: 62rem;
+}
+
+@media (width >= 64rem) {
+    .screen[data-width="lab"] {
+        --measure: 87rem;
+        --gutter: clamp(1.5rem, 3vw, 2.75rem);
+    }
+
+    .screen[data-width="lab"] .screen-header {
+        position: sticky;
+        z-index: 2;
+        inset-block-start: 0;
+        background: var(--color-paper);
+    }
+
+    .screen[data-width="lab"] .stage-trail:has(> .stage-past) {
+        grid-template-columns: clamp(14rem, 22vw, 18rem) minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    }
+
+    .screen[data-width="lab"] .stage-past {
+        position: sticky;
+        inset-block-start: 5rem;
+        max-block-size: calc(100dvh - 6rem);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        padding: 0.875rem;
+        border: 1px solid var(--color-rule);
+        border-radius: var(--radius-card);
+        background: color-mix(in srgb, var(--color-paper-deep) 70%, var(--color-paper));
+    }
+
+    .screen[data-width="lab"] .stage-past-title {
+        display: block;
+        margin-block-end: 0.75rem;
+        font-size: var(--text-label);
+        font-weight: 750;
+        color: var(--color-ink-soft);
+    }
+
+    .screen[data-width="lab"] .stage-past-list {
+        gap: 0.5rem;
+    }
+
+    .screen[data-width="lab"] .stage-completed {
+        box-shadow: none;
+    }
+
+    .screen[data-width="lab"] .stage-completed > summary,
+    .screen[data-width="lab"] .stage-fold > .stage-trail-card {
+        padding-inline: 0.625rem;
+    }
+
+    .screen[data-width="lab"] .stage-fold .stage-compare {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    :where(.screen[data-width="lab"]) .stage-active {
+        container: stage-card / inline-size;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(1.25rem, 2vw, 1.75rem);
+        padding: clamp(1.75rem, 2.8vw, 2.5rem);
+        scroll-margin-block-start: 5rem;
+    }
+
+    .screen[data-width="lab"] .stage-active :where(a, button, summary, input, textarea, select) {
+        scroll-margin-block-start: 5rem;
+    }
+
+    .screen[data-width="lab"] .stage-active > :is(p, blockquote) {
+        max-inline-size: 68ch;
+    }
+
+    .screen[data-width="lab"] .stage-active > [data-card-heading] {
+        justify-self: start;
+    }
+}
+
+@container stage-card (width >= 48rem) {
+    .stage-ballots[data-compact] > ul > li {
+        padding: 0.75rem;
+    }
+
+    .stage-ballots[data-compact] > ul > li > :is(p, ol) {
+        font-size: 0.9375rem;
+    }
+}

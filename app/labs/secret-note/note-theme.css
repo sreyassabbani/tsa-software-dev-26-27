@@ -1,4 +1,46 @@
-/* The secret-note lab reuses the dinner trail's cards; these are its own pieces. */
+.note-opening-evidence {
+    display: contents;
+}
+
+@media (width >= 64rem) {
+    .note-lab .stage-active[data-card="note"] {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .note-lab .stage-active .note-intro {
+        grid-column: 1 / -1;
+    }
+
+    .note-lab .stage-active .note-opening-evidence {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .note-lab .stage-fold .note-compare {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container stage-card (width >= 40rem) {
+    .note-attack-playback:has(> .note-count-evidence + .note-letters) {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        column-gap: 1.5rem;
+        align-items: start;
+    }
+
+    .note-attack-playback:has(> .note-count-evidence + .note-letters) > :nth-child(n + 3) {
+        grid-column: 1 / -1;
+    }
+
+    .note-count-evidence .tally-track {
+        height: 0.875rem;
+    }
+
+    .note-count-evidence .tally-rows {
+        font-size: 1rem;
+    }
+}
 
 .note-slip {
     border: 1px solid var(--color-rule);

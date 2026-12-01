@@ -92,12 +92,12 @@ export function ReadEvidence({
     waiting?: boolean
 }) {
     return (
-        <div className="grid gap-3">
-            <div className="grid gap-1.5">
+        <div className="qr-read-evidence grid gap-3">
+            <div className="qr-strip-panel grid gap-1.5">
                 <p className="text-sm font-semibold text-you-edge">{run.sent}</p>
                 <Strip label={run.sent} cells={result.sent} />
             </div>
-            <div className="grid gap-1.5">
+            <div className="qr-strip-panel grid gap-1.5">
                 <p className="text-sm font-semibold">{run.received}</p>
                 {onToggle ? <p className="text-sm text-ink-soft">{run.action}</p> : null}
                 <Strip

@@ -19,7 +19,7 @@ function Groups({
     yours?: boolean
 }) {
     return (
-        <ul className="grid gap-1 font-mono text-sm">
+        <ul className="qr-reveal-groups grid gap-1 font-mono text-sm">
             {groups.map((group) => (
                 <li key={group.join(",")} className="flex gap-1">
                     {group.map((square) => (

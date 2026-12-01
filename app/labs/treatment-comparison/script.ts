@@ -19,6 +19,7 @@ export const reading = {
 export const snag = {
     title: "Here's what happened",
     body: "These sample groups give different averages.",
+    matched: "These sample groups match the modeled difference.",
     nullEffect: "The sample difference is +6, though both treatments score equally.",
     alternating: "Changing arrival order changes the sample groups.",
     reversal: "The sample difference is −5, despite a positive modeled effect.",
@@ -39,7 +40,9 @@ export const life = {
     title: "Where else could this work?",
     body: "Your steps can also assign sample plots or web pages.",
     crops: "Sample crop plots",
-    pages: "Sample bibliography web pages"
+    pages: "Sample bibliography web pages",
+    cropGroups: { usual: "Standard plots", treatment: "New-seed plots" },
+    pageGroups: { usual: "Current page", treatment: "New banner" }
 } as const
 export const folds = {
     opening: "Your groups",

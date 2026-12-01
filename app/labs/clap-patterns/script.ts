@@ -14,6 +14,7 @@ export const opening = {
 export const writing = {
     title: "Tell a friend what to do",
     body: "Write how to place claps for any count.",
+    preview: "On eight beats, your steps clap here:",
     hint: "What should your friend do first?",
     readBack: "Did I get that right?",
     ambiguity: "Which did you mean?",
@@ -30,8 +31,11 @@ export const snag = {
     now: "Now"
 } as const
 export const reveal = {
-    title: "Others found something close",
-    body: "Your claps have company across music, machines, and pictures.",
+    title: "You found the even spread",
+    body: "Your claps match across music, machines, and pictures.",
+    relatedTitle: "Others tried the same problem",
+    relatedBody:
+        "Your steps clump on larger counts, where Bjorklund and Toussaint kept every stretch balanced.",
     accelerator: "Bjorklund · 2003",
     music: "Toussaint · 2005 · Cuban tresillo",
     graphics: "Bresenham · 1965"
@@ -39,6 +43,15 @@ export const reveal = {
 export const life = {
     title: "Here's where claps show up",
     body: "Try your idea with rhythms, an accelerator, or a line.",
+    yours: "Your steps",
+    cited: "Cited rhythm",
+    branches: {
+        tresillo: "Cuban tresillo · 8 beats, 3 claps",
+        cinquillo: "Cuban cinquillo · 8 beats, 5 claps",
+        "bossa-nova": "Bossa-nova pattern · 16 beats, 5 claps",
+        accelerator: "Accelerator · 13 beats, 5 claps",
+        graphics: "Graphics · 8 beats, 3 claps"
+    },
     rhythms: "Traditional rhythms",
     accelerator: "Accelerator · 13 beats, 5 claps",
     graphics: "Graphics · 8 beats, 3 claps"

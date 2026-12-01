@@ -136,11 +136,12 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
             witness && result?.kind === "checked"
                 ? evaluate(witness, result.check.outcomes)
                 : undefined
+        const passed = result?.kind === "checked" && result.passed
         return (
             <>
                 <TrailHeading>{snag.title}</TrailHeading>
-                <Snag mood="found" />
-                <SnagBubble>{snag.body}</SnagBubble>
+                <Snag mood={passed ? "impressed" : "found"} />
+                <SnagBubble>{passed ? snag.matched : snag.body}</SnagBubble>
                 {witness && result?.kind === "checked" && scores && (
                     <>
                         <p>{result.check.label}</p>
@@ -181,9 +182,11 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
                 </ul>
                 {actions && (
                     <>
-                        <Button onClick={() => actions.test(card.rule, count)}>
-                            {controls.next}
-                        </Button>
+                        {count < checks.length && (
+                            <Button onClick={() => actions.test(card.rule, count)}>
+                                {controls.next}
+                            </Button>
+                        )}
                         <Button
                             tone="quiet"
                             onClick={() => actions.append({ kind: "writing", sentence: "" })}
@@ -223,6 +226,7 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
             </>
         )
     const branch = runBranch(card.rule, card.kind)
+    const labels = card.kind === "crops" ? life.cropGroups : life.pageGroups
     return (
         <RealWorldCard
             title={life[card.kind]}
@@ -232,10 +236,10 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
             {branch.assignment.kind === "assigned" ? (
                 <>
                     <p>
-                        {opening.usual}: {branch.assignment.usual.join(", ")}
+                        {labels.usual}: {branch.assignment.usual.join(", ")}
                     </p>
                     <p>
-                        {opening.treatment}: {branch.assignment.treatment.join(", ")}
+                        {labels.treatment}: {branch.assignment.treatment.join(", ")}
                     </p>
                     <p>
                         {snag.difference}: {branch.result?.estimate}

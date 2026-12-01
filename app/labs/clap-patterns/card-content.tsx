@@ -11,6 +11,8 @@ import {
     branches,
     bresenham,
     describeClapRule,
+    evaluateClaps,
+    recognizeClaps,
     runBranch,
     toussaint
 } from "@/labs/clap-patterns"
@@ -98,11 +100,18 @@ export function CardContent({
                 ))}
             </>
         )
-    if (card.kind === "reading")
+    if (card.kind === "reading") {
+        const preview = evaluateClaps(card.rule, 8, 3)
         return (
             <>
                 <TrailHeading>{writing.readBack}</TrailHeading>
                 <p>{describeClapRule(card.rule)}</p>
+                {preview.kind === "played" && (
+                    <div className="grid gap-1">
+                        <p className="text-sm font-semibold">{writing.preview}</p>
+                        <BeatCircle pattern={preview.pattern} />
+                    </div>
+                )}
                 {actions && (
                     <>
                         <Button
@@ -124,6 +133,7 @@ export function CardContent({
                 )}
             </>
         )
+    }
     if (card.kind === "snag")
         return (
             <>
@@ -174,11 +184,13 @@ export function CardContent({
                 )}
             </>
         )
-    if (card.kind === "reveal")
+    if (card.kind === "reveal") {
+        const families = recognizeClaps(card.rule)
+        const matched = families.includes("balanced") || families.includes("fixed-origin")
         return (
             <>
-                <TrailHeading>{reveal.title}</TrailHeading>
-                <p>{reveal.body}</p>
+                <TrailHeading>{matched ? reveal.title : reveal.relatedTitle}</TrailHeading>
+                <p>{matched ? reveal.body : reveal.relatedBody}</p>
                 {[bjorklund, toussaint, bresenham].map((source) => (
                     <RevealCard
                         key={source.year}
@@ -195,6 +207,7 @@ export function CardContent({
                 )}
             </>
         )
+    }
     return (
         <>
             <TrailHeading>{life.title}</TrailHeading>
@@ -204,16 +217,22 @@ export function CardContent({
                 return (
                     <RealWorldCard
                         key={branch.id}
-                        title={branch.id}
+                        title={life.branches[branch.id]}
                         source={{ href: branch.source.source, label: branch.source.label }}
                     >
                         {result.trace.kind === "played" ? (
-                            <>
-                                <BeatCircle pattern={result.trace.pattern} />
+                            <div className="grid gap-3">
+                                <div className="grid gap-1">
+                                    <p className="text-sm font-semibold">{life.yours}</p>
+                                    <BeatCircle pattern={result.trace.pattern} />
+                                </div>
                                 {"rhythm" in branch && (
-                                    <BeatCircle pattern={branch.rhythm.map(Boolean)} />
+                                    <div className="grid gap-1">
+                                        <p className="text-sm font-semibold">{life.cited}</p>
+                                        <BeatCircle pattern={branch.rhythm.map(Boolean)} />
+                                    </div>
                                 )}
-                            </>
+                            </div>
                         ) : (
                             <p>{result.trace.reason}</p>
                         )}

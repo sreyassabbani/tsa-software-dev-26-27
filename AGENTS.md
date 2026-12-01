@@ -24,6 +24,8 @@ devenv shell -- bun run check:offline   # build, then load it offline in Chromiu
 devenv shell -- bun run phone   # build, then serve it over HTTPS on our tailnet so a phone can install it
 ```
 
+No Nix? Install Node 24 and Bun, then run the same commands without `devenv shell --` (devenv only provides those two).
+
 ## Rules
 
 1. **Plan before code.** Know the purpose, what must stay true, where the responsibility ends, how it can fail, and what you are *not* doing.

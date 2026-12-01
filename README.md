@@ -23,6 +23,9 @@ devenv shell -- bun run ci     # lint, type check, engine & lab tests, productio
 devenv shell -- bun run check:offline   # build, then walk the dinner lab offline in Chromium
 ```
 
+No Nix? Install Node 24 and Bun, then run the same commands without `devenv shell --` (devenv only provides those two).
+
+
 ## Code tour
 
 Start in [`engine/`](engine), then open any lab folder in [`labs/`](labs). Every core module is pure TypeScript with a test beside it, small enough to explain cold in 60 seconds.

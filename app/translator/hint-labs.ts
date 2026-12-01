@@ -43,13 +43,36 @@ export const hintLabs: Record<LabId, HintLab> = {
     },
     "torn-qr": {
         notes: {
-            situation: "The student decides how to send a message that might get smudged."
+            situation:
+                "A café menu opens from a smudged QR code. The student wants a phone to read four 0-or-1 squares when one square changes.",
+            examples: [
+                {
+                    sentence: "send a spare copy in reverse or something",
+                    hint: "Which square comes first in your spare copy?",
+                    understood: ["send a spare copy"],
+                    unclear: ["in reverse or something"]
+                },
+                {
+                    sentence: "put another square after the message",
+                    hint: "What tells you whether your new square shows 0 or 1?",
+                    understood: ["after the message"],
+                    unclear: ["another square"]
+                },
+                {
+                    sentence: "what if it just works",
+                    hint: "What would you send for 1011?",
+                    understood: [],
+                    unclear: []
+                }
+            ]
         },
         names: qrNames,
         moves: [
             /\bparity\b|\beven\b|\bodd\b|\badd\w*\s+up\b|\bsum\b|\bcount/i,
-            /\bextra\b|\brepeat|\bcop(?:y|ies)\b|\bduplicat|\btwice\b|\bbackup/i,
-            /\bchecks?\b|\bchecksum|\bverif/i
+            /\bextra\b|\brepeat|\bcop(?:y|ies)\b|\bduplicat|\btwice\b|\bthree times\b|\bbackup/i,
+            /\bchecks?\b|\bchecksum|\bverif/i,
+            /\bgroups?\b|\boverlap|\brows?\b|\bcolumns?\b/i,
+            /\bopposite\b|\brevers|\bbackwards?\b/i
         ]
     }
 }

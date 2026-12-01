@@ -136,3 +136,28 @@ test("a failed model request falls back without asking another adapter", async (
     expect(await hint(lab, sentence)).toEqual(noHint)
     expect(calls).toBe(1)
 })
+
+test("QR hints ask about the learner’s marks without supplying a move", () => {
+    const sentence = "send a spare copy in reverse or something"
+    const spans = { understood: ["send a spare copy"], unclear: ["in reverse or something"] }
+    expect(
+        readHint(
+            "torn-qr",
+            { ...spans, hint: "Which square comes first in your spare copy?" },
+            sentence
+        )
+    ).toMatchObject({ kind: "hint", ...spans })
+    for (const hint of [
+        "Could you add a check-bit?",
+        "Would parity help?",
+        "Would Reed–Solomon help?",
+        "Could you add a square for each group?",
+        "What if you count the rows?",
+        "Could you repeat the whole thing three times?"
+    ]) {
+        expect(readHint("torn-qr", { ...spans, hint }, sentence)).toMatchObject({
+            kind: "fallback",
+            ...spans
+        })
+    }
+})

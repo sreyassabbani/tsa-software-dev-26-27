@@ -7,6 +7,7 @@ import {
     Drum,
     Hourglass,
     Info,
+    Landmark,
     Lock,
     type LucideIcon,
     Pill,
@@ -42,6 +43,8 @@ type IllustratedQuestion = Question & {
     art: ComponentType
     title?: string
     situation: string
+    /** The field the learner's own method turns out to belong to. A field, never a method (rule 10). */
+    field: string
 }
 
 const group = {
@@ -49,6 +52,7 @@ const group = {
     icon: Users,
     ask: "How should a group decide?",
     situation: "Seven friends ranked three dinner spots and need to pick one.",
+    field: "Voting theory",
     link: {
         to: "/labs/fair-elections",
         search: { words: undefined, by: undefined }
@@ -60,28 +64,32 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         icon: Lock,
         art: SecretsArt,
         ask: "How do you keep a message secret?",
-        situation: "Pass a note across the table while everyone tries to read it."
+        situation: "Pass a note across the table while everyone tries to read it.",
+        field: "Cryptography"
     },
     {
         icon: QrCode,
         art: QrCodesArt,
         ask: "How does a scratched QR code still scan?",
         title: "Why does this QR code scan?",
-        situation: "A smudge covers part of the code, but it still scans."
+        situation: "A smudge covers part of the code, but it still scans.",
+        field: "Error correction"
     },
     {
         icon: CookingPot,
         art: CookingArt,
         ask: "How do you get six dishes ready with one oven?",
         title: "Six dishes, one oven?",
-        situation: "Dinner is at six, and some dishes must wait for oven space."
+        situation: "Dinner is at six, and some dishes must wait for oven space.",
+        field: "Scheduling"
     },
     {
         icon: Drum,
         art: RhythmArt,
         ask: "How do you spread claps evenly over a beat?",
         title: "How do you space out claps?",
-        situation: "Fit three claps into eight beats so they sound as even as possible."
+        situation: "Fit three claps into eight beats so they sound as even as possible.",
+        field: "Music theory"
     },
     { icon: Hourglass, ask: "When should you stop looking and say yes?" },
     {
@@ -89,14 +97,16 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         art: MedicineArt,
         ask: "Did the new treatment actually work?",
         title: "Did the new treatment work?",
-        situation: "Some people felt better after taking it, and you want to know why."
+        situation: "Some people felt better after taking it, and you want to know why.",
+        field: "Clinical trials"
     },
     {
         icon: Search,
         art: SearchArt,
         ask: "Which page should a search engine show first?",
         title: "Which page should show up first?",
-        situation: "Lots of pages match your search, and some link to each other."
+        situation: "Lots of pages match your search, and some link to each other.",
+        field: "Graph theory"
     },
     { icon: Lock, ask: "How do strangers agree on a secret out loud?" }
 ]
@@ -112,7 +122,7 @@ function QuestionCardContent({
     status: "live" | "soon"
     progress?: "new" | "in progress" | "done"
 }) {
-    const { icon: Icon, art: Art, title = question.ask, situation } = question
+    const { icon: Icon, art: Art, title = question.ask, situation, field } = question
     const live = status === "live"
 
     return (
@@ -126,6 +136,13 @@ function QuestionCardContent({
                     <span>{title}</span>
                 </h2>
                 <p id={live ? "group-question-situation" : undefined}>{situation}</p>
+                <p id={live ? "group-question-field" : undefined} className="home-card-field">
+                    <Landmark aria-hidden="true" size={13} />
+                    <span>
+                        <span className="sr-only">Leads to </span>
+                        {field}
+                    </span>
+                </p>
                 {live ? (
                     <span id="group-question-start" className="home-card-status">
                         {progress === "done" ? (
@@ -155,7 +172,7 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
                     <Link
                         {...group.link}
                         aria-labelledby="group-question-title group-question-start"
-                        aria-describedby="group-question-situation"
+                        aria-describedby="group-question-situation group-question-field"
                         className="home-card home-card-live"
                     >
                         <QuestionCardContent

@@ -69,7 +69,8 @@ export const hintLabs: Record<LabId, HintLab> = {
         names: qrNames,
         moves: [
             /\bparity\b|\beven\b|\bodd\b|\badd\w*\s+up\b|\bsum\b|\bcount/i,
-            /\bextra\b|\brepeat|\bcop(?:y|ies)\b|\bduplicat|\btwice\b|\bthree times\b|\bbackup/i,
+            /\bextra\b|\brepeat|\bcop(?:y|ies)\b|\bduplicat|\bbackup/i,
+            /\btwice\b|\b(?:two|three|four|five|[2-5]) times\b/i,
             /\bchecks?\b|\bchecksum|\bverif/i,
             /\bgroups?\b|\boverlap|\brows?\b|\bcolumns?\b/i,
             /\bopposite\b|\brevers|\bbackwards?\b/i

@@ -220,7 +220,7 @@ try {
         assert.equal(await map.getByText("Coming soon", { exact: true }).count(), 4)
         await opening.getByRole("link", { name: "Let me try", exact: true }).press("Enter")
         await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
-        await page.getByRole("heading", { name: "Seven friends, one dinner" }).waitFor()
+        await page.getByRole("heading", { name: "Where should we eat?" }).waitFor()
         console.log(
             "Offline navigation: home → Voting theory → dinner, with a readable field map at five widths"
         )
@@ -529,10 +529,10 @@ async function checkDinner(page) {
     const alphabetical = () => button("Pick whichever comes first in the alphabet").click()
     const goToWords = (words) =>
         page.goto(`/labs/fair-elections?words=${encodeURIComponent(words)}`)
-    const agree = () => button("Yes. Would it always be fair?").click()
+    const agree = () => button("Yes. Will it hold up?").click()
     const unfair = () => button("Not fair").click()
     const keep = () => button("Keep it. Who thought of it first?").click()
-    const realLife = () => button("Show me where my rule shows up in real life").click()
+    const realLife = () => button("Where else could I use my count?").click()
     const fits = async () =>
         assert.equal(
             await page.evaluate(() => document.documentElement.scrollWidth),
@@ -541,13 +541,11 @@ async function checkDinner(page) {
         )
 
     await page.goto("/labs/fair-elections")
-    await heading("Seven friends, one dinner").waitFor()
-    // The box waits for a gut pick, so the first thing asked is one easy tap.
-    assert.equal(await sentence.count(), 0, "The answer box should wait for a gut pick")
-    await card.getByRole("button", { name: "Pizza" }).click()
-    await card.getByText("Why Pizza? Say it so anyone could follow it.").waitFor()
-    await sentence.fill("whichever place gets the most first choices")
-    await button("Show me what that does").click()
+    await heading("Where should we eat?").waitFor()
+    await sentence.waitFor()
+    const firstSentence = "Count up everyone's favorite; the place with the most votes wins."
+    await sentence.fill(firstSentence)
+    await button("Show me my count").click()
     await heading("What if two places end up even?").waitFor()
     await page.reload()
     await page.emulateMedia({ reducedMotion: "reduce" })
@@ -556,7 +554,7 @@ async function checkDinner(page) {
     await button("Next step").press("Space")
     await button("Back a step").press("Enter")
     await button("Show result").press("Enter")
-    await card.getByText("Your rule sends them to Pizza.").waitFor()
+    await card.getByText("Your count picks Pizza.").waitFor()
     // Regression: Show result disables itself, which used to drop keyboard focus to the page.
     await page.waitForFunction(
         () =>
@@ -570,21 +568,21 @@ async function checkDinner(page) {
     await page.waitForFunction(
         // One pixel of slack: layout lands on fractions of a pixel.
         (confirm) => confirm.getBoundingClientRect().bottom <= window.innerHeight + 1,
-        await button("Yes. Would it always be fair?").elementHandle(),
+        await button("Yes. Will it hold up?").elementHandle(),
         { timeout: 3000 }
     )
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await fits()
     await agree()
     await unfair()
-    await button("Let me change my rule").click()
+    await button("Can I improve my count?").click()
     const summaries = page.locator(".stage-completed > summary")
     await sentence.waitFor()
     const earlier = await summaries.allTextContents()
     await page.reload()
     await sentence.waitFor()
     assert.deepEqual(await summaries.allTextContents(), earlier)
-    assert.match(await sentence.inputValue(), /whichever place gets the most first choices/)
+    assert.ok((await sentence.inputValue()).startsWith(firstSentence))
     const steps = page.getByRole("button", { name: /^Your steps/ })
     const firstCount = page.locator('.stage-past-list [data-card="read-back"]').first()
     assert.equal(await steps.getAttribute("aria-expanded"), "false")
@@ -598,7 +596,7 @@ async function checkDinner(page) {
     })
     assert(winnerFits, "A long sentence must leave room for the winner in the folded card")
     await firstCount.locator("summary").press("Space")
-    await firstCount.getByText("Your rule sends them to Pizza.").waitFor()
+    await firstCount.getByText("Your count picks Pizza.").waitFor()
     assert.equal(await firstCount.getByRole("button").count(), 0)
     await firstCount.locator("summary").press("Space")
     await steps.press("Enter")
@@ -622,7 +620,7 @@ async function checkDinner(page) {
     })
     assert(markedTacosFits, "Points must stay beside a full restaurant name on the phone")
     await agree()
-    await heading("The groups you've already tried").waitFor()
+    await heading("Your new count on earlier groups").waitFor()
     await card.getByText("Fixed. Before: Pizza. Now: Tacos.", { exact: true }).waitFor()
     const seeVotes = card.getByLabel("See these votes", { exact: true })
     await seeVotes.press("Space")
@@ -657,7 +655,7 @@ async function checkDinner(page) {
     await card.getByText("Ian Browne", { exact: true }).filter({ visible: true }).waitFor()
     await fits()
     await button("Verlander").click()
-    await card.getByText(/The writers had your dinner problem/).waitFor()
+    await heading("Justin Verlander gets your vote").waitFor()
     const completed = await summaries.allTextContents()
     await page.reload()
     await card.getByRole("link", { name: "New question" }).waitFor()
@@ -677,12 +675,12 @@ async function checkDinner(page) {
 
     await goToWords("drop the place with the fewest first choices and repeat")
     await button("Flip a coin").click()
-    await card.getByText(/^Your rule sends them to /).waitFor()
+    await card.getByText(/^Your count picks /).waitFor()
     await page.goBack()
     await card.getByRole("link", { name: "New question" }).waitFor()
     assert.deepEqual(await summaries.allTextContents(), completed)
     await page.goForward()
-    await card.getByText(/^Your rule sends them to /).waitFor()
+    await card.getByText(/^Your count picks /).waitFor()
 
     await goToWords("the place that beats every other place head to head")
     const cycle = card.getByLabel("What should happen then?")
@@ -693,45 +691,48 @@ async function checkDinner(page) {
     assert.equal(await cycle.inputValue(), fallback)
     await button("Add this to my sentence").click()
     await alphabetical()
-    await card.getByText(/^Your rule sends them to /).waitFor()
+    await card.getByText(/^Your count picks /).waitFor()
 
     await goToWords("pick the place nobody hates, ties by alphabet")
     await heading("Which did you mean?").waitFor()
     await card.getByText("Cross out Pizza. Move the other choices up.").waitFor()
     await card.getByText("Both pick Thai here, but not on every set of votes.").waitFor()
     await button("Keep crossing out the least-liked place").click()
-    await card.getByText("Your rule sends them to Thai.").waitFor()
+    await card.getByText("Your count picks Thai.").waitFor()
     await fits()
 
     await goToWords("Choose dinner by the weather")
-    await heading("I got stuck on your sentence.").waitFor()
-    await card.locator("q").getByText("Choose dinner by the weather", { exact: true }).waitFor()
-    await card.getByText("New sentences need the internet, and this device is offline.").waitFor()
+    await heading("Try your idea by hand").waitFor()
+    assert.equal(await sentence.inputValue(), "Choose dinner by the weather")
+    await card.getByText("What would you do with one friend’s list?").waitFor()
+    await card.getByText("I can follow more sentences when you're online.").waitFor()
     await sentence.fill("Go wherever the fewest people put it last")
     await button("Try these words").click()
     await alphabetical()
-    await card.getByText("Your rule sends them to Thai.").waitFor()
+    await card.getByText("Your count picks Thai.").waitFor()
 
     await goToWords("the place that beats every other place head to head")
     await card
         .getByLabel("What should happen then?")
         .fill("If nobody beats every other place, pick the one that comes first alphabetically.")
     await button("Add this to my sentence").click()
-    await card.getByText("I followed the comparisons but lost you after that.").waitFor()
-    await button("Work it out step by step instead").click()
+    await card
+        .getByText("I can compare the places, and you can choose what to count next.")
+        .waitFor()
+    await button("Build it by hand").click()
     await card.getByText("If no place beats all the others, what should we count?").waitFor()
 
     await page.evaluate(() => localStorage.clear())
     await page.goto("/labs/fair-elections")
-    await button("I'd rather work it out step by step").click()
-    await heading("Write the steps").waitFor()
+    await button("Build it by hand").click()
+    await heading("Build your count one step at a time").waitFor()
     await button("Give points by choice").click()
     await card.getByRole("spinbutton", { name: "1st choice" }).fill("1")
     await card.getByLabel("If places tie").selectOption("alphabetical")
     await page.reload()
     assert.equal(await card.getByRole("spinbutton", { name: "1st choice" }).inputValue(), "1")
-    await button("Try these steps").click()
-    await card.getByText("Your rule sends them to Pizza.").waitFor()
+    await button("Show me my count").click()
+    await card.getByText("Your count picks Pizza.").waitFor()
     await fits()
     console.log(
         "Offline dinner: six sentences, keyboard history, repair, the real vote, reload, browser back and forward, and the step editor"

@@ -73,12 +73,14 @@ export function StepEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
                     </div>
                 </div>
             ) : null}
-            <Select
-                label={editor.tie}
-                value={draft.tieBreak}
-                options={editor.tieOptions}
-                onChange={(tieBreak) => onChange({ ...draft, tieBreak })}
-            />
+            {first ? (
+                <Select
+                    label={editor.tie}
+                    value={draft.tieBreak}
+                    options={editor.tieOptions}
+                    onChange={(tieBreak) => onChange({ ...draft, tieBreak })}
+                />
+            ) : null}
             <Status draft={draft} />
         </div>
     )

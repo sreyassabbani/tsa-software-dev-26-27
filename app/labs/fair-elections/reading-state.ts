@@ -1,5 +1,5 @@
 import type { TranslateResult, Unavailable } from "@/app/translator/client"
-import type { DetailKey, Draft, VotingRule } from "@/labs/fair-elections"
+import { type DetailKey, type Draft, newPart, type VotingRule } from "@/labs/fair-elections"
 
 export type ReadingPhase =
     | { kind: "editing" }
@@ -28,9 +28,10 @@ export function phaseFor(result: TranslateResult<"fair-elections">): ReadingPhas
     return { kind: "could-not-read", reason: "unsupported" }
 }
 
-/** A question about missing comparisons confirms the first part, even if its answer fails. */
+/** Keep the move the learner already specified when switching to the editor. */
 export function draftFromDetail(detail?: DetailKey): Draft | undefined {
     if (detail === "nobody-beats-all") {
         return { parts: [{ kind: "one-on-one", need: "all" }], tieBreak: "" }
     }
+    if (detail === "points") return { parts: [newPart("points")], tieBreak: "" }
 }

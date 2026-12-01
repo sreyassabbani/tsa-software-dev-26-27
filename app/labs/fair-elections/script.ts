@@ -3,20 +3,27 @@ import { describeVotingSteps } from "@/labs/fair-elections/describe"
 import type { Count, TieBreak } from "@/labs/fair-elections/rule"
 
 export const problem = {
-    title: "Seven friends, one dinner",
-    introduction: "They ranked three places and need to pick one.",
-    ballots: "In this example, each friend ranked the places like this:",
-    prompt: "How should they decide?",
-    gutAsk: "Quick: where would you send them?",
-    gutPicked: "Your pick",
-    why: (place: string) => `Why ${place}? Say it so anyone could follow it.`,
-    submit: "Show me what that does",
-    byHand: "I'd rather work it out step by step"
+    title: "Where should we eat?",
+    introduction:
+        "Seven friends ranked three dinner spots, and you’ll test your way of picking one.",
+    ballots: "Sample votes · 1 is each friend’s favorite",
+    prompt: "How would you use their lists to pick one?",
+    submit: "Show me my count",
+    byHand: "Build it by hand"
+}
+
+export const progress = {
+    label: "Your experiment",
+    invent: "Invent",
+    test: "Test",
+    improve: "Improve",
+    meet: "Meet",
+    apply: "Use it"
 }
 
 export const reading = {
-    working: "Turning your sentence into steps…",
-    missing: "One thing your sentence doesn't say:",
+    working: "I'm turning your idea into steps…",
+    missing: "One more choice before I count",
     cycle: "Sometimes no place beats every other one.",
     questions: {
         "tie-break": "What if two places end up even?",
@@ -39,29 +46,30 @@ export const reading = {
     choose: "Which did you mean?",
     earlier: "Show me the earlier choices",
     more: "Show me the other choices",
-    unreadable: "I got stuck on your sentence.",
-    stuck: "Let's start with your idea.",
-    stuckFallback: "What would you look for on your friends' lists?",
-    askHint: "Can I get a hint?",
+    unreadable: "Try your idea by hand",
+    stuck: "Start with one friend’s list",
+    stuckFallback: "What would you do with one friend’s list?",
+    askHint: "Get a hint",
     understood: "I followed this part:",
     unclear: "I got stuck here:",
-    offline: "New sentences need the internet, and this device is offline.",
-    unsupported: "I can't count it that way yet. Try other words, or work it out step by step.",
-    partial: "I followed the comparisons but lost you after that.",
-    failed: "That took too long on my end, not yours.",
-    noModel: "I can't read new sentences here right now.",
+    offline: "I can follow more sentences when you're online.",
+    unsupported: "I can try ideas that use these friends’ lists.",
+    partial: "I can compare the places, and you can choose what to count next.",
+    failed: "The sentence reader needs more time.",
+    noModel: "The sentence reader is unavailable here.",
     namedMethod: "Tell me how you'd count the votes in your own words.",
     edit: "Your sentence",
     retry: "Try these words",
-    fallback: "Work it out step by step instead"
+    fallback: "Build it by hand",
+    reviseSentence: "Edit my sentence"
 }
 
 export const readBack = {
-    opening: "Your sentence as steps, run on the seven votes.",
-    byHand: "Here's what your steps do on the seven votes.",
+    opening: "Here’s how I counted your idea",
+    byHand: "Here’s how your steps count",
     stepsSummary: (winner: string) => `Your steps picked ${winner}`,
     summary: (sentence: string, winner: string) => `You wrote: ${sentence}. It picked ${winner}.`,
-    result: (winner: string) => `Your rule sends them to ${winner}.`,
+    result: (winner: string) => `Your count picks ${winner}.`,
     favorite: (winner: string, count: number) => `${winner} was the favorite of ${count} friends.`,
     points: (winner: string, score: number) =>
         `${winner} got ${score} ${score === 1 ? "point" : "points"}.`,
@@ -77,47 +85,45 @@ export const readBack = {
     stillTied: (winner: string) =>
         `They were still tied, and ${winner} comes first alphabetically.`,
     ask: "Is that what you meant?",
-    confirm: "Yes. Would it always be fair?",
-    change: "No, let me change it",
-    yesLabel: "Yes",
-    noLabel: "No"
+    confirm: "Yes. Will it hold up?",
+    change: "Let me change it"
 }
 
 export const objection = {
-    first: "Not always. Try it on this group.",
+    first: "I found another group to try.",
     fixed: "That one's fixed. This group still trips it up.",
-    another: "This group trips up your new rule.",
+    another: "This group trips up your new count.",
     reconstructed: "Example rankings adapted from the 2009 Burlington election.",
-    winner: (winner: string) => `Your rule sends this group to ${winner}.`,
+    winner: (winner: string) => `Your count picks ${winner}.`,
     prefer: (favorite: string, other: string, count: number, total: number) =>
         `${count} of these ${total} friends would rather have ${favorite} than ${other}.`,
-    alsoPrefer: (favorite: string, other: string, count: number, total: number) =>
-        `${count} of ${total} would rather have ${favorite} than ${other}.`,
+    alsoPrefer: (favorite: string, other: string) => `prefer ${favorite} over ${other}`,
     spoiler: (loser: string, before: string, after: string) =>
         `With ${loser}: ${before}. Without ${loser}: ${after}. Nobody changed their mind.`,
     ask: (winner: string) => `Is ${winner} fair for this group?`,
-    askSpoiler: "Should a place that can't win decide who does?",
+    askSpoiler: "Should taking one place off change the winner?",
     fair: "Fair",
     unfair: "Not fair",
     no: (winner: string, favorite: string) =>
         `It picked ${winner}, but most of this group preferred ${favorite}.`,
     yes: (favorite: string, count: number, total: number) =>
-        `Fair enough. ${count} of ${total} would still rather have ${favorite}.`,
+        `Fair enough. ${count} of ${total} still prefer ${favorite}.`,
     noSpoiler: (loser: string) => `Taking ${loser} off changed where they go.`,
     yesSpoiler: (loser: string) => `Fair enough. Some would ask why ${loser} gets a say.`,
-    keepGroup: "I'll keep this group and rerun it whenever you change your rule.",
-    change: "Let me change my rule",
+    keepGroup: "If you change your count, I'll try it on this group again.",
+    change: "Can I improve my count?",
     keep: "Keep it. Who thought of it first?",
     without: (place: string) => `The same votes without ${place}`,
     summary: (winner: string) => `Another group → ${winner}`
 }
 
 export const change = {
-    opening: "Change your sentence. The group above stays put.",
-    beforeExample: "Change your sentence. I'll rerun the seven votes.",
-    steps: "Change your steps. I'll run them again.",
+    opening: "Let’s try a different count",
+    beforeExample: "Here’s your idea to change",
+    steps: "Try changing one of your steps",
+    rerun: "I’ll try your new count on every group so far.",
     submit: "Show me what this does",
-    groups: "The groups you've already tried",
+    groups: "Your new count on earlier groups",
     comparison: (before: string, after: string) => `Before: ${before}. Now: ${after}.`,
     fixed: "Fixed",
     stillBroken: "Still broken",
@@ -127,7 +133,7 @@ export const change = {
     showVotes: "See these votes",
     votesLabel: "Votes",
     tryMore: "Does it hold up on other groups?",
-    held: "I tried every kind of trouble I know. Your rule held.",
+    held: "I tried more groups. Your count held.",
     seen: "I tried every kind of trouble I know. Nothing new turned up.",
     history: "Who came up with this first?",
     edited: "Edited",
@@ -135,12 +141,13 @@ export const change = {
 }
 
 export const history = {
-    opening: "You're not the first person to think of this.",
-    related: "Here's someone who thought about the same problem.",
+    opening: (method: string) => `You came up with ${method}`,
+    related: "Someone else worked on this problem",
+    yours: "Your idea",
     translation: "translation",
     source: "source",
     connections: {
-        borda: "You gave more points to higher choices. So did Borda, in 1770.",
+        borda: "You and Borda both gave higher choices more points.",
         plurality: "You counted only favorites. Borda counted second and third choices too.",
         irv: "You dropped the place with the fewest first choices and counted again. William R. Ware described moving those votes to the next choice.",
         condorcet: "You compared two places at a time. So did Condorcet.",
@@ -149,13 +156,13 @@ export const history = {
         coombs: "You crossed out the place with the most last choices. Coombs described the same move in 1964.",
         custom: "Borda also started with ranked choices. He used them to make a different way to count the same ballots."
     },
-    realLife: "Show me where my rule shows up in real life",
+    realLife: "Where else could I use my count?",
     shortSummary: "Who thought of it",
     summary: "Who came up with it first?"
 }
 
 export const baseball = {
-    opening: "Here's one.",
+    opening: "Try your count on a real vote",
     setup: "These are the real 2016 Cy Young ballots: 30 baseball writers, each ranking five pitchers.",
     first: (method: string, winner: string) =>
         `You started by ${method}. On these ballots, that picks ${winner}.`,
@@ -172,18 +179,20 @@ export const baseball = {
         `If ${writer} had swapped two names on their ballot, your new rule would have picked ${winner} instead.`,
     swapMany: (count: number, winner: string) =>
         `If ${count} writers had each swapped two names, your new rule would have picked ${winner} instead.`,
-    ask: "Which result would you defend?",
+    ask: "Who would you give the award to?",
     verlander: "Verlander",
     porcello: "Porcello",
-    answerOpening: "The writers had your dinner problem.",
-    explanation: "Their rule counts every place, like Borda's. Neither answer is simply right.",
+    answerOpening: (name: string) => `${name} gets your vote`,
+    fromDinner: "Dinner votes",
+    toBaseball: "Award votes",
+    explanation: "You made a way to pick dinner and used it to count a real award vote.",
     whatComesAfter: "What comes after this?",
     restart: "New question",
     summary: "The 2016 Cy Young vote",
-    defended: (name: string) => `You defended ${name}`,
+    defended: (name: string) => `You picked ${name}`,
     countsLabel: "Your counts",
-    firstCount: "Your first rule",
-    finalCount: "Your final rule",
+    firstCount: "Your first count",
+    finalCount: "Your final count",
     tally: "What the ballots say",
     pitcher: "Pitcher",
     firstPlace: "1st place",
@@ -238,10 +247,10 @@ export const playback = {
 }
 
 export const editor = {
-    opening: "Here's where you can write the steps.",
-    wordOpening: "Here's your sentence. You can change it before I try again.",
-    heading: "Write the steps",
-    submit: "Try these steps",
+    opening: "Build your count one step at a time",
+    wordOpening: "Here’s your sentence to edit",
+    heading: "Build your count",
+    submit: "Show me my count",
     words: "Put it in words instead",
     choices: authoringOptions,
     options: draftOptions,
@@ -265,6 +274,7 @@ export const editor = {
         ["draw", "Draw once. Keep the draw when replaying."]
     ] as const,
     choose: "Choose…",
+    seeLists: "See the friends’ lists",
     points: "Points by choice",
     pointsHelp: "Enter points for the choices you add. Any choice you leave out gets zero.",
     choice: (index: number) => `${placeName(index)} choice`,

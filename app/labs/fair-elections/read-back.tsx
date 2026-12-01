@@ -13,11 +13,13 @@ import { problem, readBack, reading } from "./script"
 export function ReadBack({
     rule,
     byHand,
+    sentence,
     onConfirm,
     onEdit
 }: {
     rule: VotingRule
     byHand: boolean
+    sentence: string
     onConfirm?: () => void
     onEdit?: () => void
 }) {
@@ -33,6 +35,11 @@ export function ReadBack({
     return (
         <>
             <CardHeading mood="reading">{byHand ? readBack.byHand : readBack.opening}</CardHeading>
+            {!byHand && sentence && onConfirm ? (
+                <blockquote className="dinner-quote">
+                    <q>{sentence}</q>
+                </blockquote>
+            ) : null}
             <VotingPlayback
                 election={dinner}
                 label={problem.ballots}
@@ -45,13 +52,13 @@ export function ReadBack({
                         <h3 className="editorial-sub">{readBack.ask}</h3>
                         {onConfirm ? (
                             <div className="mt-2 flex flex-wrap gap-2">
-                                <Button onClick={onConfirm} aria-label={readBack.confirm}>
+                                <Button onClick={onConfirm}>
                                     <Check size={18} aria-hidden="true" />
-                                    {readBack.yesLabel}
+                                    {readBack.confirm}
                                 </Button>
-                                <Button tone="bare" onClick={onEdit} aria-label={readBack.change}>
+                                <Button tone="bare" onClick={onEdit}>
                                     <X size={18} className="dinner-owner-icon" aria-hidden="true" />
-                                    {readBack.noLabel}
+                                    {readBack.change}
                                 </Button>
                             </div>
                         ) : null}
@@ -114,6 +121,7 @@ export function MissingDetail({
     text,
     onAnswer,
     onEdit,
+    onHand,
     onInput,
     answer
 }: {
@@ -121,6 +129,7 @@ export function MissingDetail({
     text: string
     onAnswer?: (answer: string) => void
     onEdit?: () => void
+    onHand?: () => void
     onInput?: (answer: string) => void
     answer?: string
 }) {
@@ -146,6 +155,11 @@ export function MissingDetail({
             <CardHeading>
                 {detail === "nobody-beats-all" ? reading.cycle : reading.missing}
             </CardHeading>
+            {onAnswer ? (
+                <blockquote className="dinner-quote">
+                    <q>{text}</q>
+                </blockquote>
+            ) : null}
             {!onAnswer ? (
                 <>
                     <p className="font-semibold">{question}</p>
@@ -184,6 +198,18 @@ export function MissingDetail({
             ) : (
                 form
             )}
+            {onHand ? (
+                <div className="flex flex-wrap gap-2">
+                    <Button tone="bare" onClick={onHand}>
+                        {reading.fallback}
+                    </Button>
+                    {detail !== "tie-break" && remaining > 0 ? (
+                        <Button tone="bare" onClick={onEdit}>
+                            {reading.reviseSentence}
+                        </Button>
+                    ) : null}
+                </div>
+            ) : null}
         </>
     )
 }

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowRight, LayoutGrid } from "lucide-react"
+import { ArrowRight, LayoutGrid, Trophy, Utensils } from "lucide-react"
 import { useMemo } from "react"
 import { RealWorldCard } from "@/components/stage/real-world-card"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -131,10 +131,21 @@ export function Baseball({
     )
 }
 
-export function BaseballAnswer({ active }: { active: boolean }) {
+export function BaseballAnswer({ active, answer }: { active: boolean; answer: Pitcher }) {
     return (
         <>
-            <CardHeading>{baseball.answerOpening}</CardHeading>
+            <CardHeading>{baseball.answerOpening(answer)}</CardHeading>
+            <div className="dinner-transfer">
+                <div>
+                    <Utensils size={20} aria-hidden="true" />
+                    {baseball.fromDinner}
+                </div>
+                <ArrowRight size={18} aria-hidden="true" />
+                <div>
+                    <Trophy size={20} aria-hidden="true" />
+                    {baseball.toBaseball}
+                </div>
+            </div>
             <p className="max-w-prose">{baseball.explanation}</p>
             {active ? (
                 <div className="flex flex-wrap gap-3">

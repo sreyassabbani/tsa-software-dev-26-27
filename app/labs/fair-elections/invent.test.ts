@@ -9,13 +9,19 @@ import {
     knownRules,
     newPart
 } from "@/labs/fair-elections"
-import { chosenRule, startInvent, stepsResult, withResult, withText } from "./invent"
+import { chosenRule, draftFromRule, startInvent, stepsResult, withResult, withText } from "./invent"
 
 const typed = withText(startInvent, "whoever is ranked last the least")
 
 describe("invent screen state", () => {
     it("has nothing to send on a blank page", () => {
         expect(chosenRule(startInvent)).toBeUndefined()
+    })
+
+    it("opens a translated count for editing as the same steps", () => {
+        for (const rule of Object.values(knownRules)) {
+            expect(stepsResult(draftFromRule(rule))).toEqual({ kind: "valid", rule })
+        }
     })
 
     it("never offers a finished last-place count in authoring options", () => {

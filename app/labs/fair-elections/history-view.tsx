@@ -30,17 +30,15 @@ export function HistoryReveal({
     onContinue
 }: Authored & { onContinue?: () => void }) {
     const invention = createInvention(rule)
-    const family = families.find((candidate) => candidate.matches(invention))?.id ?? "custom"
+    const match = families.find((candidate) => candidate.matches(invention))
+    const family = match?.id ?? "custom"
     const source = sources[family]
     const quote = "quote" in source ? source.quote : undefined
     return (
         <>
-            <CardHeading>
-                {family === "custom" || family === "plurality" || family === "approval"
-                    ? history.related
-                    : history.opening}
-            </CardHeading>
+            <CardHeading>{match ? history.opening(match.name) : history.related}</CardHeading>
             <RevealCard
+                yoursLabel={history.yours}
                 yours={
                     writing.way === "words" && writing.text ? (
                         writing.text

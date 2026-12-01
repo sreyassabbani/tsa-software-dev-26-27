@@ -13,6 +13,13 @@ const firsts = { kind: "points", points: [1] }
 describe("Fair Elections translator entry", () => {
     it("asks for the whole reply shape", () => {
         expect(fairElectionsReplySchema.required).toEqual(["kind", "readings", "detail", "what"])
+        expect(fairElectionsReplySchema.properties.kind.enum).not.toContain("not-a-cipher")
+    })
+
+    it("treats a response meant for a different lab as outside ballot counting", () => {
+        expect(validateFairElections({ kind: "not-a-cipher", what: "other" })).toEqual({
+            kind: "unsupported"
+        })
     })
 
     it("keeps valid readings and merges those that behave the same", () => {

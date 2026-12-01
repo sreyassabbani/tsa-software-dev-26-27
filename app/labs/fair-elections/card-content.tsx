@@ -1,3 +1,4 @@
+import { Lightbulb } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
 import { Baseball, BaseballAnswer } from "./baseball"
@@ -6,6 +7,7 @@ import { HintSentence } from "./hint-sentence"
 import { HistoryReveal } from "./history-view"
 import { EarlierGroups, ObjectionVerdict, VotingObjection } from "./objections"
 import { MissingDetail, ReadBack, Readings } from "./read-back"
+import { draftFromDetail } from "./reading-state"
 import { change, reading } from "./script"
 import type { DinnerCard, Writing } from "./trail"
 import type { useDinnerTrail } from "./use-dinner-trail"
@@ -23,9 +25,13 @@ function failedMessage(card: Extract<DinnerCard, { kind: "could-not-read" }>) {
         case "named-method":
             return reading.namedMethod
         case "unsupported":
-            return card.draft ? reading.partial : reading.unsupported
-        default:
+            return card.draft?.parts[0]?.kind === "one-on-one"
+                ? reading.partial
+                : reading.unsupported
+        case "timeout":
             return reading.failed
+        default:
+            return reading.noModel
     }
 }
 
@@ -86,9 +92,22 @@ export function CardContent({
             )
         case "reading":
             return (
-                <div aria-live="polite">
-                    <CardHeading mood="thinking">{reading.working}</CardHeading>
-                </div>
+                <>
+                    <div aria-live="polite">
+                        <CardHeading mood="thinking">{reading.working}</CardHeading>
+                    </div>
+                    {actions ? (
+                        <Button
+                            tone="quiet"
+                            className="justify-self-start"
+                            onClick={() =>
+                                edit(card.writing, "steps", draftFromDetail(card.detail))
+                            }
+                        >
+                            {reading.fallback}
+                        </Button>
+                    ) : null}
+                </>
             )
         case "detail": {
             const { writing, detail } = card
@@ -108,6 +127,7 @@ export function CardContent({
                     answer={actions ? card.answer : answer}
                     onInput={actions && ((answer) => actions.revise({ ...card, answer }))}
                     onEdit={actions && (() => edit(writing, "words"))}
+                    onHand={actions && (() => edit(writing, "steps", draftFromDetail(detail)))}
                     onAnswer={
                         actions &&
                         ((value) =>
@@ -138,20 +158,21 @@ export function CardContent({
                     <CardHeading>
                         {card.reason === "stuck" ? reading.stuck : reading.unreadable}
                     </CardHeading>
-                    <div aria-live="polite" className="grid gap-3">
-                        <HintSentence sentence={card.sentence} help={card.help} />
-                        {card.help?.kind !== "pending" ? (
-                            <p>
-                                {card.help?.kind === "hint" ? card.help.hint : failedMessage(card)}
-                            </p>
-                        ) : null}
+                    {card.reason !== "stuck" ? <p>{failedMessage(card)}</p> : null}
+                    <div aria-live="polite" className="dinner-hint">
+                        <Lightbulb size={18} aria-hidden="true" />
+                        <p>{card.help?.kind === "hint" ? card.help.hint : reading.stuckFallback}</p>
                     </div>
+                    {!actions || card.help?.kind === "hint" ? (
+                        <HintSentence sentence={card.sentence} help={card.help} />
+                    ) : null}
                     {actions ? (
                         <SentenceForm
                             text={card.writing.text}
                             label={reading.edit}
                             submit={reading.retry}
                             handLabel={reading.fallback}
+                            prioritizeHand={card.reason !== "stuck"}
                             onText={(text) =>
                                 actions.revise({ ...card, writing: { ...card.writing, text } })
                             }
@@ -166,6 +187,7 @@ export function CardContent({
                 <ReadBack
                     rule={card.rule}
                     byHand={card.writing.way === "steps"}
+                    sentence={card.writing.text}
                     onConfirm={actions && (() => actions.confirm(card))}
                     onEdit={actions && (() => actions.change(card))}
                 />
@@ -229,6 +251,6 @@ export function CardContent({
                 />
             )
         case "baseball-answer":
-            return <BaseballAnswer active={!!actions} />
+            return <BaseballAnswer active={!!actions} answer={card.answer} />
     }
 }

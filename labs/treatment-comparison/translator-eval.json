@@ -1,0 +1,312 @@
+{
+    "lab": "treatment-comparison",
+    "note": "Positions are zero based.",
+    "cases": [
+        {
+            "category": "clear",
+            "text": "put everyone in arrival order and give the first four the new treatment",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "separate": false,
+                        "order": "arrival",
+                        "positions": [0, 1, 2, 3]
+                    }
+                ]
+            }
+        },
+        {
+            "category": "clear",
+            "text": "keep everyone in arrival order and give every other person the new treatment starting with the first",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "separate": false,
+                        "order": "arrival",
+                        "positions": [0, 2, 4, 6]
+                    }
+                ]
+            }
+        },
+        {
+            "category": "clear",
+            "text": "separate people by category shuffle each group and give the first two in each group the new treatment",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "separate": true,
+                        "order": "shuffle",
+                        "positions": [0, 1]
+                    }
+                ]
+            }
+        },
+        {
+            "category": "partial",
+            "text": "put the first four in treatment",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "separate"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "shuffle and pick four",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "separate"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "alternate people",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "separate"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "pick the last four",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "separate"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "use alphabetical order and take four",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "separate"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "choose four by chance",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "separate"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "take every second person",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "separate"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "reverse the list and choose four",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "separate"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "put four in treatment from one group",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "order"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "separate by category and pick two in each",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "order"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "divide everyone into two equal groups",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "order"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "give half the people the treatment",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "order"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "choose two per category",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "order"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "pick four people from the whole group",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "order"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "select half of each category",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "order"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "shuffle everyone together",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "positions"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "separate by category then shuffle",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "positions"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "put everyone in arrival order",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "positions"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "sort each category by name",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "positions"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "reverse the whole list",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "positions"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "shuffle each category",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "positions"
+            }
+        },
+        {
+            "category": "partial",
+            "text": "order everyone by category",
+            "expect": {
+                "kind": "needs-detail",
+                "detail": "positions"
+            }
+        },
+        {
+            "category": "named method",
+            "text": "use a randomized trial",
+            "expect": {
+                "kind": "named-method"
+            }
+        },
+        {
+            "category": "named method",
+            "text": "use stratified randomization",
+            "expect": {
+                "kind": "named-method"
+            }
+        },
+        {
+            "category": "named method",
+            "text": "do a controlled trial",
+            "expect": {
+                "kind": "named-method"
+            }
+        },
+        {
+            "category": "named method",
+            "text": "use blocking",
+            "expect": {
+                "kind": "named-method"
+            }
+        },
+        {
+            "category": "off topic",
+            "text": "what is the weather",
+            "expect": {
+                "kind": "not-a-cipher",
+                "what": "other"
+            }
+        },
+        {
+            "category": "off topic",
+            "text": "make me a sandwich",
+            "expect": {
+                "kind": "not-a-cipher",
+                "what": "other"
+            }
+        },
+        {
+            "category": "off topic",
+            "text": "hello there",
+            "expect": {
+                "kind": "not-a-cipher",
+                "what": "other"
+            }
+        },
+        {
+            "category": "off topic",
+            "text": "tell me a joke",
+            "expect": {
+                "kind": "not-a-cipher",
+                "what": "other"
+            }
+        },
+        {
+            "category": "unsupported",
+            "text": "ask a doctor to pick",
+            "expect": {
+                "kind": "unsupported"
+            }
+        },
+        {
+            "category": "unsupported",
+            "text": "assign by their future outcome",
+            "expect": {
+                "kind": "unsupported"
+            }
+        },
+        {
+            "category": "unsupported",
+            "text": "let people choose their treatment",
+            "expect": {
+                "kind": "unsupported"
+            }
+        },
+        {
+            "category": "unsupported",
+            "text": "give everyone the treatment",
+            "expect": {
+                "kind": "unsupported"
+            }
+        }
+    ]
+}

@@ -8,6 +8,7 @@ import type { LabReadings } from "./client"
 import { fairElections } from "./fair-elections"
 import { secretMessages } from "./secret-messages"
 import { tornQr } from "./torn-qr"
+import { treatmentComparison } from "./treatment-comparison"
 
 export type LabTranslator<Lab extends LabId = LabId> = {
     readonly id: Lab
@@ -30,6 +31,7 @@ export type LabTranslator<Lab extends LabId = LabId> = {
 export type LabTranslators = { readonly [Lab in LabId]?: LabTranslator<Lab> }
 
 export const labTranslators: LabTranslators = {
+    "treatment-comparison": treatmentComparison,
     "secret-messages": secretMessages,
     "torn-qr": tornQr,
     "fair-elections": fairElections

@@ -36,6 +36,34 @@ describe("treatment comparison", () => {
         expect(recognize({ ...balanced, order: "arrival" })).toBe("fixed-balanced")
         expect(recognize(first)).toBe("unbalanced")
     })
+    test("alternating arrival can be attacked by alternating categories", () => {
+        const alternating = { ...first, positions: [0, 2, 4, 6] }
+        const result = assign(checks[1].people, alternating, 0)
+        if (result.kind !== "assigned") throw new Error("invalid")
+        expect(result.treatment).toEqual(["E", "F", "G", "H"])
+        expect(evaluate(result, checks[1].outcomes).estimate).toBe(6)
+    })
+    test("a fixed split cannot earn chance recognition on another category layout", () => {
+        expect(recognize({ separate: false, order: "arrival", positions: [0, 1, 4, 5] })).toBe(
+            "fixed-balanced"
+        )
+        expect(recognize({ ...balanced, positions: [1, 3] })).toBe("restricted-randomization")
+    })
+    test("all rule descriptions and check labels hide method names", () => {
+        for (const separate of [true, false])
+            for (const order of ["arrival", "reverse", "shuffle", "id", "category"] as const) {
+                for (const positions of [
+                    [0, 1],
+                    [0, 2],
+                    [0, 1, 2, 3]
+                ]) {
+                    expect(
+                        methodNames.test(describeTreatmentRule({ separate, order, positions }))
+                    ).toBe(false)
+                }
+            }
+        for (const check of checks) expect(methodNames.test(check.label)).toBe(false)
+    })
     test("branches use the same rule", () => {
         expect(runBranch(balanced, "crops").result?.estimate).toBe(2)
         expect(runBranch(balanced, "pages").result?.estimate).toBe(1)

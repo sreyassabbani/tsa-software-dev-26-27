@@ -2,6 +2,7 @@ import type { LabId } from "../../engine/translation"
 import { hintGiveawayNames as dinnerNames } from "../../labs/fair-elections/method-names.fixtures"
 import { methodNames as secretNames } from "../../labs/secret-messages/method-names.fixtures"
 import { methodNames as qrNames } from "../../labs/torn-qr/method-names.fixtures"
+import { hintGiveawayNames as treatmentNames } from "../../labs/treatment-comparison/method-names.fixtures"
 import { dinnerHintNotes } from "./fair-elections-hint-notes"
 import type { HintNotes } from "./hint-prompt"
 
@@ -16,6 +17,40 @@ type HintLab = {
 }
 
 export const hintLabs: Record<LabId, HintLab> = {
+    "treatment-comparison": {
+        notes: {
+            situation:
+                "People are assigned to a new treatment or usual care before their outcomes are known.",
+            examples: [
+                {
+                    sentence: "Put people in groups",
+                    hint: "How would you decide who goes where?",
+                    understood: ["Put people in groups"],
+                    unclear: []
+                },
+                {
+                    sentence: "Use their order somehow",
+                    hint: "What would you do with their order?",
+                    understood: [],
+                    unclear: ["order somehow"]
+                },
+                {
+                    sentence: "Make it fair",
+                    hint: "What would you do with a person?",
+                    understood: [],
+                    unclear: ["Make it fair"]
+                }
+            ]
+        },
+        names: treatmentNames,
+        moves: [
+            /\bseparat|\bsplit|\bcategor|\bgroup/i,
+            /\bwait/i,
+            /\bshuffl|\bchance|\bcoin|\bflip|\brandom/i,
+            /\balternat|\bevery other/i,
+            /\barrival|\border|\bfirst|\blast/i
+        ]
+    },
     "fair-elections": {
         notes: dinnerHintNotes,
         names: dinnerNames,

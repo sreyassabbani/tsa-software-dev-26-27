@@ -19,6 +19,18 @@ export const dinnerCards: readonly BallotCard[] = friends.map(({ name, ranking }
 
 export function electionCards(election: Election): readonly BallotCard[] {
     if (election === dinner) return dinnerCards
+    const total = election.groups.reduce((sum, group) => sum + group.count, 0)
+    if (total <= 30) {
+        const dinnerPlaces = election.candidates.every((candidate) =>
+            dinner.candidates.includes(candidate)
+        )
+        return election.groups
+            .flatMap(({ ranking, count }) => Array.from({ length: count }, () => ranking))
+            .map((choices, index) => ({
+                label: (dinnerPlaces && friends[index]?.name) || `Friend ${index + 1}`,
+                choices
+            }))
+    }
     return election.groups.map(({ ranking, count }, index) => ({
         id: String(index),
         label: playback.friendOrder(count),

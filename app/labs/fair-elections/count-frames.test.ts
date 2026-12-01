@@ -1,7 +1,13 @@
 import { expect, test } from "bun:test"
 import { evaluateRule, knownRules } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
-import { countPlayback, dinnerCards, markBallot, playbackReason } from "./count-frames"
+import {
+    countPlayback,
+    dinnerCards,
+    electionCards,
+    markBallot,
+    playbackReason
+} from "./count-frames"
 
 test("points and the matching totals appear together as ballots are marked", () => {
     const run = countPlayback(dinner, knownRules.borda)
@@ -29,4 +35,33 @@ test("a dropped place stays crossed out and the next active choice gets the coun
     expect(markBallot(drop, ballot, "Thai").kind).toBe("dropped")
     expect(markBallot(next, ballot, "Thai").kind).toBe("dropped")
     expect(markBallot(next, ballot, "Tacos")).toEqual({ kind: "counted", value: "+1", rank: 1 })
+})
+
+test("shows each friend separately in a new example", () => {
+    const cards = electionCards({
+        candidates: ["Pizza", "Tacos", "Thai"],
+        groups: [
+            { ranking: ["Pizza", "Tacos", "Thai"], count: 3 },
+            { ranking: ["Tacos", "Thai", "Pizza"], count: 2 },
+            { ranking: ["Thai", "Tacos", "Pizza"], count: 2 }
+        ]
+    })
+    expect(cards.map((card) => card.label)).toEqual([
+        "Ana",
+        "Ben",
+        "Cal",
+        "Dee",
+        "Eli",
+        "Fay",
+        "Gus"
+    ])
+    expect(cards.map((card) => card.choices[0])).toEqual([
+        "Pizza",
+        "Pizza",
+        "Pizza",
+        "Tacos",
+        "Tacos",
+        "Thai",
+        "Thai"
+    ])
 })

@@ -5,7 +5,7 @@ import type { Count, TieBreak } from "@/labs/fair-elections/rule"
 export const problem = {
     title: "Seven friends, one dinner",
     introduction: "They ranked three places and need to pick one.",
-    ballots: "Each friend's made-up ranking, favorite first:",
+    ballots: "In this example, each friend ranked the places like this:",
     prompt: "How should they decide?",
     gutAsk: "Quick: where would you send them?",
     gutPicked: "Your pick",

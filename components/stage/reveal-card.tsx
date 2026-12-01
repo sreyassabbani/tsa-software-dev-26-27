@@ -4,7 +4,7 @@ import { SideBySide } from "./rule-evidence"
 export type RevealCardProps = {
     yours: ReactNode
     yoursLabel?: string
-    inventor: { name: string; year: number; words?: string }
+    inventor: ({ name: string; year: number } | { label: string }) & { words?: string }
     source: { href: string; label?: string; translationCredit?: string }
 }
 
@@ -15,7 +15,7 @@ export function RevealCard({ yours, yoursLabel = "You wrote", inventor, source }
                 <div className="h-full rounded-tile bg-you-soft p-3">
                     <h3 className="mb-2 text-you-edge">{yoursLabel}</h3>
                     {typeof yours === "string" ? (
-                        <blockquote className="whitespace-pre-line">
+                        <blockquote className="whitespace-pre-line break-words">
                             <q>{yours}</q>
                         </blockquote>
                     ) : (
@@ -26,7 +26,9 @@ export function RevealCard({ yours, yoursLabel = "You wrote", inventor, source }
             right={
                 <div className="h-full rounded-tile bg-gold-soft p-3">
                     <h3 className="editorial-sub mb-2">
-                        {inventor.name}, {inventor.year}
+                        {"label" in inventor
+                            ? inventor.label
+                            : `${inventor.name}, ${inventor.year}`}
                     </h3>
                     {inventor.words ? (
                         <blockquote>

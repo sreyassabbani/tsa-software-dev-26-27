@@ -6,7 +6,7 @@ import { encryptRule } from "@/labs/secret-messages/rule-run"
 import { AttackPlayback, Captured, ciphertextPreview } from "./attack-playback"
 import { type ChoiceList, Choices, Letters, More, Opening, Sources } from "./parts"
 import { attack, type Era, techniques, years } from "./script"
-import type { Judged } from "./use-note-trail"
+import type { Judged } from "./snag-progress"
 import { message } from "./writing"
 
 export function Tried({ outcome }: { outcome: Outcome }) {
@@ -28,12 +28,14 @@ export function Tried({ outcome }: { outcome: Outcome }) {
 export function AttackCard({
     rule,
     era,
+    heldEras,
     judged,
     finished,
     choices
 }: {
     rule: Rule
     era: number
+    heldEras: readonly number[]
     judged?: Judged
     finished: boolean
     choices?: ChoiceList
@@ -51,6 +53,15 @@ export function AttackCard({
                 <p>{attack.simulation}</p>
                 <Sources links={line.sources} />
             </More>
+            {heldEras.length ? (
+                <More label={attack.earlierYears}>
+                    <ul className="note-step-lines">
+                        {heldEras.map((year) => (
+                            <li key={year}>{attack.held(year)}</li>
+                        ))}
+                    </ul>
+                </More>
+            ) : null}
             <div aria-busy={!outcome} className="grid gap-3">
                 {!judged ? (
                     <Letters

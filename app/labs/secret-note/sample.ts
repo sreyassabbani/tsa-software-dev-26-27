@@ -4,7 +4,7 @@
  * this runs the steps on the letters directly and checks the way back.
  */
 import { formatScrambled } from "@/app/labs/secret-messages/rule-view"
-import type { Rule } from "@/labs/secret-messages/rule"
+import { createRule, type Rule } from "@/labs/secret-messages"
 import { decryptRule, runRule, writeScrambled } from "@/labs/secret-messages/rule-run"
 import { shapeOf } from "@/labs/secret-messages/shape"
 import { elsewhere, type RevealId } from "./script"
@@ -50,5 +50,24 @@ export function outsideExample(rule: Rule, family?: RevealId) {
               : undefined
     if (!place) return
     const sample = runSample(rule, place.sample)
-    return sample.kind === "round-trip" ? { place, sample } : undefined
+    if (sample.kind !== "round-trip") return
+
+    return family === "caesar"
+        ? ({
+              kind: "geocache",
+              place: elsewhere.geocache,
+              sample,
+              adapted: geocachingHint()
+          } as const)
+        : ({ kind: "directions", place: elsewhere.goldBug, sample } as const)
+}
+
+function geocachingHint(): string {
+    const { distance, sample } = elsewhere.geocache
+    const made = createRule(
+        { steps: [{ kind: "move", amount: { kind: "fixed", by: distance } }] },
+        { letters: lettersOf(sample).length }
+    )
+    if (made.kind !== "valid") throw new Error(made.reason)
+    return runSample(made.rule, sample).scrambled
 }

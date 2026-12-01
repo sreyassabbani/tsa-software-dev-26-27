@@ -14,22 +14,24 @@ import {
     SquarePen,
     StickyNote,
     TriangleAlert,
+    Trophy,
     UserRoundCheck,
     UserRoundX
 } from "lucide-react"
+import type { TrailOwner } from "@/components/stage/trail"
 import { detail as detailCopy, folded } from "./script"
+import { type Judged, reachedEra } from "./snag-progress"
 import { mayaCanRead } from "./steps-card"
 import type { Kind, NoteCard } from "./trail"
-import type { Judged } from "./use-note-trail"
 
-export const owners: Record<Kind, "you" | "snag" | "history"> = {
+export const owners: Partial<Record<Kind, TrailOwner>> = {
     note: "you",
     words: "you",
     hand: "you",
     reading: "snag",
     detail: "snag",
     compare: "you",
-    unreadable: "snag",
+    unreadable: "you",
     unseen: "you",
     steps: "you",
     same: "snag",
@@ -37,8 +39,7 @@ export const owners: Record<Kind, "you" | "snag" | "history"> = {
     attack: "snag",
     change: "you",
     retry: "snag",
-    history: "history",
-    elsewhere: "history"
+    history: "history"
 }
 
 type Row = { readonly Icon: LucideIcon; readonly value: string }
@@ -52,7 +53,7 @@ function said(card: NoteCard): string {
 export function summary(card: NoteCard, judged?: Judged): Row {
     switch (card.kind) {
         case "note":
-            return { Icon: StickyNote, value: said(card) || folded.note }
+            return { Icon: StickyNote, value: folded.note }
         case "words":
         case "unreadable":
             return { Icon: PenLine, value: said(card) || folded.unreadable }
@@ -70,7 +71,7 @@ export function summary(card: NoteCard, judged?: Judged): Row {
         case "unseen":
             return { Icon: MessageCircleQuestion, value: folded.unseen }
         case "steps":
-            return { Icon: ListOrdered, value: folded.steps }
+            return { Icon: ListOrdered, value: said(card) || folded.steps }
         case "same":
             return { Icon: TriangleAlert, value: folded.same }
         case "maya":
@@ -79,15 +80,23 @@ export function summary(card: NoteCard, judged?: Judged): Row {
                 : { Icon: UserRoundX, value: folded.mayaStuck }
         case "attack":
         case "retry":
-            if (!judged) return { Icon: LoaderCircle, value: folded.trying(card.era) }
+            if (!judged)
+                return {
+                    Icon: LoaderCircle,
+                    value: folded.trying(
+                        card.kind === "attack" ? (card.from ?? card.era) : card.era
+                    )
+                }
             return judged.outcome.kind === "broken"
-                ? { Icon: BookOpenCheck, value: folded.read(card.era) }
-                : { Icon: Lock, value: folded.held(card.era) }
+                ? { Icon: BookOpenCheck, value: folded.read(reachedEra(card, judged.outcome)) }
+                : { Icon: Lock, value: folded.held(reachedEra(card, judged.outcome)) }
         case "change":
-            return { Icon: SquarePen, value: said(card) || folded.change }
+            return { Icon: SquarePen, value: folded.change }
         case "history":
             return { Icon: History, value: folded.history }
         case "elsewhere":
             return { Icon: Compass, value: folded.elsewhere }
+        case "finished":
+            return { Icon: Trophy, value: folded.finished }
     }
 }

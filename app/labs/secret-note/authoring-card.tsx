@@ -59,7 +59,7 @@ export function AuthoringCard({ card, actions }: Pick<CardProps, "actions"> & { 
                     <NoteIntro />
                     <WordsForm
                         writing={card.writing}
-                        label={note.box}
+                        label={note.prompt}
                         onChange={actions && ((writing) => revise({ ...card, writing }))}
                         choices={wordChoices(card.writing)}
                     />
@@ -124,7 +124,6 @@ export function AuthoringCard({ card, actions }: Pick<CardProps, "actions"> & { 
             return (
                 <>
                     <Opening>{change.opening}</Opening>
-                    <p>{change.body}</p>
                     {card.writing.way === "words" ? (
                         <WordsForm
                             writing={card.writing}

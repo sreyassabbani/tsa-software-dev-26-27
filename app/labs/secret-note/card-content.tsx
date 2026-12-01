@@ -1,15 +1,16 @@
 /** The learner can act on the latest card. Earlier cards are for reading back. */
-import { useNavigate } from "@tanstack/react-router"
 import { AuthoringCard } from "./authoring-card"
+import { FinishCard } from "./finish-card"
 import { familyOf, unknownLine } from "./found"
 import { Choices, Opening } from "./parts"
 import { ReadingResult } from "./reading-result"
 import { ElsewhereCard, HistoryCard } from "./reveal-cards"
 import { change, history, maya, steps } from "./script"
+import { type Results, reachedEra } from "./snag-progress"
 import { SnagResult } from "./snag-result"
 import { MayaCard, mayaCanRead, StepsCard } from "./steps-card"
 import { type NoteTrail, tries } from "./trail"
-import type { NoteActions, Results } from "./use-note-trail"
+import type { NoteActions } from "./use-note-trail"
 
 export type CardProps = {
     trail: NoteTrail
@@ -20,7 +21,6 @@ export type CardProps = {
 }
 
 export function CardContent(props: CardProps) {
-    const navigate = useNavigate()
     const { trail, at, results, actions } = props
     const card = trail[at]
     if (!card) return null
@@ -91,7 +91,11 @@ export function CardContent(props: CardProps) {
                         actions && [
                             readable &&
                                 (again
-                                    ? { label: maya.again, onClick: () => actions.retry(card.rule) }
+                                    ? {
+                                          label: maya.again,
+                                          disabled: !actions.retry,
+                                          onClick: () => actions.retry?.(card.rule)
+                                      }
                                     : {
                                           label: maya.someoneElse,
                                           onClick: () => actions.attack(card.rule)
@@ -114,10 +118,13 @@ export function CardContent(props: CardProps) {
             return (
                 <HistoryCard
                     writing={card.writing}
+                    rule={card.rule}
                     family={familyOf(card.rule)}
-                    unknownLine={unknownLine(
-                        judged && last && { era: last.card.era, outcome: judged.outcome }
-                    )}
+                    unknownLine={
+                        last && judged
+                            ? unknownLine(reachedEra(last.card, judged.outcome), judged.outcome)
+                            : undefined
+                    }
                     choices={
                         actions && [
                             {
@@ -125,8 +132,7 @@ export function CardContent(props: CardProps) {
                                 onClick: () =>
                                     actions.append({
                                         kind: "elsewhere",
-                                        rule: card.rule,
-                                        read: false
+                                        rule: card.rule
                                     })
                             }
                         ]
@@ -139,16 +145,10 @@ export function CardContent(props: CardProps) {
                 <ElsewhereCard
                     rule={card.rule}
                     family={familyOf(card.rule)}
-                    read={card.read}
-                    onRead={actions && (() => actions.revise({ ...card, read: true }))}
-                    onRestart={
-                        actions &&
-                        (() => {
-                            actions.finish()
-                            void navigate({ to: "/" })
-                        })
-                    }
+                    onRead={actions && (() => actions.finish(card.rule))}
                 />
             )
+        case "finished":
+            return <FinishCard rule={card.rule} active={!!actions} />
     }
 }

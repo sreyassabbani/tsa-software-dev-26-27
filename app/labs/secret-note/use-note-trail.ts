@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { judgeOffThread } from "@/app/labs/secret-messages/attack-client"
-import type { Judgement } from "@/app/labs/secret-messages/judge"
 import { useTranslationRequest } from "@/app/labs/shared/use-translation-request"
 import { localDay } from "@/app/lib/learner-record"
 import { markLabCompleted, recordLabEvents } from "@/app/lib/progress"
@@ -9,22 +8,19 @@ import { askHint } from "@/app/translator/hint-client"
 import { firstEra } from "@/labs/secret-messages"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { noteFinished, noteLearnerEvents } from "./learner-events"
-import { loadRun, savedKey, saveTrail } from "./saved"
+import { loadRun, saveTrail } from "./saved"
 import { fromExamples, fromWords } from "./settle"
+import { lastEra, type Results, reachedEra, revealAfter } from "./snag-progress"
 import {
     activeCard,
     appendCard,
-    latestEra,
     latestSteps,
     type NoteCard,
     type NoteTrail,
-    reviseCard
+    reviseCard,
+    tries
 } from "./trail"
 import { blankWriting, message, spoken, type Writing } from "./writing"
-
-export type Judged = Extract<Judgement, { kind: "judged" }>
-/** Snag's result for each try, by the try's place on the trail. */
-export type Results = Readonly<Record<number, Judged>>
 
 const fresh: NoteTrail = [{ kind: "note", writing: blankWriting }]
 
@@ -49,12 +45,16 @@ export function useNoteTrail() {
     }, [saved])
     useEffect(() => {
         if (!saved) return
+        const finished = activeCard(saved).kind === "finished"
+        // On reload, restore a run's Snag results before recording its finish.
+        if (finished && tries(saved).some(({ at }) => !results[at] && !refused[at])) return
         const day = localDay(new Date())
         recordLabEvents([
             ...noteLearnerEvents(saved, results, runId.current, day),
             ...noteFinished(saved, runId.current, day)
         ])
-    }, [saved, results])
+        if (finished) markLabCompleted("telegram")
+    }, [saved, results, refused])
 
     const trail = saved ?? fresh
     const current = saved ? activeCard(saved) : undefined
@@ -127,6 +127,16 @@ export function useNoteTrail() {
     )
 
     const steps = latestSteps(trail)
+    const lastTry = tries(trail).at(-1)
+    const lastResult = lastTry && results[lastTry.at]
+    const retryEra =
+        lastTry &&
+        (lastResult
+            ? reachedEra(lastTry.card, lastResult.outcome)
+            : refused[lastTry.at]
+              ? lastTry.card.era
+              : undefined)
+    const reveal = revealAfter(trail, results, refused)
     return {
         trail,
         results,
@@ -142,20 +152,14 @@ export function useNoteTrail() {
         read: (writing: Writing) =>
             append({ kind: "reading", writing: { ...writing, way: "words" } }),
         check: (writing: Writing) => append(fromExamples(trail, { ...writing, way: "hand" })),
-        attack: (rule: Rule, era: number = firstEra) => append({ kind: "attack", rule, era }),
-        retry: (rule: Rule) => append({ kind: "retry", rule, era: latestEra(trail) ?? firstEra }),
+        attack: (rule: Rule) => append({ kind: "attack", rule, era: firstEra }),
+        later: (rule: Rule, from: number) => append({ kind: "attack", rule, era: lastEra, from }),
+        retry: retryEra
+            ? (rule: Rule) => append({ kind: "retry", rule, era: retryEra })
+            : undefined,
         change: (writing = steps?.writing ?? blankWriting) => append({ kind: "change", writing }),
-        history: () =>
-            steps && append({ kind: "history", writing: steps.writing, rule: steps.rule }),
-        finish: () => {
-            recordLabEvents(noteFinished(trail, runId.current, localDay(new Date())))
-            markLabCompleted("telegram")
-            try {
-                window.localStorage.removeItem(savedKey)
-            } catch {
-                // Nothing to clear.
-            }
-        }
+        history: reveal && (() => append(reveal)),
+        finish: (rule: Rule) => append({ kind: "finished", rule })
     }
 }
 

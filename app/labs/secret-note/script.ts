@@ -222,7 +222,7 @@ export const attack = {
     repeatGap: (gap: number) => `${gap} letters apart`,
     read: "I read your note. Here's what gave it away.",
     counting: (symbol: string, count: number, guess: string) =>
-        `I counted ${symbol} ${count} times. I tried reading it as ${guess}.`,
+        `I counted ${symbol} ${count} times and tried it as ${guess}.`,
     order: (width: number) =>
         `I tried putting the letters back in order. They made words again when I lined them up in rows of ${width}.`,
     extra: (count: number, gap: number) =>
@@ -236,7 +236,8 @@ export const attack = {
     held: (year: number) => `I couldn't read your note with what I had in ${year}.`,
     change: maya.change,
     who: "Who else had this idea?",
-    next: (year: number) => `Could you read it in ${year}?`,
+    next: "Could you read it later?",
+    earlierYears: "See the years it held",
     /** Not in the script: labels for the evidence. */
     had: "The instructions I had",
     got: "What I read",
@@ -274,8 +275,7 @@ export const hidden = {
 }
 
 export const change = {
-    opening: "Yes. Here's what you told Maya.",
-    body: "You can change it and see what happens to the same note.",
+    opening: "Yes, here's what you told Maya.",
     submit: "What does my change do to the note?",
     same: "These words scramble the note the same way as before.",
     again: "Can I change it again?"
@@ -284,9 +284,9 @@ export const change = {
 export const retry = {
     working: "I'm trying the same things on your new version.",
     opening: "I tried the same things on your new version.",
-    tried: "What I tried before",
-    before: "The note before",
-    now: "The note now",
+    tried: "What I tried",
+    before: "Before",
+    now: "Now",
     readIt: "Read it",
     couldNot: "Couldn't read it",
     everything: "Everything I had",
@@ -303,11 +303,14 @@ export const history = {
     related: "I found something close to your idea.",
     noMatch: "I don't have a close match.",
     you: "What you wrote",
+    distance: (places: number) =>
+        places === 3
+            ? "You and Caesar both moved each letter three places."
+            : `Caesar moved each letter three places, and you moved yours ${places} ${places === 1 ? "place" : "places"}.`,
     youHand: "What you showed me",
     /** Not in the script: the one sentence after "Here's what I can tell". */
     noneRead: (year: number) => `I could read it in ${year}.`,
     noneHeld: (year: number) => `Maya can undo it, and I couldn't read it by ${year}.`,
-    noneStuck: "Maya can't undo every letter of it.",
     translated: (by: string) => `translated by ${by}`,
     source: "Source",
     elsewhere: "Where would this help outside this room?"
@@ -330,7 +333,6 @@ export const reveals = {
     caesar: {
         name: "Caesar shift",
         who: "Julius Caesar, before 44 BC",
-        say: "Julius Caesar moved every letter the same distance, just as you did. He moved them three places.",
         passage: {
             text: "… substitute the fourth letter of the alphabet, namely D, for A, and so with the others.",
             translator: "J. C. Rolfe"
@@ -419,7 +421,8 @@ export const elsewhere = {
     opening: "Here's one.",
     geocache: {
         body: "On the Geocaching website, a hint can stay scrambled until a finder asks to read it.",
-        more: "Each letter moves the same distance, as in your note. The site's distance is 13 places.",
+        match: "Geocaching moves each letter forward just as you did, by 13 places.",
+        distance: 13,
         source: {
             label: "Geocaching Help Center, “Hints are hidden or encrypted”",
             url: "https://www.geocaching.com/help/index.php?id=19&pg=kb.printer.friendly#hints-are-hidden-or-encrypted"
@@ -427,6 +430,7 @@ export const elsewhere = {
         label: "Sample hint",
         sample: "Under the bench",
         theirs: "On Geocaching",
+        atDistance: "Your move, 13 places",
         scrambled: "Haqre gur orapu",
         read: "Can I read my hint back?"
     },
@@ -439,9 +443,12 @@ export const elsewhere = {
         read: "Can I read my directions back?"
     },
     yours: "With your steps",
-    readBack: (words: string) => `Yes. I undid your steps and got “${words}.”`,
+    answer: "Yes, it reads the same.",
+    caption: "After undoing your steps",
+    readOn: "How do websites keep messages secret?",
     tls: {
-        body: "Here's a place with the same problem.",
+        body: "When you visit a website, your browser needs to send messages that only that site can read.",
+        finish: "Your browser has Maya's problem, too.",
         more: "Your browser and a website can share a fresh secret so only they can read what they send each other.",
         source: {
             label: "RFC 8446, §§ 1–2",
@@ -450,7 +457,8 @@ export const elsewhere = {
     },
     /** Not in the script: the tap that opens the longer lines. */
     how: "How it matches",
-    restart: "Can I try a different question?"
+    map: "What comes after this?",
+    restart: "New question"
 }
 
 /** Folded cards, one line each. Not in the script beyond "I read the note in {year}". */
@@ -472,7 +480,8 @@ export const folded = {
     trying: (year: number) => `Trying ${year}`,
     change: "You changed it",
     history: "Who else had this idea",
-    elsewhere: "Outside this room"
+    elsewhere: "Outside this room",
+    finished: "You finished the note"
 }
 
 function list(items: readonly string[]): string {

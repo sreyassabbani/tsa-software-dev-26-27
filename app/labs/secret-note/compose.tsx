@@ -41,7 +41,6 @@ export function NoteIntro() {
                 <p className="snag-bubble dinner-speech">{note.snag}</p>
             </div>
             <FoldedNote />
-            <p className="max-w-prose font-semibold">{note.prompt}</p>
         </>
     )
 }
@@ -62,7 +61,7 @@ export function WordsForm({
     const said = [writing.sentence.trim(), ...writing.answers.map(({ text }) => text)]
     if (!onChange) {
         return said[0] ? (
-            <blockquote className="note-quote break-words">
+            <blockquote className="note-quote break-words border-rule border-l-2 pl-3">
                 {said.map((line, index) => (
                     <q key={`${index}-${line}`}>{line}</q>
                 ))}

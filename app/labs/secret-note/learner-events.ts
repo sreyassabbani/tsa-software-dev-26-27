@@ -3,10 +3,9 @@ import type { LearnerEvent } from "@/app/lib/learner-record"
 import { families } from "@/labs/secret-messages"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { familyOf } from "./found"
-import { outsideExample } from "./sample"
 import { attack } from "./script"
-import { activeCard, latestSteps, type NoteTrail } from "./trail"
-import type { Results } from "./use-note-trail"
+import { type Results, reachedEra } from "./snag-progress"
+import { activeCard, type NoteTrail } from "./trail"
 import { yourWords } from "./writing"
 
 function inventorFor(rule: Rule) {
@@ -35,7 +34,7 @@ export function noteLearnerEvents(
         if (outcome && (card.kind === "attack" || card.kind === "retry")) {
             events.push(
                 outcome.kind === "broken"
-                    ? progress.snagBroke(attack.progress(card.era))
+                    ? progress.snagBroke(attack.progress(reachedEra(card, outcome)))
                     : progress.methodHeld()
             )
         }
@@ -53,18 +52,17 @@ export function noteFinished(
     day: number
 ): readonly LearnerEvent[] {
     const last = activeCard(trail)
-    const latest = latestSteps(trail)
+    const matched = trail.findLast((card) => card.kind === "history")
     const first = trail.find((card) => card.kind === "steps")
-    if (last.kind !== "elsewhere" || !latest || !first) return []
-    if (!last.read && outsideExample(last.rule, familyOf(last.rule))) return []
-    const inventor = inventorFor(last.rule)
-    if (!inventor) return []
-    const progress = labProgress({ labId: "telegram", runId, step: trail.length - 1, day })
+    if (last.kind !== "finished" || !matched || !first) return []
+    const inventor = inventorFor(matched.rule)
+    // Keep the same event id as saved runs that finished on the real-world card.
+    const progress = labProgress({ labId: "telegram", runId, step: trail.length - 2, day })
     return [
         progress.finished({
             firstSentence: yourWords(first.writing).join(" "),
-            finalSentence: yourWords(latest.writing).join(" "),
-            inventor
+            finalSentence: yourWords(matched.writing).join(" "),
+            ...(inventor && { inventor })
         })
     ]
 }

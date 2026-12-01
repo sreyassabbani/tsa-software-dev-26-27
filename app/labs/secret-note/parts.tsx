@@ -1,5 +1,5 @@
 /** Small pieces every card uses: its opening line, its buttons and a sourced tap. */
-import { BookOpen, ExternalLink } from "lucide-react"
+import { ChevronDown, ExternalLink } from "lucide-react"
 import type { ReactNode } from "react"
 import { Snag, SnagBubble, type SnagMood } from "@/components/stage/snag"
 import { TrailHeading } from "@/components/stage/trail"
@@ -27,10 +27,8 @@ export function Opening({
           ? [children, ""]
           : splitOpening(children)
     const heading = speaks ? (
-        <SnagBubble className="dinner-speech min-w-0">
-            <span data-card-heading tabIndex={-1}>
-                {first}
-            </span>
+        <SnagBubble as={TrailHeading} className="dinner-speech min-w-0">
+            {first}
         </SnagBubble>
     ) : (
         <TrailHeading className="stage-trail-card-heading break-words">{first}</TrailHeading>
@@ -103,7 +101,7 @@ export function More({ label, children }: { label: string; children: ReactNode }
     return (
         <details className="note-more">
             <summary>
-                <BookOpen size={15} aria-hidden="true" />
+                <ChevronDown size={15} aria-hidden="true" />
                 {label}
             </summary>
             <div className="note-more-body">{children}</div>

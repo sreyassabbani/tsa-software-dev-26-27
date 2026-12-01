@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { createRule } from "@/labs/secret-messages/rule-create"
-import { runSample } from "./sample"
+import { outsideExample, runSample } from "./sample"
 import { elsewhere } from "./script"
 
 const rule = (steps: unknown[]): Rule => {
@@ -22,12 +22,13 @@ test("a shift of 13 gives the Geocaching hint, and it reads back", () => {
     })
 })
 
-test("the learner's own shift runs on the short hint the engine would refuse", () => {
-    const sample = runSample(
+test("Geocaching changes the distance and keeps the learner's own result", () => {
+    const example = outsideExample(
         rule([{ kind: "move", amount: { kind: "fixed", by: 1 } }]),
-        "Under the bench"
+        "caesar"
     )
-    expect(sample.scrambled).toBe("Voefs uif cfodi")
+    expect(example?.sample.scrambled).toBe("Voefs uif cfodi")
+    expect(example?.kind === "geocache" && example.adapted).toBe(elsewhere.geocache.scrambled)
 })
 
 test("steps Maya can't undo are never offered as a read-back", () => {

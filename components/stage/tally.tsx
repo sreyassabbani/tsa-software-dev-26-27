@@ -20,6 +20,9 @@ export function Tally({
     const largest = Math.max(1, scaleMax, ...entries.map((entry) => entry.count))
     return (
         <figure className="w-full">
+            {caption ? (
+                <figcaption className="mb-2 text-sm text-ink-soft">{caption}</figcaption>
+            ) : null}
             <ol className="tally-rows">
                 {entries.map((entry, index) => {
                     const isHighlighted = entry.label === highlight
@@ -47,9 +50,6 @@ export function Tally({
                     )
                 })}
             </ol>
-            {caption ? (
-                <figcaption className="mt-2 text-xs opacity-70">{caption}</figcaption>
-            ) : null}
         </figure>
     )
 }

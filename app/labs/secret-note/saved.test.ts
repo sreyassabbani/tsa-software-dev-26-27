@@ -59,3 +59,17 @@ test("an unsupported year cannot crash a resumed attack card", () => {
     ]
     expect(readTrail({ trail })).toBeUndefined()
 })
+
+test("a previously read hint opens on the finished card", () => {
+    const trail = [
+        { kind: "note", writing },
+        { kind: "steps", writing, rule: shift },
+        { kind: "maya", writing, rule: shift },
+        { kind: "attack", rule: shift, era: 1586 },
+        { kind: "history", writing, rule: shift },
+        { kind: "elsewhere", rule: shift, read: true }
+    ]
+    const restored = readTrail({ trail })
+    expect(restored?.slice(-2).map(({ kind }) => kind)).toEqual(["elsewhere", "finished"])
+    expect(readTrail({ trail: restored })).toEqual(restored)
+})

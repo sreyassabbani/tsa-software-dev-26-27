@@ -4,7 +4,8 @@ import { Choices, Opening } from "./parts"
 import { earlierFrom, replayEnding, replayRows } from "./replay"
 import { type PastTry, RetryCard } from "./retry-card"
 import { attack } from "./script"
-import { type NoteCard, tries } from "./trail"
+import { foldedEras, reachedEra, type SnagCard } from "./snag-progress"
+import { tries } from "./trail"
 import { AttackCard } from "./try-card"
 
 const knownAt = (era: number) => arsenal.knownAt(era).map(({ id }) => id)
@@ -17,12 +18,27 @@ function earlier(
     const done = tries(trail).filter(({ at }) => at < before && !refused[at])
     const found = done.flatMap(({ at, card }) => {
         const judged = results[at]
-        return judged ? [{ at, era: card.era, rule: card.rule, judged }] : []
+        if (!judged) return []
+        const { outcome } = judged
+        const held = foldedEras(card, outcome).map(
+            (era): PastTry => ({
+                at,
+                era,
+                rule: card.rule,
+                judged: {
+                    ...judged,
+                    outcome: {
+                        kind: "survived",
+                        tried: outcome.tried.filter(({ id }) => knownAt(era).includes(id)),
+                        nextThreat: undefined
+                    }
+                }
+            })
+        )
+        return [...held, { at, era: reachedEra(card, outcome), rule: card.rule, judged }]
     })
-    return found.length === done.length ? found : undefined
+    return done.every(({ at }) => results[at]) ? found : undefined
 }
-
-type SnagCard = Extract<NoteCard, { kind: "attack" | "retry" }>
 
 export function SnagResult(props: CardProps & { card: SnagCard }) {
     const { at, actions, card, results, refused } = props
@@ -41,14 +57,14 @@ export function SnagResult(props: CardProps & { card: SnagCard }) {
     const next = outcome?.kind === "survived" ? outcome.nextThreat?.year : undefined
     const choices = actions && [
         next !== undefined && {
-            label: attack.next(next),
-            onClick: () => actions.attack(card.rule, next)
+            label: attack.next,
+            onClick: () => actions.later(card.rule, next)
         },
         outcome?.kind === "broken" && {
             label: attack.change,
             onClick: () => actions.change()
         },
-        {
+        actions.history && {
             label: attack.who,
             quiet: next !== undefined || outcome?.kind === "broken",
             onClick: actions.history
@@ -58,7 +74,8 @@ export function SnagResult(props: CardProps & { card: SnagCard }) {
         return (
             <AttackCard
                 rule={card.rule}
-                era={card.era}
+                era={outcome ? reachedEra(card, outcome) : (card.from ?? card.era)}
+                heldEras={outcome ? foldedEras(card, outcome) : []}
                 judged={judged}
                 finished={!actions}
                 choices={choices}

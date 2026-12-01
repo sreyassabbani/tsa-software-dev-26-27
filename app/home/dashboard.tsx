@@ -58,20 +58,26 @@ export function IdeaShelf({ record, showEmpty = false }: RecordProps & { showEmp
                         <li key={id}>
                             <Card
                                 owner="you"
-                                className="grid grid-cols-[minmax(0,1fr)_minmax(6.5rem,34%)] items-stretch gap-3"
+                                className={
+                                    name
+                                        ? "grid grid-cols-[minmax(0,1fr)_minmax(6.5rem,34%)] items-stretch gap-3"
+                                        : undefined
+                                }
                             >
                                 <p className="self-center font-semibold text-you-edge">
                                     <q>{sentence}</q>
                                 </p>
-                                <p className="grid content-center rounded-tile border border-gold bg-gold-soft p-2 text-sm">
-                                    <BookOpen
-                                        size={16}
-                                        className="mb-1 text-gold-edge"
-                                        aria-hidden="true"
-                                    />
-                                    <strong>{name}</strong>
-                                    <span>{year}</span>
-                                </p>
+                                {name && (
+                                    <p className="grid content-center rounded-tile border border-gold bg-gold-soft p-2 text-sm">
+                                        <BookOpen
+                                            size={16}
+                                            className="mb-1 text-gold-edge"
+                                            aria-hidden="true"
+                                        />
+                                        <strong>{name}</strong>
+                                        <span>{year}</span>
+                                    </p>
+                                )}
                             </Card>
                         </li>
                     ))}

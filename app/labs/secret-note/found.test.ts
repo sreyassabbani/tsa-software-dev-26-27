@@ -38,7 +38,7 @@ test("steps with no match say what happened to the note", () => {
     expect(familyOf(backwards)).toBeUndefined()
     const held = judge({ text: message.text, rule: backwards, era: 1863, seed: 0 })
     if (held.kind !== "judged") throw new Error(held.reason)
-    expect(unknownLine({ era: 1863, outcome: held.outcome })).toBe(
+    expect(unknownLine(1863, held.outcome)).toBe(
         "Maya can undo it, and I couldn't read it by 1863."
     )
 })

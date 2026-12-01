@@ -5,8 +5,8 @@ import { AttackClue, ciphertextPreview, recoveredText } from "./attack-playback"
 import { type ChoiceList, Choices, Letters, More, Opening } from "./parts"
 import type { Ending, Row } from "./replay"
 import { attack, retry, techniques } from "./script"
+import type { Judged } from "./snag-progress"
 import { Tried } from "./try-card"
-import type { Judged } from "./use-note-trail"
 
 export type PastTry = { at: number; era: number; rule: Rule; judged: Judged }
 
@@ -88,7 +88,7 @@ function Comparison({
                         const row = rows[index]
                         if (!row) return null
                         return (
-                            <tr key={at}>
+                            <tr key={`${at}-${row.era}`}>
                                 <th scope="row">{label(row)}</th>
                                 <td>
                                     <Verdict read={row.before} />
@@ -107,7 +107,7 @@ function Comparison({
                     if (!row) return null
                     const id = row.technique ?? knownAt(row.era).find((id) => judged.proofs?.[id])
                     return (
-                        <More key={at} label={label(row)}>
+                        <More key={`${at}-${row.era}`} label={label(row)}>
                             <p className="font-semibold">{retry.before}</p>
                             <Proof
                                 evidence={
@@ -153,7 +153,8 @@ export function RetryCard({
     choices?: ChoiceList
 }) {
     const done = judged && past && rows && ending
-    const mood = !done ? "reading" : judged.outcome.kind === "broken" ? "found" : "impressed"
+    const broken = judged?.outcome.kind === "broken" ? judged.outcome : undefined
+    const mood = !done ? "reading" : broken ? "found" : "impressed"
     return (
         <>
             <Opening mood={mood} speaks>
@@ -169,9 +170,9 @@ export function RetryCard({
                         rule={rule}
                         knownAt={knownAt}
                     />
-                    {judged.outcome.kind === "broken" ? (
+                    {broken && !rows.some((row) => row.technique === broken.technique.id) ? (
                         <More label={retry.latest}>
-                            <Proof evidence={judged.outcome.evidence} rule={rule} judged={judged} />
+                            <Proof evidence={broken.evidence} rule={rule} judged={judged} />
                         </More>
                     ) : null}
                     <Choices choices={choices} />

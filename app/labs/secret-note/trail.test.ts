@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { createRule } from "@/labs/secret-messages/rule-create"
-import { activeCard, appendCard, latestEra, type NoteTrail, reviseCard, tries } from "./trail"
+import { activeCard, appendCard, type NoteTrail, reviseCard, tries } from "./trail"
 import { blankWriting, message } from "./writing"
 
 const shift = (by: number): Rule => {
@@ -40,5 +40,5 @@ test("tries and the latest year come from Snag's cards in order", () => {
     trail = appendCard(trail, { kind: "attack", rule: shift(1), era: 1586 })
     trail = appendCard(trail, { kind: "attack", rule: shift(1), era: 1863 })
     expect(tries(trail).map(({ at }) => at)).toEqual([3, 4])
-    expect(latestEra(trail)).toBe(1863)
+    expect(tries(trail).map(({ card }) => card.era)).toEqual([1586, 1863])
 })

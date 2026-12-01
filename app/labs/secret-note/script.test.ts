@@ -81,7 +81,8 @@ describe("every card opening (rule 15)", () => {
         history.noMatch,
         history.related,
         elsewhere.opening,
-        elsewhere.tls.body
+        elsewhere.answer,
+        elsewhere.tls.finish
     ]
     test.each(openings)("the heading of “%s” is one short sentence", (opening) => {
         const [heading] = splitOpening(opening)

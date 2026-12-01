@@ -48,11 +48,17 @@ export type NoteCard =
     | { readonly kind: "steps"; readonly writing: Writing; readonly rule: Rule }
     | { readonly kind: "same"; readonly writing: Writing }
     | { readonly kind: "maya"; readonly writing: Writing; readonly rule: Rule }
-    | { readonly kind: "attack"; readonly rule: Rule; readonly era: number }
+    | {
+          readonly kind: "attack"
+          readonly rule: Rule
+          readonly era: number
+          readonly from?: number
+      }
     | { readonly kind: "change"; readonly writing: Writing }
     | { readonly kind: "retry"; readonly rule: Rule; readonly era: number }
     | { readonly kind: "history"; readonly writing: Writing; readonly rule: Rule }
-    | { readonly kind: "elsewhere"; readonly rule: Rule; readonly read: boolean }
+    | { readonly kind: "elsewhere"; readonly rule: Rule }
+    | { readonly kind: "finished"; readonly rule: Rule }
 
 export type Kind = NoteCard["kind"]
 type First = Extract<NoteCard, { kind: "note" }>
@@ -80,19 +86,12 @@ const next: Record<Kind, readonly Kind[]> = {
     change: ["reading", ...settled, "hand", "unreadable"],
     retry: ["attack", "change", "history"],
     history: ["elsewhere"],
-    elsewhere: []
+    elsewhere: ["finished"],
+    finished: []
 }
 
 /** Cards the learner edits in place while they are the newest. */
-const editable: readonly Kind[] = [
-    "note",
-    "words",
-    "hand",
-    "detail",
-    "unreadable",
-    "change",
-    "elsewhere"
-]
+const editable: readonly Kind[] = ["note", "words", "hand", "detail", "unreadable", "change"]
 
 export const activeCard = (trail: NoteTrail): NoteCard => trail.at(-1) ?? trail[0]
 
@@ -123,11 +122,6 @@ export function tries(trail: NoteTrail) {
     return trail.flatMap((card, at) =>
         card.kind === "attack" || card.kind === "retry" ? [{ at, card }] : []
     )
-}
-
-/** The latest year Snag has reached, so a new version starts there. */
-export function latestEra(trail: NoteTrail): number | undefined {
-    return tries(trail).at(-1)?.card.era
 }
 
 /** The newest version of the steps the learner settled on. */

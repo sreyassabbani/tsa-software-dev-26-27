@@ -14,7 +14,7 @@ export type LearnerEvent = {
           readonly kind: "question-finished"
           readonly firstSentence: string
           readonly finalSentence: string
-          readonly inventor: Inventor
+          readonly inventor?: Inventor
       }
 )
 
@@ -58,7 +58,7 @@ function isEvent(value: unknown): value is LearnerEvent {
             return (
                 typeof event.firstSentence === "string" &&
                 typeof event.finalSentence === "string" &&
-                isInventor(event.inventor)
+                (event.inventor === undefined || isInventor(event.inventor))
             )
         default:
             return false

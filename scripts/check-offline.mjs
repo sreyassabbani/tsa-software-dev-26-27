@@ -7,6 +7,7 @@ import { previewBuilt } from "./preview-built.mjs"
 process.env.TRANSLATOR_ADAPTERS = ""
 process.env.TRANSLATOR_PER_MINUTE = "30"
 const server = await previewBuilt({ host: "127.0.0.1", port: 0 })
+const notePrompt = "How would you scramble it so only Maya can read it?"
 
 try {
     const baseUrl = server.resolvedUrls.local[0]
@@ -42,7 +43,7 @@ try {
         try {
             await telegramPage.goto("/labs/telegram")
             await telegramPage
-                .getByLabel("What would you tell Maya?")
+                .getByLabel(notePrompt)
                 .fill(`Turn every vowel into a star on ticket ${randomUUID()}.`)
             const [response] = await Promise.all([
                 telegramPage.waitForResponse(
@@ -92,7 +93,7 @@ try {
         // Start with a freshly installed app and prove the bundle can read the rehearsal sentences.
         const readingProof = await context.newPage()
         await readingProof.goto("/labs/telegram")
-        const maya = readingProof.getByLabel("What would you tell Maya?")
+        const maya = readingProof.getByLabel(notePrompt)
         await maya.fill("move every letter one forward")
         await readingProof.getByRole("button", { name: "What would that do to my note?" }).click()
         const afterSteps = readingProof.getByRole("heading", {
@@ -516,8 +517,10 @@ async function checkDinner(page) {
     await unfair()
     await button("Let me change my rule").click()
     const summaries = page.locator(".stage-completed > summary")
+    await sentence.waitFor()
     const earlier = await summaries.allTextContents()
     await page.reload()
+    await sentence.waitFor()
     assert.deepEqual(await summaries.allTextContents(), earlier)
     assert.match(await sentence.inputValue(), /whichever place gets the most first choices/)
     const steps = page.getByRole("button", { name: /^Your steps/ })
@@ -744,7 +747,7 @@ async function checkSecretNote(page) {
     await page.goto("/labs/telegram")
     await page.setViewportSize({ width: 390, height: 844 })
     // No translator can be reached, so the sentence stays and the by-hand way is offered.
-    await page.getByLabel("What would you tell Maya?").fill("I'd draw something Maya recognizes.")
+    await page.getByLabel(notePrompt).fill("I'd draw something Maya recognizes.")
     await tap("What would that do to my note?")
     await page.getByText(/can't work out new sentences while this device is offline/).waitFor()
     assert.equal(
@@ -778,7 +781,13 @@ async function checkSecretNote(page) {
     await tap("Could someone else read it?")
     const read = page.getByText("I read your note. Here's what gave it away.")
     await read.waitFor()
-    await page.getByText(/^I counted \S+ \d+ times\./).waitFor()
+    await page.getByText(/^I counted \S+ \d+ times and tried it as /).waitFor()
+    assert.equal(await page.getByRole("button", { name: "Who else had this idea?" }).count(), 0)
+    const counts = page.getByRole("figure", { name: "Most common symbols in your note" })
+    assert.equal(
+        await counts.locator(":scope > :first-child").evaluate((el) => el.tagName),
+        "FIGCAPTION"
+    )
     // The same steps again: Snag says so instead of trying them again.
     await tap("Can I change how I scramble it?")
     assert.equal(await yours().inputValue(), "WKH ELUWKGDB FDUG")
@@ -802,10 +811,10 @@ async function checkSecretNote(page) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.reload()
     await page.getByText("I couldn't read it this time.").waitFor()
-    await tap("Could you read it in 1863?")
-    await page.getByText("I couldn't read your note with what I had in 1863.").waitFor()
-    await tap("Could you read it in 1883?")
+    await tap("Could you read it later?")
     await read.waitFor()
+    await page.getByText("See the years it held", { exact: true }).click()
+    await page.getByText("I couldn't read your note with what I had in 1863.").waitFor()
     await page.getByText("The instructions I had").waitFor()
     // Back to one shift for every letter: the earlier clue still reads it in 1883.
     await tap("Can I change how I scramble it?")
@@ -815,16 +824,28 @@ async function checkSecretNote(page) {
     await tap("Can Maya get my note back?")
     await tap("Can you try the same things again?")
     await page.getByText("I could still read it by counting symbols.").waitFor()
+    await page.getByRole("row", { name: /Everything I had · 1863/ }).waitFor()
+    await page.getByRole("row", { name: /Reading your instructions · 1883/ }).waitFor()
     await tap("Who else had this idea?")
     await page.getByText("Caesar shift", { exact: true }).waitFor()
+    const active = page.locator("[data-active]")
+    await active.getByText("move every letter one forward", { exact: true }).waitFor()
+    await active
+        .getByText("Caesar moved each letter three places, and you moved yours 1 place.")
+        .waitFor()
     await tap("Where would this help outside this room?")
     await tap("Can I read my hint back?")
-    await page.getByText("Yes. I undid your steps and got “Under the bench.”").waitFor()
+    await active.getByText("Under the bench", { exact: true }).waitFor()
+    assert.equal(await active.getByText("Haqre gur orapu", { exact: true }).count(), 2)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
-    await tap("Can I try a different question?")
-    await page.waitForURL((url) => url.pathname === "/")
-    await page.getByRole("link", { name: /How do you keep a message secret\? Done/ }).press("Enter")
+    await page.reload()
+    await active.getByRole("link", { name: "What comes after this?" }).click()
+    await page.waitForURL("**/tracks/secrets")
     await page.getByRole("link", { name: "Pass a note across the table Done" }).waitFor()
+    await page.goBack()
+    await active.getByRole("link", { name: "New question" }).click()
+    await page.waitForURL((url) => url.pathname === "/")
+    await page.getByRole("link", { name: /How do you keep a message secret\? Done/ }).waitFor()
     console.log(
         "Offline secret note: by hand → Maya stuck → shift read in 1586 → same → place survives to 1883 → replay → Caesar → geocache"
     )

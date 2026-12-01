@@ -129,11 +129,22 @@ function readCard(value: unknown): NoteCard {
         case "maya":
         case "history":
             return { kind: value.kind, writing, rule: readRule(value.rule) }
-        case "attack":
+        case "attack": {
+            const era = year(value.era)
+            const from = value.from === undefined ? undefined : year(value.from)
+            if (from !== undefined && from > era) throw new Error("Years must be in order.")
+            return {
+                kind: "attack",
+                rule: readRule(value.rule),
+                era,
+                ...(from !== undefined && { from })
+            }
+        }
         case "retry":
-            return { kind: value.kind, rule: readRule(value.rule), era: year(value.era) }
+            return { kind: "retry", rule: readRule(value.rule), era: year(value.era) }
         case "elsewhere":
-            return { kind: "elsewhere", rule: readRule(value.rule), read: value.read === true }
+        case "finished":
+            return { kind: value.kind, rule: readRule(value.rule) }
         default:
             throw new Error("Unknown card.")
     }
@@ -144,6 +155,11 @@ export function readTrail(value: unknown): NoteTrail | undefined {
     if (!isData(value) || !Array.isArray(value.trail) || value.trail.length === 0) return
     try {
         const cards = value.trail.slice(0, 200).map(readCard)
+        const final = cards.at(-1)
+        const original = value.trail[cards.length - 1]
+        if (final?.kind === "elsewhere" && isData(original) && original.read === true) {
+            cards.push({ kind: "finished", rule: final.rule })
+        }
         const [first, ...rest] = cards
         if (first?.kind !== "note") return
         const ordered = rest.every((card, at) => canFollow(cards[at] as NoteCard, card))

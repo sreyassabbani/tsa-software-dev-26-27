@@ -17,8 +17,14 @@ export function familyOf(rule: Rule): RevealId | undefined {
     return found.kind === "recognized" && isReveal(found.family.id) ? found.family.id : undefined
 }
 
+export function fixedDistance(rule: Rule): number | undefined {
+    const made = createInventionFromRule(message, rule)
+    if (made.kind !== "valid") return
+    const { behavior } = made.invention
+    return behavior.kind === "single-alphabet" ? behavior.shift : undefined
+}
+
 /** With no match, one sentence about what happened to the learner's note. */
-export function unknownLine(last: { era: number; outcome: Outcome } | undefined): string {
-    if (!last) return history.noneStuck
-    return last.outcome.kind === "broken" ? history.noneRead(last.era) : history.noneHeld(last.era)
+export function unknownLine(era: number, outcome: Outcome): string {
+    return outcome.kind === "broken" ? history.noneRead(era) : history.noneHeld(era)
 }

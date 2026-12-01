@@ -15,7 +15,7 @@ function QuestionCard({
     question: IllustratedQuestion
     availability: Availability
 }) {
-    const { art: Art, title, situation, trackId } = question
+    const { art: Art, icon: Icon, title, situation, trackId } = question
     const live = availability.kind === "live"
 
     return (
@@ -31,6 +31,7 @@ function QuestionCard({
             </div>
             <div className="home-card-copy">
                 <p id={`${trackId}-question-field`} className="home-card-field">
+                    <Icon aria-hidden="true" size={16} />
                     <span className="sr-only">Leads to </span>
                     {fieldsById.get(trackId)}
                 </p>

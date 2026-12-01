@@ -3,13 +3,7 @@ import { Utensils } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { StageKitGallery } from "@/app/dev/stage-kit-gallery"
 import { DashboardGallery } from "@/app/home/dashboard-gallery"
-import { CookingArt } from "@/components/art/cooking"
-import { GroupDecisionsArt } from "@/components/art/group-decisions"
-import { MedicineArt } from "@/components/art/medicine"
-import { QrCodesArt } from "@/components/art/qr-codes"
-import { RhythmArt } from "@/components/art/rhythm"
-import { SearchArt } from "@/components/art/search"
-import { SecretsArt } from "@/components/art/secrets"
+import { liveQuestions, upcomingQuestions } from "@/app/home/questions"
 import { VotingIconGallery } from "@/components/icons/voting-gallery"
 import { BallotCards, VisibleProblem } from "@/components/stage/ballot-cards"
 import { DetailPrompt, RulePrompt } from "@/components/stage/decision-prompt"
@@ -59,15 +53,17 @@ const isoTileSamples = {
     "capstone-done": "Final question done"
 } satisfies Record<IsoTileState, string>
 
-const questionArt = [
-    { title: "Group decisions", Art: GroupDecisionsArt },
-    { title: "Secrets", Art: SecretsArt },
-    { title: "QR codes", Art: QrCodesArt },
-    { title: "Cooking", Art: CookingArt },
-    { title: "Rhythm", Art: RhythmArt },
-    { title: "Medicine", Art: MedicineArt },
-    { title: "Search", Art: SearchArt }
-]
+const questionArt = [...liveQuestions, ...upcomingQuestions]
+
+const questionArtTitles = {
+    "group-decisions": "Group decisions",
+    secrets: "Secrets",
+    "qr-codes": "QR codes",
+    cooking: "Cooking",
+    rhythm: "Rhythm",
+    medicine: "Medicine",
+    search: "Search"
+} satisfies Record<(typeof questionArt)[number]["trackId"], string>
 
 const cardSamples = [
     {
@@ -364,12 +360,15 @@ function Gallery() {
 
             <Section title="Question illustrations">
                 <div className="flex flex-wrap gap-4">
-                    {questionArt.map(({ title, Art }) => (
-                        <figure className="w-[200px]" key={title}>
-                            <div className="overflow-hidden rounded-card">
+                    {questionArt.map(({ trackId, art: Art, icon: Icon }) => (
+                        <figure className="w-[120px]" key={trackId}>
+                            <div className="home-card-art rounded-card">
                                 <Art />
                             </div>
-                            <figcaption className="mt-2 text-ink-soft text-sm">{title}</figcaption>
+                            <figcaption className="mt-2 flex items-center gap-2 text-ink-soft text-sm">
+                                <Icon aria-hidden="true" size={16} className="shrink-0 text-you" />
+                                {questionArtTitles[trackId]}
+                            </figcaption>
                         </figure>
                     ))}
                 </div>

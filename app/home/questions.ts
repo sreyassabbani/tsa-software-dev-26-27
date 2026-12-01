@@ -1,4 +1,4 @@
-import { CookingPot, Drum, Hourglass, Lock, Pill, QrCode, Search, Users } from "lucide-react"
+import { Hourglass, Lock, type LucideIcon } from "lucide-react"
 import type { ComponentType } from "react"
 import { CookingArt } from "@/components/art/cooking"
 import { GroupDecisionsArt } from "@/components/art/group-decisions"
@@ -7,9 +7,19 @@ import { QrCodesArt } from "@/components/art/qr-codes"
 import { RhythmArt } from "@/components/art/rhythm"
 import { SearchArt } from "@/components/art/search"
 import { SecretsArt } from "@/components/art/secrets"
+import {
+    BlisterPack,
+    ClappingHands,
+    DinnerTable,
+    FoldedNote,
+    Oven,
+    PageSearch,
+    SmudgedCode
+} from "@/components/icons/questions"
 
 export type IllustratedQuestion = {
     art: ComponentType
+    icon: LucideIcon
     title: string
     situation: string
     trackId: string
@@ -18,7 +28,7 @@ export type IllustratedQuestion = {
 export const liveQuestions = [
     {
         art: GroupDecisionsArt,
-        icon: Users,
+        icon: DinnerTable,
         ask: "How should a group decide?",
         title: "Where should we eat?",
         situation: "Seven friends ranked three dinner spots and need to pick one.",
@@ -27,7 +37,7 @@ export const liveQuestions = [
     },
     {
         art: SecretsArt,
-        icon: Lock,
+        icon: FoldedNote,
         ask: "How do you keep a message secret?",
         title: "Can you hide a note?",
         situation: "Pass a note to Maya without Dad reading it.",
@@ -36,7 +46,7 @@ export const liveQuestions = [
     },
     {
         art: QrCodesArt,
-        icon: QrCode,
+        icon: SmudgedCode,
         ask: "Why does this QR code scan?",
         title: "Why does it still scan?",
         situation: "A smudge covers part of the QR code, but it still scans.",
@@ -47,7 +57,7 @@ export const liveQuestions = [
 
 export const upcomingQuestions = [
     {
-        icon: CookingPot,
+        icon: Oven,
         art: CookingArt,
         ask: "How do you get six dishes ready with one oven?",
         title: "Six dishes, one oven?",
@@ -55,7 +65,7 @@ export const upcomingQuestions = [
         trackId: "cooking"
     },
     {
-        icon: Drum,
+        icon: ClappingHands,
         art: RhythmArt,
         ask: "How do you spread claps evenly over a beat?",
         title: "Where do claps go?",
@@ -63,7 +73,7 @@ export const upcomingQuestions = [
         trackId: "rhythm"
     },
     {
-        icon: Pill,
+        icon: BlisterPack,
         art: MedicineArt,
         ask: "Did the new treatment actually work?",
         title: "Did it help?",
@@ -72,7 +82,7 @@ export const upcomingQuestions = [
         trackId: "medicine"
     },
     {
-        icon: Search,
+        icon: PageSearch,
         art: SearchArt,
         ask: "Which page should a search engine show first?",
         title: "Which page first?",

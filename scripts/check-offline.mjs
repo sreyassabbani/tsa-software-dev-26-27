@@ -160,9 +160,15 @@ try {
         ])
         const cards = page.getByRole("region", { name: "Pick a question" })
         const previews = page.getByRole("region", { name: "Coming soon" })
-        assert.equal(await cards.getByRole("img").count(), 3)
+        assert.equal(
+            await cards.locator('.home-card-art > svg[aria-hidden="true"]:visible').count(),
+            3
+        )
         assert.equal(await cards.getByRole("link", { name: / Start$/ }).count(), 3)
-        assert.equal(await previews.getByRole("img").count(), 4)
+        assert.equal(
+            await previews.locator('.home-card-art > svg[aria-hidden="true"]:visible').count(),
+            4
+        )
         assert.equal(
             await previews.getByRole("link", { name: /Coming soon · Preview$/ }).count(),
             4

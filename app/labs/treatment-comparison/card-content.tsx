@@ -28,7 +28,17 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
     const [sentence, setSentence] = useState("sentence" in card ? card.sentence : "")
     const [hand, setHand] = useState(false)
     const [draft, setDraft] = useState(emptyDraft)
-    if (card.kind === "opening" || card.kind === "writing" || card.kind === "could-not-read")
+    if (card.kind === "opening" || card.kind === "writing" || card.kind === "could-not-read") {
+        const reasonLine =
+            card.kind === "could-not-read"
+                ? card.reason === "offline"
+                    ? reading.offline
+                    : card.reason === "no-model"
+                      ? reading.noModel
+                      : card.reason === "named-method"
+                        ? reading.namedMethod
+                        : actions?.hint || reading.hint
+                : undefined
         return (
             <>
                 <TrailHeading>
@@ -40,24 +50,29 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
                 </TrailHeading>
                 {card.kind === "opening" && <TwoTrays />}
                 {card.kind === "could-not-read" && (
-                    <>
-                        <Snag mood="thinking" />
-                        <SnagBubble>{actions?.hint || reading.hint}</SnagBubble>
-                    </>
+                    <div className="flex items-center gap-2">
+                        <Snag mood="thinking" size={48} />
+                        <SnagBubble>{reasonLine}</SnagBubble>
+                    </div>
                 )}
                 {actions &&
                     (hand ? (
-                        <HandEditor
-                            draft={draft}
-                            onEdit={setDraft}
-                            onSubmit={(rule) => actions.accept(sentence, rule)}
-                        />
+                        <>
+                            <HandEditor
+                                draft={draft}
+                                onEdit={setDraft}
+                                onSubmit={(rule) => actions.accept(sentence, rule)}
+                            />
+                            <Button tone="quiet" onClick={() => setHand(false)}>
+                                Write in words instead
+                            </Button>
+                        </>
                     ) : (
                         <>
-                            <label>
+                            <label className="grid gap-1 font-semibold">
                                 {controls.write}
                                 <textarea
-                                    className="w-full rounded-tile border-2 border-rule p-2"
+                                    className="w-full rounded-tile border-2 border-rule p-3 font-normal"
                                     value={sentence}
                                     onChange={(e) => setSentence(e.target.value)}
                                     placeholder={controls.placeholder}
@@ -76,6 +91,7 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
                     ))}
             </>
         )
+    }
     if (card.kind === "ambiguity")
         return (
             <>
@@ -95,8 +111,10 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
         return (
             <>
                 <TrailHeading>{reading.title}</TrailHeading>
-                <Snag mood="reading" />
-                <SnagBubble>{reading.body}</SnagBubble>
+                <div className="flex items-center gap-2">
+                    <Snag mood="reading" size={48} />
+                    <SnagBubble>{reading.body}</SnagBubble>
+                </div>
                 <p>{describeTreatmentRule(card.rule)}</p>
                 {actions && (
                     <>
@@ -140,8 +158,10 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
         return (
             <>
                 <TrailHeading>{snag.title}</TrailHeading>
-                <Snag mood={passed ? "impressed" : "found"} />
-                <SnagBubble>{passed ? snag.matched : snag.body}</SnagBubble>
+                <div className="flex items-center gap-2">
+                    <Snag mood={passed ? "impressed" : "found"} size={48} />
+                    <SnagBubble>{passed ? snag.matched : snag.body}</SnagBubble>
+                </div>
                 {witness && result?.kind === "checked" && scores && (
                     <>
                         <p>{result.check.label}</p>
@@ -175,7 +195,9 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
                         <li key={checks[i]?.label}>
                             {checks[i]?.label}:{" "}
                             {r.kind === "checked"
-                                ? `${r.passed ? "✓" : "✗"} (${r.expectedSquaredError})`
+                                ? r.passed
+                                    ? snag.matchedCheck
+                                    : snag.wrongCheck
                                 : controls.invalid}
                         </li>
                     ))}
@@ -232,7 +254,7 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
             title={life[card.kind]}
             source={{ href: branch.source.source, label: branch.source.label }}
         >
-            <p>{life.body}</p>
+            <p>{card.kind === "crops" ? life.body : life.pagesBody}</p>
             {branch.assignment.kind === "assigned" ? (
                 <>
                     <p>

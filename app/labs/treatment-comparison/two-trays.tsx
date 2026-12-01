@@ -41,7 +41,7 @@ export function TwoTrays() {
                 {samplePeople.map((person) => (
                     <li key={person.id} className="flex flex-wrap items-center gap-2">
                         <span>
-                            {person.id}: {person.category}
+                            Person {person.id} · {person.category}
                         </span>{" "}
                         {(["usual", "treatment"] as const).map((tray) => (
                             <Button
@@ -72,6 +72,11 @@ export function TwoTrays() {
                 {opening.treatment}: {treatment.length}/4
                 {result && ` · ${opening.average}: ${result.treatmentMean}`}
             </p>
+            {!full && (
+                <p className="text-sm text-ink-soft">
+                    Place four in each group to see sample scores.
+                </p>
+            )}
         </Card>
     )
 }

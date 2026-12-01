@@ -1,15 +1,33 @@
 import type { ClapRule } from "./rule"
+
+const counterLabel = (value: "claps" | "beats" | number | undefined, fallback: string) =>
+    value === undefined
+        ? fallback
+        : value === "claps"
+          ? "the number of claps"
+          : value === "beats"
+            ? "the number of beats"
+            : String(value)
+
 export function describeClapRule(rule: ClapRule): string {
     switch (rule.kind) {
         case "stride":
-            return `Start at ${rule.start}; clap every ${rule.every} beats.`
+            return `Start on beat ${rule.start + 1}, then clap every ${rule.every} ${rule.every === 1 ? "beat" : "beats"}.`
         case "gaps":
-            return `Start at ${rule.start}; repeat gaps of ${rule.pattern.join(", ")}.`
+            return `Start on beat ${rule.start + 1}, then space claps by ${rule.pattern.join(", ")} beats.`
         case "counter":
-            return `Start at ${rule.start}; add ${rule.add ?? "claps"}, clap at ${rule.threshold ?? "beats"}, and subtract ${rule.subtract ?? "beats"}.`
-        case "rounded":
-            return `Place each clap at its calculated position, using ${rule.rounding} with offset ${rule.offset}.`
+            return `Start a tally at ${rule.start}. Each beat add ${counterLabel(rule.add, "the number of claps")}; clap when it reaches ${counterLabel(rule.threshold, "the number of beats")} and take away ${counterLabel(rule.subtract, "the number of beats")}.`
+        case "rounded": {
+            const rounding =
+                rule.rounding === "floor"
+                    ? "rounded down"
+                    : rule.rounding === "ceil"
+                      ? "rounded up"
+                      : "rounded to the nearest beat"
+            const shift = rule.offset === 0 ? "" : ` shifted by ${rule.offset}`
+            return `Place each clap at its share of the loop, ${rounding}${shift}.`
+        }
         case "pair":
-            return `Join groups in rounds${rule.maxRounds === undefined ? " until finished" : `, up to ${rule.maxRounds} rounds`}.`
+            return `Pair claps with rests in rounds${rule.maxRounds === undefined ? " until even" : `, up to ${rule.maxRounds} rounds`}.`
     }
 }

@@ -1,10 +1,12 @@
 import { createTreatmentRule, type TreatmentRule } from "@/labs/treatment-comparison"
 
+export type CouldNotReadReason = "offline" | "no-model" | "named-method" | "unsupported"
+
 export type TreatmentCard =
     | { kind: "opening"; sentence: string }
     | { kind: "writing"; sentence: string }
     | { kind: "ambiguity"; sentence: string; rules: readonly TreatmentRule[] }
-    | { kind: "could-not-read"; sentence: string }
+    | { kind: "could-not-read"; sentence: string; reason?: CouldNotReadReason }
     | { kind: "read-back"; sentence: string; rule: TreatmentRule }
     | { kind: "snag"; rule: TreatmentRule; check: number }
     | { kind: "rerun" | "reveal" | "crops" | "pages"; rule: TreatmentRule }
@@ -34,10 +36,22 @@ export function parseTrail(raw: string | null): TreatmentTrail | undefined {
                 ["opening", "writing", "could-not-read"].includes(c.kind as string) &&
                 typeof c.sentence === "string"
             ) {
-                cards.push({
-                    kind: c.kind as "opening" | "writing" | "could-not-read",
-                    sentence: c.sentence
-                })
+                const reason =
+                    c.kind === "could-not-read" &&
+                    (c.reason === "offline" ||
+                        c.reason === "no-model" ||
+                        c.reason === "named-method" ||
+                        c.reason === "unsupported")
+                        ? c.reason
+                        : undefined
+                cards.push(
+                    c.kind === "could-not-read" && reason
+                        ? { kind: "could-not-read", sentence: c.sentence, reason }
+                        : {
+                              kind: c.kind as "opening" | "writing" | "could-not-read",
+                              sentence: c.sentence
+                          }
+                )
             } else if (
                 c.kind === "ambiguity" &&
                 typeof c.sentence === "string" &&

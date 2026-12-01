@@ -12,7 +12,7 @@ export function ClapPatternsPage() {
             <Trail
                 cards={actions.trail}
                 ready={actions.ready}
-                pastLabel={(count) => `${count} earlier`}
+                pastLabel={(count) => `Your steps · ${count}`}
                 describe={(card) => ({
                     owner:
                         card.kind === "snag" ? "snag" : card.kind === "reveal" ? "history" : "you",

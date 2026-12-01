@@ -77,9 +77,19 @@ export function useClapTrail() {
         else if (result.kind === "readings" && result.readings.length > 1)
             append({ kind: "ambiguity", sentence, readings: result.readings })
         else {
-            append({ kind: "could-not-read", sentence })
+            const reason =
+                result.kind === "unavailable"
+                    ? result.reason === "offline"
+                        ? "offline"
+                        : result.reason === "no-model"
+                          ? "no-model"
+                          : "unsupported"
+                    : result.kind === "named-method"
+                      ? "named-method"
+                      : "unsupported"
+            append({ kind: "could-not-read", sentence, reason })
             const help = await askHint("clap-patterns", sentence, new AbortController().signal)
-            setHint(help.kind === "hint" ? help.hint : "What should your friend do first?")
+            setHint(help.kind === "hint" ? help.hint : "")
         }
     }
     const reveal = (rule: ClapRule) => {

@@ -30,13 +30,16 @@ export function CardContent({
     actions?: ReturnType<typeof useClapTrail>
 }) {
     const [text, setText] = useState("sentence" in card ? card.sentence : "")
-    if (card.kind === "opening")
+    const [hand, setHand] = useState(false)
+    if (card.kind === "opening") {
+        const placed = card.pattern.filter(Boolean).length
         return (
             <>
                 <TrailHeading>{opening.title}</TrailHeading>
                 <p>{opening.body}</p>
                 <BeatCircle
                     pattern={card.pattern}
+                    caption={opening.count(placed)}
                     onToggle={
                         actions &&
                         ((i) =>
@@ -48,7 +51,7 @@ export function CardContent({
                 />
                 {actions && (
                     <Button
-                        disabled={card.pattern.filter(Boolean).length !== 3}
+                        disabled={placed !== 3}
                         onClick={() => actions.append({ kind: "writing", sentence: "" })}
                     >
                         {opening.next}
@@ -56,35 +59,62 @@ export function CardContent({
                 )}
             </>
         )
-    if (card.kind === "writing" || card.kind === "could-not-read")
+    }
+    if (card.kind === "writing" || card.kind === "could-not-read") {
+        const reasonLine =
+            card.kind === "could-not-read"
+                ? card.reason === "offline"
+                    ? writing.offline
+                    : card.reason === "no-model"
+                      ? writing.noModel
+                      : card.reason === "named-method"
+                        ? writing.namedMethod
+                        : actions?.hint || writing.hint
+                : writing.body
         return (
             <>
                 <TrailHeading>
                     {card.kind === "writing" ? writing.title : writing.couldNotRead}
                 </TrailHeading>
-                <p>{card.kind === "writing" ? writing.body : actions?.hint || writing.hint}</p>
-                {actions && (
-                    <>
-                        <textarea
-                            aria-label={writing.title}
-                            className="min-h-24 rounded-tile border-2 border-rule p-2"
-                            value={text}
-                            onChange={(e) => setText(e.target.value)}
-                        />
-                        <Button
-                            disabled={!text.trim() || actions.busy}
-                            onClick={() => void actions.read(text)}
-                        >
-                            {writing.readBack}
-                        </Button>
-                        <details>
-                            <summary>Use steps instead</summary>
-                            <HandEditor onSubmit={(rule) => actions.accept(text, rule)} />
-                        </details>
-                    </>
+                {card.kind === "could-not-read" ? (
+                    <div className="flex items-center gap-2">
+                        <Snag mood="thinking" size={48} />
+                        <SnagBubble>{reasonLine}</SnagBubble>
+                    </div>
+                ) : (
+                    <p>{reasonLine}</p>
                 )}
+                {actions &&
+                    (hand ? (
+                        <>
+                            <HandEditor onSubmit={(rule) => actions.accept(text, rule)} />
+                            <Button tone="quiet" onClick={() => setHand(false)}>
+                                {writing.wordsInstead}
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <textarea
+                                aria-label={writing.title}
+                                placeholder={writing.placeholder}
+                                className="min-h-24 w-full rounded-tile border-2 border-rule p-3"
+                                value={text}
+                                onChange={(e) => setText(e.target.value)}
+                            />
+                            <Button
+                                disabled={!text.trim() || actions.busy}
+                                onClick={() => void actions.read(text)}
+                            >
+                                {writing.readBack}
+                            </Button>
+                            <Button tone="quiet" onClick={() => setHand(true)}>
+                                {writing.byHand}
+                            </Button>
+                        </>
+                    ))}
             </>
         )
+    }
     if (card.kind === "ambiguity")
         return (
             <>
@@ -104,7 +134,11 @@ export function CardContent({
         const preview = evaluateClaps(card.rule, 8, 3)
         return (
             <>
-                <TrailHeading>{writing.readBack}</TrailHeading>
+                <TrailHeading>{writing.readBackTitle}</TrailHeading>
+                <div className="flex items-center gap-2">
+                    <Snag mood="reading" size={48} />
+                    <SnagBubble>{writing.readBackSnag}</SnagBubble>
+                </div>
                 <p>{describeClapRule(card.rule)}</p>
                 {preview.kind === "played" && (
                     <div className="grid gap-1">
@@ -119,7 +153,7 @@ export function CardContent({
                                 actions.append({ kind: "snag", rule: card.rule, year: 1965 })
                             }
                         >
-                            What happens when I try it?
+                            {writing.tryLoops}
                         </Button>
                         <Button
                             tone="quiet"
@@ -127,32 +161,36 @@ export function CardContent({
                                 actions.append({ kind: "writing", sentence: card.sentence })
                             }
                         >
-                            Change my words
+                            {writing.change}
                         </Button>
                     </>
                 )}
             </>
         )
     }
-    if (card.kind === "snag")
+    if (card.kind === "snag") {
+        const results = snagChecks(card)
+        const failure = results.find((result) => !result.passed)
         return (
             <>
                 <TrailHeading>{snag.title}</TrailHeading>
-                <div className="flex gap-2">
-                    <Snag mood="found" size={48} />
-                    <SnagBubble>Let's see where the claps land.</SnagBubble>
+                <div className="flex items-center gap-2">
+                    <Snag mood={failure ? "found" : "impressed"} size={48} />
+                    <SnagBubble>
+                        {failure ? snag.broke(failure.check.beats, failure.check.claps) : snag.held}
+                    </SnagBubble>
                 </div>
-                {snagChecks(card).map((result) => (
+                {results.map((result) => (
                     <div key={`${result.check.kind}-${result.check.beats}`} className="grid gap-2">
-                        <p>
+                        <p className="font-semibold">
                             {result.check.beats} beats, {result.check.claps} claps:{" "}
-                            {result.passed ? "It fits." : "It doesn't fit yet."}
+                            {result.passed ? "Evenly spaced." : "Uneven."}
                         </p>
                         {result.evidence?.kind === "invalid" && <p>{result.evidence.reason}</p>}
                         {result.evidence?.kind === "prefix" && (
                             <p>
-                                First {result.evidence.length} beats: {result.evidence.actual}{" "}
-                                claps; expected about {result.evidence.ideal.toFixed(1)}.
+                                First {result.evidence.length} beats had {result.evidence.actual}{" "}
+                                claps instead of about {result.evidence.ideal.toFixed(1)}.
                             </p>
                         )}
                         {result.evidence?.kind === "windows" && result.trace.kind === "played" && (
@@ -172,18 +210,19 @@ export function CardContent({
                                     : actions.reveal(card.rule)
                             }
                         >
-                            {card.year === 1965 ? "What about more beats?" : "Who else tried this?"}
+                            {card.year === 1965 ? snag.more : snag.reveal}
                         </Button>
                         <Button
                             tone="quiet"
                             onClick={() => actions.append({ kind: "writing", sentence: "" })}
                         >
-                            Change my words
+                            {writing.change}
                         </Button>
                     </>
                 )}
             </>
         )
+    }
     if (card.kind === "reveal") {
         const families = recognizeClaps(card.rule)
         const matched = families.includes("balanced") || families.includes("fixed-origin")
@@ -202,7 +241,7 @@ export function CardContent({
                 ))}
                 {actions && (
                     <Button onClick={() => actions.finish(card.rule)}>
-                        Where else can I try it?
+                        Show me where this shows up in real life
                     </Button>
                 )}
             </>

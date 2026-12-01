@@ -65,7 +65,17 @@ export function useTreatmentTrail() {
         else if (result.kind === "readings" && result.readings.length > 1)
             append({ kind: "ambiguity", sentence, rules: result.readings })
         else {
-            append({ kind: "could-not-read", sentence })
+            const reason =
+                result.kind === "unavailable"
+                    ? result.reason === "offline"
+                        ? "offline"
+                        : result.reason === "no-model"
+                          ? "no-model"
+                          : "unsupported"
+                    : result.kind === "named-method"
+                      ? "named-method"
+                      : "unsupported"
+            append({ kind: "could-not-read", sentence, reason })
             const help = await askHint(
                 "treatment-comparison",
                 sentence,

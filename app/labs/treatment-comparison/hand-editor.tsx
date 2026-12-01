@@ -17,30 +17,40 @@ export function HandEditor({
     onEdit: (draft: TreatmentDraft) => void
     onSubmit: (rule: TreatmentRule) => void
 }) {
+    const spots = draft.separate === "separate" ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6, 7]
+    const validPositions = draft.positions.filter((i) => spots.includes(i))
     const made = createTreatmentRule({
         separate: draft.separate === "" ? undefined : draft.separate === "separate",
         order: draft.order,
-        positions: draft.positions
+        positions: validPositions
     })
     const style = "min-h-11 rounded-tile border-2 border-rule bg-white px-2"
     return (
-        <div className="grid gap-4">
-            <label className="grid gap-1">
-                Starting categories
+        <div className="grid gap-4 rounded-tile border-2 border-rule bg-surface p-3">
+            <label className="grid gap-1 text-sm font-semibold">
+                Wait-time groups
                 <select
                     className={style}
                     value={draft.separate}
-                    onChange={(e) =>
-                        onEdit({ ...draft, separate: e.target.value as TreatmentDraft["separate"] })
-                    }
+                    onChange={(e) => {
+                        const separate = e.target.value as TreatmentDraft["separate"]
+                        onEdit({
+                            ...draft,
+                            separate,
+                            positions:
+                                separate === "separate"
+                                    ? draft.positions.filter((n) => n < 4)
+                                    : draft.positions
+                        })
+                    }}
                 >
-                    <option value="">Choose</option>
-                    <option value="together">Keep together</option>
-                    <option value="separate">Separate by category</option>
+                    <option value="">Choose…</option>
+                    <option value="together">Keep everyone in one line</option>
+                    <option value="separate">Separate shorter and longer waits</option>
                 </select>
             </label>
-            <label className="grid gap-1">
-                Order each list
+            <label className="grid gap-1 text-sm font-semibold">
+                How to order each line
                 <select
                     className={style}
                     value={draft.order}
@@ -48,29 +58,33 @@ export function HandEditor({
                         onEdit({ ...draft, order: e.target.value as TreatmentDraft["order"] })
                     }
                 >
-                    <option value="">Choose</option>
-                    <option value="arrival">Arrival</option>
-                    <option value="reverse">Reverse arrival</option>
-                    <option value="id">Person ID</option>
-                    <option value="category">Starting category</option>
-                    <option value="shuffle">Shuffle</option>
+                    <option value="">Choose…</option>
+                    <option value="arrival">Order they arrived</option>
+                    <option value="reverse">Reverse arrival order</option>
+                    <option value="id">By name (A–H)</option>
+                    <option value="category">By wait group</option>
+                    <option value="shuffle">Shuffle at random</option>
                 </select>
             </label>
-            <fieldset>
-                <legend>Positions for new treatment</legend>
+            <fieldset className="grid gap-2">
+                <legend className="text-sm font-semibold">
+                    {draft.separate === "separate"
+                        ? "Pick 2 spots from each wait group for the new treatment"
+                        : "Pick 4 spots in the line for the new treatment"}
+                </legend>
                 <div className="flex flex-wrap gap-2">
-                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                    {spots.map((i) => (
                         <Button
                             key={i}
                             type="button"
-                            tone={draft.positions.includes(i) ? "primary" : "quiet"}
-                            aria-pressed={draft.positions.includes(i)}
+                            tone={validPositions.includes(i) ? "primary" : "quiet"}
+                            aria-pressed={validPositions.includes(i)}
                             onClick={() =>
                                 onEdit({
                                     ...draft,
-                                    positions: draft.positions.includes(i)
-                                        ? draft.positions.filter((n) => n !== i)
-                                        : [...draft.positions, i].sort((a, b) => a - b)
+                                    positions: validPositions.includes(i)
+                                        ? validPositions.filter((n) => n !== i)
+                                        : [...validPositions, i].sort((a, b) => a - b)
                                 })
                             }
                         >

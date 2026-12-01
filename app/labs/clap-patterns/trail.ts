@@ -1,11 +1,13 @@
 import { type ClapRule, createClapRule, rerunChecks } from "@/labs/clap-patterns"
 
+export type CouldNotReadReason = "offline" | "no-model" | "named-method" | "unsupported"
+
 export type ClapCard =
     | { kind: "opening"; pattern: readonly boolean[] }
     | { kind: "writing"; sentence: string }
     | { kind: "reading"; sentence: string; rule: ClapRule }
     | { kind: "ambiguity"; sentence: string; readings: readonly ClapRule[] }
-    | { kind: "could-not-read"; sentence: string }
+    | { kind: "could-not-read"; sentence: string; reason?: CouldNotReadReason }
     | { kind: "snag"; rule: ClapRule; year: 1965 | 2003 }
     | { kind: "reveal" | "life"; rule: ClapRule }
 export type ClapTrail = readonly [ClapCard, ...ClapCard[]]
@@ -35,7 +37,19 @@ export function loadTrail(raw: string): ClapTrail | undefined {
                 (item.kind === "writing" || item.kind === "could-not-read") &&
                 typeof item.sentence === "string"
             ) {
-                cards.push({ kind: item.kind, sentence: item.sentence })
+                const reason =
+                    item.kind === "could-not-read" &&
+                    (item.reason === "offline" ||
+                        item.reason === "no-model" ||
+                        item.reason === "named-method" ||
+                        item.reason === "unsupported")
+                        ? item.reason
+                        : undefined
+                cards.push(
+                    item.kind === "could-not-read" && reason
+                        ? { kind: item.kind, sentence: item.sentence, reason }
+                        : { kind: item.kind, sentence: item.sentence }
+                )
             } else if (
                 item.kind === "ambiguity" &&
                 typeof item.sentence === "string" &&

@@ -52,6 +52,7 @@ The only test is whether it's a good lesson: a stranger gets stuck in a useful w
 4. **Build the translator** in `app/translator/<lab>.ts`: a prompt plus a schema that maps sentences into your grammar.
    - An eval set of 30+ sentences, including messy, partial and wrong ones, in `labs/<lab>/translator-eval.json`.
    - The rehearsed sentences in `app/translator/demo-cache.json`, for offline use.
+   - **Hints** for stuck learners: add your lab to `hintLabs` in `app/translator/hint-labs.ts` with a one-line situation, a few example hints, your method-names fixture, and the *move words* a hint may use only if the learner did. Then call `askHint` from your could-not-read card, the way the dinner lab does. Tests live in `app/translator/hint.test.ts`; the eval runner is `app/translator/hint-eval/`.
 5. **Build the screens** with the shared kit, in `app/labs/<lab>/` with a route `app/routes/labs.<lab>.tsx`.
 6. **Break it.** Hand the lab to a *fresh* agent with the *break-it* prompt below. It hasn't read our docs, so it doesn't share our blind spots or our internal vocabulary. Fix what it finds, then run it again.
 7. **Ship.**

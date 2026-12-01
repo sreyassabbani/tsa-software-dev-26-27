@@ -171,11 +171,32 @@ try {
         const cards = page.getByRole("region", { name: "Questions" })
         assert.equal(await cards.getByRole("img").count(), 7)
         assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 6)
-        assert.equal(await cards.getByRole("link").count(), 1)
+        assert.equal(await cards.getByRole("link").count(), 7)
         await cards.getByRole("link", { name: "How should a group decide? Start" }).press("Enter")
+        await page.waitForURL("/tracks/group-decisions")
+        await page.getByRole("heading", { name: "Voting theory" }).waitFor()
+        const map = page.getByRole("list", { name: "Questions" })
+        assert.equal(await map.getByRole("listitem").count(), 5)
+        const reload = await page.reload()
+        assert.ok(
+            reload?.fromServiceWorker(),
+            "Expected an offline reload of the Voting theory map"
+        )
+        await page.getByRole("heading", { name: "Voting theory" }).waitFor()
+        assert.equal(await map.getByRole("listitem").count(), 5)
+        const shirt = map.getByRole("button", { name: "Five designs, only yes or no Coming soon" })
+        await shirt.press("Space")
+        const preview = page.getByRole("dialog", { name: "Coming soon" })
+        await preview
+            .getByText("The club picks a T-shirt, and each ballot only says yes or no.")
+            .waitFor()
+        await page.keyboard.press("Escape")
+        await preview.waitFor({ state: "hidden" })
+        await map.getByRole("link", { name: "Seven friends, one dinner Start" }).press("Enter")
         await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
+        await page.getByRole("heading", { name: "Seven friends, one dinner" }).waitFor()
         console.log(
-            "Offline navigation: home → about → question sheet and illustrated card → group decisions"
+            "Offline navigation: home → Voting theory → dinner, with a working question preview"
         )
         await page.goto("/labs/secret-messages")
         await page.getByRole("button", { name: /Hide this location/ }).click()
@@ -621,6 +642,12 @@ async function checkDinner(page) {
     await page.reload()
     await card.getByRole("link", { name: "New question" }).waitFor()
     assert.deepEqual(await summaries.allTextContents(), completed)
+    await card.getByRole("link", { name: "What comes after this?" }).click()
+    await page.waitForURL("/tracks/group-decisions")
+    await page.getByRole("link", { name: "Seven friends, one dinner Done" }).waitFor()
+    await page.getByRole("progressbar", { name: "1 of 5 done" }).waitFor()
+    await page.goBack()
+    await card.getByRole("link", { name: "New question" }).waitFor()
 
     await checkProfileReset(page)
     await page.goBack()

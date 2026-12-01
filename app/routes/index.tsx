@@ -16,10 +16,10 @@ import {
     Users,
     X
 } from "lucide-react"
-import { type ComponentType, useEffect, useState } from "react"
+import type { ComponentType } from "react"
 import { IdeaShelf, questionStatus, SnagScore, WelcomeBack, XpStreak } from "@/app/home/dashboard"
 import { type LearnerRecord, localDay } from "@/app/lib/learner-record"
-import { loadProgress } from "@/app/lib/progress"
+import { useLearnerRecord } from "@/app/lib/use-learner-record"
 import { CookingArt } from "@/components/art/cooking"
 import { GroupDecisionsArt } from "@/components/art/group-decisions"
 import { MedicineArt } from "@/components/art/medicine"
@@ -31,6 +31,7 @@ import { Screen } from "@/components/stage/screen"
 import { Snag, SnagBubble } from "@/components/stage/snag"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ControlTooltip } from "@/components/ui/icon-button"
+import { tracks } from "@/labs/pathways/tracks"
 
 export const Route = createFileRoute("/")({ component: Home })
 
@@ -43,8 +44,7 @@ type IllustratedQuestion = Question & {
     art: ComponentType
     title?: string
     situation: string
-    /** The field the learner's own method turns out to belong to. A field, never a method (rule 10). */
-    field: string
+    trackId: string
 }
 
 const group = {
@@ -52,7 +52,7 @@ const group = {
     icon: Users,
     ask: "How should a group decide?",
     situation: "Seven friends ranked three dinner spots and need to pick one.",
-    field: "Voting theory",
+    trackId: "group-decisions",
     link: {
         to: "/labs/fair-elections",
         search: { words: undefined, by: undefined }
@@ -65,7 +65,7 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         art: SecretsArt,
         ask: "How do you keep a message secret?",
         situation: "Pass a note across the table while everyone tries to read it.",
-        field: "Cryptography"
+        trackId: "secrets"
     },
     {
         icon: QrCode,
@@ -73,7 +73,7 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         ask: "How does a scratched QR code still scan?",
         title: "Why does this QR code scan?",
         situation: "A smudge covers part of the code, but it still scans.",
-        field: "Error correction"
+        trackId: "qr-codes"
     },
     {
         icon: CookingPot,
@@ -81,7 +81,7 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         ask: "How do you get six dishes ready with one oven?",
         title: "Six dishes, one oven?",
         situation: "Dinner is at six, and some dishes must wait for oven space.",
-        field: "Scheduling"
+        trackId: "cooking"
     },
     {
         icon: Drum,
@@ -89,7 +89,7 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         ask: "How do you spread claps evenly over a beat?",
         title: "How do you space out claps?",
         situation: "Fit three claps into eight beats so they sound as even as possible.",
-        field: "Music theory"
+        trackId: "rhythm"
     },
     { icon: Hourglass, ask: "When should you stop looking and say yes?" },
     {
@@ -98,7 +98,7 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         ask: "Did the new treatment actually work?",
         title: "Did the new treatment work?",
         situation: "Some people felt better after taking it, and you want to know why.",
-        field: "Clinical trials"
+        trackId: "medicine"
     },
     {
         icon: Search,
@@ -106,12 +106,13 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         ask: "Which page should a search engine show first?",
         title: "Which page should show up first?",
         situation: "Lots of pages match your search, and some link to each other.",
-        field: "Graph theory"
+        trackId: "search"
     },
     { icon: Lock, ask: "How do strangers agree on a secret out loud?" }
 ]
 
 const upcomingCards = upcoming.filter((question) => "art" in question)
+const fieldsById = new Map(tracks.map(({ id, field }) => [id, field]))
 
 function QuestionCardContent({
     question,
@@ -122,7 +123,8 @@ function QuestionCardContent({
     status: "live" | "soon"
     progress?: "new" | "in progress" | "done"
 }) {
-    const { icon: Icon, art: Art, title = question.ask, situation, field } = question
+    const { icon: Icon, art: Art, title = question.ask, situation, trackId } = question
+    const field = fieldsById.get(trackId)
     const live = status === "live"
 
     return (
@@ -131,12 +133,12 @@ function QuestionCardContent({
                 <Art />
             </div>
             <div className="home-card-copy">
-                <h2 id={live ? "group-question-title" : undefined}>
+                <h2 id={`${trackId}-question-title`}>
                     <Icon aria-hidden="true" size={17} />
                     <span>{title}</span>
                 </h2>
-                <p id={live ? "group-question-situation" : undefined}>{situation}</p>
-                <p id={live ? "group-question-field" : undefined} className="home-card-field">
+                <p id={`${trackId}-question-situation`}>{situation}</p>
+                <p id={`${trackId}-question-field`} className="home-card-field">
                     <Landmark aria-hidden="true" size={13} />
                     <span>
                         <span className="sr-only">Leads to </span>
@@ -144,7 +146,7 @@ function QuestionCardContent({
                     </span>
                 </p>
                 {live ? (
-                    <span id="group-question-start" className="home-card-status">
+                    <span id={`${trackId}-question-status`} className="home-card-status">
                         {progress === "done" ? (
                             <>
                                 <CircleCheck aria-hidden="true" size={15} /> Done · Play again
@@ -157,7 +159,9 @@ function QuestionCardContent({
                         )}
                     </span>
                 ) : (
-                    <span className="home-card-status">Coming soon</span>
+                    <span id={`${trackId}-question-status`} className="home-card-status">
+                        Coming soon
+                    </span>
                 )}
             </div>
         </>
@@ -168,27 +172,29 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
     return (
         <section aria-label="Questions" className="home-questions">
             <ul className="home-question-list">
-                <li>
-                    <Link
-                        {...group.link}
-                        aria-labelledby="group-question-title group-question-start"
-                        aria-describedby="group-question-situation group-question-field"
-                        className="home-card home-card-live"
-                    >
-                        <QuestionCardContent
-                            question={group}
-                            status="live"
-                            progress={questionStatus(record, "fair-elections")}
-                        />
-                    </Link>
-                </li>
-                {upcomingCards.map((question) => (
-                    <li key={question.ask}>
-                        <article className="home-card">
-                            <QuestionCardContent question={question} status="soon" />
-                        </article>
-                    </li>
-                ))}
+                {[group, ...upcomingCards].map((question) => {
+                    const { trackId } = question
+                    const live = trackId === group.trackId
+                    return (
+                        <li key={trackId}>
+                            <Link
+                                to="/tracks/$trackId"
+                                params={{ trackId }}
+                                aria-labelledby={`${trackId}-question-title ${trackId}-question-status`}
+                                aria-describedby={`${trackId}-question-situation ${trackId}-question-field`}
+                                className={live ? "home-card home-card-live" : "home-card"}
+                            >
+                                <QuestionCardContent
+                                    question={question}
+                                    status={live ? "live" : "soon"}
+                                    progress={
+                                        live ? questionStatus(record, "fair-elections") : "new"
+                                    }
+                                />
+                            </Link>
+                        </li>
+                    )
+                })}
             </ul>
         </section>
     )
@@ -240,13 +246,6 @@ function QuestionSheet() {
             </Dialog.Portal>
         </Dialog.Root>
     )
-}
-
-/** Progress lives on the device, so it's read after the first render. */
-function useLearnerRecord(): LearnerRecord {
-    const [record, setRecord] = useState<LearnerRecord>([])
-    useEffect(() => setRecord(loadProgress().learnerRecord ?? []), [])
-    return record
 }
 
 function Home() {

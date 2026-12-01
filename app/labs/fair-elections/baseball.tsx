@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { LayoutGrid, ListOrdered } from "lucide-react"
+import { ArrowRight, LayoutGrid, ListOrdered } from "lucide-react"
 import { useMemo } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { smallestBallotFlip } from "@/labs/fair-elections/ballot-flip"
@@ -147,10 +147,20 @@ export function BaseballAnswer({ active }: { active: boolean }) {
             <CardHeading>{baseball.answerOpening}</CardHeading>
             <p className="max-w-prose">{baseball.explanation}</p>
             {active ? (
-                <Link to="/" className={buttonVariants({ className: "justify-self-start" })}>
-                    <LayoutGrid size={18} aria-hidden="true" />
-                    {baseball.restart}
-                </Link>
+                <div className="flex flex-wrap gap-3">
+                    <Link
+                        to="/tracks/$trackId"
+                        params={{ trackId: "group-decisions" }}
+                        className={buttonVariants()}
+                    >
+                        {baseball.whatComesAfter}
+                        <ArrowRight size={18} aria-hidden="true" />
+                    </Link>
+                    <Link to="/" className={buttonVariants({ tone: "quiet" })}>
+                        <LayoutGrid size={18} aria-hidden="true" />
+                        {baseball.restart}
+                    </Link>
+                </div>
             ) : null}
         </>
     )

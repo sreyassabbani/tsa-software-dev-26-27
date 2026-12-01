@@ -171,6 +171,7 @@ export const baseball = {
     porcello: "Porcello",
     answerOpening: "The writers had your dinner problem.",
     explanation: "Their rule counts every place, like Borda's. Neither answer is simply right.",
+    whatComesAfter: "What comes after this?",
     restart: "New question",
     summary: "The 2016 Cy Young vote",
     defended: (name: string) => `You defended ${name}`,

@@ -150,18 +150,29 @@ try {
         await questions.getByRole("link", { name: "How should a group decide?" }).click()
         await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
         await page.goto("/")
-        const cards = page.getByRole("region", { name: "Questions" })
-        assert.equal(await cards.getByRole("img").count(), 7)
-        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 4)
-        assert.equal(await cards.getByRole("link").count(), 7)
-        await cards
-            .getByRole("link", { name: "How do you keep a message secret? Start" })
-            .press("Enter")
+        const steps = page.getByRole("list", { name: "How Reframe works" })
+        assert.deepEqual(await steps.getByRole("listitem").allTextContents(), [
+            "Write it",
+            "Snag breaks it",
+            "Fix it",
+            "Meet the inventor",
+            "Try real data"
+        ])
+        const cards = page.getByRole("region", { name: "Pick a question" })
+        const previews = page.getByRole("region", { name: "Coming soon" })
+        assert.equal(await cards.getByRole("img").count(), 3)
+        assert.equal(await cards.getByRole("link", { name: / Start$/ }).count(), 3)
+        assert.equal(await previews.getByRole("img").count(), 4)
+        assert.equal(
+            await previews.getByRole("link", { name: /Coming soon · Preview$/ }).count(),
+            4
+        )
+        await cards.getByRole("link", { name: "Can you hide a note? Start" }).press("Enter")
         await page.waitForURL("/tracks/secrets")
         await page.getByRole("link", { name: "Pass a note across the table Start" }).press("Enter")
         await page.waitForURL("/labs/telegram")
         await page.goto("/")
-        await cards.getByRole("link", { name: "How should a group decide? Start" }).press("Enter")
+        await cards.getByRole("link", { name: "Where should we eat? Start" }).press("Enter")
         await page.waitForURL("/tracks/group-decisions")
         await page.getByRole("heading", { name: "Voting theory" }).waitFor()
         const map = page.getByRole("list", { name: "Questions" })
@@ -390,7 +401,7 @@ async function checkTornQr(page) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto("/")
-    await page.getByRole("link", { name: "Why does this QR code scan? Start" }).click()
+    await page.getByRole("link", { name: "Why does it still scan? Start" }).click()
     await page.waitForURL("/tracks/qr-codes")
     await page
         .getByRole("list", { name: "Questions" })
@@ -874,7 +885,7 @@ async function checkSecretNote(page) {
     await page.goBack()
     await active.getByRole("link", { name: "New question" }).click()
     await page.waitForURL((url) => url.pathname === "/")
-    await page.getByRole("link", { name: /How do you keep a message secret\? Done/ }).waitFor()
+    await page.getByRole("link", { name: "Can you hide a note? Play again" }).waitFor()
     console.log(
         "Offline secret note: by hand → Maya stuck → shift read in 1586 → same → place survives to 1883 → replay → Caesar → geocache"
     )

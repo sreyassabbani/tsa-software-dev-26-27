@@ -1,0 +1,102 @@
+.home-purpose {
+    display: grid;
+    align-items: center;
+    gap: 14px 32px;
+    padding: clamp(16px, 3vw, 24px);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+}
+
+.home-purpose h2 {
+    margin-bottom: 5px;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    line-height: 1.15;
+}
+
+.home-purpose p {
+    max-width: 40ch;
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+}
+
+.home-purpose a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.home-purpose a:hover {
+    color: var(--color-you-edge);
+}
+
+.home-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    list-style-type: "";
+}
+
+.home-steps li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 8px;
+    font-size: clamp(0.75rem, 1.5vw, 0.875rem);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.home-steps li + li::before {
+    position: absolute;
+    inset: 19px calc(50% + 24px) auto calc(-50% + 20px);
+    height: 1px;
+    background: var(--color-rule);
+    content: "";
+}
+
+.home-step-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 12px;
+    background: var(--color-you-soft);
+    color: var(--color-you-edge);
+}
+
+.home-steps [data-owner="snag"] .home-step-icon {
+    background: var(--color-snag-soft);
+    color: var(--color-snag-edge);
+}
+
+.home-steps [data-owner="history"] .home-step-icon {
+    background: var(--color-gold-soft);
+    color: color-mix(in srgb, var(--color-gold-edge) 65%, var(--color-ink));
+}
+
+@media (min-width: 48rem) {
+    .home-purpose {
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    }
+
+    .home-steps {
+        padding-inline-start: 20px;
+        border-inline-start: 1px solid var(--color-rule);
+    }
+}
+
+@media (max-width: 24rem) {
+    .home-steps li + li::before {
+        content: none;
+    }
+}

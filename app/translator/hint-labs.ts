@@ -1,5 +1,5 @@
 import type { LabId } from "../../engine/translation"
-import { methodNames as dinnerNames } from "../../labs/fair-elections/method-names.fixtures"
+import { hintGiveawayNames as dinnerNames } from "../../labs/fair-elections/method-names.fixtures"
 import { methodNames as secretNames } from "../../labs/secret-messages/method-names.fixtures"
 import { methodNames as qrNames } from "../../labs/torn-qr/method-names.fixtures"
 import { dinnerHintNotes } from "./fair-elections-hint-notes"

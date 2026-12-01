@@ -18,6 +18,7 @@ test("a tile that names its method is refused", () => {
     const leaky: Track = {
         id: "leaky",
         field: "Voting theory",
+        summary: "Find out what makes a vote fair.",
         steps: [
             {
                 id: "a",
@@ -35,6 +36,7 @@ test("a live step needs a source", () => {
     const uncited: Track = {
         id: "uncited",
         field: "Scheduling",
+        summary: "Find ways to fit tasks into the time you have.",
         steps: [
             {
                 id: "a",

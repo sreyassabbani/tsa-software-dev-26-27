@@ -1,120 +1,105 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, Landmark } from "lucide-react"
-import type { CSSProperties } from "react"
+import { ArrowLeft } from "lucide-react"
+import { liveQuestions, upcomingQuestions } from "@/app/home/questions"
 import { useLearnerRecord } from "@/app/lib/use-learner-record"
 import { Screen } from "@/components/stage/screen"
 import { buttonVariants } from "@/components/ui/button"
 import { type MapQuestion, type MapTile, mapState } from "./map-state"
+import { QuestionOpening } from "./opening"
 import { TrackTile } from "./tile"
 import "./track.css"
 
-const rowHeight = 127
-const centerY = 37
-const mapWidth = 1000
-const mapHeight = 224
-const desktopCenter = 49
-const desktopY = (tile: MapTile) => tile.x + 36
+const questions = [...liveQuestions, ...upcomingQuestions]
 
-function TrackConnector({
-    tiles,
-    reached,
-    desktop = false
+export function TrackPage({
+    track
 }: {
-    tiles: readonly MapTile[]
-    reached: number
-    desktop?: boolean
+    track: { id: string; field: string; summary: string; steps: readonly MapQuestion[] }
 }) {
-    const interval = desktop ? mapWidth / tiles.length : rowHeight
-    const bend = interval / 3
-    return (
-        <svg
-            className="track-connector"
-            data-desktop={desktop || undefined}
-            aria-hidden="true"
-            viewBox={
-                desktop ? `0 0 ${mapWidth} ${mapHeight}` : `0 0 100 ${rowHeight * tiles.length}`
-            }
-            preserveAspectRatio="none"
-        >
-            {tiles.slice(1).map((tile, index) => {
-                const prev = tiles[index]
-                if (!prev) return null
-                const from = desktop ? interval * (index + 0.5) : centerY + index * rowHeight
-                const to = from + interval
-                return (
-                    <path
-                        key={tile.step.id}
-                        d={
-                            desktop
-                                ? `M${from} ${desktopY(prev)} C${from + bend} ${desktopY(prev)} ${to - bend} ${desktopY(tile)} ${to} ${desktopY(tile)}`
-                                : `M${prev.x} ${from} C${prev.x} ${from + bend} ${tile.x} ${to - bend} ${tile.x} ${to}`
-                        }
-                        data-reached={index < reached}
-                        vectorEffect="non-scaling-stroke"
-                    />
-                )
-            })}
-        </svg>
-    )
-}
-
-export function TrackPage({ track }: { track: { field: string; steps: readonly MapQuestion[] } }) {
     const record = useLearnerRecord()
-    const { tiles, done, reached } = mapState(track.steps, record)
+    const { tiles, done, featured } = mapState(track.steps, record)
+    const art =
+        featured?.step === track.steps[0]
+            ? questions.find(({ trackId }) => trackId === track.id)?.art
+            : undefined
+    const mapFirst = !featured || featured.status === "done"
+    const map = (
+        <FieldQuestions
+            field={track.field}
+            summary={track.summary}
+            tiles={tiles}
+            done={done}
+            featured={featured}
+            primary={mapFirst}
+        />
+    )
 
     return (
         <Screen
             className="track-screen"
+            width="wide"
             top={
                 <Link
                     to="/"
-                    className={buttonVariants({ tone: "bare", className: "justify-self-start" })}
+                    className={buttonVariants({
+                        tone: "bare",
+                        className: "justify-self-start px-0"
+                    })}
                 >
                     <ArrowLeft size={18} aria-hidden="true" />
-                    Home
+                    All questions
                 </Link>
             }
         >
-            <header className="track-heading">
-                <h1>
-                    <Landmark aria-hidden="true" size={29} />
-                    {track.field}
-                </h1>
-                <p aria-hidden="true">
-                    {done} of {tiles.length} done
-                </p>
-                <progress
-                    value={done}
-                    max={tiles.length}
-                    aria-label={`${done} of ${tiles.length} done`}
-                />
-            </header>
-            <div className="track-map">
-                <div className="track-grid" aria-hidden="true" />
-                <TrackConnector tiles={tiles} reached={reached} />
-                <TrackConnector tiles={tiles} reached={reached} desktop />
-                <ol
-                    aria-label="Questions"
-                    className="track-list"
-                    style={{ "--track-count": tiles.length } as CSSProperties}
-                >
-                    {tiles.map((tile) => (
-                        <li key={tile.step.id} style={{ minHeight: rowHeight }}>
-                            <div
-                                className="track-tile-position"
-                                style={
-                                    {
-                                        "--tile-x": `${tile.x}%`,
-                                        "--tile-top": `${((desktopY(tile) - desktopCenter) / mapHeight) * 100}%`
-                                    } as CSSProperties
-                                }
-                            >
-                                <TrackTile tile={tile} />
-                            </div>
-                        </li>
-                    ))}
-                </ol>
+            <div className="track-layout">
+                {mapFirst ? map : null}
+                {featured ? <QuestionOpening tile={featured} art={art} /> : null}
+                {mapFirst ? null : map}
             </div>
         </Screen>
+    )
+}
+
+function FieldQuestions({
+    field,
+    summary,
+    tiles,
+    done,
+    featured,
+    primary
+}: {
+    field: string
+    summary: string
+    tiles: readonly MapTile[]
+    done: number
+    featured: MapTile | undefined
+    primary: boolean
+}) {
+    const Heading = primary ? "h1" : "h2"
+    const progress = `${done} of ${tiles.length} done`
+
+    return (
+        <section
+            id="field-questions"
+            className="track-map"
+            aria-labelledby="field-title"
+            tabIndex={-1}
+        >
+            <header className="track-map-header">
+                <Heading id="field-title">{field}</Heading>
+                <p>{summary}</p>
+                {tiles.length > 0 ? (
+                    <div className="track-progress">
+                        <span aria-hidden="true">{progress}</span>
+                        <progress value={done} max={tiles.length} aria-label={progress} />
+                    </div>
+                ) : null}
+            </header>
+            <ol aria-label="Questions" className="track-list">
+                {tiles.map((tile) => (
+                    <TrackTile key={tile.step.id} tile={tile} featured={tile === featured} />
+                ))}
+            </ol>
+        </section>
     )
 }

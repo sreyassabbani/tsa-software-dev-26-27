@@ -25,7 +25,7 @@ export type TrackStep = {
     readonly id: string
     /** On the tile. Six words or fewer, a question or situation from life. */
     readonly title: string
-    /** Behind a tap on the tile. One sentence. */
+    /** Shown on the field map. One sentence. */
     readonly situation: string
     readonly lab: TrackStepLab
     /** The method the learner ends up inventing. Never on the tile. */
@@ -39,6 +39,8 @@ export type Track = {
     readonly id: string
     /** The field the questions lead to: "Voting theory". A field, never a method. */
     readonly field: string
+    /** Connects the first situation to the others without giving away the method. */
+    readonly summary: string
     readonly steps: readonly TrackStep[]
 }
 
@@ -55,6 +57,8 @@ export const tracks: readonly Track[] = [
     {
         id: "group-decisions",
         field: "Voting theory",
+        summary:
+            "Explore what makes a vote fair, from picking dinner to sharing seats in Congress.",
         steps: [
             {
                 id: "dinner",
@@ -99,11 +103,13 @@ export const tracks: readonly Track[] = [
     {
         id: "secrets",
         field: "Cryptography",
+        summary:
+            "Find out what it takes to keep a secret, from passing a note to talking in public.",
         steps: [
             {
                 id: "note",
                 title: "Pass a note across the table",
-                situation: "Pass a note across the table while everyone tries to read it.",
+                situation: "Get a note to Maya across the table without Dad reading it.",
                 lab: { kind: "live", route: "/labs/telegram" },
                 idea: "Substitution cipher",
                 source: cite(caesar)
@@ -137,6 +143,7 @@ export const tracks: readonly Track[] = [
     {
         id: "qr-codes",
         field: "Error correction",
+        summary: "Find out how messages survive damage, from a smudged code to a crackly line.",
         steps: [
             {
                 id: "smudge",
@@ -178,6 +185,7 @@ export const tracks: readonly Track[] = [
     {
         id: "cooking",
         field: "Scheduling",
+        summary: "Find ways to make time for everything, from cooking dinner to sharing chores.",
         steps: [
             {
                 id: "oven",
@@ -209,6 +217,7 @@ export const tracks: readonly Track[] = [
     {
         id: "rhythm",
         field: "Music theory",
+        summary: "Explore how sounds fit together, from clapping to tuning a piano.",
         steps: [
             {
                 id: "claps",
@@ -220,7 +229,8 @@ export const tracks: readonly Track[] = [
             {
                 id: "two-drummers",
                 title: "Two drummers, two different beats",
-                situation: "One plays in threes, one in fours. When do they land together?",
+                situation:
+                    "Find when two drummers land together if one plays in threes and one in fours.",
                 lab: { kind: "soon" },
                 idea: "Polyrhythm and least common multiples"
             },
@@ -236,6 +246,7 @@ export const tracks: readonly Track[] = [
     {
         id: "medicine",
         field: "Clinical trials",
+        summary: "Find out what a handful of results can tell you about a whole town.",
         steps: [
             {
                 id: "treatment",
@@ -267,6 +278,8 @@ export const tracks: readonly Track[] = [
     {
         id: "search",
         field: "Graph theory",
+        summary:
+            "Follow connections to solve problems, from sorting search results to finding a way across town.",
         steps: [
             {
                 id: "first-page",
@@ -325,7 +338,7 @@ export function checkTrack(track: Track): readonly TrackProblem[] {
         if (step.title.split(/\s+/).length > maxTitleWords) {
             problems.push({ step: step.id, kind: "title-too-long" })
         }
-        if (namesIdea(`${step.title} ${step.situation}`, step.idea)) {
+        if (namesIdea(`${track.summary} ${step.title} ${step.situation}`, step.idea)) {
             problems.push({ step: step.id, kind: "names-the-idea" })
         }
         if (step.lab.kind === "live" && !step.source) {

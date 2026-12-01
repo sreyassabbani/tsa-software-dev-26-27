@@ -36,26 +36,25 @@ test("marks the first unfinished live question as next, even after a preview", (
         ]
     )
 
-    expect(
-        result.tiles.map(({ status, next, capstone, x }) => [status, next, capstone, x])
-    ).toEqual([
-        ["done", false, false, 50],
-        ["soon", false, false, 73],
-        ["in progress", true, false, 50],
-        ["done", false, true, 27]
+    expect(result.tiles.map(({ status }) => status)).toEqual([
+        "done",
+        "soon",
+        "in progress",
+        "done"
     ])
+    expect(result.featured?.step.id).toBe("question-two")
     expect(result.done).toBe(2)
-    expect(result.reached).toBe(3)
 })
 
-test("stops at the completed question when all remaining questions are previews", () => {
+test("features the completed question when all remaining questions are previews", () => {
     const result = mapState([live("one"), soon], [finish("one")])
 
-    expect(result.reached).toBe(0)
-    expect(result.tiles.some(({ next }) => next)).toBe(false)
-    expect(result.tiles.at(-1)).toMatchObject({ capstone: true, status: "soon" })
+    expect(result.featured).toMatchObject({ step: { id: "question-one" }, status: "done" })
 })
 
-test("leaves the whole connector dashed for a field of previews", () => {
-    expect(mapState([soon], [])).toMatchObject({ done: 0, reached: -1 })
+test("features the first preview when every question is coming soon", () => {
+    expect(mapState([soon], [])).toMatchObject({
+        done: 0,
+        featured: { step: soon, status: "soon" }
+    })
 })

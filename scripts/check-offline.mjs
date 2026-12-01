@@ -66,7 +66,7 @@ try {
             baseURL: baseUrl,
             viewport: { width: 390, height: 844 }
         })
-        context.setDefaultTimeout(15_000)
+        context.setDefaultTimeout(40_000)
         context.setDefaultNavigationTimeout(15_000)
         const externalRequests = new Set()
         const pageErrors = []

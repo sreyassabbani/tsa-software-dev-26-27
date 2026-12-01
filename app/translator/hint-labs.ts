@@ -30,15 +30,40 @@ export const hintLabs: Record<LabId, HintLab> = {
     "secret-messages": {
         notes: {
             situation:
-                "The student wants to write a note their friend can read and someone else can't."
+                "The student is passing a note to Maya and wants Maya to read it before Dad can.",
+            examples: [
+                {
+                    sentence: "I'd move each letter a bit further",
+                    hint: "How would Maya know how far you moved a letter?",
+                    understood: ["move each letter"],
+                    unclear: ["a bit further"]
+                },
+                {
+                    sentence: "Use our word",
+                    hint: 'What would Maya do with "our word" when she gets the note?',
+                    understood: [],
+                    unclear: ["our word"]
+                },
+                {
+                    sentence: "make it look weird",
+                    hint: "What would the first letter look like when you're done?",
+                    understood: [],
+                    unclear: ["look weird"]
+                }
+            ]
         },
         names: secretNames,
         moves: [
-            /\bshift|\bmove\w*\s+(?:each|every|the)\s+letter|\bskip/i,
+            /\bshift|\bmov(?:e|es|ed|ing)\b.*\b(?:letter|places?)\b|\bskip/i,
             /\bswap|\bsubstitut|\breplac|\bswitch/i,
-            /\bkey(?:word)?s?\b|\bpad\b|\bpassword/i,
-            /\brevers|\bbackwards?\b|\bscrambl|\bshuffl/i,
-            /\bnumbers?\b|\balphabet/i
+            /\bkey(?:word)?s?\b|\bpad\b|\bpassword|\bsecret\s+word/i,
+            /\brevers|\bbackwards?\b|\bshuffl|\bout of order|\blast to first/i,
+            /\bnumbers?\b|\bdigits?\b/i,
+            /\balphabet/i,
+            /\brows?\b|\bcolumns?\b|\bgrid\b/i,
+            /\bextra\b|\bdecoy|\bdumm(?:y|ies)\b|\b(?:add|insert)\w*\s+(?:\w+\s+){0,2}letters?\b/i,
+            /\brandom|\bfresh\s+(?:letters?|list)|\bonce\s+per\s+note/i,
+            /\brepeat|\bagain and again\b|\bloop|\bcycl(?:e|ing)/i
         ]
     },
     "torn-qr": {

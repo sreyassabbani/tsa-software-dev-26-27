@@ -1,5 +1,13 @@
 {
     "secret-messages": {
+        "move every letter three places along.": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "steps": [{ "kind": "move", "amount": { "kind": "fixed", "by": 3 } }]
+                }
+            ]
+        },
         "move every letter one forward": {
             "kind": "readings",
             "readings": [

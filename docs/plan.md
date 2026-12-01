@@ -18,7 +18,7 @@ What we're building now, what's cut, and which issues can run at the same time. 
 - #53: QR codes (rebuild on the existing `labs/torn-qr` engine)
 - #54: search ranking (rebuild on `labs/ranking-web`, which needs a translator)
 - #31: cooking · #30: claps · #39: treatment (new engines; earlier designs in `docs/pathways/`)
-- #55: hints from a live model (GPT-6.1 Terra) when a sentence can't be read; also makes Terra the demo's translator
+- ~~#55~~ done: live Terra hints and translation (see `docs/software-dev/hint-eval.md`; re-run the eval after 2026-12-04)
 
 The other questions on each map stay "Coming soon". Build more only if time allows after these.
 

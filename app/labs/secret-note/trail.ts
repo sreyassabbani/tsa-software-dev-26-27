@@ -4,6 +4,8 @@
  * follow. Snag's verdicts are not stored here: they are recomputed from the rule
  * and year, so a saved trail can never carry a made-up result.
  */
+
+import type { HintReply } from "@/app/translator/hint"
 import type { NotACipher } from "@/engine/translation"
 import type { DetailKey } from "@/labs/secret-messages/details"
 import type { Rule } from "@/labs/secret-messages/rule"
@@ -31,7 +33,12 @@ export type NoteCard =
           readonly answer: string
       }
     | { readonly kind: "compare"; readonly writing: Writing; readonly rules: readonly Rule[] }
-    | { readonly kind: "unreadable"; readonly writing: Writing; readonly reason: Unreadable }
+    | {
+          readonly kind: "unreadable"
+          readonly writing: Writing
+          readonly reason: Unreadable
+          readonly help?: HintReply | { readonly kind: "pending" }
+      }
     | {
           readonly kind: "unseen"
           readonly writing: Writing

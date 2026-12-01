@@ -1,8 +1,9 @@
-/** Card 6: who else had the learner's idea. Card 7: somewhere else it works. */
 import { History } from "lucide-react"
+import { RealWorldCard } from "@/components/stage/real-world-card"
+import { RuleReveal } from "@/components/stage/rule-evidence"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { type ChoiceList, Choices, Letters, More, Opening, Sources } from "./parts"
-import { runSample } from "./sample"
+import { outsideExample } from "./sample"
 import { elsewhere, history, type RevealId, reveals } from "./script"
 import { splitOpening } from "./sentences"
 import { type Writing, yourWords } from "./writing"
@@ -15,7 +16,6 @@ export function HistoryCard({
 }: {
     writing: Writing
     family?: RevealId
-    /** For an idea with no match: one sentence about what happened to the note. */
     unknownLine: string
     choices?: ChoiceList
 }) {
@@ -23,8 +23,11 @@ export function HistoryCard({
     if (!family) {
         return (
             <>
-                <Opening>{history.none(yours[0] ?? "")}</Opening>
+                <Opening>{history.noMatch}</Opening>
                 <p>{unknownLine}</p>
+                <More label={writing.way === "hand" ? history.youHand : history.you}>
+                    <blockquote className="break-words">{yours.join(" ")}</blockquote>
+                </More>
                 <Choices choices={choices} />
             </>
         )
@@ -32,12 +35,11 @@ export function HistoryCard({
     const reveal: (typeof reveals)[RevealId] & {
         say?: string
         passage?: { text: string; translator?: string }
-        table?: { heading: string; rows: readonly string[] }
     } = reveals[family]
     const [first, rest] = reveal.say ? splitOpening(reveal.say) : ["", ""]
     return (
         <>
-            <Opening>{history.exact}</Opening>
+            <Opening>{family === "caesar" ? history.exact : history.related}</Opening>
             {first ? <p>{first}</p> : null}
             {rest ? (
                 <More label={elsewhere.how}>
@@ -48,43 +50,38 @@ export function HistoryCard({
                 <History size={20} aria-hidden="true" />
                 {reveal.name}
             </h3>
-            <div className="note-compare">
-                <section>
-                    <h4 className="section-label">
-                        {writing.way === "hand" ? history.youHand : history.you}
-                    </h4>
-                    <ul className="note-quote">
-                        {yours.map((line) => (
-                            <li key={line}>{writing.way === "hand" ? line : <q>{line}</q>}</li>
-                        ))}
-                    </ul>
-                </section>
-                <section>
-                    <h4 className="section-label">{reveal.who}</h4>
-                    {reveal.passage ? (
-                        <blockquote className="note-quote">
-                            <q>{reveal.passage.text}</q>
-                            {reveal.passage.translator ? (
-                                <span className="text-ink-soft text-sm">
-                                    {" "}
-                                    · {history.translated(reveal.passage.translator)}
-                                </span>
-                            ) : null}
-                        </blockquote>
-                    ) : null}
-                    {reveal.table ? (
-                        <figure className="note-letters">
-                            <figcaption>“{reveal.table.heading}”</figcaption>
-                            {reveal.table.rows.map((row) => (
-                                <p key={row} className="font-mono">
-                                    {row}
-                                </p>
+            <RuleReveal
+                yours={
+                    <div className="note-reveal-side rounded-tile bg-you-soft p-2 sm:p-3">
+                        <p className="section-label">
+                            {writing.way === "hand" ? history.youHand : history.you}
+                        </p>
+                        <ul className="note-quote break-words">
+                            {yours.map((line, index) => (
+                                <li key={`${index}-${line}`}>
+                                    {writing.way === "hand" ? line : <q>{line}</q>}
+                                </li>
                             ))}
-                        </figure>
-                    ) : null}
-                    <Sources links={[reveal.source]} />
-                </section>
-            </div>
+                        </ul>
+                    </div>
+                }
+                theirs={
+                    <div className="note-reveal-side rounded-tile bg-gold-soft p-2 sm:p-3">
+                        <p className="section-label">{reveal.who}</p>
+                        {reveal.passage ? (
+                            <blockquote className="note-quote">
+                                <q>{reveal.passage.text}</q>
+                                {reveal.passage.translator ? (
+                                    <span className="text-ink-soft text-sm">
+                                        {history.translated(reveal.passage.translator)}
+                                    </span>
+                                ) : null}
+                            </blockquote>
+                        ) : null}
+                        <Sources links={[reveal.source]} />
+                    </div>
+                }
+            />
             <Choices choices={choices} />
         </>
     )
@@ -103,54 +100,66 @@ export function ElsewhereCard({
     onRead?: () => void
     onRestart?: () => void
 }) {
-    const place =
-        family === "caesar"
-            ? elsewhere.geocache
-            : family === "substitution"
-              ? elsewhere.goldBug
-              : undefined
-    const sample = place && runSample(rule, place.sample)
-    const restart = onRestart && [{ label: elsewhere.restart, onClick: onRestart }]
-    if (!place || sample?.kind !== "round-trip") {
+    const example = outsideExample(rule, family)
+    const restart = onRestart && { label: elsewhere.restart, onClick: onRestart }
+    if (!example) {
         return (
-            <>
-                <Opening>{elsewhere.none}</Opening>
-                <p className="text-ink-soft text-sm">{elsewhere.tls.body}</p>
-                <p>{elsewhere.tls.more}</p>
-                <Sources links={[elsewhere.tls.source]} />
-                <Choices choices={restart} />
-            </>
+            <RealWorldCard
+                title={elsewhere.tls.body}
+                source={{ href: elsewhere.tls.source.url, label: elsewhere.tls.source.label }}
+            >
+                {(sourceLink) => (
+                    <>
+                        <p>{elsewhere.tls.more}</p>
+                        <More label={history.source}>{sourceLink}</More>
+                        <Choices choices={[restart]} />
+                    </>
+                )}
+            </RealWorldCard>
         )
     }
+    const { place, sample } = example
     return (
-        <>
-            <Opening>{elsewhere.opening}</Opening>
-            <p>{place.body}</p>
-            <More label={elsewhere.how}>
-                <p>{place.more}</p>
-                <Sources links={[place.source]} />
-            </More>
-            <div className="grid gap-2">
-                <Letters label={place.label} text={place.sample} />
-                <Letters label={elsewhere.yours} text={sample.scrambled} />
-                {place === elsewhere.geocache ? (
-                    <Letters
-                        label={elsewhere.geocache.theirs}
-                        text={elsewhere.geocache.scrambled}
+        <RealWorldCard
+            title={elsewhere.opening}
+            source={{ href: place.source.url, label: place.source.label }}
+        >
+            {(sourceLink) => (
+                <>
+                    <p>{place.body}</p>
+                    <More label={elsewhere.how}>
+                        <p>{place.more}</p>
+                        {sourceLink}
+                    </More>
+                    <div className="grid gap-2">
+                        <Letters label={place.label} text={place.sample} />
+                        <Letters label={elsewhere.yours} text={sample.scrambled} />
+                        {place === elsewhere.geocache ? (
+                            <Letters
+                                label={elsewhere.geocache.theirs}
+                                text={elsewhere.geocache.scrambled}
+                            />
+                        ) : null}
+                    </div>
+                    {read ? (
+                        <output
+                            className="font-semibold"
+                            tabIndex={-1}
+                            ref={(node) => {
+                                if (onRead) node?.focus({ preventScroll: true })
+                            }}
+                        >
+                            {elsewhere.readBack(sample.back)}
+                        </output>
+                    ) : null}
+                    <Choices
+                        choices={[
+                            !read && onRead && { label: place.read, onClick: onRead },
+                            read && restart
+                        ]}
                     />
-                ) : null}
-            </div>
-            {read ? (
-                <p className="font-semibold" aria-live="polite">
-                    {elsewhere.readBack(sample.back)}
-                </p>
-            ) : null}
-            <Choices
-                choices={[
-                    !read && onRead && { label: place.read, onClick: onRead },
-                    ...(read ? (restart ?? []) : [])
-                ]}
-            />
-        </>
+                </>
+            )}
+        </RealWorldCard>
     )
 }

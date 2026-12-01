@@ -1,44 +1,41 @@
-/** The cards between the learner's words and their steps: a question, a choice, or a gap. */
-import { useId, useState } from "react"
-import { formatScrambled } from "@/app/labs/secret-messages/rule-view"
+import { useId } from "react"
+import { symbolsOf } from "@/app/labs/secret-messages/rule-view"
 import { describeRule } from "@/labs/secret-messages/describe"
 import type { Rule } from "@/labs/secret-messages/rule"
-import { createRule } from "@/labs/secret-messages/rule-create"
 import { encryptRule } from "@/labs/secret-messages/rule-run"
-import { type ChoiceList, Choices, Opening } from "./parts"
-import { compare, detail, hand, unreadable } from "./script"
-import type { Unreadable } from "./trail"
-import { message, type Writing } from "./writing"
-
-/** The opening of the note as a rule would send it. */
-export const openingAfter = (rule: Rule, length = 28) =>
-    `${formatScrambled(message.text, encryptRule(rule, message)).slice(0, length)}…`
+import { type ChoiceList, Choices, More, Opening } from "./parts"
+import { Tape } from "./playback"
+import { runSample } from "./sample"
+import { compare, detail } from "./script"
+import { answer as addAnswer, message, sentenceLimit, spoken, type Writing } from "./writing"
 
 export function DetailCard({
     writing,
     question,
     answer,
     onAnswer,
-    onSubmit
+    onSubmit,
+    onEdit
 }: {
     writing: Writing
     question: keyof typeof detail.questions
     answer: string
     onAnswer?: (answer: string) => void
     onSubmit?: () => void
+    onEdit?: () => void
 }) {
     const id = useId()
+    const tooLong = spoken(addAnswer(writing, question, answer)).length > sentenceLimit
     return (
         <>
-            <Opening>{detail.opening(writing.sentence.trim())}</Opening>
-            <p>{detail.need}</p>
+            <Opening>{detail.title}</Opening>
             <p className="font-semibold">{detail.questions[question]}</p>
             {onAnswer ? (
                 <form
                     className="grid max-w-xl gap-3"
                     onSubmit={(event) => {
                         event.preventDefault()
-                        if (answer.trim()) onSubmit?.()
+                        if (answer.trim() && !tooLong) onSubmit?.()
                     }}
                 >
                     <label htmlFor={id} className="text-ink-soft text-sm">
@@ -51,17 +48,24 @@ export function DetailCard({
                         maxLength={120}
                         onChange={(event) => onAnswer(event.target.value)}
                     />
+                    {tooLong ? <output>{detail.tooLong}</output> : null}
                     <Choices
                         choices={[
                             {
                                 label: detail.submit,
-                                disabled: !answer.trim(),
+                                disabled: !answer.trim() || tooLong,
                                 onClick: () => onSubmit?.()
-                            }
+                            },
+                            onEdit && { label: compare.changeWords, quiet: true, onClick: onEdit }
                         ]}
                     />
                 </form>
-            ) : null}
+            ) : (
+                answer && <p className="break-words">{answer}</p>
+            )}
+            <More label={detail.said}>
+                <p className="break-words">{detail.opening(writing.sentence.trim())}</p>
+            </More>
         </>
     )
 }
@@ -79,122 +83,66 @@ export function CompareCard({
     onPick?: (rule: Rule) => void
     choices?: ChoiceList
 }) {
+    const outputs = rules.map((rule) => encryptRule(rule, message))
+    const same = new Set(outputs).size === 1
+    const sample =
+        same &&
+        compare.samples.find(
+            (text) => new Set(rules.map((rule) => runSample(rule, text).scrambled)).size > 1
+        )
+    const tokens = (sample ? rules.map((rule) => runSample(rule, sample).scrambled) : outputs).map(
+        symbolsOf
+    )
+    const first = tokens[0] ?? []
+    const difference = Math.max(
+        0,
+        Array.from(
+            { length: Math.max(...tokens.map((row) => row.length)) },
+            (_, index) => index
+        ).find((index) => tokens.some((row) => row[index] !== first[index])) ?? 0
+    )
+    const start = Math.max(0, difference - 3)
     return (
         <>
-            <Opening>{compare.opening(rules.length, writing.way)}</Opening>
-            <p>{compare.each}</p>
+            <Opening>{writing.way === "words" ? compare.title : compare.handTitle}</Opening>
+            <p>{same ? compare.same : compare.each}</p>
+            {sample ? (
+                <p className="paper-tape">
+                    {compare.sample} · {sample}
+                </p>
+            ) : null}
             <ol className="note-ways">
-                {rules.map((rule, at) => (
-                    <li key={JSON.stringify(rule)} data-picked={picked === rule || undefined}>
-                        <p className="section-label">{compare.way(at + 1)}</p>
-                        <ol className="note-step-lines">
-                            {describeRule(rule).map((line) => (
-                                <li key={line}>{line}</li>
-                            ))}
-                        </ol>
-                        <p className="paper-tape break-words">{openingAfter(rule)}</p>
-                        {onPick ? (
-                            <Choices
-                                choices={[
-                                    { label: compare.meant(at + 1), onClick: () => onPick(rule) }
-                                ]}
+                {rules.map((rule, at) => {
+                    const [first, ...rest] = describeRule(rule)
+                    return (
+                        <li key={JSON.stringify(rule)} data-picked={picked === rule || undefined}>
+                            <Tape
+                                label={compare.way(at + 1)}
+                                tokens={tokens[at]?.slice(start, start + 8) ?? []}
                             />
-                        ) : null}
-                    </li>
-                ))}
+                            <p>{first}</p>
+                            {rest.length ? (
+                                <More label={compare.more}>
+                                    {rest.map((line) => (
+                                        <p key={line}>{line}</p>
+                                    ))}
+                                </More>
+                            ) : null}
+                            {onPick ? (
+                                <Choices
+                                    choices={[
+                                        {
+                                            label: compare.meant(at + 1),
+                                            onClick: () => onPick(rule)
+                                        }
+                                    ]}
+                                />
+                            ) : null}
+                        </li>
+                    )
+                })}
             </ol>
             <Choices choices={choices} />
-        </>
-    )
-}
-
-export function unreadableLine(reason: Unreadable, sentence: string): string {
-    switch (reason.kind) {
-        case "named-method":
-            return unreadable.namedMethod
-        case "not-a-cipher":
-            return unreadable.notACipher[reason.what] ?? unreadable.unsupported(sentence)
-        case "unsupported":
-            return unreadable.unsupported(sentence)
-        case "offline":
-            return unreadable.offline
-        case "unavailable":
-            return unreadable.unavailable
-    }
-}
-
-export function UnseenCard({
-    rule,
-    unseen,
-    onUse,
-    onLeave
-}: {
-    rule: Rule
-    unseen: readonly string[]
-    onUse?: (rule: Rule) => void
-    onLeave?: () => void
-}) {
-    const [put, setPut] = useState<Readonly<Record<string, string>>>({})
-    const table = rule.steps.find((step) => step.kind === "replace")
-    const filled = Object.entries(put).filter(([, to]) => to.trim())
-    const made =
-        table?.kind === "replace" && filled.length > 0
-            ? createRule(
-                  {
-                      steps: rule.steps.map((step) =>
-                          step === table
-                              ? {
-                                    ...table,
-                                    table: [
-                                        ...table.table,
-                                        ...filled.map(([from, to]) => ({
-                                            from,
-                                            to: to.trim().toUpperCase()
-                                        }))
-                                    ]
-                                }
-                              : step
-                      )
-                  },
-                  { letters: message.letters.length }
-              )
-            : undefined
-    return (
-        <>
-            <Opening>{hand.unseen(unseen)}</Opening>
-            {onUse ? (
-                <>
-                    <div className="flex flex-wrap gap-3">
-                        {unseen.map((letter) => (
-                            <label key={letter} className="flex items-center gap-1 font-mono">
-                                <span aria-hidden="true">{letter} →</span>
-                                <input
-                                    aria-label={hand.unseenLabel(letter)}
-                                    className="field w-14 text-center font-mono uppercase"
-                                    maxLength={2}
-                                    value={put[letter] ?? ""}
-                                    onChange={(event) =>
-                                        setPut({ ...put, [letter]: event.target.value })
-                                    }
-                                />
-                            </label>
-                        ))}
-                    </div>
-                    {made?.kind === "invalid" ? (
-                        <p className="text-fail text-sm">{made.reason}</p>
-                    ) : null}
-                    <Choices
-                        choices={[
-                            {
-                                label: hand.useLetters,
-                                disabled: made?.kind !== "valid",
-                                onClick: () => made?.kind === "valid" && onUse(made.rule)
-                            },
-                            { label: hand.leaveLetters, quiet: true, onClick: () => onLeave?.() }
-                        ]}
-                    />
-                </>
-            ) : null}
         </>
     )
 }

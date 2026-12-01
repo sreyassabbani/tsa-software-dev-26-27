@@ -7,6 +7,7 @@ import { formatScrambled } from "@/app/labs/secret-messages/rule-view"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { decryptRule, runRule, writeScrambled } from "@/labs/secret-messages/rule-run"
 import { shapeOf } from "@/labs/secret-messages/shape"
+import { elsewhere, type RevealId } from "./script"
 
 export type Sample =
     /** `scrambled` is laid out like the sample; `back` is what undoing the steps gives. */
@@ -38,4 +39,16 @@ export function runSample(rule: Rule, text: string): Sample {
     return back === letters
         ? { kind: "round-trip", scrambled, back: inCase(text, back) }
         : { kind: "one-way", scrambled }
+}
+
+export function outsideExample(rule: Rule, family?: RevealId) {
+    const place =
+        family === "caesar"
+            ? elsewhere.geocache
+            : family === "substitution"
+              ? elsewhere.goldBug
+              : undefined
+    if (!place) return
+    const sample = runSample(rule, place.sample)
+    return sample.kind === "round-trip" ? { place, sample } : undefined
 }

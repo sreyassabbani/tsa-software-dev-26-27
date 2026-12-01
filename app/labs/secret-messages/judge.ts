@@ -60,6 +60,7 @@ export type Judgement =
           readonly usedPadKeys: readonly string[]
           /** With `every`: the ids of each technique that read the message on its own. */
           readonly broke?: readonly string[]
+          readonly proofs?: Readonly<Record<string, Evidence>>
       }
 
 /** How a year reads on screen when the data gives no wording of its own. */
@@ -103,6 +104,17 @@ export function judge({ text, rule, era, seed, usedPadKeys, every }: JudgeReques
                       year: attack.nextThreat.year
                   }
               }
+    const proofs = every
+        ? Object.fromEntries(
+              arsenal.knownAt(era).flatMap((technique) => {
+                  if (attack.kind === "broken" && attack.technique === technique) {
+                      return [[technique.id, attack.evidence] as const]
+                  }
+                  const result = technique.attempt(invention)
+                  return result.kind === "broke" ? [[technique.id, result.evidence] as const] : []
+              })
+          )
+        : undefined
     return {
         kind: "judged",
         ciphertext: invention.ciphertext,
@@ -112,15 +124,6 @@ export function judge({ text, rule, era, seed, usedPadKeys, every }: JudgeReques
                 ? { kind: "recognized", family: dated(recognition.family) }
                 : { kind: "unknown" },
         usedPadKeys: made.usedPadKeys,
-        ...(every && {
-            broke: arsenal
-                .knownAt(era)
-                .filter((technique) =>
-                    attack.kind === "broken" && attack.technique === technique
-                        ? true
-                        : technique.attempt(invention).kind === "broke"
-                )
-                .map(({ id }) => id)
-        })
+        ...(proofs && { broke: Object.keys(proofs), proofs })
     }
 }

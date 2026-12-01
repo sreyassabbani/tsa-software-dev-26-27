@@ -1,7 +1,6 @@
 /** Finished cards fold to one line each, colored by who spoke: you, Snag, or history. */
 import {
     BookOpenCheck,
-    ChevronDown,
     Compass,
     Copy,
     Hand,
@@ -18,7 +17,6 @@ import {
     UserRoundCheck,
     UserRoundX
 } from "lucide-react"
-import { type ReactNode, useState } from "react"
 import { detail as detailCopy, folded } from "./script"
 import { mayaCanRead } from "./steps-card"
 import type { Kind, NoteCard } from "./trail"
@@ -92,81 +90,4 @@ export function summary(card: NoteCard, judged?: Judged): Row {
         case "elsewhere":
             return { Icon: Compass, value: folded.elsewhere }
     }
-}
-
-function RowValue({ row: { Icon, value } }: { row: Row }) {
-    return (
-        <span className="dinner-row-value">
-            <Icon size={17} aria-hidden="true" className="dinner-owner-icon" />
-            <span className="dinner-row-text">{value}</span>
-        </span>
-    )
-}
-
-export function TrailToggle({
-    row,
-    owner,
-    count,
-    expanded,
-    controls,
-    onToggle
-}: {
-    row: Row
-    owner: string
-    count: number
-    expanded: boolean
-    controls: string
-    onToggle: () => void
-}) {
-    return (
-        <button
-            type="button"
-            className="owner-card dinner-trail-toggle"
-            data-owner={owner}
-            aria-controls={controls}
-            aria-expanded={expanded}
-            onClick={onToggle}
-        >
-            <span>
-                {folded.title(count)}
-                <span className="sr-only">. {row.value}</span>
-            </span>
-            <span className="dinner-trail-latest" aria-hidden="true">
-                <RowValue row={row} />
-            </span>
-            <ChevronDown size={16} aria-hidden="true" className="dinner-chevron" />
-        </button>
-    )
-}
-
-export function CompletedCard({
-    row,
-    owner,
-    children
-}: {
-    row: Row
-    owner: string
-    children: ReactNode
-}) {
-    // Mount the card's evidence on first open and keep it for later visits.
-    const [visited, setVisited] = useState(false)
-    return (
-        <details
-            className="owner-card dinner-completed"
-            data-owner={owner}
-            onToggle={(event) => {
-                if (event.currentTarget.open) setVisited(true)
-            }}
-        >
-            <summary aria-label={row.value}>
-                <RowValue row={row} />
-                <ChevronDown size={16} aria-hidden="true" className="dinner-chevron" />
-            </summary>
-            {visited ? (
-                <div className="dinner-fold">
-                    <div className="dinner-card">{children}</div>
-                </div>
-            ) : null}
-        </details>
-    )
 }

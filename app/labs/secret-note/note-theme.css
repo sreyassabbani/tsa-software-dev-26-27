@@ -113,6 +113,37 @@
     overflow: hidden;
 }
 
+.note-row [role="img"] > span {
+    min-inline-size: 1.2rem;
+}
+
+.note-lab [data-owner="snag"] {
+    --tally-highlight: var(--color-snag-edge);
+}
+
+.note-repeat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.note-repeat mark,
+.note-unclear {
+    background: color-mix(in srgb, var(--color-snag) 20%, transparent);
+    color: inherit;
+}
+
+.note-understood {
+    background: var(--color-you-soft);
+    color: inherit;
+}
+
+.note-unclear {
+    text-decoration: underline dashed var(--color-snag-edge);
+    text-underline-offset: 0.2em;
+}
+
 .note-step-number {
     margin-inline-end: 0.5rem;
     color: var(--color-ink-soft);

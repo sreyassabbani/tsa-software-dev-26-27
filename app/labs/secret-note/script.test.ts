@@ -61,39 +61,32 @@ describe("text budget (AGENTS.md rule 15)", () => {
 
 describe("every card opening (rule 15)", () => {
     const openings = [
-        hand.first,
+        hand.firstTitle,
         hand.anotherOpening,
-        hand.toWords,
-        hand.needsMore("The birthday card"),
-        hand.mismatch("The birthday card"),
-        hand.unseen(["J", "Q"]),
+        hand.wordsTitle,
+        hand.moreTitle,
+        hand.mismatchTitle,
+        hand.unseenTitle,
         compare.edited,
         compare.next,
-        compare.opening(2, "words"),
-        detail.opening("use a word"),
-        unreadable.namedMethod,
-        unreadable.notACipher.hiding,
-        unreadable.notACipher["code-words"],
-        unreadable.unsupported("hide it"),
-        unreadable.offline,
-        unreadable.unavailable,
+        compare.title,
+        compare.handTitle,
+        detail.title,
+        unreadable.title,
         steps.opening,
         maya.yes,
-        maya.stuck(1, "*", "E", ["A", "E", "I"]),
+        maya.stuck(1),
         change.opening,
         history.exact,
-        history.none("hide it"),
-        elsewhere.opening
+        history.noMatch,
+        history.related,
+        elsewhere.opening,
+        elsewhere.tls.body
     ]
-    // The script's own wording for the closing card runs one word long; kept word for word.
-    const scriptWording = [elsewhere.none]
     test.each(openings)("the heading of “%s” is one short sentence", (opening) => {
         const [heading] = splitOpening(opening)
         expect(sentences(heading)).toHaveLength(1)
-        expect(words(heading)).toBeLessThanOrEqual(12)
-    })
-    test("the long closing line is the script's and is listed", () => {
-        expect(words(scriptWording[0] ?? "")).toBe(13)
+        expect(words(heading)).toBeLessThanOrEqual(8)
     })
 })
 

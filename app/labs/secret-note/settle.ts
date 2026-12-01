@@ -71,7 +71,12 @@ export function fromWords(
                         : { kind: "not-a-cipher", what: result.what }
             }
         case "unsupported":
-            return { kind: "unreadable", writing, reason: { kind: "unsupported" } }
+            return {
+                kind: "unreadable",
+                writing,
+                reason: { kind: "unsupported" },
+                help: { kind: "pending" }
+            }
         case "unavailable":
             return {
                 kind: "unreadable",

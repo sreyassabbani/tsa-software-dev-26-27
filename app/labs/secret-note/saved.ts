@@ -3,9 +3,11 @@
  * field by field, every rule goes through the engine's constructor again, and a
  * trail with any card that doesn't fit the one before it is dropped whole.
  */
+import { readHint } from "@/app/translator/hint"
 import { type DetailKey, detailKeys } from "@/labs/secret-messages/details"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { createRule } from "@/labs/secret-messages/rule-create"
+import { type Era, years } from "./script"
 import {
     canFollow,
     type HandOpening,
@@ -78,8 +80,8 @@ function readReason(value: unknown): Unreadable {
 
 const openings: readonly HandOpening[] = ["first", "another", "next", "more", "mismatch"]
 const year = (value: unknown) => {
-    if (!Number.isSafeInteger(value)) throw new Error("A try needs a year.")
-    return value as number
+    if (typeof value !== "number" || !Object.hasOwn(years, value)) throw new Error("Unknown year.")
+    return value as Era
 }
 
 function readCard(value: unknown): NoteCard {
@@ -103,8 +105,20 @@ function readCard(value: unknown): NoteCard {
         case "compare":
             if (!Array.isArray(value.rules)) throw new Error("No ways to compare.")
             return { kind: "compare", writing, rules: value.rules.slice(0, 6).map(readRule) }
-        case "unreadable":
-            return { kind: "unreadable", writing, reason: readReason(value.reason) }
+        case "unreadable": {
+            const help = value.help
+            return {
+                kind: "unreadable",
+                writing,
+                reason: readReason(value.reason),
+                ...(isData(help) && {
+                    help:
+                        help.kind === "pending"
+                            ? { kind: "pending" }
+                            : readHint("secret-messages", help, writing.sentence.trim())
+                })
+            }
+        }
         case "unseen": {
             const unseen = Array.isArray(value.unseen)
                 ? value.unseen.filter((one): one is string => /^[A-Z]$/.test(String(one)))
@@ -139,25 +153,26 @@ export function readTrail(value: unknown): NoteTrail | undefined {
     }
 }
 
-export function loadTrail(): NoteTrail | undefined {
+export function loadRun(): { trail: NoteTrail; runId?: string } | undefined {
     try {
         const raw = window.localStorage.getItem(savedKey)
-        return raw ? readTrail(JSON.parse(raw)) : undefined
+        const saved: unknown = raw ? JSON.parse(raw) : undefined
+        const trail = readTrail(saved)
+        return trail
+            ? {
+                  trail,
+                  runId: isData(saved) && typeof saved.runId === "string" ? saved.runId : undefined
+              }
+            : undefined
     } catch {
         return
     }
 }
 
-export function saveTrail(trail: NoteTrail): void {
+export function saveTrail(trail: NoteTrail, runId: string): void {
     try {
-        window.localStorage.setItem(savedKey, JSON.stringify({ trail }))
+        window.localStorage.setItem(savedKey, JSON.stringify({ trail, runId }))
     } catch {
         // Private mode or a full disk: the trail still works for this visit.
     }
-}
-
-/** Whether this device has a trail in progress, for the start page. */
-export const hasSavedTrail = () => {
-    const trail = loadTrail()
-    return trail !== undefined && trail.length > 1
 }

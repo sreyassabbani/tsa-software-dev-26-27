@@ -63,3 +63,11 @@ test("a year that held is one row for everything known then", () => {
     const rows = replayRows([{ kind: "held", era: 1586 }], ["kasiski"], knownAt)
     expect(rows).toEqual([{ technique: undefined, era: 1586, before: false, now: false }])
 })
+
+test("attempts on separate versions keep separate rows and recover their own clues", () => {
+    const reading = earlierFrom(1586, judged(shift, 1586).outcome)
+    const current = judged(shift, 1883, true)
+    const rows = replayRows([reading, reading], current.broke ?? [], knownAt)
+    expect(rows).toHaveLength(2)
+    expect(current.proofs?.["captured-instructions"]?.kind).toBe("captured-instructions")
+})

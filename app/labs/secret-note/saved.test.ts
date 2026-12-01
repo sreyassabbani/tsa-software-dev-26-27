@@ -49,3 +49,13 @@ test("no verdict is stored, so none can be made up", () => {
     })
     expect(read?.at(-1)).toEqual({ kind: "attack", rule: expect.anything(), era: 1586 })
 })
+
+test("an unsupported year cannot crash a resumed attack card", () => {
+    const trail = [
+        { kind: "note", writing },
+        { kind: "steps", writing, rule: shift },
+        { kind: "maya", writing, rule: shift },
+        { kind: "attack", rule: shift, era: 2000 }
+    ]
+    expect(readTrail({ trail })).toBeUndefined()
+})

@@ -59,14 +59,16 @@ const group = {
     }
 } as const
 
+const secret = {
+    icon: Lock,
+    art: SecretsArt,
+    ask: "How do you keep a message secret?",
+    situation: "Pass a note to Maya without Dad reading it.",
+    trackId: "secrets",
+    link: { to: "/labs/telegram" }
+} as const
+
 const upcoming: readonly (Question | IllustratedQuestion)[] = [
-    {
-        icon: Lock,
-        art: SecretsArt,
-        ask: "How do you keep a message secret?",
-        situation: "Pass a note across the table while everyone tries to read it.",
-        trackId: "secrets"
-    },
     {
         icon: QrCode,
         art: QrCodesArt,
@@ -113,6 +115,10 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
 
 const upcomingCards = upcoming.filter((question) => "art" in question)
 const fieldsById = new Map(tracks.map(({ id, field }) => [id, field]))
+const liveLabs = new Map<string, string>([
+    [group.trackId, "fair-elections"],
+    [secret.trackId, "telegram"]
+])
 
 function QuestionCardContent({
     question,
@@ -172,9 +178,10 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
     return (
         <section aria-label="Questions" className="home-questions">
             <ul className="home-question-list">
-                {[group, ...upcomingCards].map((question) => {
+                {[group, secret, ...upcomingCards].map((question) => {
                     const { trackId } = question
-                    const live = trackId === group.trackId
+                    const labId = liveLabs.get(trackId)
+                    const live = labId !== undefined
                     return (
                         <li key={trackId}>
                             <Link
@@ -187,9 +194,7 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
                                 <QuestionCardContent
                                     question={question}
                                     status={live ? "live" : "soon"}
-                                    progress={
-                                        live ? questionStatus(record, "fair-elections") : "new"
-                                    }
+                                    progress={labId ? questionStatus(record, labId) : "new"}
                                 />
                             </Link>
                         </li>
@@ -230,6 +235,13 @@ function QuestionSheet() {
                     >
                         <group.icon size={20} aria-hidden="true" />
                         {group.ask}
+                    </Link>
+                    <Link
+                        {...secret.link}
+                        className={buttonVariants({ width: "full", className: "question-open" })}
+                    >
+                        <secret.icon size={20} aria-hidden="true" />
+                        {secret.ask}
                     </Link>
                     <section aria-labelledby="upcoming-questions" className="question-upcoming">
                         <h3 id="upcoming-questions">Coming soon</h3>

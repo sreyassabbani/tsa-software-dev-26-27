@@ -43,7 +43,6 @@ export function replayRows(
     const rows: Row[] = []
     for (const one of earlier) {
         const technique = one.kind === "read" ? one.technique : undefined
-        if (rows.some((row) => row.technique === technique && row.era === one.era)) continue
         const now =
             technique === undefined
                 ? knownAt(one.era).some((id) => broke.includes(id))

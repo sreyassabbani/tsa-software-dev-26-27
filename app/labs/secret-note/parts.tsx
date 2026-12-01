@@ -1,7 +1,8 @@
 /** Small pieces every card uses: its opening line, its buttons and a sourced tap. */
 import { BookOpen, ExternalLink } from "lucide-react"
 import type { ReactNode } from "react"
-import { Snag, type SnagMood } from "@/components/stage/snag"
+import { Snag, SnagBubble, type SnagMood } from "@/components/stage/snag"
+import { TrailHeading } from "@/components/stage/trail"
 import { Button } from "@/components/ui/button"
 import type { Link } from "./script"
 import { splitOpening } from "./sentences"
@@ -10,23 +11,29 @@ import { splitOpening } from "./sentences"
 export function Opening({
     children,
     mood,
-    speaks = false
+    speaks = false,
+    title
 }: {
     children: string
     /** Snag's face when Snag says it. */
     mood?: SnagMood
     speaks?: boolean
+    title?: string
 }) {
     // Snag's lines stay whole in the bubble; a long opening keeps one sentence as its heading.
-    const [first, rest] = speaks ? [children, ""] : splitOpening(children)
-    const heading = (
-        <h2
-            data-card-heading
-            tabIndex={-1}
-            className={speaks ? "snag-bubble dinner-speech" : "dinner-card-heading"}
-        >
-            {first}
-        </h2>
+    const [first, rest] = title
+        ? [title, children]
+        : speaks
+          ? [children, ""]
+          : splitOpening(children)
+    const heading = speaks ? (
+        <SnagBubble className="dinner-speech min-w-0">
+            <span data-card-heading tabIndex={-1}>
+                {first}
+            </span>
+        </SnagBubble>
+    ) : (
+        <TrailHeading className="stage-trail-card-heading break-words">{first}</TrailHeading>
     )
     const opening = mood ? (
         <div className="dinner-snag-heading">

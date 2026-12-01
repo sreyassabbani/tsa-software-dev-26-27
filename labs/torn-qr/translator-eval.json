@@ -3,6 +3,42 @@
     "note": "Readings are compared by behavior: the bits sent for all 16 messages. Bits in `covers` count from 0.",
     "cases": [
         {
+            "category": "plain",
+            "text": "send it twice",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "starts": "message",
+                        "steps": [{ "kind": "resend", "order": "same", "times": 2 }]
+                    }
+                ]
+            }
+        },
+        {
+            "category": "plain",
+            "text": "add a square that says if there's an even number of ones",
+            "expect": {
+                "kind": "readings",
+                "readings": [
+                    {
+                        "starts": "message",
+                        "steps": [{ "kind": "check-bit", "covers": [0, 1, 2, 3], "when": "even" }]
+                    }
+                ]
+            }
+        },
+        {
+            "category": "needs detail",
+            "text": "add a square",
+            "expect": { "kind": "needs-detail", "detail": "bit-meaning" }
+        },
+        {
+            "category": "not choosing bits",
+            "text": "make it bigger",
+            "expect": { "kind": "unsupported" }
+        },
+        {
             "category": "two readings",
             "text": "send it three times",
             "expect": {

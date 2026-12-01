@@ -105,7 +105,9 @@ export function useQrTrail() {
         words: () => append({ kind: "words", ...input }),
         read: (sentence: string, result: TranslateResult<"torn-qr">) => {
             if (result.kind !== "readings") {
-                append({ kind: "stuck", problem: result, ...input, sentence })
+                const card = { kind: "stuck", problem: result, ...input, sentence } as const
+                if (current.kind === "stuck") revise(() => card)
+                else append(card)
                 return
             }
             const [rule, ...more] = result.readings

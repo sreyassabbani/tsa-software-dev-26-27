@@ -3,49 +3,54 @@ import type { QrDetailKey, QrStep } from "@/labs/torn-qr"
 import type { SmudgeRun } from "@/labs/torn-qr/smudge"
 
 export const opening = {
-    title: "Why does this QR code scan?",
-    top: "Smudged QR code",
-    story: "A rain-smudged code still opens the café menu.",
-    menu: "Menu opened",
+    title: "Why does it still scan?",
+    top: "Error correction",
+    story: "Rain smudged this café’s QR code, but your phone still opens the menu.",
+    menu: "Café menu opened",
     sample: "Sample message",
-    setup: "Try the same problem with four squares: each is a 0 or a 1.",
-    ask: "What would you send so the phone could read this after one square changes?",
-    submit: "What would the phone read?"
+    zoom: "Sample squares",
+    key: "White is 0. Black is 1.",
+    smudged: "After a smudge",
+    changed: "The smudge turns the third square from 1 to 0.",
+    ask: "What would you print so the phone can recover 1 0 1 1 if one square flips?",
+    help: "Keep the four squares and add any extra 0s or 1s you like.",
+    submit: "What would my idea print?"
 }
 
 export const writing = {
-    title: "Here’s your idea again",
+    title: "Here’s your idea to change",
     sentence: "Your idea",
-    retry: "What would these words do?",
     hand: "Can I build it by hand?",
     words: "Can I put it in words?",
-    rerun: "What would this change?",
-    working: "I’m turning your words into squares.",
+    working: "Turning your idea into squares…",
     back: "Can I edit my words?",
-    tooLong: (limit: number) => `Use ${limit} characters or fewer so I can read it.`
+    tooLong: (limit: number) => `Try describing your idea in ${limit} characters or fewer.`
 }
 
 export const reading = {
-    stuck: "I got stuck on your words",
-    ambiguous: (count: number) => `I can read that ${count} ways`,
-    option: (i: number) => `I meant this one (${i + 1})`,
-    noMeaning: "Tell me what you’d send and how you’d make it.",
-    waitHint: "I’m looking at your words again.",
+    stuck: "What would go on the paper?",
+    unavailable: "You can keep going by hand",
+    named: "How would you make the squares?",
+    ambiguous: "Which strip matches your idea?",
+    option: (i: number) => `I meant strip ${i + 1}`,
+    noMeaning: "Here you can change which 0s and 1s go on the paper.",
+    ownWords: "Describe what you’d print for any four-square message.",
+    waitHint: "Looking for a hint…",
     hint: "Can I get a hint?",
-    fallback: "What would you send for 1011?",
+    fallback: "Start with 1 0 1 1 and picture the full strip you’d print.",
     understood: "I followed:",
     unsure: "I got stuck at:",
     errors: {
-        offline: "This device is offline, so I can’t read new words here.",
-        "no-model": "I can’t read new words here right now.",
-        timeout: "I ran out of time reading that.",
-        error: "I couldn’t read that just now."
+        offline: "Reading new sentences needs a connection, and your words are saved here.",
+        "no-model": "The sentence reader is unavailable, and your words are saved here.",
+        timeout: "The sentence reader took too long, and your words are saved here.",
+        error: "The sentence reader is unavailable, and your words are saved here."
     } satisfies Record<Unavailable["reason"], string>,
     details: {
-        "what-to-send": "What would you send for 1011?",
-        "repeat-count": "How many times would you send it?",
+        "what-to-send": "Which squares go on the paper?",
+        "repeat-count": "How many times would you print it?",
         "repeat-order": "What order would the squares go in?",
-        "which-bits": "Which message squares would affect the one you add?",
+        "which-bits": "Which squares affect the one you add?",
         "bit-meaning": "When would the square you add show 1?"
     } satisfies Record<QrDetailKey, string>,
     collision: "Two messages look the same",
@@ -57,12 +62,12 @@ export const reading = {
 const positions = (covers: readonly number[]) => covers.map((i) => i + 1).join(", ")
 
 export const hand = {
-    title: "Here’s what you can send",
-    original: "Send the message first",
-    originalOnly: "Send the four message squares.",
-    extraOnly: "Send only what you make below.",
+    title: "Build the strip you’d print",
+    original: "Start with the four message squares",
+    originalOnly: "Start with the four message squares.",
+    extraOnly: "Start with an empty strip.",
     add: "Add a square",
-    addCopy: "Send a copy",
+    addCopy: "Copy squares",
     added: (i: number) => `Extra square ${i + 1}`,
     chooseSquares: "Which squares does it use?",
     source: (i: number) => `Use message square ${i + 1}`,
@@ -71,7 +76,7 @@ export const hand = {
     odd: "Odd",
     even: "Even",
     meaning: "Odd: 1 or 3. Even: 0, 2 or 4.",
-    copies: "Times sent",
+    copies: "Total times printed",
     order: "What gets copied?",
     row: "The whole strip",
     each: "Each square in a row",
@@ -79,9 +84,9 @@ export const hand = {
     remove: (i: number) => `Remove step ${i + 1}`,
     tooMany: (max: number) => `Fit what you send into ${max} squares.`,
     incomplete: "Choose the squares and when they make a 1.",
-    noSquares: "Send the message or add a square.",
-    preview: "What you’d send",
-    submit: "What would these steps do?",
+    noSquares: "Start with the message or add a square.",
+    preview: "What you’d print",
+    submit: "What would my strip do?",
     describe: (step: QrStep): string => {
         switch (step.kind) {
             case "check-bit":
@@ -89,9 +94,9 @@ export const hand = {
             case "count":
                 return `Write the number of 1s in squares ${positions(step.covers)} using 0s and 1s.`
             case "repeat":
-                return `Send each square ${step.times} times in a row.`
+                return `Print each square ${step.times} times in a row.`
             case "resend":
-                return `Send the strip ${step.times} times${step.order === "backwards" ? ", with copies backward" : ""}.`
+                return `Print the strip ${step.times} times${step.order === "backwards" ? ", with copies backward" : ""}.`
             case "table-bit":
                 return step.ones.length ? `Add 1 for ${step.ones.join(", ")}.` : "Add a 0."
         }
@@ -99,20 +104,25 @@ export const hand = {
 }
 
 export const run = {
-    title: "Here’s what your idea sends",
-    action: "Drag or tap across squares to turn them over.",
-    more: "Where would this fail?",
-    edit: "Can I change what I send?",
-    sent: "You send",
+    title: "Here’s what your idea prints",
+    action: "Tap or drag across squares to smudge them.",
+    more: "Where would Snag’s smudge break it?",
+    revisit: "Did I fix the earlier smudges?",
+    edit: "Can I change what I print?",
+    sent: "On paper",
     received: "Phone sees",
     empty: (i: number) => `Square ${i + 1}, empty`,
     scratched: (label: string) => `${label}, scratched`,
     tile: (i: number, bit: number) => `Square ${i + 1}, ${bit}`,
     fold: (count: number) =>
-        count ? `${count} ${count === 1 ? "square" : "squares"} flipped` : "Strip sent",
+        count ? `${count} ${count === 1 ? "square" : "squares"} flipped` : "Your printed strip",
     blank: (count: number) =>
         `${count} scratched ${count === 1 ? "spot is" : "spots are"} now blank.`,
-    result: "Phone read",
+    result: "Phone opened",
+    noResult: "Phone couldn’t open a message",
+    comparedTo: "Original message",
+    scanning: "Phone is scanning…",
+    how: "How was this strip made?",
     resultFor: ({ decoded, outcome }: SmudgeRun) =>
         decoded.kind === "decoded"
             ? decoded.word.join(" ")
@@ -122,10 +132,10 @@ export const run = {
     right: "Read correctly",
     fixed: "Found and fixed the change",
     fixedAt: (spot: number) => `Found and fixed square ${spot + 1}`,
-    missed: "Read it wrong without noticing",
+    missed: "Opened the wrong message without noticing",
     misread: "Spotted a change and read it wrong",
-    noticed: "Something changed. Which square?",
-    noticedMany: "Something changed. Several messages still fit.",
+    noticed: "Spotted a change but couldn’t tell which square.",
+    noticedMany: "Spotted a change but several messages still fit.",
     possible: "Possible squares",
     uncertain: "More than one match",
     closestCount: (count: number, distance: number) =>
@@ -137,12 +147,12 @@ export const run = {
 }
 
 export const snag = {
-    searching: "I’m trying the smudges your strip might get.",
+    searching: "I’m trying smudges on your strip.",
     fold: "Snag’s smudge",
     heldFold: "Snag found no break",
     skip: "What did Snag find?",
-    title: "Here’s where it fails",
-    heldTitle: "Every smudge I tried held up",
+    title: "Here’s where your strip breaks",
+    heldTitle: "Your strip held up",
     single: "One changed square was enough.",
     double: "Every one-square smudge held up, so I tried two.",
     doubleAgain: "Every one-square smudge held up. Here’s another two-square smudge.",
@@ -150,13 +160,12 @@ export const snag = {
     next: "You found one weak spot. Here’s another.",
     same: "You already found the weak spot I found.",
     held: "I tried every one- and two-square smudge on every message.",
-    message: "Original message",
-    first: "Can I change what I send?",
-    reveal: "Who worked on this first?"
+    first: run.edit,
+    reveal: "Who else tried this?"
 }
 
 export const rerun = {
-    title: "Here are your earlier smudges",
+    title: "Here are the same smudges",
     fold: "Earlier smudges",
     original: "Without a smudge",
     own: "Your smudge",
@@ -167,7 +176,7 @@ export const rerun = {
     stillBroken: "Still breaks",
     stillWorks: "Still works",
     regressed: "Now breaks",
-    more: "Where would this fail now?",
+    more: "What would Snag try next?",
     evidence: "What would the phone see?",
     read: (result: SmudgeRun) =>
         result.outcome === "missed"
@@ -184,10 +193,10 @@ export const history = {
     matchTitle: "You found Hamming’s idea",
     relatedTitle: "Hamming tried the same problem",
     paper: "Hamming’s paper",
-    youMade: "What you sent",
+    youMade: "What you printed",
     yourGroups: "Your three groups",
     theirGroups: "His three groups",
-    story: "At Bell Labs, a bad mark could stop a computer job.",
+    story: "A single bad mark could stop Hamming’s computer jobs at Bell Labs.",
     exact: "Both sets find the changed square by giving each square its own combination of groups.",
     grid: "Your row and column marks meet at the square that changed.",
     copies: "Hamming also described repeating each square so the copies can outvote a wrong one.",
@@ -198,7 +207,7 @@ export const history = {
     qr: "A QR code uses Reed–Solomon error correction to handle larger smudges.",
     reed: "Reed and Solomon’s paper",
     standard: "How QR codes recover",
-    source: "How does a QR code do it?",
+    source: "How does a QR code recover?",
     realLife: "Where else would this work?"
 }
 
@@ -216,7 +225,7 @@ export const life = {
     noGuess: "Your idea missed the flip.",
     foundCard: (index: number) => `Your idea found card ${index + 1}.`,
     print: "Can I try a printed QR code?",
-    more: "Try this on paper",
+    more: "Where did this card trick come from?",
     map: "What comes after this?",
     finish: "New question",
     flipped: "Card flipped",
@@ -236,3 +245,5 @@ export const print = {
 }
 
 export const trail = (count: number) => `Your steps · ${count}`
+
+export const progressLabels = ["Make", "Smudge", "Improve", "Meet", "Use it"] as const

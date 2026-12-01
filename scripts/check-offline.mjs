@@ -434,7 +434,7 @@ async function checkTornQr(page) {
     const active = page.locator("article[data-active]")
     const action = (name) => active.getByRole("button", { name, exact: true })
     const heading = (name) => active.getByRole("heading", { name, exact: true })
-    const headingTitle = "Why does this QR code scan?"
+    const headingTitle = "Why does it still scan?"
     await heading(headingTitle).waitFor()
     for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 844 })
@@ -442,35 +442,45 @@ async function checkTornQr(page) {
     }
     await page.setViewportSize({ width: 390, height: 844 })
     const opening = active.getByRole("textbox")
+    const newSentence = "I would draw all the squares with a ruler"
+    await opening.fill(newSentence)
+    await action("What would my idea print?").press("Enter")
+    await heading("You can keep going by hand").waitFor()
+    assert.equal(await active.getByRole("textbox").inputValue(), newSentence)
+    await action("Can I get a hint?").press("Enter")
+    await active.getByText("Start with 1 0 1 1 and picture the full strip you’d print.").waitFor()
+    await action("Can I build it by hand?").waitFor()
     await opening.fill("send it three times")
-    await action("What would the phone read?").press("Enter")
-    await heading("I can read that 2 ways").waitFor()
+    await action("What would my idea print?").press("Enter")
+    await heading("Which strip matches your idea?").waitFor()
     await page.reload()
     await action("Can I edit my words?").press("Enter")
     assert.equal(await active.getByRole("textbox").inputValue(), "send it three times")
     await active
         .getByRole("textbox")
         .fill("add one square that is 1 if there are an odd number of 1s")
-    await action("What would this change?").press("Enter")
-    await heading("Here’s what your idea sends").waitFor()
+    await action("What would my idea print?").press("Enter")
+    await heading("Here’s what your idea prints").waitFor()
     await active
         .getByRole("group", { name: "Phone sees" })
         .getByRole("button", { name: "Square 5, 1" })
         .press("Space")
-    await active.getByText("Something changed. Which square?", { exact: true }).waitFor()
+    await active
+        .getByText("Spotted a change but couldn’t tell which square.", { exact: true })
+        .waitFor()
     assert.equal(
         await active.getByRole("list", { name: "Possible squares" }).getByRole("listitem").count(),
         5
     )
-    await action("Where would this fail?").press("Enter")
-    await heading("Here’s where it fails").waitFor()
+    await action("Where would Snag’s smudge break it?").press("Enter")
+    await heading("Here’s where your strip breaks").waitFor()
     await active
         .getByText("You spotted one weak spot. This smudge does something different.")
         .waitFor()
-    await active.getByText("Read it wrong without noticing").waitFor()
+    await active.getByText("Opened the wrong message without noticing").waitFor()
     await page.reload()
-    await heading("Here’s where it fails").waitFor()
-    await action("Can I change what I send?").press("Enter")
+    await heading("Here’s where your strip breaks").waitFor()
+    await action("Can I change what I print?").press("Enter")
     await action("Can I build it by hand?").press("Enter")
     await action("Remove step 1").press("Enter")
     for (const [i, group] of [
@@ -487,27 +497,28 @@ async function checkTornQr(page) {
         }
         await added.getByRole("combobox").selectOption("odd")
     }
-    await action("What would these steps do?").press("Enter")
+    await action("What would my strip do?").press("Enter")
     await active
         .getByRole("group", { name: "Phone sees" })
         .getByRole("button", { name: /^Square 7,/ })
         .press("Space")
     await active.getByText("Found and fixed square 7").waitFor()
-    await action("Where would this fail?").press("Enter")
-    await heading("Here are your earlier smudges").waitFor()
+    await action("Did I fix the earlier smudges?").press("Enter")
+    await heading("Here are the same smudges").waitFor()
     assert.equal(await active.getByText("Fixed", { exact: true }).count(), 1)
     assert.equal(await active.getByText("Still breaks", { exact: true }).count(), 1)
-    await action("Where would this fail now?").press("Enter")
+    await action("What would Snag try next?").press("Enter")
     await active
         .getByText("Every one-square smudge held up. Here’s another two-square smudge.")
         .waitFor()
-    await action("Who worked on this first?").press("Enter")
+    await action("Who else tried this?").press("Enter")
     await heading("You found Hamming’s idea").waitFor()
     await action("Where else would this work?").press("Enter")
     await action("Can my friend flip one?").press("Enter")
     await active.getByRole("button", { name: /^Square 7,/ }).press("Space")
     await action("Which card does my idea find?").press("Enter")
     await active.getByText("Your idea found card 7.").waitFor()
+    await active.getByRole("link", { name: "Can I try a printed QR code?" }).waitFor()
     await page.reload()
     await active.getByText("Your idea found card 7.").waitFor()
     await active.getByRole("link", { name: "What comes after this?" }).press("Enter")
@@ -517,7 +528,7 @@ async function checkTornQr(page) {
     await page.getByRole("progressbar", { name: /^1 of / }).waitFor()
     await page.emulateMedia({ reducedMotion: "no-preference" })
     console.log(
-        "Offline QR: noticed and missed flips, hand-built repair, inventor, saved card flip and map progress"
+        "Offline QR: saved words and hint, noticed and missed flips, hand-built repair, inventor, card flip and map progress"
     )
 }
 

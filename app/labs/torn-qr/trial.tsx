@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react"
 import { useEffect, useState } from "react"
+import { namesMethod } from "@/app/translator/hint-labs"
 import { Snag, SnagBubble } from "@/components/stage/snag"
 import { TrailHeading } from "@/components/stage/trail"
 import { Button } from "@/components/ui/button"
@@ -24,11 +25,13 @@ export function YourSteps({ author }: { author: Authored }) {
 
 export function TryStrip({
     card,
+    revised,
     onToggle,
     onNext,
     onChange
 }: {
     card: Extract<Card, { kind: "run" }>
+    revised: boolean
     onToggle?: (spot: number) => void
     onNext?: () => void
     onChange?: () => void
@@ -37,16 +40,22 @@ export function TryStrip({
     return (
         <>
             <TrailHeading>{run.title}</TrailHeading>
-            <YourSteps author={card.author} />
+            {card.author.via === "words" && !namesMethod("torn-qr", card.author.sentence) ? (
+                <q className="qr-learner-quote break-words">{card.author.sentence}</q>
+            ) : null}
             <ReadEvidence
                 example={example}
                 result={runSmudge(makeInvention(card.author), example)}
                 onToggle={onToggle}
             />
+            <details>
+                <summary className="min-h-11 cursor-pointer py-2 font-semibold">{run.how}</summary>
+                <YourSteps author={card.author} />
+            </details>
             {onNext ? (
                 <div className="qr-actions grid gap-2">
                     <Button type="button" onClick={onNext}>
-                        {run.more}
+                        {revised ? run.revisit : run.more}
                     </Button>
                     {onChange ? (
                         <Button type="button" tone="quiet" onClick={onChange}>
@@ -83,10 +92,6 @@ function AttackPlayback({
     const frame = { ...example, spots: playing ? example.spots.slice(0, shown) : example.spots }
     return (
         <>
-            <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                {snag.message}
-                <strong className="font-mono">{example.message.join(" ")}</strong>
-            </p>
             <ReadEvidence
                 example={frame}
                 result={runSmudge(makeInvention(author), frame)}

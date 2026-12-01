@@ -549,6 +549,31 @@
         }
     },
     "torn-qr": {
+        "send it twice": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "starts": "message",
+                    "steps": [{ "kind": "resend", "order": "same", "times": 2 }]
+                }
+            ]
+        },
+        "add a square that says if there's an even number of ones": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "starts": "message",
+                    "steps": [{ "kind": "check-bit", "covers": [0, 1, 2, 3], "when": "even" }]
+                }
+            ]
+        },
+        "add a square": {
+            "kind": "needs-detail",
+            "detail": "bit-meaning"
+        },
+        "make it bigger": {
+            "kind": "unsupported"
+        },
         "send it three times": {
             "kind": "readings",
             "readings": [

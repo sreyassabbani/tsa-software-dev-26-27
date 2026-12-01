@@ -1,4 +1,4 @@
-import { RuleReveal } from "@/components/stage/rule-evidence"
+import { RevealCard } from "@/components/stage/reveal-card"
 import { Button } from "@/components/ui/button"
 import { createInvention, families } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
@@ -40,35 +40,21 @@ export function HistoryReveal({
                     ? history.related
                     : history.opening}
             </CardHeading>
-            <RuleReveal
+            <RevealCard
                 yours={
-                    <div className="h-full rounded-tile bg-you-soft p-3">
-                        <h3 className="mb-2 text-you-edge">{history.you}</h3>
-                        {writing.way === "words" && writing.text ? (
-                            <blockquote className="whitespace-pre-line">
-                                <q>{writing.text}</q>
-                            </blockquote>
-                        ) : (
-                            <VotingSteps rule={rule} election={dinner} />
-                        )}
-                    </div>
+                    writing.way === "words" && writing.text ? (
+                        writing.text
+                    ) : (
+                        <VotingSteps rule={rule} election={dinner} />
+                    )
                 }
-                theirs={
-                    <div className="h-full rounded-tile bg-gold-soft p-3">
-                        <h3 className="editorial-sub mb-2">{history.by(source.by, source.year)}</h3>
-                        {quote ? (
-                            <blockquote>
-                                <q>{quote}</q>
-                            </blockquote>
-                        ) : null}
-                        <a
-                            href={source.source}
-                            className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
-                        >
-                            {source === bordaExcerpt ? history.translation : history.source}
-                        </a>
-                    </div>
-                }
+                inventor={{ name: source.by, year: source.year, words: quote }}
+                source={{
+                    href: source.source,
+                    label: "translationCredit" in source ? history.translation : history.source,
+                    translationCredit:
+                        "translationCredit" in source ? source.translationCredit : undefined
+                }}
             />
             <p className="max-w-prose">{history.connections[family]}</p>
             {onContinue ? (

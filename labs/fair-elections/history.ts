@@ -85,6 +85,7 @@ export const bordaExcerpt = {
     ...borda,
     quote: "… multiplying the first votes by 3, the second votes by 2, & the third by 1 …",
     source: "https://probabilityandfinance.com/pulskamp/Borda/voting.pdf",
+    translationCredit: "Translated by Richard J. Pulskamp",
     label: "Read the English translation"
 } as const
 

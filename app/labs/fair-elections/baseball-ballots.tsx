@@ -1,4 +1,5 @@
-import { ExternalLink, Files, SquarePen } from "lucide-react"
+import { Files, SquarePen } from "lucide-react"
+import type { ReactNode } from "react"
 import { RankedBallot } from "@/components/icons/voting"
 import { BallotCards, type BallotMark } from "@/components/stage/ballot-cards"
 import type { BallotFlip } from "@/labs/fair-elections/ballot-flip"
@@ -7,7 +8,6 @@ import {
     CY_YOUNG_2016_OFFICIAL,
     cyYoung2016Writers
 } from "@/labs/fair-elections/cy-young-2016"
-import { cyYoung2016Source } from "@/labs/fair-elections/history"
 import { EvidenceSummary } from "./evidence-summary"
 import { baseball, playback } from "./script"
 
@@ -47,7 +47,7 @@ export function ExampleBallots({ firstPlaceLeader }: { firstPlaceLeader: string 
     )
 }
 
-export function BaseballBallots() {
+export function BaseballBallots({ sourceLink }: { sourceLink: ReactNode }) {
     return (
         <div className="divide-y divide-rule border-rule border-y">
             <details>
@@ -60,14 +60,7 @@ export function BaseballBallots() {
                     <BallotCards label={baseball.ranking} ballots={ballots} />
                 </div>
             </details>
-            <a
-                className="inline-flex min-h-11 w-full items-center gap-2 py-2 text-sm text-accent underline underline-offset-4"
-                href={cyYoung2016Source.source}
-                aria-label={baseball.published}
-            >
-                <ExternalLink size={16} aria-hidden="true" />
-                {baseball.publishedLabel}
-            </a>
+            {sourceLink}
         </div>
     )
 }

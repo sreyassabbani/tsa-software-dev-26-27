@@ -133,10 +133,8 @@ export const change = {
 export const history = {
     opening: "You're not the first person to think of this.",
     related: "Here's someone who thought about the same problem.",
-    you: "You wrote",
     translation: "translation",
     source: "source",
-    by: (name: string, year: number) => `${name}, ${year}`,
     connections: {
         borda: "You gave more points to higher choices. So did Borda, in 1770.",
         plurality: "You counted only favorites. Borda counted second and third choices too.",

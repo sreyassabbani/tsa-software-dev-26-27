@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Utensils } from "lucide-react"
 import { type ReactNode, useState } from "react"
+import { StageKitGallery } from "@/app/dev/stage-kit-gallery"
 import { DashboardGallery } from "@/app/home/dashboard-gallery"
 import { CookingArt } from "@/components/art/cooking"
 import { GroupDecisionsArt } from "@/components/art/group-decisions"
@@ -273,6 +274,10 @@ function Gallery() {
 
             <Section title="Learner dashboard · samples">
                 <DashboardGallery />
+            </Section>
+
+            <Section title="Shared lab cards · samples">
+                <StageKitGallery />
             </Section>
 
             <Section title="Voting icons">

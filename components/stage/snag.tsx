@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from "react"
+import { type ComponentType, type ReactNode, useEffect, useId, useRef } from "react"
 import { cn } from "@/lib/utils"
 
 const expressions = {
@@ -149,6 +149,14 @@ export function Snag({
     )
 }
 
-export function SnagBubble({ children, className }: { children: ReactNode; className?: string }) {
-    return <p className={cn("snag-bubble", className)}>{children}</p>
+export function SnagBubble({
+    children,
+    className,
+    as: Bubble = "p"
+}: {
+    children: ReactNode
+    className?: string
+    as?: "p" | ComponentType<{ children: ReactNode; className?: string }>
+}) {
+    return <Bubble className={cn("snag-bubble", className)}>{children}</Bubble>
 }

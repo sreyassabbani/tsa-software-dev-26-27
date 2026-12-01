@@ -1,10 +1,7 @@
 import {
-    ArrowRight,
-    ChevronDown,
     History,
     ListOrdered,
     LoaderCircle,
-    type LucideIcon,
     MessageCircleQuestion,
     PenLine,
     Scale,
@@ -14,8 +11,8 @@ import {
     Trophy,
     Users
 } from "lucide-react"
-import { type ReactNode, useState } from "react"
 import { RankedBallot, TwoPlaces } from "@/components/icons/voting"
+import type { TrailOwner, TrailSummary } from "@/components/stage/trail"
 import { evaluateRule } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
 import {
@@ -31,7 +28,7 @@ import {
 } from "./script"
 import type { DinnerCard } from "./trail"
 
-export const owners: Partial<Record<DinnerCard["kind"], "you" | "snag" | "history">> = {
+const owners: Partial<Record<DinnerCard["kind"], TrailOwner>> = {
     problem: "you",
     change: "you",
     editor: "you",
@@ -45,9 +42,12 @@ export const owners: Partial<Record<DinnerCard["kind"], "you" | "snag" | "histor
     history: "history"
 }
 
-type Row = { Icon: LucideIcon; value?: string; winner?: string; name?: string }
+export const describeDinnerCard = (card: DinnerCard) => ({
+    owner: owners[card.kind],
+    summary: summary(card)
+})
 
-function summary(card: DinnerCard): Row {
+function summary(card: DinnerCard): TrailSummary {
     switch (card.kind) {
         case "problem":
             return { Icon: RankedBallot, value: problem.title }
@@ -78,18 +78,18 @@ function summary(card: DinnerCard): Row {
         case "read-back": {
             const winner = evaluateRule(dinner, card.rule).winner
             if (card.writing.way === "steps")
-                return { Icon: ListOrdered, winner, name: readBack.stepsSummary(winner) }
+                return { Icon: ListOrdered, result: winner, name: readBack.stepsSummary(winner) }
             const sentence = card.writing.text
             return {
                 Icon: PenLine,
                 value: sentence,
-                winner,
+                result: winner,
                 name: readBack.summary(sentence, winner)
             }
         }
         case "objection": {
             const winner = evaluateRule(card.vote.check.election, card.vote.baseline).winner
-            return { Icon: Users, winner, name: objection.summary(winner) }
+            return { Icon: Users, result: winner, name: objection.summary(winner) }
         }
         case "verdict":
             return {
@@ -107,80 +107,4 @@ function summary(card: DinnerCard): Row {
         case "baseball-answer":
             return { Icon: Trophy, value: card.answer, name: baseball.defended(card.answer) }
     }
-}
-
-function RowValue({ row: { Icon, value, winner } }: { row: Row }) {
-    return (
-        <span className="dinner-row-value">
-            <Icon size={17} aria-hidden="true" className="dinner-owner-icon" />
-            {value ? <span className="dinner-row-text">{value}</span> : null}
-            {winner ? (
-                <>
-                    <ArrowRight size={14} aria-hidden="true" className="dinner-owner-icon" />
-                    <span>{winner}</span>
-                </>
-            ) : null}
-        </span>
-    )
-}
-
-export function TrailToggle({
-    latest,
-    count,
-    expanded,
-    controls,
-    onToggle
-}: {
-    latest: DinnerCard
-    count: number
-    expanded: boolean
-    controls: string
-    onToggle: () => void
-}) {
-    const row = summary(latest)
-    const title = trailCopy.title(count)
-    return (
-        <button
-            type="button"
-            className="owner-card dinner-trail-toggle"
-            data-owner={owners[latest.kind]}
-            aria-controls={controls}
-            aria-expanded={expanded}
-            onClick={onToggle}
-        >
-            <span>
-                {title}
-                <span className="sr-only">. {row.name ?? row.value}</span>
-            </span>
-            <span className="dinner-trail-latest" aria-hidden="true">
-                <RowValue row={row} />
-            </span>
-            <ChevronDown size={16} aria-hidden="true" className="dinner-chevron" />
-        </button>
-    )
-}
-
-export function CompletedCard({ card, children }: { card: DinnerCard; children: ReactNode }) {
-    const row = summary(card)
-    // Mount evidence on first open and keep it ready for subsequent visits.
-    const [visited, setVisited] = useState(false)
-    return (
-        <details
-            className="owner-card dinner-completed"
-            data-owner={owners[card.kind]}
-            onToggle={(event) => {
-                if (event.currentTarget.open) setVisited(true)
-            }}
-        >
-            <summary aria-label={row.name}>
-                <RowValue row={row} />
-                <ChevronDown size={16} aria-hidden="true" className="dinner-chevron" />
-            </summary>
-            {visited ? (
-                <div className="dinner-fold">
-                    <div className="dinner-card">{children}</div>
-                </div>
-            ) : null}
-        </details>
-    )
 }

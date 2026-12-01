@@ -1,7 +1,8 @@
 import { useId, useState } from "react"
 import { maxSentence } from "@/app/translator/request"
 import { BallotCards } from "@/components/stage/ballot-cards"
-import { Snag, type SnagMood } from "@/components/stage/snag"
+import { Snag, SnagBubble, type SnagMood } from "@/components/stage/snag"
+import { TrailHeading } from "@/components/stage/trail"
 import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
 import { dinner, dinnerPlaces } from "@/labs/fair-elections/dinner"
@@ -21,14 +22,12 @@ export function CardHeading({
     mood?: SnagMood
     speaks?: boolean
 }) {
-    const heading = (
-        <h2
-            data-card-heading
-            tabIndex={-1}
-            className={speaks ? "snag-bubble dinner-speech" : "dinner-card-heading"}
-        >
+    const heading = speaks ? (
+        <SnagBubble as={TrailHeading} className="dinner-speech">
             {children}
-        </h2>
+        </SnagBubble>
+    ) : (
+        <TrailHeading>{children}</TrailHeading>
     )
     return mood ? (
         <div className="dinner-snag-heading">

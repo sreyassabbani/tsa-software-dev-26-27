@@ -18,7 +18,7 @@ export function adaptersFrom(env: NodeJS.ProcessEnv): readonly Adapter[] {
         }),
         opencode({
             model: env.TRANSLATOR_OPENCODE_MODEL || "openai/gpt-6.1-terra-fast",
-            variant: env.TRANSLATOR_OPENCODE_VARIANT || "none",
+            variant: env.TRANSLATOR_OPENCODE_VARIANT || "low",
             timeoutMs: timeout("TRANSLATOR_OPENCODE_TIMEOUT_MS")
         }),
         claudeCli({
@@ -32,7 +32,6 @@ export function adaptersFrom(env: NodeJS.ProcessEnv): readonly Adapter[] {
         })
     ]
     // TRANSLATOR_ADAPTERS picks and orders them, such as "codex-cli,claude-cli".
-    const wanted = env.TRANSLATOR_ADAPTERS?.split(",").map((id) => id.trim())
-    if (!wanted) return all
+    const wanted = (env.TRANSLATOR_ADAPTERS ?? "opencode").split(",").map((id) => id.trim())
     return wanted.flatMap((id) => all.filter((adapter) => adapter.id === id))
 }

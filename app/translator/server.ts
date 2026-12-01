@@ -5,6 +5,7 @@ import { createReplyCache } from "./cache"
 import { fileStore } from "./cache-file"
 import { createChain } from "./chain"
 import { createHandler } from "./handler"
+import { createHintService } from "./hint-service"
 import { labTranslators } from "./labs"
 import { systemPrompt } from "./prompt"
 import { createRateLimit } from "./rate-limit"
@@ -30,6 +31,7 @@ const ask = createChain(adaptersFrom(process.env), {
 })
 
 export const serveTranslate = createHandler({
+    hint: createHintService(ask),
     translate: createService({
         ask,
         cache: createReplyCache(fileStore(".translator-cache/replies.json", version))

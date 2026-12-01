@@ -69,13 +69,17 @@ export function createChain(adapters: readonly Adapter[], options: ChainOptions)
         request: ModelRequest,
         /** Returns nothing when the JSON isn't a usable reply. */
         accept: (raw: unknown) => Value | undefined,
-        signal?: AbortSignal
+        signal?: AbortSignal,
+        maxAttempts = Infinity
     ): Promise<ChainAnswer<Value>> {
         let reason: "no-model" | "timeout" | "error" = "no-model"
+        let attempts = 0
         for (const adapter of adapters) {
+            if (attempts >= maxAttempts) break
             if (signal?.aborted) return { kind: "none", reason: "timeout" }
             if ((benchedUntil.get(adapter.id) ?? 0) > options.now()) continue
             if (!adapter.available()) continue
+            attempts++
             try {
                 const raw = await runWithin(adapter, request, signal)
                 const value = accept(raw)

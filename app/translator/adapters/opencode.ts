@@ -40,10 +40,7 @@ export function opencode(options: {
                         "content-type": "application/json"
                     }
                 })
-                if (!response.ok) {
-                    const detail = (await response.text()).slice(0, 300)
-                    throw new Error(`OpenCode answered ${response.status}: ${detail}`)
-                }
+                if (!response.ok) throw new Error(`OpenCode answered ${response.status}`)
                 return response.status === 204 ? undefined : response.json()
             }
             const post = (path: string, body?: unknown) =>
@@ -65,7 +62,11 @@ export function opencode(options: {
                     const answer = (messages.data as Message[]).find((m) => m.type === "assistant")
                     const text = answer?.content?.findLast((part) => part.type === "text")?.text
                     if (!text) throw new Error("OpenCode gave no answer")
-                    return parseAnswer(text)
+                    try {
+                        return parseAnswer(text)
+                    } catch {
+                        throw new Error("OpenCode gave invalid JSON")
+                    }
                 } finally {
                     // Not waited on, and not stopped with the request: this also ends a slow one.
                     call(path, { method: "DELETE" }).catch(() => {})

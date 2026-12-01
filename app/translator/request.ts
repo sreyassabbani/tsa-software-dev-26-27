@@ -11,17 +11,27 @@ export function normalizeSentence(text: string): string {
 }
 
 export type RequestCheck =
-    | { readonly kind: "valid"; readonly lab: LabId; readonly text: string }
+    | {
+          readonly kind: "valid"
+          readonly lab: LabId
+          readonly text: string
+          readonly intent: "hint" | "translate"
+      }
     | { readonly kind: "too-long" }
     | { readonly kind: "malformed" }
 
 export function readRequest(body: unknown): RequestCheck {
     if (typeof body !== "object" || body === null) return { kind: "malformed" }
-    const { lab, text } = body as Record<string, unknown>
-    if (!labIds.includes(lab as LabId) || typeof text !== "string" || text.trim() === "") {
+    const { lab, text, intent = "translate" } = body as Record<string, unknown>
+    if (
+        !labIds.includes(lab as LabId) ||
+        typeof text !== "string" ||
+        (intent !== "hint" && intent !== "translate") ||
+        (intent === "translate" && text.trim() === "")
+    ) {
         return { kind: "malformed" }
     }
     const trimmed = text.trim()
     if (trimmed.length > maxSentence) return { kind: "too-long" }
-    return { kind: "valid", lab: lab as LabId, text: trimmed }
+    return { kind: "valid", lab: lab as LabId, text: trimmed, intent }
 }

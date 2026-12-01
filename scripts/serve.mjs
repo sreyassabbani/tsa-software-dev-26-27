@@ -3,7 +3,7 @@ import { previewBuilt } from "./preview-built.mjs"
 
 const host = process.env.REFRAME_HOST ?? "0.0.0.0"
 const port = Number(process.env.PORT ?? 3000)
-const server = await previewBuilt({ host, port })
+const server = await previewBuilt({ host, port, liveTranslator: true })
 
 console.log("Serving the built Reframe demo:")
 for (const url of server.resolvedUrls?.local ?? []) console.log(`  Local: ${url}`)

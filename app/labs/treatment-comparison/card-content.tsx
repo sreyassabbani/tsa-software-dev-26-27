@@ -1,9 +1,11 @@
+import { Link } from "@tanstack/react-router"
+import { ArrowRight, LayoutGrid } from "lucide-react"
 import { useState } from "react"
 import { RealWorldCard } from "@/components/stage/real-world-card"
 import { RevealCard } from "@/components/stage/reveal-card"
 import { Snag, SnagBubble } from "@/components/stage/snag"
 import { TrailHeading } from "@/components/stage/trail"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
     checks,
     describeTreatmentRule,
@@ -43,38 +45,35 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
                         <SnagBubble>{actions?.hint || reading.hint}</SnagBubble>
                     </>
                 )}
-                {actions && (
-                    <>
-                        {hand ? (
-                            <HandEditor
-                                draft={draft}
-                                onEdit={setDraft}
-                                onSubmit={(rule) => actions.accept(sentence, rule)}
-                            />
-                        ) : (
-                            <>
-                                <label>
-                                    {controls.write}
-                                    <textarea
-                                        className="w-full rounded-tile border-2 border-rule p-2"
-                                        value={sentence}
-                                        onChange={(e) => setSentence(e.target.value)}
-                                        placeholder={controls.placeholder}
-                                    />
-                                </label>
-                                <Button
-                                    disabled={!sentence.trim() || actions.busy}
-                                    onClick={() => void actions.read(sentence)}
-                                >
-                                    {controls.read}
-                                </Button>
-                                <Button tone="quiet" onClick={() => setHand(true)}>
-                                    {controls.hand}
-                                </Button>
-                            </>
-                        )}
-                    </>
-                )}
+                {actions &&
+                    (hand ? (
+                        <HandEditor
+                            draft={draft}
+                            onEdit={setDraft}
+                            onSubmit={(rule) => actions.accept(sentence, rule)}
+                        />
+                    ) : (
+                        <>
+                            <label>
+                                {controls.write}
+                                <textarea
+                                    className="w-full rounded-tile border-2 border-rule p-2"
+                                    value={sentence}
+                                    onChange={(e) => setSentence(e.target.value)}
+                                    placeholder={controls.placeholder}
+                                />
+                            </label>
+                            <Button
+                                disabled={!sentence.trim() || actions.busy}
+                                onClick={() => void actions.read(sentence)}
+                            >
+                                {controls.read}
+                            </Button>
+                            <Button tone="quiet" onClick={() => setHand(true)}>
+                                {controls.hand}
+                            </Button>
+                        </>
+                    ))}
             </>
         )
     if (card.kind === "ambiguity")
@@ -101,9 +100,7 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
                 <p>{describeTreatmentRule(card.rule)}</p>
                 {actions && (
                     <>
-                        <Button onClick={() => actions.append({ kind: "rerun", rule: card.rule })}>
-                            {controls.try}
-                        </Button>
+                        <Button onClick={() => actions.test(card.rule, 0)}>{controls.try}</Button>
                         <Button
                             tone="quiet"
                             onClick={() =>
@@ -147,19 +144,24 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
                 {witness && result?.kind === "checked" && scores && (
                     <>
                         <p>{result.check.label}</p>
-                        {(["usual", "treatment"] as const).map((group) => (
-                            <p key={group}>
-                                {opening[group]}:{" "}
-                                {witness[group]
-                                    .map(
-                                        (id) =>
-                                            `${id} (${result.check.people.find((p) => p.id === id)?.category})`
-                                    )
-                                    .join(", ")}{" "}
-                                · {snag.average}:{" "}
-                                {group === "usual" ? scores.usualMean : scores.treatmentMean}
-                            </p>
-                        ))}
+                        {(["usual", "treatment"] as const).map((group) => {
+                            const counts = new Map<string, number>()
+                            for (const id of witness[group]) {
+                                const cat =
+                                    result.check.people.find((p) => p.id === id)?.category ?? ""
+                                counts.set(cat, (counts.get(cat) ?? 0) + 1)
+                            }
+                            const summary = [...counts.entries()]
+                                .map(([cat, n]) => `${cat}: ${n}`)
+                                .join(" · ")
+                            return (
+                                <p key={group}>
+                                    {opening[group]}: {witness[group].join(", ")} ({summary}) ·{" "}
+                                    {snag.average}:{" "}
+                                    {group === "usual" ? scores.usualMean : scores.treatmentMean}
+                                </p>
+                            )
+                        })}
                         <p>
                             {snag.difference}: {scores.estimate} · {controls.trueDifference}:{" "}
                             {scores.trueDifference}
@@ -244,6 +246,22 @@ export function CardContent({ card, actions }: { card: TreatmentCard; actions?: 
             )}
             {actions && card.kind === "crops" && (
                 <Button onClick={() => actions.finish(card.rule)}>{controls.pages}</Button>
+            )}
+            {actions && card.kind === "pages" && (
+                <div className="flex flex-wrap gap-3">
+                    <Link
+                        to="/tracks/$trackId"
+                        params={{ trackId: "medicine" }}
+                        className={buttonVariants()}
+                    >
+                        What comes after this?
+                        <ArrowRight size={18} aria-hidden="true" />
+                    </Link>
+                    <Link to="/" className={buttonVariants({ tone: "quiet" })}>
+                        <LayoutGrid size={18} aria-hidden="true" />
+                        New question
+                    </Link>
+                </div>
             )}
         </RealWorldCard>
     )

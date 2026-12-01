@@ -6,6 +6,7 @@
  * Titles are questions from life. They never name the method the lab leads to (rule 10):
  * `idea` is for reviewers and the reveal, not the tile.
  */
+import { toussaint } from "../clap-patterns/history"
 import { arrow, borda, bramsFishburn } from "../fair-elections/history"
 import { brinPage } from "../ranking-web/history"
 import { galeShapley } from "../school-match/history"
@@ -13,6 +14,7 @@ import { bellaso, caesar, oneTimePad } from "../secret-messages/history"
 import { diffieHellman } from "../secrets-in-public/history"
 import { huffman } from "../shorter-messages/history"
 import { hamming, reedSolomon } from "../torn-qr/history"
+import { fisher } from "../treatment-comparison/history"
 import { namesIdea, type Source } from "./pathway"
 
 export type TrackStepLab =
@@ -214,8 +216,9 @@ export const tracks: readonly Track[] = [
                 id: "claps",
                 title: "How do you space out claps?",
                 situation: "Fit three claps into eight beats so they sound as even as possible.",
-                lab: { kind: "soon", issue: 30 },
-                idea: "Euclidean rhythms"
+                lab: { kind: "live", route: "/labs/clap-patterns" },
+                idea: "Euclidean rhythms",
+                source: cite(toussaint)
             },
             {
                 id: "two-drummers",
@@ -241,8 +244,9 @@ export const tracks: readonly Track[] = [
                 id: "treatment",
                 title: "Did the new treatment work?",
                 situation: "Some people felt better after taking it, and you want to know why.",
-                lab: { kind: "soon", issue: 39 },
-                idea: "Restricted randomization"
+                lab: { kind: "live", route: "/labs/treatment-comparison" },
+                idea: "Restricted randomization",
+                source: cite(fisher)
             },
             {
                 id: "poll",

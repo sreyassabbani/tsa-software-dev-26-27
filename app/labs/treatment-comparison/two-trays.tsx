@@ -35,7 +35,6 @@ export function TwoTrays() {
     }
     return (
         <Card owner="you" className="grid gap-3">
-            <h2>{opening.title}</h2>
             <p>{opening.body}</p>
             <p>{opening.disclaimer}</p>
             <ul className="grid gap-2">

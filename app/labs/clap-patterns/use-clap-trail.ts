@@ -22,13 +22,16 @@ export function useClapTrail() {
     const [ready, setReady] = useState(false)
     const [busy, setBusy] = useState(false)
     const [hint, setHint] = useState("")
-    const [runId] = useState(() => crypto.randomUUID())
+    const [runId, setRunId] = useState("")
     useEffect(() => {
         try {
             const saved = localStorage.getItem(storageKey)
             if (saved) setTrail(loadTrail(saved) ?? [firstCard])
+            const id = localStorage.getItem(`${storageKey}:run`) ?? crypto.randomUUID()
+            localStorage.setItem(`${storageKey}:run`, id)
+            setRunId(id)
         } catch {
-            /* Storage is optional. */
+            setRunId(crypto.randomUUID())
         }
         setReady(true)
     }, [])

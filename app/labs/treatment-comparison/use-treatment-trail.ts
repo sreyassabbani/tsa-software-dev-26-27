@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { labProgress } from "@/app/lib/lab-progress"
 import { localDay } from "@/app/lib/learner-record"
-import { recordLabEvents } from "@/app/lib/progress"
+import { markLabCompleted, recordLabEvents } from "@/app/lib/progress"
 import { translate } from "@/app/translator/client"
 import { askHint } from "@/app/translator/hint-client"
 import { checks, runCheck, type TreatmentRule } from "@/labs/treatment-comparison"
@@ -100,6 +100,7 @@ export function useTreatmentTrail() {
                 rule
             )
         ])
+        markLabCompleted("treatment-comparison")
         append({ kind: "pages", rule })
     }
     return {

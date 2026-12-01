@@ -77,6 +77,26 @@ const qr = {
     link: { to: "/labs/torn-qr" }
 } as const
 
+const clap = {
+    icon: Drum,
+    art: RhythmArt,
+    ask: "How do you spread claps evenly over a beat?",
+    title: "How do you space out claps?",
+    situation: "Fit three claps into eight beats so they sound as even as possible.",
+    trackId: "rhythm",
+    link: { to: "/labs/clap-patterns" }
+} as const
+
+const treatment = {
+    icon: Pill,
+    art: MedicineArt,
+    ask: "Did the new treatment actually work?",
+    title: "Did the new treatment work?",
+    situation: "Some people felt better after taking it, and you want to know why.",
+    trackId: "medicine",
+    link: { to: "/labs/treatment-comparison" }
+} as const
+
 const upcoming: readonly (Question | IllustratedQuestion)[] = [
     {
         icon: CookingPot,
@@ -86,23 +106,7 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         situation: "Dinner is at six, and some dishes must wait for oven space.",
         trackId: "cooking"
     },
-    {
-        icon: Drum,
-        art: RhythmArt,
-        ask: "How do you spread claps evenly over a beat?",
-        title: "How do you space out claps?",
-        situation: "Fit three claps into eight beats so they sound as even as possible.",
-        trackId: "rhythm"
-    },
     { icon: Hourglass, ask: "When should you stop looking and say yes?" },
-    {
-        icon: Pill,
-        art: MedicineArt,
-        ask: "Did the new treatment actually work?",
-        title: "Did the new treatment work?",
-        situation: "Some people felt better after taking it, and you want to know why.",
-        trackId: "medicine"
-    },
     {
         icon: Search,
         art: SearchArt,
@@ -119,7 +123,9 @@ const fieldsById = new Map(tracks.map(({ id, field }) => [id, field]))
 const liveLabs = new Map<string, string>([
     [group.trackId, "fair-elections"],
     [secret.trackId, "telegram"],
-    [qr.trackId, "torn-qr"]
+    [qr.trackId, "torn-qr"],
+    [clap.trackId, "clap-patterns"],
+    [treatment.trackId, "treatment-comparison"]
 ])
 
 function QuestionCardContent({
@@ -180,7 +186,7 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
     return (
         <section aria-label="Questions" className="home-questions">
             <ul className="home-question-list">
-                {[group, secret, qr, ...upcomingCards].map((question) => {
+                {[group, secret, qr, clap, treatment, ...upcomingCards].map((question) => {
                     const { trackId } = question
                     const labId = liveLabs.get(trackId)
                     const live = labId !== undefined
@@ -251,6 +257,20 @@ function QuestionSheet() {
                     >
                         <qr.icon size={20} aria-hidden="true" />
                         {qr.ask}
+                    </Link>
+                    <Link
+                        {...clap.link}
+                        className={buttonVariants({ width: "full", className: "question-open" })}
+                    >
+                        <clap.icon size={20} aria-hidden="true" />
+                        {clap.ask}
+                    </Link>
+                    <Link
+                        {...treatment.link}
+                        className={buttonVariants({ width: "full", className: "question-open" })}
+                    >
+                        <treatment.icon size={20} aria-hidden="true" />
+                        {treatment.ask}
                     </Link>
                     <section aria-labelledby="upcoming-questions" className="question-upcoming">
                         <h3 id="upcoming-questions">Coming soon</h3>

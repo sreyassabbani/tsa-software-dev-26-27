@@ -1,9 +1,11 @@
+import { Link } from "@tanstack/react-router"
+import { ArrowRight, LayoutGrid } from "lucide-react"
 import { useState } from "react"
 import { RealWorldCard } from "@/components/stage/real-world-card"
 import { RevealCard } from "@/components/stage/reveal-card"
 import { Snag, SnagBubble } from "@/components/stage/snag"
 import { TrailHeading } from "@/components/stage/trail"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
     bjorklund,
     branches,
@@ -218,6 +220,22 @@ export function CardContent({
                     </RealWorldCard>
                 )
             })}
+            {actions && (
+                <div className="flex flex-wrap gap-3">
+                    <Link
+                        to="/tracks/$trackId"
+                        params={{ trackId: "rhythm" }}
+                        className={buttonVariants()}
+                    >
+                        What comes after this?
+                        <ArrowRight size={18} aria-hidden="true" />
+                    </Link>
+                    <Link to="/" className={buttonVariants({ tone: "quiet" })}>
+                        <LayoutGrid size={18} aria-hidden="true" />
+                        New question
+                    </Link>
+                </div>
+            )}
         </>
     )
 }

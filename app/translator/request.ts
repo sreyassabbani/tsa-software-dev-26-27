@@ -3,7 +3,13 @@ import type { LabId } from "../../engine/translation"
 
 export const maxSentence = 400
 
-const labIds: readonly LabId[] = ["secret-messages", "torn-qr", "fair-elections"]
+const labIds: readonly LabId[] = [
+    "secret-messages",
+    "torn-qr",
+    "fair-elections",
+    "clap-patterns",
+    "treatment-comparison"
+]
 
 /** One spelling for every way of typing the same words, so they get the same answer. */
 export function normalizeSentence(text: string): string {

@@ -16,6 +16,7 @@ import { Route as DevRouteImport } from './routes/dev'
 import { Route as VersusRouteImport } from './routes/versus'
 import { Route as YouRouteImport } from './routes/you'
 import { Route as ApiTranslateRouteImport } from './routes/api.translate'
+import { Route as LabsClapPatternsRouteImport } from './routes/labs.clap-patterns'
 import { Route as LabsFairElectionsRouteImport } from './routes/labs.fair-elections'
 import { Route as LabsRankingWebRouteImport } from './routes/labs.ranking-web'
 import { Route as LabsSchoolMatchRouteImport } from './routes/labs.school-match'
@@ -24,6 +25,7 @@ import { Route as LabsSecretsInPublicRouteImport } from './routes/labs.secrets-i
 import { Route as LabsShorterMessagesRouteImport } from './routes/labs.shorter-messages'
 import { Route as LabsTelegramRouteImport } from './routes/labs.telegram'
 import { Route as LabsTornQrRouteImport } from './routes/labs.torn-qr'
+import { Route as LabsTreatmentComparisonRouteImport } from './routes/labs.treatment-comparison'
 import { Route as PrintTornQrRouteImport } from './routes/print.torn-qr'
 import { Route as TracksTrackIdRouteImport } from './routes/tracks.$trackId'
 
@@ -60,6 +62,11 @@ const YouRoute = YouRouteImport.update({
 const ApiTranslateRoute = ApiTranslateRouteImport.update({
   id: '/api/translate',
   path: '/api/translate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabsClapPatternsRoute = LabsClapPatternsRouteImport.update({
+  id: '/labs/clap-patterns',
+  path: '/labs/clap-patterns',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LabsFairElectionsRoute = LabsFairElectionsRouteImport.update({
@@ -102,6 +109,11 @@ const LabsTornQrRoute = LabsTornQrRouteImport.update({
   path: '/labs/torn-qr',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabsTreatmentComparisonRoute = LabsTreatmentComparisonRouteImport.update({
+  id: '/labs/treatment-comparison',
+  path: '/labs/treatment-comparison',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrintTornQrRoute = PrintTornQrRouteImport.update({
   id: '/print/torn-qr',
   path: '/print/torn-qr',
@@ -121,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/versus': typeof VersusRoute
   '/you': typeof YouRoute
   '/api/translate': typeof ApiTranslateRoute
+  '/labs/clap-patterns': typeof LabsClapPatternsRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/ranking-web': typeof LabsRankingWebRoute
   '/labs/school-match': typeof LabsSchoolMatchRoute
@@ -129,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
+  '/labs/treatment-comparison': typeof LabsTreatmentComparisonRoute
   '/print/torn-qr': typeof PrintTornQrRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
@@ -140,6 +154,7 @@ export interface FileRoutesByTo {
   '/versus': typeof VersusRoute
   '/you': typeof YouRoute
   '/api/translate': typeof ApiTranslateRoute
+  '/labs/clap-patterns': typeof LabsClapPatternsRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/ranking-web': typeof LabsRankingWebRoute
   '/labs/school-match': typeof LabsSchoolMatchRoute
@@ -148,6 +163,7 @@ export interface FileRoutesByTo {
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
+  '/labs/treatment-comparison': typeof LabsTreatmentComparisonRoute
   '/print/torn-qr': typeof PrintTornQrRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
@@ -160,6 +176,7 @@ export interface FileRoutesById {
   '/versus': typeof VersusRoute
   '/you': typeof YouRoute
   '/api/translate': typeof ApiTranslateRoute
+  '/labs/clap-patterns': typeof LabsClapPatternsRoute
   '/labs/fair-elections': typeof LabsFairElectionsRoute
   '/labs/ranking-web': typeof LabsRankingWebRoute
   '/labs/school-match': typeof LabsSchoolMatchRoute
@@ -168,6 +185,7 @@ export interface FileRoutesById {
   '/labs/shorter-messages': typeof LabsShorterMessagesRoute
   '/labs/telegram': typeof LabsTelegramRoute
   '/labs/torn-qr': typeof LabsTornQrRoute
+  '/labs/treatment-comparison': typeof LabsTreatmentComparisonRoute
   '/print/torn-qr': typeof PrintTornQrRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
@@ -181,6 +199,7 @@ export interface FileRouteTypes {
     | '/versus'
     | '/you'
     | '/api/translate'
+    | '/labs/clap-patterns'
     | '/labs/fair-elections'
     | '/labs/ranking-web'
     | '/labs/school-match'
@@ -189,6 +208,7 @@ export interface FileRouteTypes {
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
+    | '/labs/treatment-comparison'
     | '/print/torn-qr'
     | '/tracks/$trackId'
   fileRoutesByTo: FileRoutesByTo
@@ -200,6 +220,7 @@ export interface FileRouteTypes {
     | '/versus'
     | '/you'
     | '/api/translate'
+    | '/labs/clap-patterns'
     | '/labs/fair-elections'
     | '/labs/ranking-web'
     | '/labs/school-match'
@@ -208,6 +229,7 @@ export interface FileRouteTypes {
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
+    | '/labs/treatment-comparison'
     | '/print/torn-qr'
     | '/tracks/$trackId'
   id:
@@ -219,6 +241,7 @@ export interface FileRouteTypes {
     | '/versus'
     | '/you'
     | '/api/translate'
+    | '/labs/clap-patterns'
     | '/labs/fair-elections'
     | '/labs/ranking-web'
     | '/labs/school-match'
@@ -227,6 +250,7 @@ export interface FileRouteTypes {
     | '/labs/shorter-messages'
     | '/labs/telegram'
     | '/labs/torn-qr'
+    | '/labs/treatment-comparison'
     | '/print/torn-qr'
     | '/tracks/$trackId'
   fileRoutesById: FileRoutesById
@@ -239,6 +263,7 @@ export interface RootRouteChildren {
   VersusRoute: typeof VersusRoute
   YouRoute: typeof YouRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
+  LabsClapPatternsRoute: typeof LabsClapPatternsRoute
   LabsFairElectionsRoute: typeof LabsFairElectionsRoute
   LabsRankingWebRoute: typeof LabsRankingWebRoute
   LabsSchoolMatchRoute: typeof LabsSchoolMatchRoute
@@ -247,6 +272,7 @@ export interface RootRouteChildren {
   LabsShorterMessagesRoute: typeof LabsShorterMessagesRoute
   LabsTelegramRoute: typeof LabsTelegramRoute
   LabsTornQrRoute: typeof LabsTornQrRoute
+  LabsTreatmentComparisonRoute: typeof LabsTreatmentComparisonRoute
   PrintTornQrRoute: typeof PrintTornQrRoute
   TracksTrackIdRoute: typeof TracksTrackIdRoute
 }
@@ -300,6 +326,13 @@ declare module '@tanstack/react-router' {
       path: '/api/translate'
       fullPath: '/api/translate'
       preLoaderRoute: typeof ApiTranslateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labs/clap-patterns': {
+      id: '/labs/clap-patterns'
+      path: '/labs/clap-patterns'
+      fullPath: '/labs/clap-patterns'
+      preLoaderRoute: typeof LabsClapPatternsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/labs/fair-elections': {
@@ -358,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabsTornQrRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/labs/treatment-comparison': {
+      id: '/labs/treatment-comparison'
+      path: '/labs/treatment-comparison'
+      fullPath: '/labs/treatment-comparison'
+      preLoaderRoute: typeof LabsTreatmentComparisonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/print/torn-qr': {
       id: '/print/torn-qr'
       path: '/print/torn-qr'
@@ -383,6 +423,7 @@ const rootRouteChildren: RootRouteChildren = {
   VersusRoute: VersusRoute,
   YouRoute: YouRoute,
   ApiTranslateRoute: ApiTranslateRoute,
+  LabsClapPatternsRoute: LabsClapPatternsRoute,
   LabsFairElectionsRoute: LabsFairElectionsRoute,
   LabsRankingWebRoute: LabsRankingWebRoute,
   LabsSchoolMatchRoute: LabsSchoolMatchRoute,
@@ -391,6 +432,7 @@ const rootRouteChildren: RootRouteChildren = {
   LabsShorterMessagesRoute: LabsShorterMessagesRoute,
   LabsTelegramRoute: LabsTelegramRoute,
   LabsTornQrRoute: LabsTornQrRoute,
+  LabsTreatmentComparisonRoute: LabsTreatmentComparisonRoute,
   PrintTornQrRoute: PrintTornQrRoute,
   TracksTrackIdRoute: TracksTrackIdRoute,
 }

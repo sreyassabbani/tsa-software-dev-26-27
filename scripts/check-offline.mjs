@@ -152,7 +152,7 @@ try {
         await page.goto("/")
         const cards = page.getByRole("region", { name: "Questions" })
         assert.equal(await cards.getByRole("img").count(), 7)
-        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 4)
+        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 2)
         assert.equal(await cards.getByRole("link").count(), 7)
         await cards
             .getByRole("link", { name: "How do you keep a message secret? Start" })
@@ -376,6 +376,8 @@ try {
         await page.getByRole("heading", { name: "Class cipher war" }).waitFor()
         console.log("Offline Classroom: class ranked vote and class cipher war work")
         await checkSecretNote(page)
+        await checkClapPatterns(page)
+        await checkTreatmentComparison(page)
         assert.deepEqual(pageErrors, [])
         assert.deepEqual([...externalRequests], [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
@@ -877,5 +879,123 @@ async function checkSecretNote(page) {
     await page.getByRole("link", { name: /How do you keep a message secret\? Done/ }).waitFor()
     console.log(
         "Offline secret note: by hand → Maya stuck → shift read in 1586 → same → place survives to 1883 → replay → Caesar → geocache"
+    )
+}
+
+async function checkClapPatterns(page) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/")
+    await page.getByRole("link", { name: "How do you space out claps? Start" }).click()
+    await page.waitForURL("/tracks/rhythm")
+    await page
+        .getByRole("list", { name: "Questions" })
+        .getByRole("link", { name: "How do you space out claps? Start" })
+        .click()
+    await page.waitForURL("/labs/clap-patterns")
+    const active = page.locator("article[data-active]")
+    const tap = (name) => active.getByRole("button", { name, exact: true }).click()
+    await active.getByRole("heading", { name: "Make three claps fit" }).waitFor()
+    await active.getByRole("button", { name: /Beat 1/ }).click()
+    await active.getByRole("button", { name: /Beat 4/ }).click()
+    await active.getByRole("button", { name: /Beat 7/ }).click()
+    await tap("How can I repeat this?")
+    await active
+        .getByLabel("Tell a friend what to do")
+        .fill("clap on the first beat then every three beats")
+    await tap("Did I get that right?")
+    await tap("What happens when I try it?")
+    await active.getByText("8 beats, 3 claps: It fits.").waitFor()
+    await tap("What about more beats?")
+    await active.getByText("13 beats, 5 claps: It doesn't fit yet.").waitFor()
+    await tap("Change my words")
+    await active
+        .getByLabel("Tell a friend what to do")
+        .fill(
+            "start a counter at zero add the number of claps each beat and clap when it reaches the number of beats then subtract the number of beats"
+        )
+    await tap("Did I get that right?")
+    await tap("What happens when I try it?")
+    await tap("What about more beats?")
+    await active.getByText("13 beats, 5 claps: It fits.").waitFor()
+    await tap("Who else tried this?")
+    await active.getByText(/E\. Bjorklund, 2003/).waitFor()
+    await active.getByText(/Godfried Toussaint, 2005/).waitFor()
+    await tap("Where else can I try it?")
+    await active.getByRole("heading", { name: "Here's where claps show up" }).waitFor()
+    await page.setViewportSize({ width: 320, height: 700 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    await active.getByRole("heading", { name: "Here's where claps show up" }).waitFor()
+    await active.getByRole("link", { name: "What comes after this?" }).click()
+    await page.waitForURL("**/tracks/rhythm")
+    await page.getByRole("link", { name: "How do you space out claps? Done" }).waitFor()
+    await page.goBack()
+    await active.getByRole("link", { name: "New question" }).click()
+    await page.waitForURL((url) => url.pathname === "/")
+    await page.getByRole("link", { name: /How do you space out claps\? Done/ }).waitFor()
+    console.log(
+        "Offline claps: beat circle → stride broke at 13/5 → counter held → Bjorklund/Toussaint → branches"
+    )
+}
+
+async function checkTreatmentComparison(page) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/")
+    await page.getByRole("link", { name: "Did the new treatment work? Start" }).click()
+    await page.waitForURL("/tracks/medicine")
+    await page
+        .getByRole("list", { name: "Questions" })
+        .getByRole("link", { name: "Did the new treatment work? Start" })
+        .click()
+    await page.waitForURL("/labs/treatment-comparison")
+    const active = page.locator("article[data-active]")
+    const tap = (name) => active.getByRole("button", { name, exact: true }).click()
+    await active.getByRole("heading", { name: "Two trays" }).waitFor()
+    const usualButtons = active.getByRole("button", { name: "Usual care", exact: true })
+    const treatmentButtons = active.getByRole("button", { name: "New treatment", exact: true })
+    for (let i = 0; i < 4; i++) await usualButtons.nth(i).click()
+    for (let i = 4; i < 8; i++) await treatmentButtons.nth(i).click()
+    await active
+        .getByText(/Sample average:/)
+        .first()
+        .waitFor()
+    await active
+        .getByLabel("How will you place each person?")
+        .fill("put everyone in arrival order and give the first four the new treatment")
+    await tap("Did I explain it?")
+    await tap("Try these steps")
+    await active.getByText(/Sample difference: 6/).waitFor()
+    await tap("Change my steps")
+    await active
+        .getByLabel("How will you place each person?")
+        .fill(
+            "separate people by category shuffle each group and give the first two in each group the new treatment"
+        )
+    await tap("Did I explain it?")
+    await tap("Try these steps")
+    await active.getByText(/✓/).first().waitFor()
+    await tap("Who else tried this?")
+    await active.getByText(/R\. A\. Fisher, 1925/).waitFor()
+    await tap("Show me the plots")
+    await active.getByRole("heading", { name: "Sample crop plots" }).waitFor()
+    await tap("Show me the web pages")
+    await active.getByRole("heading", { name: "Sample bibliography web pages" }).waitFor()
+    await page.setViewportSize({ width: 320, height: 700 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    await active.getByRole("heading", { name: "Sample bibliography web pages" }).waitFor()
+    await active.getByRole("link", { name: "What comes after this?" }).click()
+    await page.waitForURL("**/tracks/medicine")
+    await page.getByRole("link", { name: "Did the new treatment work? Done" }).waitFor()
+    await page.goBack()
+    await active.getByRole("link", { name: "New question" }).click()
+    await page.waitForURL((url) => url.pathname === "/")
+    await page.getByRole("link", { name: /Did the new treatment work\? Done/ }).waitFor()
+    console.log(
+        "Offline treatment: two trays → arrival broke (+6) → split+shuffle held → Fisher → crop plots & web pages"
     )
 }

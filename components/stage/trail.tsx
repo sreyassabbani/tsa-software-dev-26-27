@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronDown, type LucideIcon } from "lucide-react"
 import { type ReactNode, useEffect, useId, useRef, useState } from "react"
 import "./trail.css"
+import "./trail-desktop.css"
 
 export type TrailOwner = "you" | "snag" | "history"
 
@@ -99,8 +100,8 @@ export function Trail<Card extends { kind: string }>({
         const focusTarget = element?.querySelector<HTMLElement>("[data-card-heading]") ?? element
         focusTarget?.focus({ preventScroll: true })
         const motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        const phone = window.matchMedia("(width < 48rem)").matches
-        const target = phone ? (past.current ?? element) : element
+        const folded = window.matchMedia("(width < 64rem)").matches
+        const target = folded ? (past.current ?? element) : element
         target?.scrollIntoView({ block: "start", behavior: motion ? "instant" : "smooth" })
     }, [activeKey, last, ready])
 
@@ -127,8 +128,12 @@ export function Trail<Card extends { kind: string }>({
                         </span>
                         <ChevronDown size={16} aria-hidden="true" className="stage-chevron" />
                     </button>
+                    <p className="stage-past-title" aria-hidden="true">
+                        {pastLabel(last)}
+                    </p>
                     <ol
                         id={pastId}
+                        aria-label={pastLabel(last)}
                         className="stage-trail stage-past-list"
                         data-expanded={expanded}
                     >

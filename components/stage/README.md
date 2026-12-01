@@ -1,8 +1,9 @@
 # Shared lab components
 
 - **Trail** displays an ordered, nonempty list. A new card arrives, receives focus
-  and scrolls into view. Older cards fold to summaries and reopen on tap. On a
-  phone, the summaries sit under a single button. Use `TrailHeading` for focus.
+  and scrolls into view. Older cards fold to summaries and reopen on tap. Below
+  64rem, the summaries sit under a single button. Use `Screen width="lab"` to
+  give them a side rail on desktop and `TrailHeading` for focus.
 - **RevealCard** puts the learner’s final words or visual beside the inventor’s
   words, year and source. Supply a translation credit with the source when known.
 - **RealWorldCard** frames the learner’s method on sourced real data. Pass the

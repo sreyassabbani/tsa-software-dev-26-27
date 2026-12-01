@@ -37,7 +37,7 @@ export function BallotCards({
     mark?: (ballot: BallotCard, choice: string) => BallotMark
 }) {
     return (
-        <figure className="min-w-0">
+        <figure className="stage-ballots min-w-0" data-compact={compact || undefined}>
             {label ? <figcaption className="mb-2 text-sm text-ink-soft">{label}</figcaption> : null}
             <ul
                 className={cn(

@@ -9,7 +9,7 @@ type ScreenProps = {
     top?: ReactNode
     children: ReactNode
     dock?: ReactNode
-    width?: "reading" | "wide"
+    width?: "reading" | "wide" | "lab"
     className?: string
 }
 

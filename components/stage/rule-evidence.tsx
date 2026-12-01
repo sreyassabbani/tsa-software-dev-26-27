@@ -74,7 +74,7 @@ export function PinnedChecks({
 
 export function SideBySide({ left, right }: { left: ReactNode; right: ReactNode }) {
     return (
-        <div className="grid grid-cols-2 gap-3 sm:gap-6">
+        <div className="stage-compare grid grid-cols-2 gap-3 sm:gap-6">
             <div className="min-w-0 border-rule border-t-2 pt-3">{left}</div>
             <div className="min-w-0 border-rule border-t-2 pt-3">{right}</div>
         </div>

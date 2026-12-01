@@ -86,7 +86,11 @@
     animation: none;
 }
 
-@media (width < 48rem) {
+.stage-past-title {
+    display: none;
+}
+
+@media (width < 64rem) {
     .stage-past-list[data-expanded="false"] {
         display: none;
     }

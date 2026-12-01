@@ -71,7 +71,7 @@ function summary(card: DinnerCard): TrailSummary {
             return {
                 Icon: MessageCircleQuestion,
                 value: card.sentence,
-                name: reading.unreadable(card.sentence)
+                name: card.reason === "stuck" ? reading.stuck : reading.unreadable
             }
         case "compare":
             return { Icon: TwoPlaces, value: reading.choose }

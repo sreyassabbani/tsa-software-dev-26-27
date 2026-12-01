@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useTranslationRequest } from "@/app/labs/shared/use-translation-request"
 import { type FairElectionsDraft, markLabCompleted } from "@/app/lib/progress"
 import { translate } from "@/app/translator/client"
+import { askHint } from "@/app/translator/hint-client"
 import { emptyDraft, type VotingRule } from "@/labs/fair-elections"
 import { checkFromObjection, runChecks } from "@/labs/fair-elections/checks"
 import { draftFromDetail, phaseFor } from "./reading-state"
@@ -43,13 +44,41 @@ export function useDinnerTrail(words?: string, byHand?: boolean) {
                 return
             const card: DinnerCard =
                 phase.kind === "could-not-read"
-                    ? { ...phase, writing, sentence: writing.text, draft: draftFromDetail(detail) }
+                    ? {
+                          ...phase,
+                          writing,
+                          sentence: writing.text,
+                          draft: draftFromDetail(detail),
+                          help: phase.reason === "unsupported" ? { kind: "pending" } : undefined
+                      }
                     : { ...phase, writing }
             setTrail((previous) =>
                 previous && activeCard(previous) === current ? reviseCard(previous, card) : previous
             )
         })
     }, [current, run])
+
+    const pendingHint =
+        current?.kind === "could-not-read" && current.help?.kind === "pending"
+            ? current.sentence
+            : undefined
+    useEffect(() => {
+        if (pendingHint === undefined) return
+        const controller = new AbortController()
+        void askHint("fair-elections", pendingHint, controller.signal).then((help) => {
+            if (controller.signal.aborted) return
+            setTrail((previous) => {
+                if (!previous) return previous
+                const card = activeCard(previous)
+                return card.kind === "could-not-read" &&
+                    card.sentence === pendingHint &&
+                    card.help?.kind === "pending"
+                    ? reviseCard(previous, { ...card, help })
+                    : previous
+            })
+        })
+        return () => controller.abort()
+    }, [pendingHint])
 
     const append = (card: DinnerCard) => {
         setTrail((previous) =>

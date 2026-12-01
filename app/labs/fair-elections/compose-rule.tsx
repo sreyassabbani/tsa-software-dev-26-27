@@ -44,6 +44,7 @@ export function SentenceForm({
     onText,
     onRead,
     onHand,
+    onHint,
     label,
     submit,
     handLabel
@@ -52,6 +53,7 @@ export function SentenceForm({
     onText?: (value: string) => void
     onRead?: (value: string) => void
     onHand?: () => void
+    onHint?: () => void
     label: string
     submit: string
     handLabel: string
@@ -85,6 +87,11 @@ export function SentenceForm({
                 <Button type="submit" disabled={!text.trim()}>
                     {submit}
                 </Button>
+                {onHint ? (
+                    <Button type="button" tone="bare" onClick={onHint}>
+                        {reading.askHint}
+                    </Button>
+                ) : null}
                 {onHand ? (
                     <Button type="button" tone="bare" onClick={onHand}>
                         {handLabel}
@@ -129,6 +136,7 @@ export function ComposeRule({
     onRead,
     onHand,
     onWords,
+    onHint,
     onRun
 }: {
     kind: "problem" | "editor" | "change"
@@ -139,6 +147,7 @@ export function ComposeRule({
     onRead?: (text: string) => void
     onHand?: () => void
     onWords?: () => void
+    onHint?: () => void
     onRun?: (rule: VotingRule) => void
 }) {
     const { draft, text, way } = writing
@@ -207,6 +216,7 @@ export function ComposeRule({
                             onText={onText}
                             onRead={onRead}
                             onHand={onHand}
+                            onHint={onHint}
                             label={
                                 kind !== "problem"
                                     ? reading.edit

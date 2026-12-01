@@ -10,7 +10,7 @@ export type ReadingPhase =
     | { kind: "read-back"; rule: VotingRule }
     | {
           kind: "could-not-read"
-          reason: Unavailable["reason"] | "named-method" | "unsupported"
+          reason: Unavailable["reason"] | "named-method" | "unsupported" | "stuck"
           draft?: Draft
       }
 

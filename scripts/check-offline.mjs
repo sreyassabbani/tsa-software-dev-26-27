@@ -688,9 +688,11 @@ async function checkDinner(page) {
     await fits()
 
     await goToWords("Choose dinner by the weather")
-    await heading(
-        `I couldn't turn "Choose dinner by the weather" into steps for counting votes.`
-    ).waitFor()
+    await heading("I got stuck on your sentence.").waitFor()
+    await card.getByText("Choose dinner by the weather", { exact: true }).waitFor()
+    await card
+        .getByText("I can't count it that way yet. Try other words, or work it out step by step.")
+        .waitFor()
     await sentence.fill("Go wherever the fewest people put it last")
     await button("Try these words").click()
     await alphabetical()

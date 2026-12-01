@@ -9,7 +9,7 @@
 import { arrow, borda, bramsFishburn } from "../fair-elections/history"
 import { brinPage } from "../ranking-web/history"
 import { galeShapley } from "../school-match/history"
-import { bellaso, oneTimePad } from "../secret-messages/history"
+import { bellaso, caesar, oneTimePad } from "../secret-messages/history"
 import { diffieHellman } from "../secrets-in-public/history"
 import { huffman } from "../shorter-messages/history"
 import { hamming, reedSolomon } from "../torn-qr/history"
@@ -104,8 +104,9 @@ export const tracks: readonly Track[] = [
                 id: "note",
                 title: "Pass a note across the table",
                 situation: "Pass a note across the table while everyone tries to read it.",
-                lab: { kind: "soon", issue: 47 },
-                idea: "Substitution cipher"
+                lab: { kind: "live", route: "/labs/telegram" },
+                idea: "Substitution cipher",
+                source: cite(caesar)
             },
             {
                 id: "counted",

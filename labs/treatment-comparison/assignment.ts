@@ -4,7 +4,7 @@ import { createRandom } from "../../engine/random"
 export type Person = { readonly id: string; readonly category: string }
 export type AssignmentRule = {
     readonly separate: boolean
-    readonly order: "arrival" | "reverse" | "shuffle"
+    readonly order: "arrival" | "reverse" | "shuffle" | "id" | "category"
     /** Zero-based positions chosen within each list. */
     readonly positions: readonly number[]
 }
@@ -35,7 +35,7 @@ export function assign(people: readonly Person[], rule: AssignmentRule, seed: nu
         rule.positions.some((position) => !Number.isInteger(position) || position < 0) ||
         new Set(rule.positions).size !== rule.positions.length ||
         typeof rule.separate !== "boolean" ||
-        !["arrival", "reverse", "shuffle"].includes(rule.order)
+        !["arrival", "reverse", "shuffle", "id", "category"].includes(rule.order)
     ) {
         return { kind: "invalid", reason: "Those steps cannot be read." }
     }
@@ -54,7 +54,13 @@ export function assign(people: readonly Person[], rule: AssignmentRule, seed: nu
                 ? random.shuffle(group)
                 : rule.order === "reverse"
                   ? [...group].reverse()
-                  : group
+                  : rule.order === "id" || rule.order === "category"
+                    ? [...group].sort((a, b) => {
+                          const left = a[rule.order as "id" | "category"]
+                          const right = b[rule.order as "id" | "category"]
+                          return left < right ? -1 : left > right ? 1 : 0
+                      })
+                    : group
         for (const position of rule.positions) {
             const person = ordered[position]
             if (person) treatment.add(person.id)

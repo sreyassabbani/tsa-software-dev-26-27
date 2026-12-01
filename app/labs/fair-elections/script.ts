@@ -42,7 +42,7 @@ export const reading = {
     unreadable: (sentence: string) =>
         `I couldn't turn "${sentence}" into steps for counting votes.`,
     offline: "New sentences need the internet, and this device is offline.",
-    unsupported: "A way to decide has to use the friends' rankings.",
+    unsupported: "I can't count it that way yet. Try other words, or work it out step by step.",
     partial: "I followed the comparisons but lost you after that.",
     failed: "That took too long on my end, not yours.",
     noModel: "I can't read new sentences here right now.",
@@ -68,6 +68,10 @@ export const readBack = {
         `After crossing out ${places.join(" and ")}, your rule picked ${winner}.`,
     tie: (winner: string, a: string, b: string) =>
         `${a} and ${b} came out even. Your way of settling ties put ${winner} first.`,
+    nextChoice: (winner: string, place: number, score: number) =>
+        `${score} ${score === 1 ? "friend" : "friends"} ranked ${winner} ${placeName(place)}. That broke the tie.`,
+    stillTied: (winner: string) =>
+        `They were still tied, and ${winner} comes first alphabetically.`,
     ask: "Is that what you meant?",
     confirm: "Yes. Would it always be fair?",
     change: "No, let me change it",
@@ -222,6 +226,8 @@ export const playback = {
     measures: {
         points: "Points",
         "first-choices": "First choices",
+        "second-choices": "Second choices",
+        "third-choices": "Third choices",
         "last-places": "Last choices",
         wins: "One-on-one wins"
     },
@@ -253,6 +259,7 @@ export const editor = {
     tieOptions: [
         ["alphabetical", "Earlier in the alphabet wins"],
         ["fewest-last", "Fewer last choices, then alphabetical"],
+        ["next-choices", "More second choices, then third choices"],
         ["draw", "Draw once. Keep the draw when replaying."]
     ] as const,
     choose: "Choose…",
@@ -316,6 +323,7 @@ export function countName(count: Count): string {
 export const tieNames: Record<TieBreak, string> = {
     alphabetical: "alphabetical if tied",
     "fewest-last": "fewer last choices if tied",
+    "next-choices": "more next choices if tied",
     draw: "draw if tied"
 }
 

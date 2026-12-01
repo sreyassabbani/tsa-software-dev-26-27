@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test"
 import { evaluateRule, knownRules } from "@/labs/fair-elections"
 import { dinner } from "@/labs/fair-elections/dinner"
+import { lettered } from "@/labs/fair-elections/elections"
+import { knownRule } from "@/labs/fair-elections/known-rules"
 import {
     countPlayback,
     dinnerCards,
@@ -35,6 +37,31 @@ test("a dropped place stays crossed out and the next active choice gets the coun
     expect(markBallot(drop, ballot, "Thai").kind).toBe("dropped")
     expect(markBallot(next, ballot, "Thai").kind).toBe("dropped")
     expect(markBallot(next, ballot, "Tacos")).toEqual({ kind: "counted", value: "+1", rank: 1 })
+})
+
+test("a tie counts only second choices for the tied places", () => {
+    const election = lettered([
+        ["ABC", 1],
+        ["ACB", 2],
+        ["BCA", 3]
+    ])
+    const rule = knownRule({ kind: "points", points: [1] }, "next-choices")
+    const run = countPlayback(election, rule)
+    const frame = run.frames.at(-1)
+    if (!frame) throw new Error("expected a tie frame")
+    expect(frame.round).toEqual({
+        measure: "second-choices",
+        place: 1,
+        scores: [
+            { candidate: "B", score: 1 },
+            { candidate: "A", score: 0 }
+        ]
+    })
+    expect(markBallot(frame, { label: "Friend", choices: ["A", "B", "C"] }, "B").kind).toBe(
+        "counted"
+    )
+    expect(markBallot(frame, { label: "Friend", choices: ["A", "C", "B"] }, "C").kind).toBe("plain")
+    expect(playbackReason(election, run, rule)).toBe("1 friend ranked B 2nd. That broke the tie.")
 })
 
 test("shows each friend separately in a new example", () => {

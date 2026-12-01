@@ -84,3 +84,9 @@ The lab track softened or re-sourced these on 2026-11-29. Automated fetches coul
 `app/translator/adapters/adapters.test.ts` › "reads the server's address, and gives up on a start that fails or hangs" failed once during a full `bun run ci` on 2026-11-30 (270 ms, under load from a parallel build) and passed on three isolated runs and the next full run. It probably depends on wall-clock timing.
 
 - **Done when:** the test uses an injected clock or a generous timeout, and 20 consecutive full `bun run ci` runs pass.
+
+## QR lab at the judging table
+
+The 390×844 Playwright pass covered the three personas and the full repair offline. The time a first-time learner needs on a physical phone is still unmeasured. The browser pass exercised live hints with a controlled API reply because the judging adapter was unavailable.
+
+- **Done when:** a first-time learner on a physical phone reaches the card trick in about six minutes without help, scans one marked printout, and an unfamiliar sentence and its hint both work against the configured judging adapter.

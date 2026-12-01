@@ -1,155 +1,107 @@
-.track-screen {
-    --measure: 35rem;
-    --track-gold-ink: #795000;
-}
+@import "./opening.css";
 
 .track-screen .screen-header {
-    min-height: 4rem;
+    min-height: calc(4rem + env(safe-area-inset-top));
     border-bottom: 1px solid var(--color-rule);
 }
 
-.track-heading {
-    display: grid;
-    justify-items: center;
-    gap: 0.45rem;
-    margin-bottom: 0.5rem;
+.track-screen .screen-header > .tactile-button {
+    --button-fill: var(--color-surface);
+    --button-edge: var(--color-quiet-edge);
+    --button-rim: var(--color-quiet-edge);
+    --button-ink: var(--color-ink);
+    --press-depth: 2px;
 }
 
-.track-heading h1 {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-size: clamp(1.85rem, 6vw, 2.5rem);
+.track-layout {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3rem);
+}
+
+.track-map {
+    min-width: 0;
+    scroll-margin-block-start: 1.25rem;
+}
+
+.track-map:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.track-map-header :is(h1, h2) {
+    font-size: clamp(1.875rem, 3vw, 2.375rem);
     line-height: 1.1;
     letter-spacing: -0.045em;
 }
 
-.track-heading h1 svg {
-    flex: none;
-    color: var(--track-gold-ink);
-}
-
-.track-heading p {
+.track-map-header > p {
+    max-width: 43ch;
+    margin-top: 0.4rem;
     color: var(--color-ink-soft);
-    font-size: 0.8125rem;
-    font-weight: 650;
+    line-height: 1.45;
 }
 
-.track-heading progress {
+.track-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block: 0.9rem 1.25rem;
+    color: var(--color-ink-soft);
+    font-size: var(--text-label);
+    font-weight: 700;
+}
+
+.track-progress progress {
     appearance: none;
-    width: min(100%, 11rem);
-    height: 5px;
+    width: min(45%, 10rem);
+    height: 7px;
     overflow: hidden;
-    border-radius: 999px;
-    background: var(--color-you-soft);
+    border: 0;
+    border-radius: 1rem;
+    background: var(--color-paper-deep);
 }
 
-.track-heading progress::-webkit-progress-bar {
-    background: var(--color-you-soft);
+.track-progress progress::-webkit-progress-bar {
+    background: var(--color-paper-deep);
 }
 
-.track-heading progress::-webkit-progress-value {
-    border-radius: 999px;
+.track-progress progress::-webkit-progress-value {
+    border-radius: 1rem;
     background: var(--color-you);
 }
 
-.track-heading progress::-moz-progress-bar {
-    border-radius: 999px;
+.track-progress progress::-moz-progress-bar {
+    border-radius: 1rem;
     background: var(--color-you);
-}
-
-.track-map {
-    position: relative;
-    isolation: isolate;
-    margin-top: 1.5rem;
-}
-
-.track-grid {
-    position: absolute;
-    inset: 0;
-    background:
-        repeating-linear-gradient(30deg, transparent 0 31px, var(--color-paper-deep) 31px 32px),
-        repeating-linear-gradient(-30deg, transparent 0 31px, var(--color-paper-deep) 31px 32px);
-    mask-image: radial-gradient(ellipse 52% 53% at center, black 45%, transparent 100%);
-    opacity: 0.7;
 }
 
 .track-list {
     position: relative;
+    display: grid;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
 }
 
-.track-list > li {
-    position: relative;
-}
-
-.track-connector {
+.track-list::before {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: var(--color-paper-deep);
-    stroke-linecap: round;
-    stroke-width: 7px;
+    z-index: 1;
+    inset-block: 2.5rem;
+    inset-inline-start: calc(1px + 0.75rem + 27px);
+    border-inline-start: 2px dashed var(--color-quiet-edge);
+    content: "";
     pointer-events: none;
 }
 
-.track-connector [data-reached="false"] {
-    stroke-dasharray: 5 10;
-}
-
-.track-connector [data-reached="true"] {
-    stroke: var(--color-you-soft);
-}
-
-.track-connector[data-desktop] {
-    display: none;
-}
-
-@media (width >= 64rem) {
-    .track-screen {
-        --measure: 87rem;
-        --gutter: clamp(1.5rem, 3vw, 2.75rem);
-    }
-
-    .track-heading {
-        grid-template-columns: minmax(0, 1fr) auto;
-        justify-items: start;
-        align-items: center;
-    }
-
-    .track-heading h1 {
-        grid-row: span 2;
-    }
-
-    .track-heading progress {
-        width: 11rem;
+@media (width >= 60rem) {
+    .track-layout {
+        grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
     }
 
     .track-map {
-        min-height: 14rem;
-        margin-block-start: 1.75rem;
-        border: 1px solid var(--color-rule);
-        border-radius: var(--radius-card);
-        background: color-mix(in srgb, var(--color-surface) 55%, var(--color-paper));
-    }
-
-    .track-grid {
-        mask-image: radial-gradient(ellipse at center, black 50%, transparent 98%);
+        padding-block-start: 0.25rem;
     }
 
     .track-list {
-        display: grid;
-        grid-template-columns: repeat(var(--track-count), minmax(0, 1fr));
-        min-height: inherit;
-    }
-
-    .track-connector {
-        display: none;
-        stroke: var(--color-quiet-edge);
-    }
-
-    .track-connector[data-desktop] {
-        display: block;
+        gap: 0.5rem;
     }
 }

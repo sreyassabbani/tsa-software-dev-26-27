@@ -9,7 +9,9 @@ export const Route = createFileRoute("/tracks/$trackId")({
         const track = tracks.find(({ id }) => id === params.trackId)
         if (!track) throw notFound()
         return {
+            id: track.id,
             field: track.field,
+            summary: track.summary,
             steps: track.steps.map(({ id, title, situation, lab }) => ({
                 id,
                 title,

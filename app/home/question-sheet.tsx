@@ -21,8 +21,13 @@ export function QuestionSheet() {
                         </Dialog.Close>
                     </header>
                     <div className="question-options">
-                        {liveQuestions.map(({ ask, icon: Icon, link }) => (
-                            <Link key={ask} {...link} className={buttonVariants({ width: "full" })}>
+                        {liveQuestions.map(({ ask, icon: Icon, trackId }) => (
+                            <Link
+                                key={ask}
+                                to="/tracks/$trackId"
+                                params={{ trackId }}
+                                className={buttonVariants({ width: "full" })}
+                            >
                                 <Icon size={20} aria-hidden="true" />
                                 {ask}
                             </Link>

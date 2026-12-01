@@ -148,7 +148,8 @@ try {
         const questions = page.getByRole("dialog", { name: "Pick a question" })
         await questions.getByText("Coming soon", { exact: true }).waitFor()
         await questions.getByRole("link", { name: "How should a group decide?" }).click()
-        await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
+        await page.waitForURL("/tracks/group-decisions")
+        await page.getByRole("link", { name: "Let me try", exact: true }).waitFor()
         await page.goto("/")
         const steps = page.getByRole("list", { name: "How Reframe works" })
         assert.deepEqual(await steps.getByRole("listitem").allTextContents(), [
@@ -175,34 +176,53 @@ try {
         )
         await cards.getByRole("link", { name: "Can you hide a note? Start" }).press("Enter")
         await page.waitForURL("/tracks/secrets")
-        await page.getByRole("link", { name: "Pass a note across the table Start" }).press("Enter")
+        await page
+            .getByRole("heading", { level: 1, name: "Pass a note across the table" })
+            .waitFor()
+        await page.getByRole("link", { name: "Let me try", exact: true }).press("Enter")
         await page.waitForURL("/labs/telegram")
         await page.goto("/")
         await cards.getByRole("link", { name: "Where should we eat? Start" }).press("Enter")
         await page.waitForURL("/tracks/group-decisions")
+        const opening = page.getByRole("region", { name: "Seven friends, one dinner" })
+        await opening
+            .getByText("Seven friends ranked three dinner spots and need to pick one.")
+            .waitFor()
+        await opening.getByText("About 6 min").waitFor()
+        assert.deepEqual(
+            await opening
+                .getByRole("list", { name: "What you'll do" })
+                .getByRole("listitem")
+                .allTextContents(),
+            ["Write your idea", "Snag tests it", "Fix it"]
+        )
         await page.getByRole("heading", { name: "Voting theory" }).waitFor()
+        await page.getByRole("progressbar", { name: "0 of 5 done" }).waitFor()
         const map = page.getByRole("list", { name: "Questions" })
         assert.equal(await map.getByRole("listitem").count(), 5)
+        await map.getByText("Ready now", { exact: true }).waitFor()
+        assert.equal(await map.getByText("Coming soon", { exact: true }).count(), 4)
+        await map
+            .getByText("The club picks a T-shirt, and each ballot only says yes or no.")
+            .waitFor()
+        assert.equal(await map.getByRole("link").count(), 0)
+        for (const width of [320, 390, 768, 1280, 1440]) {
+            await page.setViewportSize({ width, height: 844 })
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+        }
+        await page.setViewportSize({ width: 390, height: 844 })
         const reload = await page.reload()
         assert.ok(
             reload?.fromServiceWorker(),
             "Expected an offline reload of the Voting theory map"
         )
         await page.getByRole("heading", { name: "Voting theory" }).waitFor()
-        assert.equal(await map.getByRole("listitem").count(), 5)
-        const shirt = map.getByRole("button", { name: "Five designs, only yes or no Coming soon" })
-        await shirt.press("Space")
-        const preview = page.getByRole("dialog", { name: "Coming soon" })
-        await preview
-            .getByText("The club picks a T-shirt, and each ballot only says yes or no.")
-            .waitFor()
-        await page.keyboard.press("Escape")
-        await preview.waitFor({ state: "hidden" })
-        await map.getByRole("link", { name: "Seven friends, one dinner Start" }).press("Enter")
+        assert.equal(await map.getByText("Coming soon", { exact: true }).count(), 4)
+        await opening.getByRole("link", { name: "Let me try", exact: true }).press("Enter")
         await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
         await page.getByRole("heading", { name: "Seven friends, one dinner" }).waitFor()
         console.log(
-            "Offline navigation: home → Voting theory → dinner, with a working question preview"
+            "Offline navigation: home → Voting theory → dinner, with a readable field map at five widths"
         )
         await page.goto("/labs/secret-messages")
         await page.getByRole("button", { name: /Hide this location/ }).click()
@@ -409,12 +429,7 @@ async function checkTornQr(page) {
     await page.goto("/")
     await page.getByRole("link", { name: "Why does it still scan? Start" }).click()
     await page.waitForURL("/tracks/qr-codes")
-    await page
-        .getByRole("list", { name: "Questions" })
-        .getByRole("link", {
-            name: "Why does this QR code scan? Start"
-        })
-        .click()
+    await page.getByRole("link", { name: "Let me try", exact: true }).click()
     await page.waitForURL("/labs/torn-qr")
     const active = page.locator("article[data-active]")
     const action = (name) => active.getByRole("button", { name, exact: true })
@@ -497,7 +512,8 @@ async function checkTornQr(page) {
     await active.getByText("Your idea found card 7.").waitFor()
     await active.getByRole("link", { name: "What comes after this?" }).press("Enter")
     await page.waitForURL("/tracks/qr-codes")
-    await page.getByRole("link", { name: /Why does this QR code scan\? Done/ }).waitFor()
+    await page.getByRole("list", { name: "Questions" }).getByText("Done", { exact: true }).waitFor()
+    await page.getByRole("link", { name: "See my idea", exact: true }).waitFor()
     await page.getByRole("progressbar", { name: /^1 of / }).waitFor()
     await page.emulateMedia({ reducedMotion: "no-preference" })
     console.log(
@@ -648,7 +664,8 @@ async function checkDinner(page) {
     assert.deepEqual(await summaries.allTextContents(), completed)
     await card.getByRole("link", { name: "What comes after this?" }).click()
     await page.waitForURL("/tracks/group-decisions")
-    await page.getByRole("link", { name: "Seven friends, one dinner Done" }).waitFor()
+    await page.getByRole("heading", { level: 1, name: "Voting theory" }).waitFor()
+    await page.getByRole("list", { name: "Questions" }).getByText("Done", { exact: true }).waitFor()
     await page.getByRole("progressbar", { name: "1 of 5 done" }).waitFor()
     await page.goBack()
     await card.getByRole("link", { name: "New question" }).waitFor()
@@ -887,7 +904,7 @@ async function checkSecretNote(page) {
     await page.reload()
     await active.getByRole("link", { name: "What comes after this?" }).click()
     await page.waitForURL("**/tracks/secrets")
-    await page.getByRole("link", { name: "Pass a note across the table Done" }).waitFor()
+    await page.getByRole("list", { name: "Questions" }).getByText("Done", { exact: true }).waitFor()
     await page.goBack()
     await active.getByRole("link", { name: "New question" }).click()
     await page.waitForURL((url) => url.pathname === "/")

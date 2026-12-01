@@ -4,7 +4,9 @@ import { useTranslationRequest } from "@/app/labs/shared/use-translation-request
 import { localDay } from "@/app/lib/learner-record"
 import { markLabCompleted, recordLabEvents } from "@/app/lib/progress"
 import { translate } from "@/app/translator/client"
+import { noHint } from "@/app/translator/hint"
 import { askHint } from "@/app/translator/hint-client"
+import { readSecretSentence } from "@/app/translator/secret-messages-local"
 import { firstEra } from "@/labs/secret-messages"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { noteFinished, noteLearnerEvents } from "./learner-events"
@@ -62,16 +64,17 @@ export function useNoteTrail() {
     useEffect(() => {
         if (current?.kind !== "reading") return
         const { writing } = current
-        void run((signal) => translate("secret-messages", spoken(writing), signal)).then(
-            (result) => {
-                if (!result) return
-                setTrail((previous) =>
-                    previous && activeCard(previous) === current
-                        ? reviseCard(previous, fromWords(previous, writing, result))
-                        : previous
-                )
-            }
-        )
+        void run(async (signal) => {
+            const sentence = spoken(writing)
+            return readSecretSentence(sentence) ?? translate("secret-messages", sentence, signal)
+        }).then((result) => {
+            if (!result) return
+            setTrail((previous) =>
+                previous && activeCard(previous) === current
+                    ? reviseCard(previous, fromWords(previous, writing, result))
+                    : previous
+            )
+        })
     }, [current, run])
 
     const pendingHint =
@@ -81,7 +84,11 @@ export function useNoteTrail() {
     useEffect(() => {
         if (pendingHint === undefined || current?.kind !== "unreadable") return
         const controller = new AbortController()
-        void askHint("secret-messages", pendingHint, controller.signal).then((help) => {
+        const local = current.reason.kind === "offline" || current.reason.kind === "unavailable"
+        const helpRequest = local
+            ? Promise.resolve(noHint)
+            : askHint("secret-messages", pendingHint, controller.signal)
+        void helpRequest.then((help) => {
             if (controller.signal.aborted) return
             setTrail((previous) =>
                 previous && current && activeCard(previous) === current
@@ -147,7 +154,11 @@ export function useNoteTrail() {
         stop: () => {
             cancel()
             if (current?.kind === "reading")
-                revise({ ...current, kind: "unreadable", reason: { kind: "unavailable" } })
+                revise({
+                    kind: "hand",
+                    writing: { ...current.writing, way: "hand" },
+                    opening: "first"
+                })
         },
         read: (writing: Writing) =>
             append({ kind: "reading", writing: { ...writing, way: "words" } }),

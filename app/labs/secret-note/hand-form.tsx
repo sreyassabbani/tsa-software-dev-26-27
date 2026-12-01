@@ -114,10 +114,11 @@ export function HandForm({
                     <BlankPageHint
                         blank={!hasWords(writing)}
                         text={note.nudge}
-                        className="snag-bubble dinner-speech"
+                        className="note-nudge"
                     />
                     <Choices
                         choices={[submit && { ...submit, disabled: !hasWords(writing) }, ...rest]}
+                        submitFirst
                     />
                 </>
             ) : null}

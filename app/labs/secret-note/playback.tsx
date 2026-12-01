@@ -1,4 +1,5 @@
-import { useMemo } from "react"
+import { ArrowDown } from "lucide-react"
+import { useMemo, useState } from "react"
 import { outputsByStep } from "@/app/labs/secret-messages/rule-edit"
 import { symbolsOf } from "@/app/labs/secret-messages/rule-view"
 import { GlyphRow } from "@/components/stage/glyph"
@@ -63,20 +64,26 @@ export function NotePlayback({
         // Maya got the note back, so every intermediate state can be followed in reverse.
         return noteFrames(undo ? texts.reverse() : texts)
     }, [rule, undo])
-    const view = usePlayback(frames.length, undefined, finished, 470)
+    const [reduce] = useState(
+        () =>
+            typeof matchMedia !== "undefined" &&
+            matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+    const view = usePlayback(frames.length, undefined, finished || reduce, 350)
     const frame = frames[view.current]
     if (!frame) return null
     const lines = describeRule(rule)
     const done = view.current === view.end
     return (
-        <div className="grid min-w-0 gap-3">
-            <p className="font-semibold">
+        <div className="note-playback">
+            <p className="note-playback-action">
                 {undo ? playback.undo(lines.length - frame.step) : lines[frame.step]}
             </p>
             <Tape
                 label={frame.step === 0 ? (undo ? maya.sees : steps.start) : maya.before}
                 tokens={frame.before}
             />
+            <ArrowDown size={17} className="note-playback-arrow" aria-hidden="true" />
             <Tape
                 label={
                     undo
@@ -88,7 +95,7 @@ export function NotePlayback({
                 tokens={frame.tokens}
                 changed={frame.changed}
             />
-            {finished ? null : <PlaybackControls playback={view} copy={playback} />}
+            {finished || reduce ? null : <PlaybackControls playback={view} copy={playback} />}
             {done && !undo && lines.length > 1 ? (
                 <More label={playback.all}>
                     <ol className="list-decimal space-y-1 pl-5">

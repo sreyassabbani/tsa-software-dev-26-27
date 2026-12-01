@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowRight, LayoutGrid } from "lucide-react"
+import { ArrowRight, LayoutGrid, LockOpen } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { familyOf } from "./found"
-import { Letters, Opening } from "./parts"
+import { Letters, More, Opening } from "./parts"
 import { outsideExample } from "./sample"
 import { elsewhere } from "./script"
 
@@ -12,19 +12,28 @@ export function FinishCard({ rule, active }: { rule: Rule; active: boolean }) {
     return (
         <>
             <Opening>{example ? elsewhere.answer : elsewhere.tls.finish}</Opening>
-            {example?.kind === "geocache" ? (
+            {example ? (
                 <>
-                    <p className="max-w-prose">{example.place.match}</p>
-                    <div className="grid gap-2">
+                    <p>
+                        {example.kind === "geocache"
+                            ? elsewhere.geocacheEnding
+                            : elsewhere.directionsEnding}
+                    </p>
+                    <div className="note-ending">
+                        <Letters label={elsewhere.yours} text={example.sample.scrambled} />
+                        <LockOpen size={20} aria-hidden="true" />
                         <Letters label={elsewhere.caption} text={example.sample.back} />
-                        <Letters label={example.place.atDistance} text={example.adapted} />
-                        <Letters label={example.place.theirs} text={example.place.scrambled} />
                     </div>
-                </>
-            ) : example ? (
-                <>
-                    <p className="max-w-prose">{example.place.more}</p>
-                    <Letters label={elsewhere.caption} text={example.sample.back} />
+                    {example.kind === "geocache" ? (
+                        <More label={elsewhere.how}>
+                            <p>{example.place.match}</p>
+                            <Letters label={example.place.theirs} text={example.place.scrambled} />
+                        </More>
+                    ) : (
+                        <More label={elsewhere.how}>
+                            <p>{example.place.more}</p>
+                        </More>
+                    )}
                 </>
             ) : (
                 <p className="max-w-prose">{elsewhere.tls.more}</p>

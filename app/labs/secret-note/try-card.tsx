@@ -1,11 +1,13 @@
 /** Snag tries to read the note with the techniques available in one year. */
 import { X } from "lucide-react"
 import type { Outcome } from "@/app/labs/secret-messages/judge"
+import { firstEra } from "@/labs/secret-messages"
 import type { Rule } from "@/labs/secret-messages/rule"
 import { encryptRule } from "@/labs/secret-messages/rule-run"
-import { AttackPlayback, Captured, ciphertextPreview } from "./attack-playback"
+import { AttackPlayback, Captured, ciphertextPreview, recoveredText } from "./attack-playback"
+import { AttackYears } from "./attack-years"
 import { type ChoiceList, Choices, Letters, More, Opening, Sources } from "./parts"
-import { attack, type Era, techniques, years } from "./script"
+import { attack, type Era, steps, techniques, years } from "./script"
 import type { Judged } from "./snag-progress"
 import { message } from "./writing"
 
@@ -45,23 +47,8 @@ export function AttackCard({
     const mood = !outcome ? "reading" : outcome.kind === "broken" ? "found" : "impressed"
     return (
         <>
-            <Opening mood={mood} speaks>
-                {line.speech}
-            </Opening>
-            <More label={attack.known(era)}>
-                <p>{line.known}</p>
-                <p>{attack.simulation}</p>
-                <Sources links={line.sources} />
-            </More>
-            {heldEras.length ? (
-                <More label={attack.earlierYears}>
-                    <ul className="note-step-lines">
-                        {heldEras.map((year) => (
-                            <li key={year}>{attack.held(year)}</li>
-                        ))}
-                    </ul>
-                </More>
-            ) : null}
+            <Opening mood={mood}>{era > firstEra ? attack.later : attack.opening}</Opening>
+            <AttackYears era={era} heldEras={heldEras} outcome={outcome?.kind} />
             <div aria-busy={!outcome} className="grid gap-3">
                 {!judged ? (
                     <Letters
@@ -87,6 +74,26 @@ export function AttackCard({
                 )}
             </div>
             {judged ? <Choices choices={choices} /> : null}
+            {outcome?.kind === "broken" ? (
+                <More label={attack.fullRead}>
+                    <p>{steps.layout}</p>
+                    <Letters label={attack.got} text={recoveredText(outcome.evidence.plaintext)} />
+                </More>
+            ) : null}
+            <More label={attack.known(era)}>
+                <p>{line.known}</p>
+                <p>{attack.simulation}</p>
+                <Sources links={line.sources} />
+            </More>
+            {heldEras.length ? (
+                <More label={attack.earlierYears}>
+                    <ul className="note-step-lines">
+                        {heldEras.map((year) => (
+                            <li key={year}>{attack.held(year)}</li>
+                        ))}
+                    </ul>
+                </More>
+            ) : null}
         </>
     )
 }

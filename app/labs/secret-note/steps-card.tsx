@@ -8,15 +8,27 @@ import { decryptRule, encryptRule } from "@/labs/secret-messages/rule-run"
 import { type ChoiceList, Choices, Letters, More, Opening } from "./parts"
 import { NotePlayback } from "./playback"
 import { maya, steps } from "./script"
-import { message } from "./writing"
+import { message, type Writing, yourWords } from "./writing"
 
 const shown = 14
 const around = 5
 
-export function StepsCard({ rule, choices }: { rule: Rule; choices?: ChoiceList }) {
+export function StepsCard({
+    rule,
+    writing,
+    choices
+}: {
+    rule: Rule
+    writing: Writing
+    choices?: ChoiceList
+}) {
     return (
         <>
             <Opening>{steps.opening}</Opening>
+            <figure className="note-idea">
+                <figcaption>{steps.said}</figcaption>
+                <blockquote>{yourWords(writing).join(" ")}</blockquote>
+            </figure>
             <NotePlayback rule={rule} finished={!choices} />
             <More label={steps.whole}>
                 <p>{steps.layout}</p>

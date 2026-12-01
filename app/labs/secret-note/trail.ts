@@ -68,7 +68,7 @@ export type NoteTrail = readonly [First, ...NoteCard[]]
 const settled: readonly Kind[] = ["steps", "compare", "unseen", "same"]
 
 /** A reading in progress is replaced by what it found. */
-const readingResults: readonly Kind[] = ["detail", "compare", "unreadable", ...settled]
+const readingResults: readonly Kind[] = ["detail", "unreadable", "hand", ...settled]
 
 const next: Record<Kind, readonly Kind[]> = {
     note: ["reading", "hand"],

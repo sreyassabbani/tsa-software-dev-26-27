@@ -152,7 +152,7 @@ try {
         await page.goto("/")
         const cards = page.getByRole("region", { name: "Questions" })
         assert.equal(await cards.getByRole("img").count(), 7)
-        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 5)
+        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 4)
         assert.equal(await cards.getByRole("link").count(), 7)
         await cards
             .getByRole("link", { name: "How do you keep a message secret? Start" })

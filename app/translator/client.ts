@@ -18,6 +18,7 @@ import type { ClapDetailKey, ClapRule } from "@/labs/clap-patterns"
 import type { DetailKey as VotingDetailKey, VotingRule } from "@/labs/fair-elections"
 import type { DetailKey, Rule } from "@/labs/secret-messages"
 import type { QrDetailKey, QrRule } from "@/labs/torn-qr"
+import type { TreatmentDetail, TreatmentRule } from "../../labs/treatment-comparison/rule-create"
 import { demoReply } from "./demo"
 import { labTranslator } from "./labs"
 import { readRequest } from "./request"
@@ -25,6 +26,10 @@ import { readRequest } from "./request"
 /** What each lab reads out of a sentence. Labs without a grammar yet are `unknown`. */
 export type LabReadings = {
     readonly "clap-patterns": { readonly reading: ClapRule; readonly detail: ClapDetailKey }
+    readonly "treatment-comparison": {
+        readonly reading: TreatmentRule
+        readonly detail: TreatmentDetail
+    }
     readonly "secret-messages": { readonly reading: Rule; readonly detail: DetailKey }
     readonly "torn-qr": { readonly reading: QrRule; readonly detail: QrDetailKey }
     readonly "fair-elections": { readonly reading: VotingRule; readonly detail: VotingDetailKey }

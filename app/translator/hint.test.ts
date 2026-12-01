@@ -196,3 +196,18 @@ test("clap hints do not name methods or introduce moves", () => {
         ).toEqual(noHint)
     }
 })
+
+test("treatment hints clarify without introducing moves or names", () => {
+    const lab = "treatment-comparison"
+    for (const { sentence, ...example } of hintLabs[lab].notes.examples ?? []) {
+        expect(readHint(lab, example, sentence)).toEqual({ kind: "hint", ...example })
+    }
+    for (const hint of [
+        "Would you shuffle them?",
+        "Could you split by category?",
+        "Would Fisher help?",
+        "Could you alternate people?"
+    ]) {
+        expect(readHint(lab, { ...noHint, kind: "hint", hint }, "Make it fair")).toEqual(noHint)
+    }
+})

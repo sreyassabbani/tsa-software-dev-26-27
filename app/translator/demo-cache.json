@@ -701,5 +701,37 @@
                 }
             ]
         }
+    },
+    "treatment-comparison": {
+        "put everyone in arrival order and give the first four the new treatment": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "separate": false,
+                    "order": "arrival",
+                    "positions": [0, 1, 2, 3]
+                }
+            ]
+        },
+        "keep everyone in arrival order and give every other person the new treatment starting with the first": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "separate": false,
+                    "order": "arrival",
+                    "positions": [0, 2, 4, 6]
+                }
+            ]
+        },
+        "separate people by category shuffle each group and give the first two in each group the new treatment": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "separate": true,
+                    "order": "shuffle",
+                    "positions": [0, 1]
+                }
+            ]
+        }
     }
 }

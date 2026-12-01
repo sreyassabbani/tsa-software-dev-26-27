@@ -272,7 +272,7 @@ export const tracks: readonly Track[] = [
                 id: "first-page",
                 title: "Which page should show up first?",
                 situation: "Lots of pages match your search, and some link to each other.",
-                lab: { kind: "soon" },
+                lab: { kind: "live", route: "/labs/ranking-web" },
                 idea: "PageRank",
                 source: cite(brinPage)
             },

@@ -12,8 +12,25 @@ import { brinPage } from "./history"
 
 export { arsenal, createInvention, type RankEvidence, type RankInvention } from "./arsenal"
 export { cruxFor, followUpCase, open, type RankFamilyId, revealFor } from "./beats"
+export {
+    type CaseOutcome,
+    evaluateCase,
+    type NodePos,
+    rerunCases,
+    type WebCase,
+    type WebCaseId,
+    webCaseFor,
+    webCases
+} from "./cases"
 export { sampleWeb, spamRingWeb, trapWeb, type WebGraph, type WebPage } from "./graph"
 export { brinPage } from "./history"
+export {
+    type BasketballGame,
+    ncaa2024Games,
+    ncaa2024Positions,
+    ncaa2024Source,
+    ncaa2024Web
+} from "./ncaa-2024"
 export {
     createRankRule,
     describeRankRule,
@@ -22,6 +39,14 @@ export {
     type RankRule,
     rankPages
 } from "./rule"
+export {
+    behaviorKey,
+    detailKeys,
+    mergeRankReadings,
+    type RankDetailKey,
+    rankRuleJsonSchema
+} from "./rule-schema"
+export { type EdgeFlow, type RankFrame, rankFrames } from "./trace"
 
 export const firstEra = brinPage.year
 

@@ -81,10 +81,10 @@ export function rankPages(graph: WebGraph, rule: RankRule): readonly RankedPage[
 }
 
 export function describeRankRule(rule: RankRule): readonly string[] {
-    const weightLine =
-        rule.linkWeight === "each-link-one"
-            ? "Count 1 vote for every incoming link, no matter who sent it."
-            : "Each page splits its current score evenly across its outgoing links."
+    if (rule.linkWeight === "each-link-one") {
+        return ["Count 1 vote for every incoming link, no matter who sent it."]
+    }
+    const weightLine = "Each page splits its current score evenly across its outgoing links."
     const jumpLine = rule.randomJump
         ? "Every step, there is a small chance (15%) of jumping to any page at random."
         : "Only follow links on pages; never jump elsewhere."

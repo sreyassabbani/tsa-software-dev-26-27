@@ -82,7 +82,7 @@ export function checkPathway(pathway: Pathway): readonly PathwayProblem[] {
 }
 
 /** Any word of four or more letters from the idea's name counts as naming it. */
-function namesIdea(text: string, idea: string): boolean {
+export function namesIdea(text: string, idea: string): boolean {
     const lower = text.toLowerCase()
     return idea
         .toLowerCase()

@@ -40,6 +40,10 @@ The branches are where the knowledge stops being inert. We show that happening i
 
 **The name stays Reframe.** The headline and the doors explain the app; the name doesn't have to.
 
+## Tracks (the roadmap inside each field)
+
+Each start-page card opens a **track**: the road through one field, as everyday questions in order, ending on the field's most famous idea (Voting theory ends on "Can any vote be perfectly fair?"). The data and its check are in `labs/pathways/tracks.ts`. Titles never name the method; a step goes live only at the flagship bar and with a source. Order inside a track: each lab reuses what the last one taught, and the capstone is the idea a judge has heard of.
+
 ## Pathways
 
 The contract is [`labs/pathways/pathway.ts`](../labs/pathways/pathway.ts). `checkPathway` rejects a door that names its method, a complete pathway with fewer than two branches, and sources that aren't links. Content lives in three files, so different people can edit them at once:

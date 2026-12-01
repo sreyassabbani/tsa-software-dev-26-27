@@ -69,5 +69,9 @@ const count: Schema = {
 
 export const votingRuleJsonSchema: Schema = object({
     count,
-    tieBreak: orNull(choice(...tieBreaks))
+    tieBreak: {
+        ...orNull(choice(...tieBreaks)),
+        description:
+            "next-choices compares second choices among tied candidates, then third choices, then alphabetical order."
+    }
 })

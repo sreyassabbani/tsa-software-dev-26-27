@@ -117,6 +117,8 @@ function bestDirectSwaps(
 }
 
 function additive(rule: VotingRule): boolean {
+    // The shortcut only ranks swaps by the main count and last choices.
+    if (rule.tieBreak === "next-choices") return false
     if (rule.count.kind === "fewest-last") return true
     if (rule.count.kind !== "points") return false
     // A half-millionth can round differently depending on the running total.
@@ -134,7 +136,7 @@ export function smallestBallotFlip(
     }
     const { count } = rule
     if (
-        rule.tieBreak !== "fewest-last" &&
+        (rule.tieBreak === "alphabetical" || rule.tieBreak === "draw") &&
         count.kind === "rounds" &&
         count.until === "one-left" &&
         count.remove.kind === "fewest-points"

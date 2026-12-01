@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import type { DetailKey } from "./details"
 import { createVotingRule } from "./rule-create"
+import { votingRuleJsonSchema } from "./rule-schema"
 
 const firsts = { kind: "points", points: [1] }
 const detailOf = (count: unknown, tieBreak: unknown = "alphabetical") => {
@@ -21,6 +22,21 @@ describe("createVotingRule", () => {
     it("never fills in how ties break", () => {
         expect(detailOf(firsts, null)).toBe("tie-break")
         expect(detailOf(firsts, "coin")).toBe("tie-break")
+    })
+
+    it("advertises next choices in the schema and round-trips the checked rule", () => {
+        expect(votingRuleJsonSchema).toMatchObject({
+            properties: {
+                tieBreak: {
+                    anyOf: [{ enum: expect.arrayContaining(["next-choices"]) }, { type: "null" }]
+                }
+            }
+        })
+        const rule = { count: firsts, tieBreak: "next-choices" }
+        const made = createVotingRule(rule)
+        if (made.kind !== "valid") throw new Error("expected a valid rule")
+        expect(made.rule).toMatchObject(rule)
+        expect(createVotingRule(JSON.parse(JSON.stringify(made.rule)))).toEqual(made)
     })
 
     const gaps: readonly (readonly [unknown, DetailKey])[] = [

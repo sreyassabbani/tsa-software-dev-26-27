@@ -109,6 +109,8 @@ const tieLines: Record<TieBreak, string> = {
     alphabetical: "If places tie, put the one that comes first in the alphabet ahead.",
     "fewest-last":
         "If places tie, put the one fewer voters rank last ahead. If they still tie, go alphabetically.",
+    "next-choices":
+        "If places tie, put the one more friends ranked second ahead. If still tied, compare third choices, then go alphabetically.",
     draw: "If places tie, draw once to put one ahead. Replaying these votes keeps the same draw."
 }
 

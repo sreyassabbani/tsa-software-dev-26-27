@@ -30,9 +30,14 @@ export type Count =
     | { readonly kind: "beats-everyone"; readonly otherwise: DirectCount }
 
 /** "draw" is a random order from a fixed seed, so a result can always be replayed. */
-export type TieBreak = "alphabetical" | "fewest-last" | "draw"
+export type TieBreak = "alphabetical" | "fewest-last" | "next-choices" | "draw"
 
-export const tieBreaks: readonly TieBreak[] = ["alphabetical", "fewest-last", "draw"]
+export const tieBreaks: readonly TieBreak[] = [
+    "alphabetical",
+    "fewest-last",
+    "next-choices",
+    "draw"
+]
 
 declare const checkedRule: unique symbol
 

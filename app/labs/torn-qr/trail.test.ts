@@ -15,9 +15,17 @@ test("reruns the clean strip, saved scratches, final scratches and every Snag di
     expect(
         earlierCases([
             { kind: "run", author, saved: [saved], spots: [1] },
-            { kind: "snag", author, result: { kind: "broken", example: first } },
+            {
+                kind: "snag",
+                author,
+                result: { kind: "broken", example: first, scope: "one-square-broke" }
+            },
             { kind: "run", author, saved: [{ ...saved, spots: [2, 0] }], spots: [] },
-            { kind: "snag", author, result: { kind: "broken", example: second } }
+            {
+                kind: "snag",
+                author,
+                result: { kind: "broken", example: second, scope: "one-square-broke" }
+            }
         ]).map(({ kind, example }) => [kind, smudgeKey(example)])
     ).toEqual([
         ["original", "1011:"],

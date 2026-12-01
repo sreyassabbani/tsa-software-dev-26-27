@@ -1,6 +1,7 @@
 import type { TranslateResult } from "@/app/translator/client"
 import { createInvention, type QrRule } from "@/labs/torn-qr"
 import { type Smudge, sampleMessage, smudgeKey } from "@/labs/torn-qr/smudge"
+import type { SmudgeSearch } from "@/labs/torn-qr/smudge-search"
 import type { Draft } from "./draft"
 
 export type Authored = { rule: QrRule; sentence: string; via: "words" | "hand" }
@@ -9,7 +10,7 @@ export type Stuck =
     | Exclude<TranslateResult<"torn-qr">, { kind: "readings" }>
     | { kind: "same" }
     | { kind: "collision"; first: string; second: string; sent: string }
-export type SearchResult = { kind: "held" } | { kind: "broken"; example: Smudge }
+export type SearchResult = SmudgeSearch
 
 export type Card =
     | ({ kind: "opening" | "words" } & Input)
@@ -19,6 +20,7 @@ export type Card =
     | { kind: "run"; author: Authored; spots: readonly number[]; saved: readonly Smudge[] }
     | { kind: "rerun" | "search" | "history" | "life"; author: Authored }
     | { kind: "snag"; author: Authored; result: SearchResult }
+    | { kind: "finish"; author: Authored; spot: number }
 
 export type TrailCards = readonly [Card, ...Card[]]
 
@@ -33,6 +35,14 @@ export function makeInvention(author: Authored) {
 
 export type Earlier = { kind: "original" | "own" | "snag"; example: Smudge }
 
+export function ownSmudges(card: Extract<Card, { kind: "run" }>): readonly Smudge[] {
+    if (!card.spots.length) return card.saved
+    const current = { message: sampleMessage, spots: card.spots }
+    return card.saved.some((saved) => smudgeKey(saved) === smudgeKey(current))
+        ? card.saved
+        : [...card.saved, current]
+}
+
 /** A scratch can turn up again; each physical case needs to be replayed only once. */
 export function earlierCases(cards: readonly Card[]): readonly Earlier[] {
     const seen = new Map<string, Earlier>()
@@ -43,8 +53,7 @@ export function earlierCases(cards: readonly Card[]): readonly Earlier[] {
     for (const card of cards) {
         if (card.kind === "run") {
             keep("original", cleanExample)
-            for (const example of card.saved) keep("own", example)
-            if (card.spots.length) keep("own", { message: sampleMessage, spots: card.spots })
+            for (const example of ownSmudges(card)) keep("own", example)
         }
         if (card.kind === "snag" && card.result.kind === "broken") keep("snag", card.result.example)
     }

@@ -2,11 +2,12 @@ import { History, Lightbulb, PenLine, ScanLine, Search, Spade } from "lucide-rea
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Trail, type TrailOwner, type TrailSummary } from "@/components/stage/trail"
 import { draftFor } from "./draft"
-import { CardFlip, QrReveal } from "./ending"
+import { CardFlip, CardFlipResult } from "./ending"
 import { HandEditor } from "./hand-editor"
+import { QrReveal } from "./reveal"
 import { hand, history, life, opening, reading, rerun, run, snag, trail, writing } from "./script"
 import { Searching } from "./searching"
-import { type Card, earlierAuthors, earlierCases } from "./trail"
+import { type Card, earlierAuthors, earlierCases, makeInvention } from "./trail"
 import { Rerun, SnagBreak, TryStrip } from "./trial"
 import { useQrTrail } from "./use-qr-trail"
 import { Choices, Words } from "./words"
@@ -14,7 +15,7 @@ import { Choices, Words } from "./words"
 function describe(card: Card): { owner: TrailOwner; summary: TrailSummary } {
     switch (card.kind) {
         case "opening":
-            return { owner: "you", summary: { Icon: ScanLine, value: opening.title } }
+            return { owner: "you", summary: { Icon: ScanLine, value: opening.top } }
         case "words":
             return { owner: "you", summary: { Icon: PenLine, value: writing.title } }
         case "hand":
@@ -29,10 +30,10 @@ function describe(card: Card): { owner: TrailOwner; summary: TrailSummary } {
         case "run":
             return {
                 owner: "you",
-                summary: { Icon: ScanLine, value: run.sent, result: run.damage(card.spots.length) }
+                summary: { Icon: ScanLine, value: run.fold(card.spots.length) }
             }
         case "rerun":
-            return { owner: "you", summary: { Icon: ScanLine, value: rerun.title } }
+            return { owner: "you", summary: { Icon: ScanLine, value: rerun.fold } }
         case "search":
             return { owner: "snag", summary: { Icon: Search, value: snag.searching } }
         case "snag":
@@ -40,13 +41,15 @@ function describe(card: Card): { owner: TrailOwner; summary: TrailSummary } {
                 owner: "snag",
                 summary: {
                     Icon: Search,
-                    value: card.result.kind === "held" ? snag.heldTitle : snag.title
+                    value: card.result.kind === "held" ? snag.heldFold : snag.fold
                 }
             }
         case "history":
             return { owner: "history", summary: { Icon: History, value: history.title } }
         case "life":
             return { owner: "you", summary: { Icon: Spade, value: life.title } }
+        case "finish":
+            return { owner: "you", summary: { Icon: Spade, value: life.flipped } }
     }
 }
 
@@ -83,7 +86,6 @@ function Content({
                 <TryStrip
                     card={card}
                     onToggle={actions?.scratch}
-                    onKeep={actions?.keep}
                     onNext={
                         actions
                             ? () =>
@@ -110,17 +112,20 @@ function Content({
                 />
             ) : null
         }
-        case "search":
+        case "search": {
+            const tried = earlierCases(cards.slice(0, index)).map(({ example }) => example)
             return (
                 <Searching
                     rule={card.author.rule}
+                    tried={tried}
                     onFound={actions ? (result) => actions.found(card.author, result) : undefined}
                 />
             )
+        }
         case "snag": {
             const canReveal =
                 card.result.kind === "held" ||
-                card.result.example.spots.length === 2 ||
+                makeInvention(card.author).minDistance >= 2 ||
                 earlierAuthors(cards.slice(0, index)).length > 1
             return (
                 <SnagBreak
@@ -141,16 +146,18 @@ function Content({
             return (
                 <CardFlip
                     author={card.author}
-                    onDone={actions ? () => actions.finish(card.author) : undefined}
+                    onDone={actions ? (spot) => actions.finish(card.author, spot) : undefined}
                 />
             )
+        case "finish":
+            return <CardFlipResult author={card.author} spot={card.spot} active={!!actions} />
     }
 }
 
 export function TornQrLab() {
     const actions = useQrTrail()
     return (
-        <Screen className="qr-lab" top={<LabTopBar title={opening.title} />}>
+        <Screen className="qr-lab" top={<LabTopBar title={opening.top} />}>
             <Trail
                 cards={actions.cards}
                 describe={describe}

@@ -4,9 +4,8 @@ import { Snag, SnagBubble } from "@/components/stage/snag"
 import { TrailHeading } from "@/components/stage/trail"
 import { Button } from "@/components/ui/button"
 import { runSmudge, type Smudge, sampleMessage, smudgeKey } from "@/labs/torn-qr/smudge"
-import { messageCells, ReadEvidence } from "./read-evidence"
+import { ReadEvidence } from "./read-evidence"
 import { hand, rerun, run, snag } from "./script"
-import { Strip } from "./strip"
 import { type Authored, type Card, type Earlier, makeInvention } from "./trail"
 
 export function YourSteps({ author }: { author: Authored }) {
@@ -26,25 +25,18 @@ export function YourSteps({ author }: { author: Authored }) {
 export function TryStrip({
     card,
     onToggle,
-    onKeep,
     onNext,
     onChange
 }: {
     card: Extract<Card, { kind: "run" }>
     onToggle?: (spot: number) => void
-    onKeep?: () => void
     onNext?: () => void
     onChange?: () => void
 }) {
     const example = { message: sampleMessage, spots: card.spots }
-    const kept = card.saved.some((saved) => smudgeKey(saved) === smudgeKey(example))
     return (
         <>
             <TrailHeading>{run.title}</TrailHeading>
-            <div className="flex items-center gap-2">
-                <Snag mood="reading" />
-                <SnagBubble>{run.voice}</SnagBubble>
-            </div>
             <YourSteps author={card.author} />
             <ReadEvidence
                 example={example}
@@ -53,17 +45,14 @@ export function TryStrip({
             />
             {onNext ? (
                 <div className="grid gap-2">
-                    {card.spots.length ? (
-                        <Button type="button" tone="quiet" disabled={kept} onClick={onKeep}>
-                            {kept ? run.kept : run.submitted}
-                        </Button>
-                    ) : null}
                     <Button type="button" onClick={onNext}>
                         {run.more}
                     </Button>
-                    <Button type="button" tone="quiet" onClick={onChange}>
-                        {run.edit}
-                    </Button>
+                    {onChange ? (
+                        <Button type="button" tone="quiet" onClick={onChange}>
+                            {run.edit}
+                        </Button>
+                    ) : null}
                 </div>
             ) : null}
         </>
@@ -94,10 +83,10 @@ function AttackPlayback({
     const frame = { ...example, spots: playing ? example.spots.slice(0, shown) : example.spots }
     return (
         <>
-            <div className="grid gap-1">
-                <p className="text-sm font-semibold">{snag.message}</p>
-                <Strip label={snag.message} cells={messageCells(example.message)} />
-            </div>
+            <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                {snag.message}
+                <strong className="font-mono">{example.message.join(" ")}</strong>
+            </p>
             <ReadEvidence
                 example={frame}
                 result={runSmudge(makeInvention(author), frame)}
@@ -123,11 +112,15 @@ export function SnagBreak({
 }) {
     const { result } = card
     const broken = result.kind === "broken"
-    const line = broken
-        ? result.example.spots.length === 1
-            ? snag.single
-            : snag.double
-        : snag.held
+    const reviseFirst = broken && result.scope === "one-square-broke"
+    let line = snag.held
+    if (broken) {
+        if (result.contrast === "same-smudge") line = snag.same
+        else if (!reviseFirst) line = result.contrast ? snag.doubleAgain : snag.double
+        else if (result.contrast === "different-result") line = snag.different
+        else if (result.contrast) line = snag.next
+        else line = snag.single
+    }
     return (
         <>
             <TrailHeading>{broken ? snag.title : snag.heldTitle}</TrailHeading>
@@ -138,14 +131,19 @@ export function SnagBreak({
             {broken ? (
                 <AttackPlayback author={card.author} example={result.example} active={!!onChange} />
             ) : null}
-            {onChange ? (
-                <Button type="button" tone={broken ? "primary" : "quiet"} onClick={onChange}>
+            {onChange && reviseFirst ? (
+                <Button type="button" onClick={onChange}>
                     {snag.first}
                 </Button>
             ) : null}
             {onReveal ? (
-                <Button type="button" tone={broken ? "quiet" : "primary"} onClick={onReveal}>
+                <Button type="button" tone={reviseFirst ? "quiet" : "primary"} onClick={onReveal}>
                     {snag.reveal}
+                </Button>
+            ) : null}
+            {onChange && !reviseFirst ? (
+                <Button type="button" tone="quiet" onClick={onChange}>
+                    {snag.first}
                 </Button>
             ) : null}
         </>
@@ -200,22 +198,20 @@ export function Rerun({
                                     {status}
                                 </span>
                             </div>
-                            <p className="text-xs">
-                                {example.message.join(" ")}
-                                {example.spots.length ? ` · ${rerun.spots(example.spots)}` : null}
+                            <p className="flex flex-wrap gap-x-2 text-xs">
+                                <span className="font-mono">{example.message.join(" ")}</span>
+                                {example.spots.length ? (
+                                    <span>{rerun.spots(example.spots)}</span>
+                                ) : null}
                             </p>
                             <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
                                 <p>
                                     {rerun.before}{" "}
-                                    <strong className="block font-mono">
-                                        {run.resultFor(prev.decoded)}
-                                    </strong>
+                                    <strong className="block">{rerun.read(prev)}</strong>
                                 </p>
                                 <p>
                                     {rerun.now}{" "}
-                                    <strong className="block font-mono">
-                                        {run.resultFor(next.decoded)}
-                                    </strong>
+                                    <strong className="block">{rerun.read(next)}</strong>
                                 </p>
                             </div>
                             <details>

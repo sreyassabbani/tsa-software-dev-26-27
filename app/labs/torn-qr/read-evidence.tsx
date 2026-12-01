@@ -1,4 +1,4 @@
-import { Check, Minus, X } from "lucide-react"
+import { Check, CircleHelp, Smartphone, X } from "lucide-react"
 import type { Smudge, SmudgeRun } from "@/labs/torn-qr/smudge"
 import { run } from "./script"
 import { Strip } from "./strip"
@@ -6,25 +6,58 @@ import { Strip } from "./strip"
 export const messageCells = (message: readonly (0 | 1)[]) =>
     message.map((bit) => ({ bit, added: false }))
 
-export function ReadResult({ result }: { result: SmudgeRun }) {
-    const ambiguous = result.decoded.kind === "ambiguous"
-    const Icon = result.correct ? Check : ambiguous ? Minus : X
-    const status = result.correct ? run.right : ambiguous ? run.uncertain : run.wrong
+export function PossibleSquares({ spots }: { spots: readonly number[] }) {
     return (
-        <div className="grid gap-1 rounded-tile bg-paper-deep px-3 py-2" aria-live="polite">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                <span className="text-sm font-semibold">{run.result}</span>
-                <strong className="font-mono">{run.resultFor(result.decoded)}</strong>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <span>{run.possible}</span>
+            <ul aria-label={run.possible} className="flex flex-wrap gap-1">
+                {spots.map((spot) => (
+                    <li
+                        key={spot}
+                        className="grid size-6 place-items-center rounded border border-gold bg-gold-soft font-mono font-semibold text-ink"
+                    >
+                        {spot + 1}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    )
+}
+
+export function ReadResult({ result }: { result: SmudgeRun }) {
+    const { decoded, outcome, located, possibleSpots } = result
+    const ambiguous = decoded.kind === "ambiguous"
+    const Icon = result.correct ? Check : ambiguous ? CircleHelp : X
+    const status = {
+        clean: run.right,
+        fixed: located === undefined ? run.fixed : run.fixedAt(located),
+        missed: run.missed,
+        misread: run.misread,
+        noticed: possibleSpots.length ? run.noticed : run.noticedMany,
+        unclear: run.uncertain
+    }[outcome]
+    return (
+        <div className="grid gap-2 rounded-tile bg-paper-deep px-3 py-2" aria-live="polite">
+            <div className="flex flex-wrap items-center justify-between gap-x-2">
+                <span className="flex items-center gap-1.5 text-sm font-semibold">
+                    <Smartphone size={16} aria-hidden="true" />
+                    {run.result}
+                </span>
+                {decoded.kind === "decoded" ? (
+                    <strong className="font-mono">{run.resultFor(result)}</strong>
+                ) : null}
             </div>
             <div
-                className={`flex items-center gap-1.5 text-sm font-semibold ${result.correct ? "text-green-800" : "text-red-800"}`}
+                className={`flex items-center gap-1.5 text-sm font-semibold ${result.correct ? "text-green-800" : ambiguous ? "text-amber-900" : "text-red-800"}`}
             >
-                <Icon size={17} aria-hidden="true" />
+                <Icon size={17} aria-hidden="true" className="shrink-0" />
                 {status}
             </div>
-            {ambiguous ? (
+            {possibleSpots.length ? (
+                <PossibleSquares spots={possibleSpots} />
+            ) : ambiguous ? (
                 <p className="text-sm text-ink-soft">
-                    {run.closestCount(result.candidates.length, result.decoded.distance)}
+                    {run.closestCount(result.candidates.length, decoded.distance)}
                 </p>
             ) : null}
         </div>
@@ -34,11 +67,8 @@ export function ReadResult({ result }: { result: SmudgeRun }) {
 export function Candidates({ result }: { result: SmudgeRun }) {
     return (
         <ul aria-label={run.candidates} className="grid gap-3">
-            {result.candidates.map(({ word, strip }) => {
+            {result.candidates.map(({ word, strip, differences }) => {
                 const label = run.candidate(word.join(" "), result.decoded.distance)
-                const differences = strip.flatMap(({ bit }, i) =>
-                    bit === result.seen[i]?.bit ? [] : [i]
-                )
                 return (
                     <li key={word.join("")} className="grid gap-1">
                         <strong className="text-sm">{label}</strong>
@@ -81,7 +111,7 @@ export function ReadEvidence({
             {waiting ? null : (
                 <>
                     <ReadResult result={result} />
-                    {example.spots.length ? (
+                    {result.decoded.distance > 0 ? (
                         <details>
                             <summary className="min-h-11 cursor-pointer py-2 font-semibold">
                                 {run.closest}

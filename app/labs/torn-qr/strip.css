@@ -1,3 +1,10 @@
+.qr-lab :is([data-card-heading], .stage-active):focus:not(:focus-visible) {
+    outline: none;
+}
+.qr-lab .stage-row-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 .qr-strip {
     display: flex;
     flex-wrap: wrap;

@@ -1,13 +1,11 @@
-import { useNavigate } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { labProgress } from "@/app/lib/lab-progress"
 import { localDay } from "@/app/lib/learner-record"
 import { loadProgress, markLabCompleted, recordLabEvents } from "@/app/lib/progress"
 import type { TranslateResult } from "@/app/translator/client"
 import { behaviorOf, describeQrRule, friendCheck, type QrRule } from "@/labs/torn-qr"
-import { sampleMessage, smudgeKey } from "@/labs/torn-qr/smudge"
 import type { Draft } from "./draft"
-import { inventor } from "./ending"
+import { inventor } from "./reveal"
 import { rerun } from "./script"
 import {
     type Authored,
@@ -15,6 +13,7 @@ import {
     earlierAuthors,
     firstCard,
     type Input,
+    ownSmudges,
     type SearchResult
 } from "./trail"
 import { emptySession, type QrSession, readQrSession, storageKey } from "./trail-storage"
@@ -44,7 +43,6 @@ function resume(): QrSession {
 }
 
 export function useQrTrail() {
-    const navigate = useNavigate()
     const [session, setSession] = useState(emptySession)
     useEffect(() => setSession(resume()), [])
     useEffect(() => {
@@ -117,23 +115,13 @@ export function useQrTrail() {
         accept
     }
     const scratch = (spot: number) =>
-        revise((card) =>
-            card.kind === "run"
-                ? {
-                      ...card,
-                      spots: card.spots.includes(spot)
-                          ? card.spots.filter((i) => i !== spot)
-                          : [...card.spots, spot].sort((a, b) => a - b)
-                  }
-                : card
-        )
-    const keep = () =>
         revise((card) => {
-            if (card.kind !== "run" || !card.spots.length) return card
-            const example = { message: sampleMessage, spots: card.spots }
-            return card.saved.some((saved) => smudgeKey(saved) === smudgeKey(example))
-                ? card
-                : { ...card, saved: [...card.saved, example] }
+            if (card.kind !== "run") return card
+            const spots = card.spots.includes(spot)
+                ? card.spots.filter((i) => i !== spot)
+                : [...card.spots, spot].sort((a, b) => a - b)
+            const scratched = { ...card, spots }
+            return { ...scratched, saved: ownSmudges(scratched) }
         })
     const search = (author: Authored) => append({ kind: "search", author })
     const found = (author: Authored, result: SearchResult) => {
@@ -143,15 +131,15 @@ export function useQrTrail() {
                 ? events.methodHeld()
                 : events.snagBroke(rerun.spots(result.example.spots))
         ])
-        if (result.kind === "broken" && result.example.spots.length === 2)
+        if (result.kind === "broken" && result.scope === "one-square-held")
             recordLabEvents([events.methodHeld()])
-        append({ kind: "snag", author, result })
+        revise((card) => (card.kind === "search" ? { kind: "snag", author, result } : card))
     }
     const reveal = (author: Authored) => {
         recordLabEvents([progress().metInventor(inventor)])
         append({ kind: "history", author })
     }
-    const finish = (author: Authored) => {
+    const finish = (author: Authored, spot: number) => {
         const summary = (value: Authored) =>
             value.via === "words" ? value.sentence : describeQrRule(value.rule).join(" ")
         recordLabEvents([
@@ -162,12 +150,7 @@ export function useQrTrail() {
             })
         ])
         markLabCompleted(labId)
-        try {
-            localStorage.removeItem(storageKey)
-        } catch {
-            // The link back to the questions still works with storage disabled.
-        }
-        void navigate({ to: "/" })
+        append({ kind: "finish", author, spot })
     }
     return {
         ready: !!id,
@@ -176,7 +159,6 @@ export function useQrTrail() {
         editHand: (draft: Draft) =>
             revise((card) => (card.kind === "hand" ? { ...card, draft } : card)),
         scratch,
-        keep,
         search,
         found,
         reveal,

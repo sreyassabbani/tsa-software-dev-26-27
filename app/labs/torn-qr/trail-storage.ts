@@ -9,7 +9,14 @@ import {
 } from "@/labs/torn-qr"
 import type { Smudge } from "@/labs/torn-qr/smudge"
 import { readEditDraft } from "./draft"
-import { type Authored, type Card, firstCard, type Stuck, type TrailCards } from "./trail"
+import {
+    type Authored,
+    type Card,
+    firstCard,
+    makeInvention,
+    type Stuck,
+    type TrailCards
+} from "./trail"
 
 export type QrSession = { id: string; cards: TrailCards }
 export const storageKey = "reframe:torn-qr:trail"
@@ -119,12 +126,36 @@ function card(data: unknown): Card {
         const result = object(value.result)
         if (result.kind === "held")
             return { kind, author: author(value.author), result: { kind: "held" } }
-        if (result.kind === "broken")
+        if (result.kind === "broken") {
+            const smudge = example(result.example)
+            const contrast = result.contrast
             return {
                 kind,
                 author: author(value.author),
-                result: { kind: "broken", example: example(result.example) }
+                result: {
+                    kind: "broken",
+                    example: smudge,
+                    scope:
+                        result.scope === "one-square-broke" || smudge.spots.length === 1
+                            ? "one-square-broke"
+                            : "one-square-held",
+                    contrast:
+                        contrast === "different-result" ||
+                        contrast === "different-squares" ||
+                        contrast === "different-message" ||
+                        contrast === "same-smudge"
+                            ? contrast
+                            : undefined
+                }
             }
+        }
+    }
+    if (kind === "finish") {
+        const who = author(value.author)
+        const [spot] = spots([value.spot])
+        if (spot === undefined || spot >= makeInvention(who).codewordLength)
+            throw new Error("card position")
+        return { kind, author: who, spot }
     }
     if (kind === "rerun" || kind === "search" || kind === "history" || kind === "life")
         return { kind, author: author(value.author) }

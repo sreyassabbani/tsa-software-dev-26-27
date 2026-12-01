@@ -1,9 +1,10 @@
 import type { Unavailable } from "@/app/translator/client"
 import type { QrDetailKey, QrStep } from "@/labs/torn-qr"
-import type { DecodeResult } from "@/labs/torn-qr/code"
+import type { SmudgeRun } from "@/labs/torn-qr/smudge"
 
 export const opening = {
     title: "Why does this QR code scan?",
+    top: "Smudged QR code",
     story: "A rain-smudged code still opens the café menu.",
     menu: "Menu opened",
     sample: "Sample message",
@@ -99,10 +100,7 @@ export const hand = {
 
 export const run = {
     title: "Here’s what your idea sends",
-    voice: "I’ll read the closest strip your idea could send.",
     action: "Drag or tap across squares to turn them over.",
-    submitted: "Keep this smudge",
-    kept: "Smudge saved",
     more: "Where would this fail?",
     edit: "Can I change what I send?",
     sent: "You send",
@@ -110,14 +108,25 @@ export const run = {
     empty: (i: number) => `Square ${i + 1}, empty`,
     scratched: (label: string) => `${label}, scratched`,
     tile: (i: number, bit: number) => `Square ${i + 1}, ${bit}`,
-    damage: (count: number) => `${count} ${count === 1 ? "square" : "squares"} flipped`,
+    fold: (count: number) =>
+        count ? `${count} ${count === 1 ? "square" : "squares"} flipped` : "Strip sent",
     blank: (count: number) =>
         `${count} scratched ${count === 1 ? "spot is" : "spots are"} now blank.`,
     result: "Phone read",
-    resultFor: (result: DecodeResult) =>
-        result.kind === "decoded" ? result.word.join(" ") : "Can’t tell",
+    resultFor: ({ decoded, outcome }: SmudgeRun) =>
+        decoded.kind === "decoded"
+            ? decoded.word.join(" ")
+            : outcome === "noticed"
+              ? "Spotted a change"
+              : "Can’t tell",
     right: "Read correctly",
-    wrong: "Wrong message",
+    fixed: "Found and fixed the change",
+    fixedAt: (spot: number) => `Found and fixed square ${spot + 1}`,
+    missed: "Read it wrong without noticing",
+    misread: "Spotted a change and read it wrong",
+    noticed: "Something changed. Which square?",
+    noticedMany: "Something changed. Several messages still fit.",
+    possible: "Possible squares",
     uncertain: "More than one match",
     closestCount: (count: number, distance: number) =>
         `${count} matches, each ${distance} ${distance === 1 ? "square" : "squares"} away.`,
@@ -129,19 +138,26 @@ export const run = {
 
 export const snag = {
     searching: "I’m trying the smudges your strip might get.",
+    fold: "Snag’s smudge",
+    heldFold: "Snag found no break",
     skip: "What did Snag find?",
     title: "Here’s where it fails",
     heldTitle: "Every smudge I tried held up",
     single: "One changed square was enough.",
     double: "Every one-square smudge held up, so I tried two.",
+    doubleAgain: "Every one-square smudge held up. Here’s another two-square smudge.",
+    different: "You spotted one weak spot. This smudge does something different.",
+    next: "You found one weak spot. Here’s another.",
+    same: "You already found the weak spot I found.",
     held: "I tried every one- and two-square smudge on every message.",
+    message: "Original message",
     first: "Can I change what I send?",
-    reveal: "Who worked on this first?",
-    message: "Message sent"
+    reveal: "Who worked on this first?"
 }
 
 export const rerun = {
     title: "Here are your earlier smudges",
+    fold: "Earlier smudges",
     original: "Without a smudge",
     own: "Your smudge",
     snag: "Snag’s smudge",
@@ -153,22 +169,30 @@ export const rerun = {
     regressed: "Now breaks",
     more: "Where would this fail now?",
     evidence: "What would the phone see?",
-    spots: (spots: readonly number[]) => `Squares ${spots.map((i) => i + 1).join(", ")}`
+    read: (result: SmudgeRun) =>
+        result.outcome === "missed"
+            ? "Missed the change"
+            : result.outcome === "misread"
+              ? "Spotted it, read it wrong"
+              : run.resultFor(result),
+    spots: (spots: readonly number[]) =>
+        `${spots.length === 1 ? "Square" : "Squares"} ${positions(spots)} flipped`
 }
 
 export const history = {
-    title: "Richard Hamming asked that, too",
+    title: "Richard Hamming",
     matchTitle: "You found Hamming’s idea",
     relatedTitle: "Hamming tried the same problem",
     paper: "Hamming’s paper",
     youMade: "What you sent",
+    yourGroups: "Your three groups",
     theirGroups: "His three groups",
     story: "At Bell Labs, a bad mark could stop a computer job.",
-    exact: "Your added squares single out which square changed.",
+    exact: "Both sets find the changed square by giving each square its own combination of groups.",
     grid: "Your row and column marks meet at the square that changed.",
     copies: "Hamming also described repeating each square so the copies can outvote a wrong one.",
     detection:
-        "Your extra square can tell that something changed, but several originals still fit.",
+        "Your strip spots a single change, and Hamming’s goes a step further by pointing to the square.",
     generic:
         "Hamming gave each square its own pattern of clues so a single change could be located.",
     qr: "A QR code uses Reed–Solomon error correction to handle larger smudges.",
@@ -180,19 +204,22 @@ export const history = {
 
 export const life = {
     title: "Try it with playing cards",
+    finishTitle: "Here’s what your idea found",
     setup: "Your friend flips one card while you look away.",
     source: "The card-flip activity",
     faces: "Face down = 0 · Face up = 1",
     sample: "Sample cards, laid out using your idea",
-    tryAgain: "Can I try a different card?",
     hide: "Can my friend flip one?",
     show: "Which card does my idea find?",
     hideHelp: "Look away while your friend turns over exactly one card.",
-    noGuess: "Your idea couldn’t find one card.",
-    wrongGuess: (index: number) => `Your idea pointed to card ${index + 1}.`,
+    noticed: "Your idea spotted the flip. Which card?",
+    noGuess: "Your idea missed the flip.",
     foundCard: (index: number) => `Your idea found card ${index + 1}.`,
     print: "Can I try a printed QR code?",
-    finish: "Can I try another question?",
+    more: "Try this on paper",
+    map: "What comes after this?",
+    finish: "New question",
+    flipped: "Card flipped",
     back: "Back to the card trick"
 }
 

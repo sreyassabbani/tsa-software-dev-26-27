@@ -1,134 +1,50 @@
 import { Link } from "@tanstack/react-router"
+import { ArrowRight, Check, CircleHelp, LayoutGrid, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { RealWorldCard } from "@/components/stage/real-world-card"
-import { RevealCard } from "@/components/stage/reveal-card"
-import { TrailHeading } from "@/components/stage/trail"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { recognize } from "@/engine/recognition"
-import { branches } from "@/labs/pathways/branches"
-import { cardTrick, families, hamming, qrCode, reedSolomon } from "@/labs/torn-qr"
-import { hammingPaperGroups } from "@/labs/torn-qr/history"
+import { cardTrick } from "@/labs/torn-qr"
 import { runSmudge } from "@/labs/torn-qr/smudge"
-import { history, life } from "./script"
+import { PossibleSquares } from "./read-evidence"
+import { life } from "./script"
 import { Strip } from "./strip"
 import { type Authored, makeInvention } from "./trail"
-import { YourSteps } from "./trial"
-
-export const inventor = { name: hamming.by, year: hamming.year }
-
-export function QrReveal({ author, onNext }: { author: Authored; onNext?: () => void }) {
-    const found = recognize(makeInvention(author), families)
-    const family = found.kind === "recognized" ? found.family : undefined
-    const match = family?.id === "hamming-7-4"
-    const connection = match
-        ? history.exact
-        : family?.id === "grid-parity"
-          ? history.grid
-          : family?.id.startsWith("repetition-")
-            ? history.copies
-            : family?.id === "single-parity"
-              ? history.detection
-              : history.generic
-    return (
-        <>
-            <TrailHeading>{match ? history.matchTitle : history.relatedTitle}</TrailHeading>
-            <p>{history.story}</p>
-            {family ? <strong className="text-sm">{family.name}</strong> : null}
-            <RevealCard
-                yours={author.via === "words" ? author.sentence : <YourSteps author={author} />}
-                yoursLabel={history.youMade}
-                theirWork={
-                    <div className="grid gap-1">
-                        <p className="text-sm">{history.theirGroups}</p>
-                        <ul className="grid gap-1 font-mono text-sm">
-                            {hammingPaperGroups.map((group) => (
-                                <li key={group.join("")} className="flex gap-1">
-                                    {group.map((square) => (
-                                        <span
-                                            key={square}
-                                            className="grid size-5 place-items-center rounded bg-gold text-ink"
-                                        >
-                                            {square}
-                                        </span>
-                                    ))}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                }
-                inventor={inventor}
-                source={{ href: hamming.source, label: history.paper }}
-            />
-            <p>{connection}</p>
-            <details>
-                <summary className="min-h-11 cursor-pointer py-2 font-semibold">
-                    {history.source}
-                </summary>
-                <p>{history.qr}</p>
-                <div className="flex flex-wrap gap-x-4">
-                    <a
-                        className="inline-flex min-h-11 items-center text-accent underline"
-                        href={reedSolomon.source}
-                    >
-                        {history.reed}
-                    </a>
-                    <a
-                        className="inline-flex min-h-11 items-center text-accent underline"
-                        href={qrCode.recoverySource}
-                    >
-                        {history.standard}
-                    </a>
-                </div>
-            </details>
-            {onNext ? (
-                <Button type="button" onClick={onNext}>
-                    {history.realLife}
-                </Button>
-            ) : null}
-        </>
-    )
-}
 
 const cardMessage = [0, 1, 0, 1] as const
-type Turn =
-    | { kind: "ready" }
-    | { kind: "flipping"; spot?: number }
-    | { kind: "found"; spot: number }
+const source = { href: cardTrick.activitySource, label: life.source }
+type Turn = { kind: "ready" } | { kind: "flipping"; spot?: number }
 
-export function CardFlip({ author, onDone }: { author: Authored; onDone?: () => void }) {
+export function CardFlip({
+    author,
+    onDone
+}: {
+    author: Authored
+    onDone?: (spot: number) => void
+}) {
     const [turn, setTurn] = useState<Turn>({ kind: "ready" })
     const cards = useRef<HTMLDivElement>(null)
-    const announcement = useRef<HTMLParagraphElement>(null)
-    const turnKind = turn.kind
+    const flipping = turn.kind === "flipping"
     useEffect(() => {
-        if (turnKind === "flipping") cards.current?.querySelector("button")?.focus()
-        if (turnKind === "found") announcement.current?.focus()
-    }, [turnKind])
-    const spot = turn.kind === "ready" ? undefined : turn.spot
+        if (flipping) cards.current?.querySelector("button")?.focus()
+    }, [flipping])
+
+    const spot = flipping ? turn.spot : undefined
     const spots = spot === undefined ? [] : [spot]
     const result = runSmudge(makeInvention(author), { message: cardMessage, spots })
-    const wasFound = turn.kind === "found" && result.located === turn.spot
-    const cell = result.located
     return (
-        <RealWorldCard
-            title={life.title}
-            source={{
-                href: branches["torn-qr"]?.[0]?.source.url ?? cardTrick.activitySource,
-                label: life.source
-            }}
-        >
-            {(link) => (
+        <RealWorldCard title={life.title} source={source}>
+            {() => (
                 <>
-                    <p>{life.setup}</p>
+                    <p>{flipping ? life.hideHelp : life.setup}</p>
                     <div className="grid gap-1" ref={cards}>
                         <p className="text-sm font-semibold">{life.sample}</p>
-                        <p className="text-sm text-ink-soft">{life.faces}</p>
+                        <p className="mb-1 text-sm text-ink-soft">{life.faces}</p>
                         <Strip
                             label={life.sample}
                             cells={result.seen}
                             card
                             onToggle={
-                                turn.kind === "flipping"
+                                flipping
                                     ? (i) =>
                                           setTurn({
                                               kind: "flipping",
@@ -136,64 +52,88 @@ export function CardFlip({ author, onDone }: { author: Authored; onDone?: () => 
                                           })
                                     : undefined
                             }
-                            scratches={turn.kind === "found" && cell !== undefined ? [cell] : []}
                         />
                     </div>
-                    {onDone && turn.kind === "ready" ? (
-                        <Button type="button" onClick={() => setTurn({ kind: "flipping" })}>
-                            {life.hide}
-                        </Button>
-                    ) : null}
-                    {onDone && turn.kind === "flipping" ? (
-                        <>
-                            <p aria-live="polite">{life.hideHelp}</p>
+                    {onDone ? (
+                        flipping ? (
                             <Button
                                 type="button"
                                 disabled={spot === undefined}
                                 onClick={() => {
-                                    if (spot !== undefined) setTurn({ kind: "found", spot })
+                                    if (spot !== undefined) onDone(spot)
                                 }}
                             >
                                 {life.show}
                             </Button>
-                        </>
-                    ) : null}
-                    {turn.kind === "found" ? (
-                        <>
-                            <p
-                                aria-live="polite"
-                                ref={announcement}
-                                tabIndex={-1}
-                                className={
-                                    wasFound
-                                        ? "font-semibold text-green-800"
-                                        : "font-semibold text-red-800"
-                                }
-                            >
-                                {wasFound
-                                    ? life.foundCard(turn.spot)
-                                    : cell === undefined
-                                      ? life.noGuess
-                                      : life.wrongGuess(cell)}
-                            </p>
-                            <Button
-                                type="button"
-                                tone="quiet"
-                                onClick={() => setTurn({ kind: "ready" })}
-                            >
-                                {life.tryAgain}
+                        ) : (
+                            <Button type="button" onClick={() => setTurn({ kind: "flipping" })}>
+                                {life.hide}
                             </Button>
-                        </>
+                        )
                     ) : null}
-                    {link}
-                    <Link to="/print/torn-qr" className={buttonVariants({ tone: "quiet" })}>
-                        {life.print}
-                    </Link>
-                    {onDone && turn.kind === "found" ? (
-                        <Button type="button" onClick={onDone}>
-                            {life.finish}
-                        </Button>
+                </>
+            )}
+        </RealWorldCard>
+    )
+}
+
+export function CardFlipResult({
+    author,
+    spot,
+    active
+}: {
+    author: Authored
+    spot: number
+    active: boolean
+}) {
+    const result = runSmudge(makeInvention(author), { message: cardMessage, spots: [spot] })
+    const found = result.located === spot
+    const noticed = result.outcome === "noticed"
+    const Icon = found ? Check : noticed ? CircleHelp : X
+    const outcome = found ? life.foundCard(spot) : noticed ? life.noticed : life.noGuess
+    const color = found ? "text-green-800" : noticed ? "text-amber-900" : "text-red-800"
+    return (
+        <RealWorldCard title={life.finishTitle} source={source}>
+            {(link) => (
+                <>
+                    <Strip label={life.sample} cells={result.seen} card scratches={[spot]} />
+                    <div className="grid gap-2 rounded-tile bg-paper-deep p-3">
+                        <p className={`flex items-center gap-2 font-semibold ${color}`}>
+                            <Icon size={20} aria-hidden="true" className="shrink-0" />
+                            {outcome}
+                        </p>
+                        {result.possibleSpots.length ? (
+                            <PossibleSquares spots={result.possibleSpots} />
+                        ) : null}
+                    </div>
+                    {active ? (
+                        <div className="flex flex-wrap gap-3">
+                            <Link
+                                to="/tracks/$trackId"
+                                params={{ trackId: "qr-codes" }}
+                                className={buttonVariants()}
+                            >
+                                {life.map}
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                            <Link to="/" className={buttonVariants({ tone: "quiet" })}>
+                                <LayoutGrid size={18} aria-hidden="true" />
+                                {life.finish}
+                            </Link>
+                        </div>
                     ) : null}
+                    <details>
+                        <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+                            {life.more}
+                        </summary>
+                        {link}
+                        <Link
+                            to="/print/torn-qr"
+                            className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
+                        >
+                            {life.print}
+                        </Link>
+                    </details>
                 </>
             )}
         </RealWorldCard>

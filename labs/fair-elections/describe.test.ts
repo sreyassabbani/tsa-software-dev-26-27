@@ -43,4 +43,11 @@ describe("describeVotingRule", () => {
             expect(describeVotingRule(rule).at(-1)).toStartWith("If places tie")
         }
     })
+
+    it("reads back later ranks in the order they break ties", () => {
+        const rule = knownRule({ kind: "points", points: [1] }, "next-choices")
+        expect(describeVotingRule(rule).at(-1)).toBe(
+            "If places tie, put the one more friends ranked second ahead. If still tied, compare third choices, then go alphabetically."
+        )
+    })
 })

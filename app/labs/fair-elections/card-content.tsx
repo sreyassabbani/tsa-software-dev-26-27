@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
 import { Baseball, BaseballAnswer } from "./baseball"
 import { CardHeading, ComposeRule, SentenceForm } from "./compose-rule"
+import { HintSentence } from "./hint-sentence"
 import { HistoryReveal } from "./history-view"
 import { EarlierGroups, ObjectionVerdict, VotingObjection } from "./objections"
 import { MissingDetail, ReadBack, Readings } from "./read-back"
@@ -13,6 +14,8 @@ type Actions = ReturnType<typeof useDinnerTrail>
 
 function failedMessage(card: Extract<DinnerCard, { kind: "could-not-read" }>) {
     switch (card.reason) {
+        case "stuck":
+            return reading.stuckFallback
         case "offline":
             return reading.offline
         case "no-model":
@@ -63,6 +66,17 @@ export function CardContent({
                     onRead={actions && ((text: string) => read(card.writing, text))}
                     onHand={actions && (() => edit(card.writing, "steps"))}
                     onWords={actions && (() => edit(card.writing, "words"))}
+                    onHint={
+                        actions &&
+                        (() =>
+                            actions.append({
+                                kind: "could-not-read",
+                                reason: "stuck",
+                                writing: card.writing,
+                                sentence: card.writing.text.trim(),
+                                help: { kind: "pending" }
+                            }))
+                    }
                     onRun={
                         actions &&
                         ((rule: VotingRule) =>
@@ -121,21 +135,30 @@ export function CardContent({
         case "could-not-read":
             return (
                 <>
-                    <CardHeading>{reading.unreadable(card.sentence)}</CardHeading>
-                    <p>{failedMessage(card)}</p>
-                    <SentenceForm
-                        text={card.writing.text}
-                        label={reading.edit}
-                        submit={reading.retry}
-                        handLabel={reading.fallback}
-                        onText={
-                            actions &&
-                            ((text) =>
-                                actions.revise({ ...card, writing: { ...card.writing, text } }))
-                        }
-                        onRead={actions && ((text) => read(card.writing, text))}
-                        onHand={actions && (() => edit(card.writing, "steps", card.draft))}
-                    />
+                    <CardHeading>
+                        {card.reason === "stuck" ? reading.stuck : reading.unreadable}
+                    </CardHeading>
+                    <div aria-live="polite" className="grid gap-3">
+                        <HintSentence sentence={card.sentence} help={card.help} />
+                        {card.help?.kind !== "pending" ? (
+                            <p>
+                                {card.help?.kind === "hint" ? card.help.hint : failedMessage(card)}
+                            </p>
+                        ) : null}
+                    </div>
+                    {actions ? (
+                        <SentenceForm
+                            text={card.writing.text}
+                            label={reading.edit}
+                            submit={reading.retry}
+                            handLabel={reading.fallback}
+                            onText={(text) =>
+                                actions.revise({ ...card, writing: { ...card.writing, text } })
+                            }
+                            onRead={(text) => read(card.writing, text)}
+                            onHand={() => edit(card.writing, "steps", card.draft)}
+                        />
+                    ) : null}
                 </>
             )
         case "read-back":

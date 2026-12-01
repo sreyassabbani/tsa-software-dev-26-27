@@ -1,3 +1,4 @@
+import type { HintReply } from "@/app/translator/hint"
 import type { DetailKey, Draft, VotingRule } from "@/labs/fair-elections"
 import type { Check } from "@/labs/fair-elections/checks"
 import type { ReadingPhase } from "./reading-state"
@@ -14,7 +15,10 @@ export type Pitcher = "Justin Verlander" | "Rick Porcello"
 type Reading =
     | (Extract<ReadingPhase, { kind: "detail" }> & { readonly answer?: string })
     | Extract<ReadingPhase, { kind: "compare" }>
-    | (Extract<ReadingPhase, { kind: "could-not-read" }> & { readonly sentence: string })
+    | (Extract<ReadingPhase, { kind: "could-not-read" }> & {
+          readonly sentence: string
+          readonly help?: HintReply | { readonly kind: "pending" }
+      })
 
 export type DinnerCard =
     | {
@@ -51,9 +55,9 @@ type Problem = Extract<DinnerCard, { kind: "problem" }>
 export type DinnerTrail = readonly [Problem, ...DinnerCard[]]
 
 const next: Record<DinnerCard["kind"], readonly DinnerCard["kind"][]> = {
-    problem: ["reading", "editor"],
-    change: ["reading", "editor", "read-back"],
-    editor: ["reading", "editor", "read-back"],
+    problem: ["reading", "editor", "could-not-read"],
+    change: ["reading", "editor", "read-back", "could-not-read"],
+    editor: ["reading", "editor", "read-back", "could-not-read"],
     reading: [],
     detail: ["reading", "editor"],
     compare: ["read-back"],

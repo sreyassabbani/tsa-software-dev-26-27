@@ -13,11 +13,12 @@ import { type RunCommand, runCommand } from "./process"
 const request = { system: "system", prompt: "--help; rm -rf /", schema: { type: "object" } }
 const signal = new AbortController().signal
 
-test("tries the API, OpenCode, Claude, then Codex, with 8 seconds each", () => {
+test("defaults to OpenCode and honors explicit adapter order and timeouts", () => {
     const adapters = adaptersFrom({})
-    expect(adapters.map(({ id }) => id)).toEqual(["api", "opencode", "claude-cli", "codex-cli"])
-    expect(adapters.map(({ timeoutMs }) => timeoutMs)).toEqual([8000, 8000, 8000, 8000])
-    expect(adapters[0]?.available()).toBe(false)
+    expect(adapters.map(({ id }) => id)).toEqual(["opencode"])
+    expect(adapters.map(({ timeoutMs }) => timeoutMs)).toEqual([8000])
+    expect(adapters[0]?.available()).toBe(true)
+    expect(adaptersFrom({ TRANSLATOR_ADAPTERS: "" })).toEqual([])
     const chosen = adaptersFrom({
         TRANSLATOR_ADAPTERS: "codex-cli,claude-cli",
         TRANSLATOR_TIMEOUT_MS: "3000",

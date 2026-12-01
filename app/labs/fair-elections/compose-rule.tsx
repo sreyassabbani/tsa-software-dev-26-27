@@ -1,7 +1,8 @@
 import { useId, useState } from "react"
 import { maxSentence } from "@/app/translator/request"
 import { BallotCards } from "@/components/stage/ballot-cards"
-import { Snag, type SnagMood } from "@/components/stage/snag"
+import { Snag, SnagBubble, type SnagMood } from "@/components/stage/snag"
+import { TrailHeading } from "@/components/stage/trail"
 import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
 import { dinner, dinnerPlaces } from "@/labs/fair-elections/dinner"
@@ -21,14 +22,12 @@ export function CardHeading({
     mood?: SnagMood
     speaks?: boolean
 }) {
-    const heading = (
-        <h2
-            data-card-heading
-            tabIndex={-1}
-            className={speaks ? "snag-bubble dinner-speech" : "dinner-card-heading"}
-        >
+    const heading = speaks ? (
+        <SnagBubble as={TrailHeading} className="dinner-speech">
             {children}
-        </h2>
+        </SnagBubble>
+    ) : (
+        <TrailHeading>{children}</TrailHeading>
     )
     return mood ? (
         <div className="dinner-snag-heading">
@@ -45,6 +44,7 @@ export function SentenceForm({
     onText,
     onRead,
     onHand,
+    onHint,
     label,
     submit,
     handLabel
@@ -53,6 +53,7 @@ export function SentenceForm({
     onText?: (value: string) => void
     onRead?: (value: string) => void
     onHand?: () => void
+    onHint?: () => void
     label: string
     submit: string
     handLabel: string
@@ -86,6 +87,11 @@ export function SentenceForm({
                 <Button type="submit" disabled={!text.trim()}>
                     {submit}
                 </Button>
+                {onHint ? (
+                    <Button type="button" tone="bare" onClick={onHint}>
+                        {reading.askHint}
+                    </Button>
+                ) : null}
                 {onHand ? (
                     <Button type="button" tone="bare" onClick={onHand}>
                         {handLabel}
@@ -130,6 +136,7 @@ export function ComposeRule({
     onRead,
     onHand,
     onWords,
+    onHint,
     onRun
 }: {
     kind: "problem" | "editor" | "change"
@@ -140,6 +147,7 @@ export function ComposeRule({
     onRead?: (text: string) => void
     onHand?: () => void
     onWords?: () => void
+    onHint?: () => void
     onRun?: (rule: VotingRule) => void
 }) {
     const { draft, text, way } = writing
@@ -208,6 +216,7 @@ export function ComposeRule({
                             onText={onText}
                             onRead={onRead}
                             onHand={onHand}
+                            onHint={onHint}
                             label={
                                 kind !== "problem"
                                     ? reading.edit

@@ -1,4 +1,4 @@
-import { Star, Users } from "lucide-react"
+import { Users } from "lucide-react"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
@@ -26,12 +26,14 @@ export function BallotCards({
     ballots,
     compact = false,
     favoriteLabel,
-    mark
+    mark,
+    activeBallot
 }: {
     label?: string
     ballots: readonly BallotCard[]
     compact?: boolean
     favoriteLabel?: string
+    activeBallot?: number
     mark?: (ballot: BallotCard, choice: string) => BallotMark
 }) {
     return (
@@ -45,11 +47,13 @@ export function BallotCards({
                         : "grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]"
                 )}
             >
-                {ballots.map((ballot) => (
+                {ballots.map((ballot, ballotIndex) => (
                     <li
                         key={ballot.id ?? ballot.label}
                         className={cn(
-                            "min-w-0 rounded-tile border border-rule bg-surface",
+                            "min-w-0 rounded-tile border border-rule bg-surface motion-safe:transition-[background-color,border-color,box-shadow] motion-safe:duration-300",
+                            activeBallot === ballotIndex &&
+                                "border-accent bg-accent-soft shadow-sm",
                             compact ? "px-1 py-1.5 sm:p-2" : "p-2.5"
                         )}
                     >
@@ -100,24 +104,19 @@ export function BallotCards({
                                         className={
                                             state?.kind === "dropped"
                                                 ? "flex gap-1 text-ink-soft line-through motion-safe:transition-colors"
-                                                : "flex items-baseline gap-x-0.5 sm:gap-x-1"
+                                                : cn(
+                                                      "flex items-baseline gap-x-0.5 rounded-sm sm:gap-x-1",
+                                                      activeBallot === ballotIndex &&
+                                                          state?.kind === "counted" &&
+                                                          "bg-accent-soft font-semibold text-accent"
+                                                  )
                                         }
                                     >
                                         <span
                                             aria-hidden="true"
                                             className="shrink-0 font-mono text-xs text-ink-soft"
                                         >
-                                            {favorite ? (
-                                                <Star
-                                                    size={11}
-                                                    className="inline-block align-baseline"
-                                                    style={{
-                                                        color: "var(--owner-color, currentColor)"
-                                                    }}
-                                                />
-                                            ) : (
-                                                (rank ?? "–")
-                                            )}
+                                            {rank ?? "–"}
                                         </span>
                                         {favorite ? (
                                             <span className="sr-only">{favoriteLabel}</span>

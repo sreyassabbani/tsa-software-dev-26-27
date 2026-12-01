@@ -1,5 +1,7 @@
 /** `POST /api/translate`, from request to response. */
 import type { Unavailable } from "./client"
+import { noHint } from "./hint"
+import type { AskHint } from "./hint-service"
 import { readRequest } from "./request"
 import type { Translate } from "./service"
 
@@ -31,6 +33,7 @@ async function readBody(request: Request): Promise<string | undefined> {
 
 export function createHandler(options: {
     readonly translate: Translate
+    readonly hint?: AskHint
     readonly allow: (client: string) => boolean
 }) {
     return async (request: Request, client: string): Promise<Response> => {
@@ -52,6 +55,11 @@ export function createHandler(options: {
             return respond(refused, checked.kind === "too-long" ? 413 : 400)
         }
         try {
+            if (checked.intent === "hint") {
+                return respond(
+                    (await options.hint?.(checked.lab, checked.text, request.signal)) ?? noHint
+                )
+            }
             return respond(await options.translate(checked.lab, checked.text, request.signal))
         } catch (error) {
             console.error("[translator]", error)

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test"
 import { withoutCandidate } from "./ballots"
 import { lettered } from "./elections"
+import { evaluateRule } from "./evaluate"
+import { knownRule } from "./known-rules"
 import { tieOrder } from "./tie-break"
 
 const election = lettered([
@@ -16,6 +18,34 @@ describe("tie order", () => {
 
     it("favors fewer last places, then the alphabet", () => {
         expect(tieOrder("fewest-last", election, everyone)).toEqual(["B", "C", "A"])
+    })
+
+    it("breaks a tie on first choices using only the tied places' second choices", () => {
+        const profile = lettered([
+            ["ABC", 1],
+            ["ACB", 2],
+            ["BCA", 3]
+        ])
+        const rule = knownRule({ kind: "points", points: [1] }, "next-choices")
+        expect(evaluateRule(profile, rule).winner).toBe("B")
+    })
+
+    it("continues to third choices, then goes alphabetically", () => {
+        const profile = lettered([
+            ["ACB", 2],
+            ["BC", 2]
+        ])
+        const rule = knownRule({ kind: "points", points: [1] }, "next-choices")
+        expect(evaluateRule(profile, rule).winner).toBe("B")
+        expect(
+            evaluateRule(
+                lettered([
+                    ["ACB", 2],
+                    ["BCA", 2]
+                ]),
+                rule
+            ).winner
+        ).toBe("A")
     })
 
     it("draws the same order every time, whatever order the names arrive in", () => {

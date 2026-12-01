@@ -182,12 +182,7 @@ The grammar is internal. Learners never see it as a menu.
 - `claude --bare` can't use the saved login ("Not logged in"). Setting thinking off did not stop Haiku 5.5 thinking in the CLI.
 - Neither CLI tells a script how much of its 5-hour allowance is left.
 
-**How it picks a model.** Rehearsed and cached sentences are answered first. Then adapters are tried in order, each with an 8-second timeout:
-1. the Anthropic API, if a key is set;
-2. a local OpenCode server, started on first use;
-3. the Claude CLI;
-4. the Codex CLI;
-5. unavailable.
+**How it picks a model.** Rehearsed and cached sentences are answered first. The default live adapter is OpenCode with Terra-fast at low reasoning. It starts on first use and has an 8-second timeout. Override the adapter order with `TRANSLATOR_ADAPTERS` to use OpenCode, the Anthropic API, the Claude CLI or the Codex CLI.
 
 An error, a timeout or unreadable output moves on to the next adapter and benches the failed one for 10 minutes. A well-formed answer the lab can't use also moves on, without benching, so one odd sentence can't take a model away from everyone. There's no quota pre-check: the remaining allowance can't be read, and a failure arrives within seconds anyway.
 

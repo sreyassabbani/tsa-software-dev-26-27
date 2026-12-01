@@ -67,7 +67,7 @@ try {
             baseURL: baseUrl,
             viewport: { width: 390, height: 844 }
         })
-        context.setDefaultTimeout(15_000)
+        context.setDefaultTimeout(40_000)
         context.setDefaultNavigationTimeout(15_000)
         const externalRequests = new Set()
         const pageErrors = []
@@ -178,13 +178,33 @@ try {
         await page.goto("/")
         const cards = page.getByRole("region", { name: "Questions" })
         assert.equal(await cards.getByRole("img").count(), 7)
-        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 5)
-        assert.equal(await cards.getByRole("link").count(), 2)
-        await cards.getByRole("link", { name: "How do you keep a message secret? Start" }).waitFor()
+        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 6)
+        assert.equal(await cards.getByRole("link").count(), 7)
         await cards.getByRole("link", { name: "How should a group decide? Start" }).press("Enter")
+        await page.waitForURL("/tracks/group-decisions")
+        await page.getByRole("heading", { name: "Voting theory" }).waitFor()
+        const map = page.getByRole("list", { name: "Questions" })
+        assert.equal(await map.getByRole("listitem").count(), 5)
+        const reload = await page.reload()
+        assert.ok(
+            reload?.fromServiceWorker(),
+            "Expected an offline reload of the Voting theory map"
+        )
+        await page.getByRole("heading", { name: "Voting theory" }).waitFor()
+        assert.equal(await map.getByRole("listitem").count(), 5)
+        const shirt = map.getByRole("button", { name: "Five designs, only yes or no Coming soon" })
+        await shirt.press("Space")
+        const preview = page.getByRole("dialog", { name: "Coming soon" })
+        await preview
+            .getByText("The club picks a T-shirt, and each ballot only says yes or no.")
+            .waitFor()
+        await page.keyboard.press("Escape")
+        await preview.waitFor({ state: "hidden" })
+        await map.getByRole("link", { name: "Seven friends, one dinner Start" }).press("Enter")
         await page.waitForURL((url) => url.pathname === "/labs/fair-elections")
+        await page.getByRole("heading", { name: "Seven friends, one dinner" }).waitFor()
         console.log(
-            "Offline navigation: home → about → question sheet and illustrated card → group decisions"
+            "Offline navigation: home → Voting theory → dinner, with a working question preview"
         )
         await page.goto("/labs/secret-messages")
         await page.getByRole("button", { name: /Hide this location/ }).click()
@@ -488,13 +508,13 @@ async function checkDinner(page) {
     await agree()
     await unfair()
     await button("Let me change my rule").click()
-    const summaries = page.locator(".dinner-completed > summary")
+    const summaries = page.locator(".stage-completed > summary")
     const earlier = await summaries.allTextContents()
     await page.reload()
     assert.deepEqual(await summaries.allTextContents(), earlier)
     assert.match(await sentence.inputValue(), /whichever place gets the most first choices/)
     const steps = page.getByRole("button", { name: /^Your steps/ })
-    const firstCount = page.locator('.dinner-past-list [data-card="read-back"]').first()
+    const firstCount = page.locator('.stage-past-list [data-card="read-back"]').first()
     assert.equal(await steps.getAttribute("aria-expanded"), "false")
     assert.equal(await firstCount.isVisible(), false)
     await steps.press("Space")
@@ -532,8 +552,13 @@ async function checkDinner(page) {
     await agree()
     await heading("The groups you've already tried").waitFor()
     await card.getByText("Fixed. Before: Pizza. Now: Tacos.", { exact: true }).waitFor()
-    await card.getByLabel("See these votes", { exact: true }).press("Space")
-    await card.getByText("×3", { exact: true }).waitFor()
+    const seeVotes = card.getByLabel("See these votes", { exact: true })
+    await seeVotes.press("Space")
+    const ballots = seeVotes.locator("..").locator("figure > ul > li")
+    for (const friend of ["Ana", "Ben", "Cal", "Dee", "Eli", "Fay", "Gus"]) {
+        await ballots.getByText(friend, { exact: true }).waitFor()
+    }
+    assert.equal(await ballots.count(), 7)
     assert.deepEqual((await summaries.allTextContents()).slice(0, earlier.length), earlier)
     await button("Does it hold up on other groups?").click()
     await heading("That one's fixed. This group still trips it up.").waitFor()
@@ -565,6 +590,12 @@ async function checkDinner(page) {
     await page.reload()
     await card.getByRole("link", { name: "New question" }).waitFor()
     assert.deepEqual(await summaries.allTextContents(), completed)
+    await card.getByRole("link", { name: "What comes after this?" }).click()
+    await page.waitForURL("/tracks/group-decisions")
+    await page.getByRole("link", { name: "Seven friends, one dinner Done" }).waitFor()
+    await page.getByRole("progressbar", { name: "1 of 5 done" }).waitFor()
+    await page.goBack()
+    await card.getByRole("link", { name: "New question" }).waitFor()
 
     await checkProfileReset(page)
     await page.goBack()
@@ -600,9 +631,9 @@ async function checkDinner(page) {
     await fits()
 
     await goToWords("Choose dinner by the weather")
-    await heading(
-        `I couldn't turn "Choose dinner by the weather" into steps for counting votes.`
-    ).waitFor()
+    await heading("I got stuck on your sentence.").waitFor()
+    await card.locator("q").getByText("Choose dinner by the weather", { exact: true }).waitFor()
+    await card.getByText("New sentences need the internet, and this device is offline.").waitFor()
     await sentence.fill("Go wherever the fewest people put it last")
     await button("Try these words").click()
     await alphabetical()

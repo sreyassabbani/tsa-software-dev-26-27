@@ -102,6 +102,7 @@
     display: grid;
     grid-template-rows: 58% 1fr;
     aspect-ratio: 1 / 2;
+    -webkit-tap-highlight-color: transparent;
     border: 2px solid var(--color-rule);
     border-radius: var(--radius-card);
     background: var(--color-surface);
@@ -114,10 +115,9 @@
     --card-floor: var(--color-you-edge);
 
     border-color: var(--color-you);
-    -webkit-tap-highlight-color: transparent;
 }
 
-.home-card-live:focus-visible {
+.home-card:focus-visible {
     outline: 2px solid var(--color-you-edge);
     outline-offset: 3px;
 }
@@ -166,6 +166,16 @@
     line-height: 1.25;
 }
 
+.home-card-copy .home-card-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: color-mix(in srgb, var(--color-gold-edge) 73%, var(--color-ink));
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
 .home-card-status {
     display: inline-flex;
     align-items: center;
@@ -192,7 +202,7 @@
             box-shadow 90ms var(--ease-out-soft);
     }
 
-    .home-card-live:focus-visible {
+    .home-card:focus-visible {
         translate: 0 -3px;
     }
 
@@ -202,7 +212,7 @@
         }
     }
 
-    .home-card-live:active {
+    .home-card:active {
         translate: 0 4px;
         box-shadow:
             0 0 0 var(--card-floor),

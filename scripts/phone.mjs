@@ -30,6 +30,7 @@ if (!name) {
 const server = await previewBuilt({
     host: "127.0.0.1",
     port: previewPort,
+    liveTranslator: true,
     // Vite rejects unknown Host headers; allow only our tailnet name.
     allowedHosts: [name]
 })

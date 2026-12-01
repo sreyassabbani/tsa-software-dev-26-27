@@ -14,10 +14,14 @@ test("names the two last-choice readings by their different actions", () => {
     expect(comparesLastChoices([knownRules.borda, rules[1]])).toBe(false)
 })
 
-test("groups identical rankings without losing any friends", () => {
+test("shows each friend’s ranking separately", () => {
     expect(comparisonCards(dinner).map(({ label }) => label)).toEqual([
-        "Ana, Ben, Cal",
-        "Dee, Eli",
-        "Fay, Gus"
+        "Ana",
+        "Ben",
+        "Cal",
+        "Dee",
+        "Eli",
+        "Fay",
+        "Gus"
     ])
 })

@@ -50,10 +50,12 @@ count is one of:
 - one-on-one-wins: compare every pair; the most matchups won wins.
 - beats-everyone: only winning every matchup is enough; "otherwise" is what they said happens when nobody does, or null.
 - rounds: remove one candidate per round (fewest-first, most-last, fewest-points, loses-one-on-one) until "majority" or "one-left", or null if they didn't say when to stop.
-tieBreak is "alphabetical", "fewest-last", "draw" (random, coin flip, drawing lots) or null.
+tieBreak is "alphabetical", "fewest-last", "next-choices", "draw" (random, coin flip, drawing lots) or null.
+- next-choices: among the tied candidates, compare how many ballots rank each second. If still tied, compare third choices, then go alphabetically.
 
 Rules:
 - If the words don't say how ties break, send the reading with tieBreak null. Never choose one.
+- If they say to count first choices and use second choices only if tied (even if they don't mention later ranks), use points [1] with tieBreak "next-choices". Do not award second-choice points in the main count.
 - Never invent a number of points. "Points for places" with no numbers is needs-detail "points".
 - If one phrase fairly means two different counts, send both readings. "Whoever is ranked last the least" can be one count of last places, or removing the most-last candidate round by round. "Whoever nobody hates" is also open: send fewest-last and rounds that remove most-last.
 - Words too vague to count anything ("the fairest one wins") are needs-detail "how-to-win".

@@ -1,3 +1,4 @@
+import { readHint } from "@/app/translator/hint"
 import { createVotingRule, type Draft, type VotingRule } from "@/labs/fair-elections"
 import type { Check } from "@/labs/fair-elections/checks"
 import { detailKeys } from "@/labs/fair-elections/details"
@@ -5,7 +6,15 @@ import { dinnerPlaces } from "@/labs/fair-elections/dinner"
 import type { SavedVote } from "./saved-votes"
 import { canFollow, type DinnerCard, type DinnerTrail, type Writing } from "./trail"
 
-const reasons = ["offline", "no-model", "timeout", "error", "named-method", "unsupported"] as const
+const reasons = [
+    "offline",
+    "no-model",
+    "timeout",
+    "error",
+    "named-method",
+    "unsupported",
+    "stuck"
+] as const
 
 function record(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -128,7 +137,11 @@ function readCard(
                     writing,
                     sentence: value.sentence,
                     reason: value.reason,
-                    draft: validDraft(value.draft) ? value.draft : undefined
+                    draft: validDraft(value.draft) ? value.draft : undefined,
+                    help:
+                        record(value.help) && value.help.kind !== "pending"
+                            ? readHint("fair-elections", value.help, value.sentence)
+                            : undefined
                 }
             }
             return

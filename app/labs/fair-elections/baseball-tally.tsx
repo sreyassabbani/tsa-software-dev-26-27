@@ -1,9 +1,15 @@
+import { ListOrdered } from "lucide-react"
 import { firstChoices, pointTotals } from "@/labs/fair-elections/ballots"
 import {
     CY_YOUNG_2016_OFFICIAL,
     CY_YOUNG_2016 as election
 } from "@/labs/fair-elections/cy-young-2016"
+import type { Evaluation } from "@/labs/fair-elections/evaluate"
+import type { VotingRule } from "@/labs/fair-elections/rule"
+import { EvidenceSummary } from "./evidence-summary"
+import { CountTally } from "./playback"
 import { baseball } from "./script"
+import { VotingSteps } from "./voting-steps"
 
 const { winner: official, points } = CY_YOUNG_2016_OFFICIAL
 export const firstVotes = firstChoices(election)
@@ -52,5 +58,52 @@ export function BaseballTally({ contenders }: { contenders: readonly string[] })
                 ))}
             </tbody>
         </table>
+    )
+}
+
+function RuleCount({ label, rule, run }: { label: string; rule: VotingRule; run: Evaluation }) {
+    return (
+        <section className="grid gap-2">
+            <h3 className="font-semibold">{label}</h3>
+            <VotingSteps rule={rule} election={election} />
+            <ol className="grid gap-3">
+                {run.rounds.map((round, index) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the rounds stay in the order they were run
+                    <li key={index} className="border-rule border-t pt-2">
+                        <CountTally
+                            frame={{ round, removed: round.removed, step: 0, dropped: [] }}
+                        />
+                    </li>
+                ))}
+            </ol>
+        </section>
+    )
+}
+
+export function BaseballCounts({
+    first,
+    before,
+    rule,
+    after,
+    revised
+}: {
+    first: VotingRule
+    before: Evaluation
+    rule: VotingRule
+    after: Evaluation
+    revised: boolean
+}) {
+    return (
+        <details className="border-rule border-b">
+            <EvidenceSummary
+                icon={ListOrdered}
+                label={baseball.countsLabel}
+                name={baseball.countsLabel}
+            />
+            <div className="grid gap-4 pb-3">
+                <RuleCount label={baseball.firstCount} rule={first} run={before} />
+                {revised ? <RuleCount label={baseball.finalCount} rule={rule} run={after} /> : null}
+            </div>
+        </details>
     )
 }

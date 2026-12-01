@@ -105,6 +105,10 @@
         transform-box: fill-box;
     }
 
+    .snag-pupil {
+        transition: transform 140ms ease-out;
+    }
+
     .snag-bubble {
         width: fit-content;
         padding: 10px 14px;

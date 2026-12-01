@@ -11,7 +11,12 @@ import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "re
 import { IconButton } from "@/components/ui/icon-button"
 import { cn } from "@/lib/utils"
 
-export function usePlayback(length: number, onReady?: (ready: boolean) => void, finished = false) {
+export function usePlayback(
+    length: number,
+    onReady?: (ready: boolean) => void,
+    finished = false,
+    interval = 760
+) {
     const [frame, setFrame] = useState(finished ? length - 1 : 0)
     const [playing, setPlaying] = useState(!finished)
     const end = length - 1
@@ -19,9 +24,9 @@ export function usePlayback(length: number, onReady?: (ready: boolean) => void, 
     useEffect(() => {
         if (!playing || current === end || matchMedia("(prefers-reduced-motion: reduce)").matches)
             return
-        const timer = window.setTimeout(() => setFrame(current + 1), 760)
+        const timer = window.setTimeout(() => setFrame(current + 1), interval)
         return () => window.clearTimeout(timer)
-    }, [current, end, playing])
+    }, [current, end, playing, interval])
     useEffect(() => onReady?.(current === end), [current, end, onReady])
     const go = (index: number) => {
         setPlaying(false)
@@ -89,17 +94,17 @@ export function PlaybackControls({
             />
             <IconButton
                 tone="quiet"
-                icon={StepForward}
-                label={copy.next}
-                disabled={current === end}
-                onClick={(event) => goKeepingFocus(current + 1, event)}
-            />
-            <IconButton
-                tone="bare"
                 icon={ToggleIcon}
                 label={toggleLabel}
                 className="motion-reduce:hidden"
                 onClick={toggle}
+            />
+            <IconButton
+                tone="quiet"
+                icon={StepForward}
+                label={copy.next}
+                disabled={current === end}
+                onClick={(event) => goKeepingFocus(current + 1, event)}
             />
             <IconButton
                 tone="bare"

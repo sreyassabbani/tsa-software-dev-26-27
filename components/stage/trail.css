@@ -1,0 +1,132 @@
+.stage-trail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.stage-trail > li {
+    min-inline-size: 0;
+}
+
+.stage-trail-card {
+    display: grid;
+    min-inline-size: 0;
+    gap: clamp(0.875rem, 2vw, 1.25rem);
+    padding: clamp(0.875rem, 2.5vw, 1.75rem);
+}
+
+.stage-active,
+.stage-past {
+    scroll-margin-block-start: 1rem;
+}
+
+.stage-trail-card-heading {
+    max-inline-size: 40ch;
+    font-size: var(--text-section-heading);
+    line-height: var(--leading-section-heading);
+    letter-spacing: -0.03em;
+}
+
+.stage-completed {
+    padding: 0;
+    animation: none;
+}
+
+.stage-completed > summary,
+.stage-trail-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    padding: 0.625rem 0.875rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.stage-completed > summary {
+    border-radius: calc(var(--radius-card) - 2px);
+}
+
+.stage-completed > summary::-webkit-details-marker {
+    display: none;
+}
+
+.stage-row-value {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-inline-size: 0;
+    white-space: nowrap;
+}
+
+.stage-row-icon {
+    flex: none;
+    color: var(--owner-color, var(--color-you));
+}
+
+.stage-row-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stage-chevron {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--color-ink-soft);
+}
+
+.stage-completed[open] > summary .stage-chevron,
+.stage-trail-toggle[aria-expanded="true"] > .stage-chevron {
+    rotate: 180deg;
+}
+
+.stage-trail-toggle {
+    display: none;
+    animation: none;
+}
+
+@media (width < 48rem) {
+    .stage-past-list[data-expanded="false"] {
+        display: none;
+    }
+
+    .stage-trail-toggle {
+        display: flex;
+        width: 100%;
+        min-block-size: 48px;
+    }
+
+    .stage-trail-toggle > :first-child {
+        flex: none;
+    }
+
+    .stage-trail-latest {
+        min-inline-size: 0;
+        margin-inline-start: auto;
+        color: var(--color-ink-soft);
+    }
+
+    .stage-trail-toggle[aria-expanded="true"] + .stage-past-list {
+        margin-block-start: 0.75rem;
+    }
+}
+
+.stage-fold {
+    border-top: 1px solid var(--color-rule);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stage-completed::details-content {
+        block-size: 0;
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        transition:
+            block-size 150ms var(--ease-out-soft),
+            content-visibility 150ms allow-discrete;
+    }
+
+    .stage-completed[open]::details-content {
+        block-size: auto;
+    }
+}

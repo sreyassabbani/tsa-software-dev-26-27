@@ -5,7 +5,7 @@ import type { Count, TieBreak } from "@/labs/fair-elections/rule"
 export const problem = {
     title: "Seven friends, one dinner",
     introduction: "They ranked three places and need to pick one.",
-    ballots: "Made up",
+    ballots: "In this example, each friend ranked the places like this:",
     prompt: "How should they decide?",
     gutAsk: "Quick: where would you send them?",
     gutPicked: "Your pick",
@@ -39,10 +39,14 @@ export const reading = {
     choose: "Which did you mean?",
     earlier: "Show me the earlier choices",
     more: "Show me the other choices",
-    unreadable: (sentence: string) =>
-        `I couldn't turn "${sentence}" into steps for counting votes.`,
+    unreadable: "I got stuck on your sentence.",
+    stuck: "Let's start with your idea.",
+    stuckFallback: "What would you look for on your friends' lists?",
+    askHint: "Can I get a hint?",
+    understood: "I followed this part:",
+    unclear: "I got stuck here:",
     offline: "New sentences need the internet, and this device is offline.",
-    unsupported: "A way to decide has to use the friends' rankings.",
+    unsupported: "I can't count it that way yet. Try other words, or work it out step by step.",
     partial: "I followed the comparisons but lost you after that.",
     failed: "That took too long on my end, not yours.",
     noModel: "I can't read new sentences here right now.",
@@ -68,6 +72,10 @@ export const readBack = {
         `After crossing out ${places.join(" and ")}, your rule picked ${winner}.`,
     tie: (winner: string, a: string, b: string) =>
         `${a} and ${b} came out even. Your way of settling ties put ${winner} first.`,
+    nextChoice: (winner: string, place: number, score: number) =>
+        `${score} ${score === 1 ? "friend" : "friends"} ranked ${winner} ${placeName(place)}. That broke the tie.`,
+    stillTied: (winner: string) =>
+        `They were still tied, and ${winner} comes first alphabetically.`,
     ask: "Is that what you meant?",
     confirm: "Yes. Would it always be fair?",
     change: "No, let me change it",
@@ -129,10 +137,8 @@ export const change = {
 export const history = {
     opening: "You're not the first person to think of this.",
     related: "Here's someone who thought about the same problem.",
-    you: "You wrote",
     translation: "translation",
     source: "source",
-    by: (name: string, year: number) => `${name}, ${year}`,
     connections: {
         borda: "You gave more points to higher choices. So did Borda, in 1770.",
         plurality: "You counted only favorites. Borda counted second and third choices too.",
@@ -171,6 +177,7 @@ export const baseball = {
     porcello: "Porcello",
     answerOpening: "The writers had your dinner problem.",
     explanation: "Their rule counts every place, like Borda's. Neither answer is simply right.",
+    whatComesAfter: "What comes after this?",
     restart: "New question",
     summary: "The 2016 Cy Young vote",
     defended: (name: string) => `You defended ${name}`,
@@ -221,6 +228,8 @@ export const playback = {
     measures: {
         points: "Points",
         "first-choices": "First choices",
+        "second-choices": "Second choices",
+        "third-choices": "Third choices",
         "last-places": "Last choices",
         wins: "One-on-one wins"
     },
@@ -252,6 +261,7 @@ export const editor = {
     tieOptions: [
         ["alphabetical", "Earlier in the alphabet wins"],
         ["fewest-last", "Fewer last choices, then alphabetical"],
+        ["next-choices", "More second choices, then third choices"],
         ["draw", "Draw once. Keep the draw when replaying."]
     ] as const,
     choose: "Choose…",
@@ -315,6 +325,7 @@ export function countName(count: Count): string {
 export const tieNames: Record<TieBreak, string> = {
     alphabetical: "alphabetical if tied",
     "fewest-last": "fewer last choices if tied",
+    "next-choices": "more next choices if tied",
     draw: "draw if tied"
 }
 

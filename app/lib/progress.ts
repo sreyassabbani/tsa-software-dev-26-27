@@ -258,6 +258,15 @@ export function saveFairElectionsDraft(
     )
 }
 
+export function recordLabEvents(events: LearnerRecord, storage?: Storage): void {
+    const store = getStorage(storage)
+    if (!store) return
+    const current = loadProgress(store)
+    const record = current.learnerRecord ?? []
+    const learnerRecord = appendLearnerEvents(record, events)
+    if (learnerRecord !== record) writeProgress({ ...current, learnerRecord }, store)
+}
+
 export function markLabCompleted(labId: string, storage?: Storage): void {
     const store = getStorage(storage)
     if (!store) return

@@ -12,3 +12,4 @@ function withBranches(pathway: Pathway): Pathway {
 }
 
 export const pathways: readonly Pathway[] = [...built.map(withBranches), ...planned]
+export * from "./tracks"

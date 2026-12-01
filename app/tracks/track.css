@@ -1,0 +1,103 @@
+.track-screen {
+    --measure: 35rem;
+    --track-gold-ink: #795000;
+}
+
+.track-screen .screen-header {
+    min-height: 4rem;
+    border-bottom: 1px solid var(--color-rule);
+}
+
+.track-heading {
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.5rem;
+}
+
+.track-heading h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: clamp(1.85rem, 6vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+}
+
+.track-heading h1 svg {
+    flex: none;
+    color: var(--track-gold-ink);
+}
+
+.track-heading p {
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.track-heading progress {
+    appearance: none;
+    width: min(100%, 11rem);
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-you-soft);
+}
+
+.track-heading progress::-webkit-progress-bar {
+    background: var(--color-you-soft);
+}
+
+.track-heading progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: var(--color-you);
+}
+
+.track-heading progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: var(--color-you);
+}
+
+.track-map {
+    position: relative;
+    isolation: isolate;
+    margin-top: 1.5rem;
+}
+
+.track-grid {
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(30deg, transparent 0 31px, var(--color-paper-deep) 31px 32px),
+        repeating-linear-gradient(-30deg, transparent 0 31px, var(--color-paper-deep) 31px 32px);
+    mask-image: radial-gradient(ellipse 52% 53% at center, black 45%, transparent 100%);
+    opacity: 0.7;
+}
+
+.track-list {
+    position: relative;
+}
+
+.track-list > li {
+    position: relative;
+}
+
+.track-connector {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-paper-deep);
+    stroke-linecap: round;
+    stroke-width: 7px;
+    pointer-events: none;
+}
+
+.track-connector [data-reached="false"] {
+    stroke-dasharray: 5 10;
+}
+
+.track-connector [data-reached="true"] {
+    stroke: var(--color-you-soft);
+}

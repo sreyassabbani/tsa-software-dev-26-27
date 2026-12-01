@@ -6,10 +6,17 @@ import { previewBuilt } from "./preview-built.mjs"
 
 // Walks the dinner question at a reading pace and saves a phone-sized video for the team to
 // narrate and trim. DEMO_PACE=0 runs it at full speed while fixing selectors.
-const pace = Number(process.env.DEMO_PACE ?? 1)
+const rawPace = process.env.DEMO_PACE
+const pace = rawPace === undefined || rawPace.trim() === "" ? 1 : Number(rawPace)
+assert.ok(
+    Number.isFinite(pace) && pace >= 0,
+    `DEMO_PACE must be a non-negative number, got ${rawPace}`
+)
+
 const size = { width: 390, height: 844 }
 const rawDir = resolve("recordings/raw")
 const output = resolve("recordings/dinner-demo.webm")
+const failurePath = resolve("recordings/failure.png")
 
 process.env.TRANSLATOR_ADAPTERS = ""
 const server = await previewBuilt({ host: "127.0.0.1", port: 0 })
@@ -18,6 +25,7 @@ const startedAt = Date.now()
 try {
     const baseURL = server.resolvedUrls.local[0]
     assert.ok(baseURL, "Vite preview must provide a local URL")
+    rmSync(rawDir, { recursive: true, force: true })
     mkdirSync(rawDir, { recursive: true })
     const browser = await chromium.launch()
     try {
@@ -28,22 +36,27 @@ try {
         })
         context.setDefaultTimeout(20_000)
         const page = await context.newPage()
+        const pageErrors = []
+        page.on("pageerror", (error) => pageErrors.push(error.message))
         try {
             await walkDinner(page)
+            assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join("; ")}`)
         } catch (error) {
             const card = page.locator("[data-active]")
             console.error(await card.ariaSnapshot().catch(() => "(no active card)"))
-            await page.screenshot({ path: resolve("recordings/failure.png") })
+            await page.screenshot({ path: failurePath }).catch(() => {})
             throw error
         } finally {
             await context.close()
-            await page.video()?.saveAs(output)
-            await page.video()?.delete()
         }
+        // Keep the last complete recording if the walkthrough stopped early.
+        await page.video()?.saveAs(output)
+        await page.video()?.delete()
+        rmSync(failurePath, { force: true })
     } finally {
         await browser.close()
+        rmSync(rawDir, { recursive: true, force: true })
     }
-    rmSync(rawDir, { recursive: true, force: true })
     console.log(`Recorded ${Math.round((Date.now() - startedAt) / 1000)}s of the dinner question`)
     console.log(output)
 } finally {
@@ -74,17 +87,17 @@ async function walkDinner(page) {
         await pause(800)
     }
     const result = card.getByText(/^Your rule sends them to /)
+    const groupResult = card.getByText(/^Your rule sends this group to /)
 
     await page.goto("/labs/fair-elections")
     await read(card.getByRole("heading", { name: /seven friends/i }), 3500)
 
-    // Newer builds ask for a gut pick before the sentence; older ones go straight to it.
-    const gutPick = card.getByRole("heading", { name: /where would you send them/i })
-    if (await gutPick.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await pause(1500)
-        await tap(/^(pizza|thai|tacos)\b/i)
-        await pause(1500)
-    }
+    const firstChoice = card
+        .getByRole("group", { name: /where would you send them/i })
+        .getByRole("button", { name: "Pizza", exact: true })
+    await read(firstChoice, 1500)
+    await firstChoice.click()
+    await read(card.getByText("Why Pizza? Say it so anyone could follow it."), 1500)
 
     await write("whichever place gets the most first choices")
     await tap(/show me what th(at|is) does/i)
@@ -92,7 +105,8 @@ async function walkDinner(page) {
     await tap(/alphabet/i)
     await read(result, 3500)
     await tap(/^yes\b/i)
-    await read(button(/^not fair/i), 3000)
+    await read(card.getByRole("heading").first(), 1200)
+    await read(groupResult, 3000)
     await tap(/^not fair/i)
     await pause(2500)
     await tap(/change my rule/i)
@@ -100,13 +114,14 @@ async function walkDinner(page) {
     await pause(1200)
     await write("give 2 points for first, 1 for second")
     await tap(/show me what th(at|is) does/i)
-    await pause(1500)
+    await read(card.getByRole("heading", { name: /two places end up even/i }))
     await tap(/alphabet/i)
     await read(result, 3500)
     await tap(/^yes\b/i)
     await read(card.getByText(/^Fixed\./), 3500)
     await tap(/hold up on other groups/i)
-    await read(card.getByRole("heading").first(), 3500)
+    await read(card.getByRole("heading").first(), 1200)
+    await read(groupResult, 3000)
     await tap(/^fair$/i)
     await pause(2500)
     await tap(/^keep it/i)

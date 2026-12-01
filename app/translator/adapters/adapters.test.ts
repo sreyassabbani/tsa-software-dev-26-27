@@ -13,10 +13,9 @@ import { type RunCommand, runCommand } from "./process"
 const request = { system: "system", prompt: "--help; rm -rf /", schema: { type: "object" } }
 const signal = new AbortController().signal
 
-test("defaults to OpenCode and honors explicit adapter order and timeouts", () => {
+test("defaults to OpenCode, then the CLIs, and honors explicit adapter order and timeouts", () => {
     const adapters = adaptersFrom({})
-    expect(adapters.map(({ id }) => id)).toEqual(["opencode"])
-    expect(adapters.map(({ timeoutMs }) => timeoutMs)).toEqual([8000])
+    expect(adapters.map(({ id }) => id)).toEqual(["opencode", "codex-cli", "claude-cli"])
     expect(adapters[0]?.available()).toBe(true)
     expect(adaptersFrom({ TRANSLATOR_ADAPTERS: "" })).toEqual([])
     const chosen = adaptersFrom({

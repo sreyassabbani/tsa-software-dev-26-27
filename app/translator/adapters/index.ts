@@ -31,7 +31,10 @@ export function adaptersFrom(env: NodeJS.ProcessEnv): readonly Adapter[] {
             timeoutMs: timeout("TRANSLATOR_CODEX_TIMEOUT_MS")
         })
     ]
-    // TRANSLATOR_ADAPTERS picks and orders them, such as "codex-cli,claude-cli".
-    const wanted = (env.TRANSLATOR_ADAPTERS ?? "opencode").split(",").map((id) => id.trim())
+    // TRANSLATOR_ADAPTERS picks and orders them. The default falls back to the
+    // Codex and Claude CLIs so a machine without OpenCode can still read sentences.
+    const wanted = (env.TRANSLATOR_ADAPTERS ?? "opencode,codex-cli,claude-cli")
+        .split(",")
+        .map((id) => id.trim())
     return wanted.flatMap((id) => all.filter((adapter) => adapter.id === id))
 }

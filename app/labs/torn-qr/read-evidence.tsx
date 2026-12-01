@@ -1,4 +1,4 @@
-import { Check, CircleHelp, Smartphone, X } from "lucide-react"
+import { Check, CircleHelp, ScanLine, Smartphone, X } from "lucide-react"
 import type { Smudge, SmudgeRun } from "@/labs/torn-qr/smudge"
 import { run } from "./script"
 import { Strip } from "./strip"
@@ -24,7 +24,7 @@ export function PossibleSquares({ spots }: { spots: readonly number[] }) {
     )
 }
 
-export function ReadResult({ result }: { result: SmudgeRun }) {
+export function ReadResult({ result, message }: { result: SmudgeRun; message: Smudge["message"] }) {
     const { decoded, outcome, located, possibleSpots } = result
     const ambiguous = decoded.kind === "ambiguous"
     const Icon = result.correct ? Check : ambiguous ? CircleHelp : X
@@ -37,15 +37,21 @@ export function ReadResult({ result }: { result: SmudgeRun }) {
         unclear: run.uncertain
     }[outcome]
     return (
-        <div className="grid gap-2 rounded-tile bg-paper-deep px-3 py-2" aria-live="polite">
-            <div className="flex flex-wrap items-center justify-between gap-x-2">
-                <span className="flex items-center gap-1.5 text-sm font-semibold">
-                    <Smartphone size={16} aria-hidden="true" />
-                    {run.result}
-                </span>
-                {decoded.kind === "decoded" ? (
-                    <strong className="font-mono">{run.resultFor(result)}</strong>
-                ) : null}
+        <div className="qr-read-result grid gap-2" aria-live="polite">
+            <div className="grid grid-cols-2 gap-2">
+                <div className="grid gap-1">
+                    <span className="text-sm font-semibold">{run.comparedTo}</span>
+                    <strong className="font-mono">{message.join(" ")}</strong>
+                </div>
+                <div className="grid gap-1">
+                    <span className="flex items-center gap-1.5 text-sm font-semibold">
+                        <Smartphone size={16} aria-hidden="true" />
+                        {decoded.kind === "decoded" ? run.result : run.noResult}
+                    </span>
+                    {decoded.kind === "decoded" ? (
+                        <strong className="font-mono">{run.resultFor(result)}</strong>
+                    ) : null}
+                </div>
             </div>
             <div
                 className={`flex items-center gap-1.5 text-sm font-semibold ${result.correct ? "text-green-800" : ambiguous ? "text-amber-900" : "text-red-800"}`}
@@ -99,18 +105,23 @@ export function ReadEvidence({
             </div>
             <div className="qr-strip-panel grid gap-1.5">
                 <p className="text-sm font-semibold">{run.received}</p>
-                {onToggle ? <p className="text-sm text-ink-soft">{run.action}</p> : null}
                 <Strip
                     label={run.received}
                     cells={result.seen}
                     scratches={example.spots}
                     onToggle={onToggle}
                 />
+                {onToggle ? <p className="text-sm text-ink-soft">{run.action}</p> : null}
                 {result.blank ? <p className="text-sm">{run.blank(result.blank)}</p> : null}
             </div>
-            {waiting ? null : (
+            {waiting ? (
+                <output className="qr-scan-status">
+                    <ScanLine size={20} aria-hidden="true" />
+                    {run.scanning}
+                </output>
+            ) : (
                 <>
-                    <ReadResult result={result} />
+                    <ReadResult result={result} message={example.message} />
                     {result.decoded.distance > 0 ? (
                         <details>
                             <summary className="min-h-11 cursor-pointer py-2 font-semibold">

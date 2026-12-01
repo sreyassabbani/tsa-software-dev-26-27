@@ -5,7 +5,19 @@ import { draftFor } from "./draft"
 import { CardFlip, CardFlipResult } from "./ending"
 import { HandEditor } from "./hand-editor"
 import { QrReveal } from "./reveal"
-import { hand, history, life, opening, reading, rerun, run, snag, trail, writing } from "./script"
+import {
+    hand,
+    history,
+    life,
+    opening,
+    progressLabels,
+    reading,
+    rerun,
+    run,
+    snag,
+    trail,
+    writing
+} from "./script"
 import { Searching } from "./searching"
 import { type Card, earlierAuthors, earlierCases, makeInvention } from "./trail"
 import { Rerun, SnagBreak, TryStrip } from "./trial"
@@ -21,11 +33,11 @@ function describe(card: Card): { owner: TrailOwner; summary: TrailSummary } {
         case "hand":
             return { owner: "you", summary: { Icon: PenLine, value: hand.title } }
         case "stuck":
-            return { owner: "snag", summary: { Icon: Lightbulb, value: reading.stuck } }
+            return { owner: "you", summary: { Icon: Lightbulb, value: reading.stuck } }
         case "choices":
             return {
-                owner: "snag",
-                summary: { Icon: Lightbulb, value: reading.ambiguous(card.rules.length) }
+                owner: "you",
+                summary: { Icon: Lightbulb, value: reading.ambiguous }
             }
         case "run":
             return {
@@ -85,6 +97,7 @@ function Content({
             return (
                 <TryStrip
                     card={card}
+                    revised={earlierAuthors(cards.slice(0, index)).length > 0}
                     onToggle={actions?.scratch}
                     onNext={
                         actions
@@ -154,6 +167,35 @@ function Content({
     }
 }
 
+function progressAt(card: Card, earlier: readonly Card[]): number {
+    switch (card.kind) {
+        case "life":
+        case "finish":
+            return 4
+        case "history":
+            return 3
+        default:
+            if (earlier.some(({ kind }) => kind === "snag")) return 2
+            return card.kind === "run" || card.kind === "search" || card.kind === "snag" ? 1 : 0
+    }
+}
+
+function QrProgress({ step }: { step: number }) {
+    return (
+        <ol className="qr-progress" aria-label="Your progress">
+            {progressLabels.map((label, index) => (
+                <li
+                    key={label}
+                    aria-current={index === step ? "step" : undefined}
+                    data-reached={index <= step}
+                >
+                    {label}
+                </li>
+            ))}
+        </ol>
+    )
+}
+
 export function TornQrLab() {
     const actions = useQrTrail()
     return (
@@ -164,12 +206,17 @@ export function TornQrLab() {
                 pastLabel={trail}
                 ready={actions.ready}
                 renderCard={(card, index, mode) => (
-                    <Content
-                        card={card}
-                        index={index}
-                        cards={actions.cards}
-                        actions={mode === "active" && actions.ready ? actions : undefined}
-                    />
+                    <>
+                        {mode === "active" ? (
+                            <QrProgress step={progressAt(card, actions.cards.slice(0, index))} />
+                        ) : null}
+                        <Content
+                            card={card}
+                            index={index}
+                            cards={actions.cards}
+                            actions={mode === "active" && actions.ready ? actions : undefined}
+                        />
+                    </>
                 )}
             />
         </Screen>

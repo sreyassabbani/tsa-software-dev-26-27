@@ -1,10 +1,10 @@
-import { ScanLine } from "lucide-react"
 import type { TranslateResult } from "@/app/translator/client"
+import { namesMethod } from "@/app/translator/hint-labs"
 import { TrailHeading } from "@/components/stage/trail"
 import { Button } from "@/components/ui/button"
 import { type QrRule, traceWord } from "@/labs/torn-qr"
 import { sampleMessage } from "@/labs/torn-qr/smudge"
-import { messageCells } from "./read-evidence"
+import { Opening } from "./opening"
 import { hand, opening, reading, writing } from "./script"
 import { SentenceBox } from "./sentence-box"
 import { Strip } from "./strip"
@@ -18,80 +18,59 @@ export type WordActions = {
     accept: (author: Authored) => void
 }
 
-function Opening() {
-    return (
-        <>
-            <h1 className="editorial-title">{opening.title}</h1>
-            <p>{opening.story}</p>
-            <div className="qr-opening-evidence">
-                <div className="qr-scan" aria-hidden="true">
-                    <div className="qr-scan-code">
-                        <img
-                            width={116}
-                            height={116}
-                            src="/print/torn-qr-still-readable.svg"
-                            alt=""
-                        />
-                    </div>
-                    <div className="qr-scan-menu flex items-center gap-2 rounded-tile bg-white p-2 font-bold text-sm">
-                        <ScanLine className="shrink-0 text-green-800" size={20} />
-                        {opening.menu}
-                    </div>
-                </div>
-                <p>{opening.setup}</p>
-                <div className="grid gap-1">
-                    <p className="font-semibold text-sm">{opening.sample}</p>
-                    <Strip label={opening.sample} cells={messageCells(sampleMessage)} />
-                </div>
-            </div>
-        </>
-    )
-}
-
 type WordsCard = Extract<Card, { kind: "stuck" }> | ({ kind: "opening" | "words" } & Input)
 
 export function Words({ card, actions }: { card: WordsCard; actions?: WordActions }) {
     const start = card.kind === "opening"
     const problem = card.kind === "stuck" ? card.problem : undefined
-    const collision = problem?.kind === "collision"
-    const issue = collision
-        ? reading.collisionFor(problem.first, problem.second, problem.sent)
-        : problem?.kind === "unavailable"
-          ? reading.errors[problem.reason]
-          : problem?.kind === "needs-detail"
-            ? reading.details[problem.detail]
-            : problem && problem.kind !== "same"
-              ? reading.noMeaning
-              : undefined
+    const guidance = problem && problemText(problem)
     return (
         <>
             {start ? (
                 <Opening />
+            ) : guidance ? (
+                <div className="grid gap-2" aria-live="polite">
+                    <TrailHeading>{guidance.title}</TrailHeading>
+                    {guidance.body ? <p>{guidance.body}</p> : null}
+                </div>
             ) : (
-                <TrailHeading>
-                    {collision
-                        ? reading.collision
-                        : problem?.kind === "same"
-                          ? reading.same
-                          : problem
-                            ? reading.stuck
-                            : writing.title}
-                </TrailHeading>
+                <TrailHeading>{writing.title}</TrailHeading>
             )}
-            {issue ? <p>{issue}</p> : null}
             {actions ? (
                 <SentenceBox
                     sentence={card.sentence}
                     label={start ? opening.ask : writing.sentence}
-                    submit={start ? opening.submit : problem ? writing.retry : writing.rerun}
+                    help={start ? opening.help : undefined}
+                    submit={opening.submit}
                     setSentence={actions.edit}
                     onRead={actions.read}
                     onHand={actions.hand}
                     hintFor={problem ? card.sentence : undefined}
+                    localHint={problem?.kind === "unavailable"}
                 />
             ) : null}
         </>
     )
+}
+
+function problemText(problem: Extract<Card, { kind: "stuck" }>["problem"]) {
+    switch (problem.kind) {
+        case "collision":
+            return {
+                title: reading.collision,
+                body: reading.collisionFor(problem.first, problem.second, problem.sent)
+            }
+        case "same":
+            return { title: reading.same }
+        case "unavailable":
+            return { title: reading.unavailable, body: reading.errors[problem.reason] }
+        case "needs-detail":
+            return { title: reading.details[problem.detail] }
+        case "named-method":
+            return { title: reading.named, body: reading.ownWords }
+        default:
+            return { title: reading.stuck, body: reading.noMeaning }
+    }
 }
 
 export function Choices({
@@ -106,7 +85,10 @@ export function Choices({
     })
     return (
         <>
-            <TrailHeading>{reading.ambiguous(options.length)}</TrailHeading>
+            <TrailHeading>{reading.ambiguous}</TrailHeading>
+            {namesMethod("torn-qr", card.sentence) ? null : (
+                <q className="break-words text-sm text-ink-soft">{card.sentence}</q>
+            )}
             {options.map(({ rule, sent }, index) => (
                 <div
                     className="grid gap-2 border-rule border-b pb-3 last:border-b-0"

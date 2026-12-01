@@ -58,7 +58,6 @@ export function QrReveal({ author, onNext }: { author: Authored; onNext?: () => 
     return (
         <>
             <TrailHeading>{match ? history.matchTitle : history.relatedTitle}</TrailHeading>
-            <p>{history.story}</p>
             <RevealCard
                 yours={
                     groups ? (
@@ -84,6 +83,7 @@ export function QrReveal({ author, onNext }: { author: Authored; onNext?: () => 
                 <summary className="min-h-11 cursor-pointer py-2 font-semibold">
                     {history.source}
                 </summary>
+                <p>{history.story}</p>
                 <p>{history.qr}</p>
                 <div className="flex flex-wrap gap-x-4">
                     <a

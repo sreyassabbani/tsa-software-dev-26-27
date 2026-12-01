@@ -108,10 +108,13 @@ export function CardFlipResult({
                     </div>
                     {active ? (
                         <div className="flex flex-wrap gap-3">
+                            <Link to="/print/torn-qr" className={buttonVariants()}>
+                                {life.print}
+                            </Link>
                             <Link
                                 to="/tracks/$trackId"
                                 params={{ trackId: "qr-codes" }}
-                                className={buttonVariants()}
+                                className={buttonVariants({ tone: "quiet" })}
                             >
                                 {life.map}
                                 <ArrowRight size={18} aria-hidden="true" />
@@ -127,12 +130,6 @@ export function CardFlipResult({
                             {life.more}
                         </summary>
                         {link}
-                        <Link
-                            to="/print/torn-qr"
-                            className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
-                        >
-                            {life.print}
-                        </Link>
                     </details>
                 </>
             )}

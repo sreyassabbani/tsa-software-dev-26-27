@@ -977,7 +977,7 @@ async function checkClapPatterns(page) {
     await page.goBack()
     await active.getByRole("link", { name: "New question" }).click()
     await page.waitForURL((url) => url.pathname === "/")
-    await page.getByRole("link", { name: /Where do claps go\?.*Done/ }).waitFor()
+    await page.getByRole("link", { name: /Where do claps go\?.*Play again/ }).waitFor()
     console.log(
         "Offline claps: beat circle → stride broke at 13/5 → counter held → Bjorklund/Toussaint → branches"
     )
@@ -1035,7 +1035,7 @@ async function checkTreatmentComparison(page) {
     await page.goBack()
     await active.getByRole("link", { name: "New question" }).click()
     await page.waitForURL((url) => url.pathname === "/")
-    await page.getByRole("link", { name: /Did it help\?.*Done/ }).waitFor()
+    await page.getByRole("link", { name: /Did it help\?.*Play again/ }).waitFor()
     console.log(
         "Offline treatment: two trays → arrival broke (+6) → split+shuffle held → Fisher → crop plots & web pages"
     )

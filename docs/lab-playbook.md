@@ -59,6 +59,10 @@ The only test is whether it's a good lesson: a stranger gets stuck in a useful w
    - Add your lab's walk to `scripts/check-offline.mjs`.
    - Run `devenv shell -- bun run ci` and `devenv shell -- bun run check:offline`.
 
+## Five people on one `main`
+
+Everyone pushes to `main`, and a few files are touched by every lab: `labs/pathways/tracks.ts`, `app/routes/index.tsx` (making your card live), `scripts/check-offline.mjs`, `app/translator/demo-cache.json`, the translator registry in `app/translator/labs.ts`, and the generated `app/routeTree.gen.ts`. Keep your edits there small and additive (append your entry, don't reorder), run `git pull --rebase` before every push, and commit often. If `routeTree.gen.ts` conflicts, take either side and let the dev server regenerate it.
+
 ## The dinner lab, as a worked example
 
 | Piece | Where |

@@ -25,7 +25,8 @@ try {
             "fair-elections",
             "first place is worth 2, second place worth 1, nothing else, ties by alphabet",
             1
-        ]
+        ],
+        ["ranking-web", "Count how many pages link to each page.", 1]
     ]) {
         const rehearsed = await translate(lab, text)
         assert.equal(rehearsed.status, 200)
@@ -34,7 +35,7 @@ try {
         assert.equal(payload.kind, "readings")
         assert.equal(payload.readings.length, count)
     }
-    console.log("Production translator serves checked, built-in readings for all three labs")
+    console.log("Production translator serves checked, built-in readings for all four labs")
     const browser = await chromium.launch()
 
     try {
@@ -152,7 +153,7 @@ try {
         await page.goto("/")
         const cards = page.getByRole("region", { name: "Questions" })
         assert.equal(await cards.getByRole("img").count(), 7)
-        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 4)
+        assert.equal(await cards.getByText("Coming soon", { exact: true }).count(), 3)
         assert.equal(await cards.getByRole("link").count(), 7)
         await cards
             .getByRole("link", { name: "How do you keep a message secret? Start" })
@@ -348,27 +349,9 @@ try {
         console.log(
             "Offline Secrets in Public: addition broken → repaired → power-mod survived → revealed"
         )
-        await page.goto("/labs/ranking-web")
-        await page.getByRole("button", { name: "Skip", exact: true }).click()
-        await page.getByRole("button", { name: "Count 1 for every incoming link" }).click()
-        await page.getByRole("button", { name: "Only follow links on pages" }).click()
-        await page.getByRole("button", { name: "Send it", exact: true }).click()
-        await page.getByRole("button", { name: "Skip", exact: true }).click()
-        await page.getByRole("button", { name: "Change your rule" }).click()
-        await page
-            .getByRole("button", {
-                name: "Each page splits its score evenly across its outgoing links"
-            })
-            .click()
-        await page
-            .getByRole("button", { name: "Allow a small random jump (15%) to any page" })
-            .click()
-        await page.getByRole("button", { name: "Send it", exact: true }).click()
-        await page.getByRole("button", { name: "Where it runs today" }).click()
-        await page.getByRole("button", { name: "Skip", exact: true }).click()
-        await page.getByText(/PageRank/).waitFor()
+        await checkSearch(page)
         console.log(
-            "Offline Ranking the Web: raw count broken → repaired → weighted+jump survived → revealed"
+            "Offline Ranking the Web: raw count broken → spam fixed → loop broken → repaired → revealed → NCAA basketball"
         )
         await page.goto("/classroom")
         await page.getByRole("heading", { name: "Class ranked vote" }).waitFor()
@@ -878,4 +861,51 @@ async function checkSecretNote(page) {
     console.log(
         "Offline secret note: by hand → Maya stuck → shift read in 1586 → same → place survives to 1883 → replay → Caesar → geocache"
     )
+}
+
+async function checkSearch(page) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto("/labs/ranking-web")
+    const card = page.locator("[data-active]")
+    await card
+        .getByRole("heading", {
+            name: "Lots of pages match your search, and some link to each other."
+        })
+        .waitFor()
+    await card.getByRole("button", { name: "Library", exact: true }).click()
+    await card.getByRole("textbox").fill("Count how many pages link to each page.")
+    await card.getByRole("button", { name: "Show me what that does" }).click()
+    await card.getByRole("heading", { name: "Your words run on the six pages." }).waitFor()
+    await card.getByRole("button", { name: "Yes. Can anyone game this?" }).click()
+    await card
+        .getByRole("heading", { name: "I made four fake pages pointing to Target." })
+        .waitFor()
+    await card.getByText(/Target ended up #1\./).waitFor()
+
+    await card.getByRole("button", { name: "Change my steps" }).click()
+    await card.getByRole("textbox").fill("Each page splits its score across the pages it links to.")
+    await card.getByRole("button", { name: "Show me what that does" }).click()
+    await card.getByRole("button", { name: "Yes. Can anyone game this?" }).click()
+    await card
+        .getByRole("heading", { name: "That stopped the fake ring. Try this pair." })
+        .waitFor()
+    await card.getByText(/LoopB ended up #1\./).waitFor()
+
+    await card.getByRole("button", { name: "Change my steps" }).click()
+    await card
+        .getByRole("textbox")
+        .fill(
+            "Each page splits its score across its links, and sometimes a reader jumps to any random page."
+        )
+    await card.getByRole("button", { name: "Show me what that does" }).click()
+    await card.getByRole("button", { name: "Yes. Can anyone game this?" }).click()
+    await card.getByRole("heading", { name: "Every page holds its place." }).waitFor()
+    await card.getByRole("button", { name: "Who thought of this first?" }).click()
+    await card.getByText(/Sergey Brin and Lawrence Page, 1998/).waitFor()
+    await card.getByRole("button", { name: "Where else does this work?" }).click()
+    await card
+        .getByRole("heading", { name: "Ranking college basketball from game results" })
+        .waitFor()
+    await card.getByText(/#1: UConn/).waitFor()
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
 }

@@ -260,7 +260,7 @@ function Home() {
                     <SnagBubble className="home-bubble">
                         Got an idea? I'll find where it breaks.
                     </SnagBubble>
-                    <Snag mood="found" size={150} />
+                    <Snag mood="found" size={150} watchPointer />
                 </div>
                 <div className="home-message">
                     <h1 id="home-title" className="home-title">

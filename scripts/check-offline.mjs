@@ -163,16 +163,16 @@ try {
         const previews = page.getByRole("region", { name: "Coming soon" })
         assert.equal(
             await cards.locator('.home-card-art > svg[aria-hidden="true"]:visible').count(),
-            3
+            5
         )
-        assert.equal(await cards.getByRole("link", { name: / Start$/ }).count(), 3)
+        assert.equal(await cards.getByRole("link", { name: / Start$/ }).count(), 5)
         assert.equal(
             await previews.locator('.home-card-art > svg[aria-hidden="true"]:visible').count(),
-            4
+            2
         )
         assert.equal(
             await previews.getByRole("link", { name: /Coming soon · Preview$/ }).count(),
-            4
+            2
         )
         await cards.getByRole("link", { name: "Can you hide a note? Start" }).press("Enter")
         await page.waitForURL("/tracks/secrets")
@@ -413,6 +413,8 @@ try {
         await page.getByRole("heading", { name: "Class cipher war" }).waitFor()
         console.log("Offline Classroom: class ranked vote and class cipher war work")
         await checkSecretNote(page)
+        await checkClapPatterns(page)
+        await checkTreatmentComparison(page)
         assert.deepEqual(pageErrors, [])
         assert.deepEqual([...externalRequests], [])
         console.log("External requests:", [...externalRequests].join(", ") || "none")
@@ -925,5 +927,116 @@ async function checkSecretNote(page) {
     await page.getByRole("link", { name: "Can you hide a note? Play again" }).waitFor()
     console.log(
         "Offline secret note: by hand → Maya stuck → shift read in 1586 → same → place survives to 1883 → replay → Caesar → geocache"
+    )
+}
+
+async function checkClapPatterns(page) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/tracks/rhythm")
+    await page.getByRole("link", { name: "Let me try", exact: true }).click()
+    await page.waitForURL("/labs/clap-patterns")
+    const active = page.locator("article[data-active]")
+    const tap = (name) => active.getByRole("button", { name, exact: true }).click()
+    await active.getByRole("heading", { name: "Space out three claps" }).waitFor()
+    await active.getByRole("button", { name: /Beat 1/ }).click()
+    await active.getByRole("button", { name: /Beat 4/ }).click()
+    await active.getByRole("button", { name: /Beat 7/ }).click()
+    await tap("How would I explain this for any loop?")
+    await active
+        .getByLabel("Your eight-beat loop is above")
+        .fill("clap on the first beat then every three beats")
+    await tap("Show me where the claps land")
+    await tap("Yes. Do they stay even on bigger loops?")
+    await active.getByText("8 beats, 3 claps: Evenly spaced.").waitFor()
+    await tap("Do they still hold on 13 beats and 5 claps?")
+    await active.getByText("13 beats, 5 claps: Uneven.").waitFor()
+    await tap("No, let me change my steps")
+    await active
+        .getByLabel("Your eight-beat loop is above")
+        .fill(
+            "start a counter at zero add the number of claps each beat and clap when it reaches the number of beats then subtract the number of beats"
+        )
+    await tap("Show me where the claps land")
+    await tap("Yes. Do they stay even on bigger loops?")
+    await tap("Do they still hold on 13 beats and 5 claps?")
+    await active.getByText("13 beats, 5 claps: Evenly spaced.").waitFor()
+    await tap("Keep my steps. Who thought of this first?")
+    await active.getByText(/E\. Bjorklund, 2003/).waitFor()
+    await active.getByText(/Godfried Toussaint, 2005/).waitFor()
+    await tap("Show me where this shows up in real life")
+    await active.getByRole("heading", { name: "Here's where this shows up in real life" }).waitFor()
+    await page.setViewportSize({ width: 320, height: 700 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    await active.getByRole("heading", { name: "Here's where this shows up in real life" }).waitFor()
+    await active.getByRole("link", { name: "What comes after this?" }).click()
+    await page.waitForURL("**/tracks/rhythm")
+    await page.getByRole("list", { name: "Questions" }).getByText("Done", { exact: true }).waitFor()
+    await page.goBack()
+    await active.getByRole("link", { name: "New question" }).click()
+    await page.waitForURL((url) => url.pathname === "/")
+    await page.getByRole("link", { name: /Where do claps go\?.*Done/ }).waitFor()
+    console.log(
+        "Offline claps: beat circle → stride broke at 13/5 → counter held → Bjorklund/Toussaint → branches"
+    )
+}
+
+async function checkTreatmentComparison(page) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/tracks/medicine")
+    await page.getByRole("link", { name: "Let me try", exact: true }).click()
+    await page.waitForURL("/labs/treatment-comparison")
+    const active = page.locator("article[data-active]")
+    const tap = (name) => active.getByRole("button", { name, exact: true }).click()
+    await active.getByRole("heading", { name: "Split eight sample people" }).waitFor()
+    const usualButtons = active.getByRole("button", { name: "Usual care", exact: true })
+    const treatmentButtons = active.getByRole("button", { name: "New treatment", exact: true })
+    for (let i = 0; i < 4; i++) await usualButtons.nth(i).click()
+    for (let i = 4; i < 8; i++) await treatmentButtons.nth(i).click()
+    await active
+        .getByText(/Sample average:/)
+        .first()
+        .waitFor()
+    await active
+        .getByLabel("How would you explain this for any eight people?")
+        .fill("put everyone in arrival order and give the first four the new treatment")
+    await tap("Show me who gets picked")
+    await tap("Yes. Would these steps always be fair?")
+    await active.getByText(/Measured difference: 6/).waitFor()
+    await tap("No, let me change my steps")
+    await active
+        .getByLabel("How would you explain this for any eight people?")
+        .fill(
+            "separate people by category shuffle each group and give the first two in each group the new treatment"
+        )
+    await tap("Show me who gets picked")
+    await tap("Yes. Would these steps always be fair?")
+    await active
+        .getByText(/Matches true difference/)
+        .first()
+        .waitFor()
+    await tap("Keep my steps. Who thought of this first?")
+    await active.getByText(/R\. A\. Fisher, 1925/).waitFor()
+    await tap("Show me where this shows up in real life")
+    await active.getByRole("heading", { name: "Sample crop plots" }).waitFor()
+    await tap("Show me another real-world case")
+    await active.getByRole("heading", { name: "Sample bibliography web pages" }).waitFor()
+    await page.setViewportSize({ width: 320, height: 700 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    await active.getByRole("heading", { name: "Sample bibliography web pages" }).waitFor()
+    await active.getByRole("link", { name: "What comes after this?" }).click()
+    await page.waitForURL("**/tracks/medicine")
+    await page.getByRole("list", { name: "Questions" }).getByText("Done", { exact: true }).waitFor()
+    await page.goBack()
+    await active.getByRole("link", { name: "New question" }).click()
+    await page.waitForURL((url) => url.pathname === "/")
+    await page.getByRole("link", { name: /Did it help\?.*Done/ }).waitFor()
+    console.log(
+        "Offline treatment: two trays → arrival broke (+6) → split+shuffle held → Fisher → crop plots & web pages"
     )
 }

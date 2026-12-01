@@ -181,3 +181,33 @@ test("QR hints ask about the learner’s marks without supplying a move", () => 
         })
     }
 })
+
+test("clap hints do not name methods or introduce moves", () => {
+    for (const { sentence, ...example } of hintLabs["clap-patterns"].notes.examples ?? []) {
+        expect(readHint("clap-patterns", example, sentence).kind).toBe("hint")
+    }
+    for (const hint of [
+        "Would Bjorklund help?",
+        "Could you pair the groups?",
+        "What if you round down?"
+    ]) {
+        expect(
+            readHint("clap-patterns", { ...noHint, kind: "hint", hint }, "Make a sound")
+        ).toEqual(noHint)
+    }
+})
+
+test("treatment hints clarify without introducing moves or names", () => {
+    const lab = "treatment-comparison"
+    for (const { sentence, ...example } of hintLabs[lab].notes.examples ?? []) {
+        expect(readHint(lab, example, sentence)).toEqual({ kind: "hint", ...example })
+    }
+    for (const hint of [
+        "Would you shuffle them?",
+        "Could you split by category?",
+        "Would Fisher help?",
+        "Could you alternate people?"
+    ]) {
+        expect(readHint(lab, { ...noHint, kind: "hint", hint }, "Make it fair")).toEqual(noHint)
+    }
+})

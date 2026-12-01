@@ -52,6 +52,25 @@ export const liveQuestions = [
         situation: "A smudge covers part of the QR code, but it still scans.",
         trackId: "qr-codes",
         link: { to: "/labs/torn-qr" }
+    },
+    {
+        icon: ClappingHands,
+        art: RhythmArt,
+        ask: "How do you spread claps evenly over a beat?",
+        title: "Where do claps go?",
+        situation: "Fit three claps into eight beats so they sound as even as possible.",
+        trackId: "rhythm",
+        link: { to: "/labs/clap-patterns" }
+    },
+    {
+        icon: BlisterPack,
+        art: MedicineArt,
+        ask: "Did the new treatment actually work?",
+        title: "Did it help?",
+        situation:
+            "Some people felt better after taking a new treatment, and you want to know why.",
+        trackId: "medicine",
+        link: { to: "/labs/treatment-comparison" }
     }
 ] as const
 
@@ -63,23 +82,6 @@ export const upcomingQuestions = [
         title: "Six dishes, one oven?",
         situation: "Dinner is at six, and some dishes must wait for oven space.",
         trackId: "cooking"
-    },
-    {
-        icon: ClappingHands,
-        art: RhythmArt,
-        ask: "How do you spread claps evenly over a beat?",
-        title: "Where do claps go?",
-        situation: "Fit three claps into eight beats so they sound as even as possible.",
-        trackId: "rhythm"
-    },
-    {
-        icon: BlisterPack,
-        art: MedicineArt,
-        ask: "Did the new treatment actually work?",
-        title: "Did it help?",
-        situation:
-            "Some people felt better after taking a new treatment, and you want to know why.",
-        trackId: "medicine"
     },
     {
         icon: PageSearch,

@@ -2,12 +2,14 @@ import { describe, expect, test } from "bun:test"
 import fairCases from "../../labs/fair-elections/translator-eval.json"
 import telegramCases from "../../labs/secret-messages/translator-eval.json"
 import tornQrCases from "../../labs/torn-qr/translator-eval.json"
+import { clapPatterns } from "./clap-patterns"
 import demoCache from "./demo-cache.json"
 import { type EvalCase, expectedOf, expectedReadings, matches, percentile, readCase } from "./eval"
 import { fairElections } from "./fair-elections"
 import { maxSentence, normalizeSentence } from "./request"
 import { secretMessages } from "./secret-messages"
 import { tornQr } from "./torn-qr"
+import { treatmentComparison } from "./treatment-comparison"
 
 const lab = secretMessages as never as Parameters<typeof matches>[0]
 const cases = telegramCases.cases as readonly EvalCase[]
@@ -62,7 +64,9 @@ describe("the rehearsed sentences", () => {
     const translators = [
         ["secret-messages", secretMessages],
         ["fair-elections", fairElections],
-        ["torn-qr", tornQr]
+        ["torn-qr", tornQr],
+        ["clap-patterns", clapPatterns],
+        ["treatment-comparison", treatmentComparison]
     ] as const
     test("are stored normalized and still pass the checks", () => {
         for (const [labId, translator] of translators) {

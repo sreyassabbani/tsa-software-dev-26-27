@@ -97,3 +97,9 @@ The lab track softened or re-sourced these on 2026-11-29. Automated fetches coul
 The 390×844 Playwright pass covered the three personas and the full repair offline. The time a first-time learner needs on a physical phone is still unmeasured. The browser pass exercised live hints with a controlled API reply because the judging adapter was unavailable.
 
 - **Done when:** a first-time learner on a physical phone reaches the card trick in about six minutes without help, scans one marked printout, and an unfamiliar sentence and its hint both work against the configured judging adapter.
+
+## Claps and Treatment labs at the judging table
+
+The offline Playwright suite and break-it reviews verified both `/labs/clap-patterns` and `/labs/treatment-comparison` against built-in rehearsed sentences, by-hand controls, and phone viewports. Live translator/hint responses against the configured OpenCode model and real-visitor timing on a physical phone remain unmeasured.
+
+- **Done when:** a first-time visitor completes each lab on a phone in about six minutes without coaching, and unfamiliar sentences and hints succeed against the configured judging adapter.

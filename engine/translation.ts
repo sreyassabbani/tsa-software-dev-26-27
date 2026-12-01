@@ -4,7 +4,12 @@
  * supplies its grammar, validates every reading with its own constructor and owns
  * the question asked for each missing detail.
  */
-export type LabId = "secret-messages" | "torn-qr" | "fair-elections"
+export type LabId =
+    | "secret-messages"
+    | "torn-qr"
+    | "fair-elections"
+    | "clap-patterns"
+    | "treatment-comparison"
 
 export type NotACipher = "hiding" | "code-words" | "other"
 

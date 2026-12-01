@@ -50,3 +50,21 @@ export const folds = {
     reveal: "People before you",
     life: "Somewhere else"
 } as const
+export const controls = {
+    write: "How will you place each person?",
+    placeholder: "Describe your steps",
+    read: "Did I explain it?",
+    hand: "Build steps by hand",
+    try: "Try these steps",
+    change: "Change my steps",
+    next: "What else happens?",
+    history: "Who else tried this?",
+    crops: "Show me the plots",
+    pages: "Show me the web pages",
+    steps: (count: number) => `Your steps (${count})`,
+    trueDifference: "Modeled true difference",
+    category: "Starting category",
+    invalid: "These steps do not make equal groups.",
+    done: "Here is your result.",
+    source: "Source"
+} as const

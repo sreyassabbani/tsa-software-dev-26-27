@@ -1,0 +1,250 @@
+import { useState } from "react"
+import { RealWorldCard } from "@/components/stage/real-world-card"
+import { RevealCard } from "@/components/stage/reveal-card"
+import { Snag, SnagBubble } from "@/components/stage/snag"
+import { TrailHeading } from "@/components/stage/trail"
+import { Button } from "@/components/ui/button"
+import {
+    checks,
+    describeTreatmentRule,
+    evaluate,
+    fisher,
+    lind,
+    mrc,
+    rerun,
+    runBranch,
+    runCheck
+} from "@/labs/treatment-comparison"
+import { emptyDraft, HandEditor } from "./hand-editor"
+import { controls, life, opening, reading, reveal, snag } from "./script"
+import type { TreatmentCard } from "./trail"
+import { TwoTrays } from "./two-trays"
+import type { useTreatmentTrail } from "./use-treatment-trail"
+
+type Actions = ReturnType<typeof useTreatmentTrail>
+export function CardContent({ card, actions }: { card: TreatmentCard; actions?: Actions }) {
+    const [sentence, setSentence] = useState("sentence" in card ? card.sentence : "")
+    const [hand, setHand] = useState(false)
+    const [draft, setDraft] = useState(emptyDraft)
+    if (card.kind === "opening" || card.kind === "writing" || card.kind === "could-not-read")
+        return (
+            <>
+                <TrailHeading>
+                    {card.kind === "opening"
+                        ? opening.title
+                        : card.kind === "writing"
+                          ? controls.write
+                          : reading.couldNotRead}
+                </TrailHeading>
+                {card.kind === "opening" && <TwoTrays />}
+                {card.kind === "could-not-read" && (
+                    <>
+                        <Snag mood="thinking" />
+                        <SnagBubble>{actions?.hint || reading.hint}</SnagBubble>
+                    </>
+                )}
+                {actions && (
+                    <>
+                        {hand ? (
+                            <HandEditor
+                                draft={draft}
+                                onEdit={setDraft}
+                                onSubmit={(rule) => actions.accept(sentence, rule)}
+                            />
+                        ) : (
+                            <>
+                                <label>
+                                    {controls.write}
+                                    <textarea
+                                        className="w-full rounded-tile border-2 border-rule p-2"
+                                        value={sentence}
+                                        onChange={(e) => setSentence(e.target.value)}
+                                        placeholder={controls.placeholder}
+                                    />
+                                </label>
+                                <Button
+                                    disabled={!sentence.trim() || actions.busy}
+                                    onClick={() => void actions.read(sentence)}
+                                >
+                                    {controls.read}
+                                </Button>
+                                <Button tone="quiet" onClick={() => setHand(true)}>
+                                    {controls.hand}
+                                </Button>
+                            </>
+                        )}
+                    </>
+                )}
+            </>
+        )
+    if (card.kind === "ambiguity")
+        return (
+            <>
+                <TrailHeading>{reading.ambiguity}</TrailHeading>
+                {card.rules.map((rule) => (
+                    <Button
+                        key={JSON.stringify(rule)}
+                        disabled={!actions}
+                        onClick={() => actions?.accept(card.sentence, rule)}
+                    >
+                        {describeTreatmentRule(rule)}
+                    </Button>
+                ))}
+            </>
+        )
+    if (card.kind === "read-back")
+        return (
+            <>
+                <TrailHeading>{reading.title}</TrailHeading>
+                <Snag mood="reading" />
+                <SnagBubble>{reading.body}</SnagBubble>
+                <p>{describeTreatmentRule(card.rule)}</p>
+                {actions && (
+                    <>
+                        <Button onClick={() => actions.append({ kind: "rerun", rule: card.rule })}>
+                            {controls.try}
+                        </Button>
+                        <Button
+                            tone="quiet"
+                            onClick={() =>
+                                actions.append({ kind: "writing", sentence: card.sentence })
+                            }
+                        >
+                            {controls.change}
+                        </Button>
+                    </>
+                )}
+            </>
+        )
+    if (card.kind === "snag" || card.kind === "rerun") {
+        const count =
+            card.kind === "snag"
+                ? card.check + 1
+                : Math.max(
+                      0,
+                      ...(actions?.trail ?? []).flatMap((c) =>
+                          c.kind === "snag" ? [c.check + 1] : []
+                      )
+                  )
+        const results = rerun(card.rule, checks.slice(0, Math.min(count, checks.length)))
+        const result =
+            card.kind === "snag"
+                ? runCheck(card.rule, checks[card.check % checks.length] ?? checks[0])
+                : undefined
+        const witness =
+            result?.kind === "checked" && result.witness.kind === "assigned"
+                ? result.witness
+                : undefined
+        const scores =
+            witness && result?.kind === "checked"
+                ? evaluate(witness, result.check.outcomes)
+                : undefined
+        return (
+            <>
+                <TrailHeading>{snag.title}</TrailHeading>
+                <Snag mood="found" />
+                <SnagBubble>{snag.body}</SnagBubble>
+                {witness && result?.kind === "checked" && scores && (
+                    <>
+                        <p>{result.check.label}</p>
+                        {(["usual", "treatment"] as const).map((group) => (
+                            <p key={group}>
+                                {opening[group]}:{" "}
+                                {witness[group]
+                                    .map(
+                                        (id) =>
+                                            `${id} (${result.check.people.find((p) => p.id === id)?.category})`
+                                    )
+                                    .join(", ")}{" "}
+                                · {snag.average}:{" "}
+                                {group === "usual" ? scores.usualMean : scores.treatmentMean}
+                            </p>
+                        ))}
+                        <p>
+                            {snag.difference}: {scores.estimate} · {controls.trueDifference}:{" "}
+                            {scores.trueDifference}
+                        </p>
+                    </>
+                )}
+                <h3>{snag.rerun}</h3>
+                <ul>
+                    {results.map((r, i) => (
+                        <li key={checks[i]?.label}>
+                            {checks[i]?.label}:{" "}
+                            {r.kind === "checked"
+                                ? `${r.passed ? "✓" : "✗"} (${r.expectedSquaredError})`
+                                : controls.invalid}
+                        </li>
+                    ))}
+                </ul>
+                {actions && (
+                    <>
+                        <Button onClick={() => actions.test(card.rule, count)}>
+                            {controls.next}
+                        </Button>
+                        <Button
+                            tone="quiet"
+                            onClick={() => actions.append({ kind: "writing", sentence: "" })}
+                        >
+                            {controls.change}
+                        </Button>
+                        <Button tone="quiet" onClick={() => actions.reveal(card.rule)}>
+                            {controls.history}
+                        </Button>
+                    </>
+                )}
+            </>
+        )
+    }
+    if (card.kind === "reveal")
+        return (
+            <>
+                <TrailHeading>{reveal.title}</TrailHeading>
+                <p>{reveal.body}</p>
+                <RevealCard
+                    yours={describeTreatmentRule(card.rule)}
+                    inventor={{ name: fisher.by, year: fisher.year }}
+                    theirWork={reveal.fisher}
+                    source={{ href: fisher.source, label: fisher.label }}
+                />
+                <p>
+                    <a href={mrc.source}>{reveal.mrc}</a>
+                </p>
+                <p>
+                    <a href={lind.source}>{reveal.lind}</a>
+                </p>
+                {actions && (
+                    <Button onClick={() => actions.append({ kind: "crops", rule: card.rule })}>
+                        {controls.crops}
+                    </Button>
+                )}
+            </>
+        )
+    const branch = runBranch(card.rule, card.kind)
+    return (
+        <RealWorldCard
+            title={life[card.kind]}
+            source={{ href: branch.source.source, label: branch.source.label }}
+        >
+            <p>{life.body}</p>
+            {branch.assignment.kind === "assigned" ? (
+                <>
+                    <p>
+                        {opening.usual}: {branch.assignment.usual.join(", ")}
+                    </p>
+                    <p>
+                        {opening.treatment}: {branch.assignment.treatment.join(", ")}
+                    </p>
+                    <p>
+                        {snag.difference}: {branch.result?.estimate}
+                    </p>
+                </>
+            ) : (
+                <p>{controls.invalid}</p>
+            )}
+            {actions && card.kind === "crops" && (
+                <Button onClick={() => actions.finish(card.rule)}>{controls.pages}</Button>
+            )}
+        </RealWorldCard>
+    )
+}

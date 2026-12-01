@@ -609,8 +609,13 @@ async function checkDinner(page) {
     await agree()
     await heading("The groups you've already tried").waitFor()
     await card.getByText("Fixed. Before: Pizza. Now: Tacos.", { exact: true }).waitFor()
-    await card.getByLabel("See these votes", { exact: true }).press("Space")
-    await card.getByText("×3", { exact: true }).waitFor()
+    const seeVotes = card.getByLabel("See these votes", { exact: true })
+    await seeVotes.press("Space")
+    const ballots = seeVotes.locator("..").locator("figure > ul > li")
+    for (const friend of ["Ana", "Ben", "Cal", "Dee", "Eli", "Fay", "Gus"]) {
+        await ballots.getByText(friend, { exact: true }).waitFor()
+    }
+    assert.equal(await ballots.count(), 7)
     assert.deepEqual((await summaries.allTextContents()).slice(0, earlier.length), earlier)
     await button("Does it hold up on other groups?").click()
     await heading("That one's fixed. This group still trips it up.").waitFor()

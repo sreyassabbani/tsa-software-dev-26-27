@@ -50,6 +50,7 @@ export const qrCode = {
     source: "https://www.qrcode.com/en/history/",
     /** The standard's date and the recovery levels come from this second page. */
     standardSource: "https://www.qrcode.com/en/about/standards.html",
+    recoverySource: "https://www.qrcode.com/en/about/error_correction.html",
     label: "Denso Wave announced QR Code in 1994; ISO/IEC 18004 was approved in June 2000, with error correction levels L/M/Q/H restoring about 7%–30% of codewords (qrcode.com history and standards pages). Reed–Solomon: Reed & Solomon (1960), J. SIAM 8(2), pp. 300–304"
 } as const
 

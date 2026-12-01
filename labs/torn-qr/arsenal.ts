@@ -6,9 +6,10 @@
  */
 import { createArsenal, type Technique } from "../../engine/adversary"
 import { firstFailing } from "../../engine/search"
-import { type CodeEntry, decodeWord, flipBits, formatBits } from "./code"
+import { type CodeEntry, formatBits } from "./code"
 import { bigSmudge, modelV } from "./history"
 import type { QrInvention } from "./invention"
+import { readSmudge, readsOriginal } from "./smudge"
 
 export type FlipEvidence = {
     readonly kind: "single-flip" | "double-flip"
@@ -50,19 +51,15 @@ function testNoise(
     cases: Iterable<FlipCase>
 ): { readonly kind: "held" } | { readonly kind: "broke"; readonly evidence: FlipEvidence } {
     const found = firstFailing(cases, ({ entry, indices }) => {
-        const corrupted = flipBits(entry.codeword, indices)
-        const decoded = decodeWord(corrupted, invention.codebook)
-        // A tie counts as a break: the reader cannot tell which word was sent.
-        if (decoded.kind === "ambiguous") return true
-        return formatBits(decoded.word) !== formatBits(entry.word)
+        const { decoded } = readSmudge(entry.codeword, indices, invention.codebook)
+        return !readsOriginal(entry.word, decoded)
     })
 
     if (found.kind === "none") return { kind: "held" }
 
     // The search hands back only the failing case, so decode it once more to show the evidence.
     const { entry, indices } = found.failing
-    const corrupted = flipBits(entry.codeword, indices)
-    const decoded = decodeWord(corrupted, invention.codebook)
+    const { received: corrupted, decoded } = readSmudge(entry.codeword, indices, invention.codebook)
     return {
         kind: "broke",
         evidence: {

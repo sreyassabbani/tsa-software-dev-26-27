@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { FairElectionsLab } from "@/app/labs/fair-elections/lab"
 import { readRequest } from "@/app/translator/request"
+import "@/app/labs/fair-elections/dinner-table.css"
 import "@/app/labs/fair-elections/dinner-theme.css"
 
 export const Route = createFileRoute("/labs/fair-elections")({

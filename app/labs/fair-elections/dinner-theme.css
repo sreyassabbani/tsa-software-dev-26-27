@@ -18,8 +18,184 @@
     color: var(--owner-color, var(--color-you));
 }
 
-@container stage-card (width >= 38rem) {
-    .dinner-gut {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+.dinner-progress {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    max-inline-size: 37rem;
+    margin-block-end: 1rem;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.dinner-progress li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 0.4rem;
+    border-block-end: 2px solid var(--color-rule);
+    padding: 0.375rem 0.2rem 0.5rem;
+}
+
+.dinner-progress [aria-current="step"] {
+    border-color: var(--color-you);
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--color-you-soft);
+    color: var(--color-you-edge);
+}
+
+.dinner-sentence {
+    display: grid;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    max-inline-size: 36rem;
+}
+
+.dinner-sentence textarea {
+    min-block-size: 4.75rem;
+    resize: vertical;
+}
+
+.dinner-sentence-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+}
+
+.dinner-hint,
+.dinner-quote,
+.dinner-result {
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-tile);
+    background: var(--color-you-soft);
+}
+
+.dinner-quote {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.dinner-hint,
+.dinner-replay {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dinner-hint svg {
+    flex: none;
+    color: var(--color-you-edge);
+}
+
+.dinner-replay {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.dinner-scoreboard {
+    display: grid;
+    gap: 0.375rem;
+}
+
+.dinner-scoreboard > p {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.dinner-scoreboard ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+    gap: 0.375rem;
+}
+
+.dinner-scoreboard li {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 0.125rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-tile);
+    background: var(--color-paper);
+    font-size: 0.8125rem;
+    text-align: center;
+}
+
+.dinner-score {
+    font-family: var(--font-mono);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 750;
+    line-height: 1.1;
+}
+
+.dinner-evidence,
+.dinner-preferences {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.dinner-evidence .dinner-result {
+    background: var(--color-paper-deep);
+}
+
+.dinner-preferences li,
+.dinner-transfer div {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-tile);
+    font-size: 0.875rem;
+}
+
+.dinner-transfer div {
+    flex: 1;
+}
+
+.dinner-preferences strong {
+    color: var(--color-snag-edge);
+}
+
+.dinner-transfer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dinner-transfer svg {
+    flex: none;
+    color: var(--color-you-edge);
+}
+
+@media (width < 40rem) {
+    .dinner-progress li {
+        flex-direction: column;
+        gap: 0.125rem;
+    }
+
+    .dinner-votes .stage-ballots[data-compact] ol li {
+        column-gap: 0.125rem;
+        flex-wrap: wrap;
+        font-size: 0.75rem;
+    }
+
+    .dinner-votes .stage-ballots[data-compact] ol li > span:not(.sr-only) {
+        flex-shrink: 0;
+        max-inline-size: 100%;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (23rem <= width < 40rem) {
+    .dinner-votes .stage-ballots[data-compact] > ul {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }

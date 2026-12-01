@@ -1,5 +1,5 @@
 import { ArrowRight, CircleCheck, CircleX, ThumbsDown, ThumbsUp } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { CrossedOutPlace, RankedBallot } from "@/components/icons/voting"
 import { BallotCards } from "@/components/stage/ballot-cards"
 import { Button } from "@/components/ui/button"
@@ -39,6 +39,15 @@ export function VotingObjection({
     const favorite = before.kind === "condorcet-failure" ? before.expectedWinner : undefined
     const after = before.kind === "spoiler" ? before.withoutLoser?.winner : undefined
     const [ready, setReady] = useState(false)
+    const evidence = useRef<HTMLDivElement>(null)
+    useEffect(() => {
+        if (!ready) return
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+        evidence.current?.scrollIntoView({
+            block: "nearest",
+            behavior: reduced ? "auto" : "smooth"
+        })
+    }, [ready])
     const sample = ballotLabel(election)
     return (
         <>
@@ -54,21 +63,32 @@ export function VotingObjection({
                 finished={!onJudge}
             />
             {ready || !onJudge ? (
-                <>
-                    <p className="text-lg font-semibold">{objection.winner(winner)}</p>
+                <div ref={evidence} className="dinner-evidence" aria-live="polite">
+                    <p className="dinner-result font-semibold">{objection.winner(winner)}</p>
                     {favorite ? (
-                        <div className="grid gap-1 border-rule border-l-2 pl-3">
+                        <ul className="dinner-preferences">
                             {[
                                 winner,
                                 ...election.candidates.filter(
                                     (place) => place !== winner && place !== favorite
                                 )
-                            ].map((place, index) => {
+                            ].map((place) => {
                                 const { count, total } = preferences(election, favorite, place)
-                                const line = index === 0 ? objection.prefer : objection.alsoPrefer
-                                return <p key={place}>{line(favorite, place, count, total)}</p>
+                                return (
+                                    <li key={place}>
+                                        <strong className="font-mono" aria-hidden="true">
+                                            {count}/{total}
+                                        </strong>
+                                        <span className="sr-only">
+                                            {objection.prefer(favorite, place, count, total)}
+                                        </span>
+                                        <span aria-hidden="true">
+                                            {objection.alsoPrefer(favorite, place)}
+                                        </span>
+                                    </li>
+                                )
                             })}
-                        </div>
+                        </ul>
                     ) : null}
                     {after && check.kind === "spoiler" ? (
                         <>
@@ -117,7 +137,7 @@ export function VotingObjection({
                             </div>
                         </div>
                     ) : null}
-                </>
+                </div>
             ) : null}
         </>
     )

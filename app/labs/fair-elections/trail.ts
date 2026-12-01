@@ -58,7 +58,7 @@ const next: Record<DinnerCard["kind"], readonly DinnerCard["kind"][]> = {
     problem: ["reading", "editor", "could-not-read"],
     change: ["reading", "editor", "read-back", "could-not-read"],
     editor: ["reading", "editor", "read-back", "could-not-read"],
-    reading: [],
+    reading: ["editor"],
     detail: ["reading", "editor"],
     compare: ["read-back"],
     "could-not-read": ["reading", "editor"],

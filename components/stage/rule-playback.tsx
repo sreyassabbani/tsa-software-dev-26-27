@@ -8,6 +8,7 @@ import {
     StepForward
 } from "lucide-react"
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react"
+import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
 import { cn } from "@/lib/utils"
 
@@ -55,10 +56,12 @@ const defaultCopy = {
 
 export function PlaybackControls({
     playback,
-    copy = defaultCopy
+    copy = defaultCopy,
+    showResultLabel = false
 }: {
     playback: ReturnType<typeof usePlayback>
     copy?: typeof defaultCopy
+    showResultLabel?: boolean
 }) {
     const { current, end, playing, go, toggle } = playback
     const toggleLabel = current === end ? copy.replay : playing ? copy.pause : copy.play
@@ -106,13 +109,24 @@ export function PlaybackControls({
                 disabled={current === end}
                 onClick={(event) => goKeepingFocus(current + 1, event)}
             />
-            <IconButton
-                tone="bare"
-                icon={SkipForward}
-                label={copy.result}
-                disabled={current === end}
-                onClick={(event) => goKeepingFocus(end, event)}
-            />
+            {showResultLabel ? (
+                <Button
+                    tone="bare"
+                    disabled={current === end}
+                    onClick={(event) => goKeepingFocus(end, event)}
+                >
+                    <SkipForward size={17} aria-hidden="true" />
+                    {copy.result}
+                </Button>
+            ) : (
+                <IconButton
+                    tone="bare"
+                    icon={SkipForward}
+                    label={copy.result}
+                    disabled={current === end}
+                    onClick={(event) => goKeepingFocus(end, event)}
+                />
+            )}
         </fieldset>
     )
 }

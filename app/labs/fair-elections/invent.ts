@@ -4,7 +4,9 @@ import {
     buildDraft,
     createVotingRule,
     type DetailKey,
+    type DirectCount,
     type Draft,
+    type DraftPart,
     emptyDraft,
     mergeVotingReadings,
     type RuleResult,
@@ -58,6 +60,33 @@ export function withResult(invent: Invent, result: TranslateResult<"fair-electio
 export function stepsResult(draft: Draft): RuleResult | { readonly kind: "unused-part" } {
     const built = buildDraft(draft)
     return built.kind === "rule" ? createVotingRule(built.input) : built
+}
+
+function draftPart(count: DirectCount): DraftPart {
+    switch (count.kind) {
+        case "points":
+            return { kind: "points", points: count.points.map(String) }
+        case "fewest-last":
+            return { kind: "last-places" }
+        case "one-on-one-wins":
+            return { kind: "one-on-one", need: "most" }
+        case "rounds":
+            return {
+                kind: "rounds",
+                remove: count.remove.kind,
+                until: count.until,
+                points:
+                    count.remove.kind === "fewest-points" ? count.remove.points.map(String) : [""]
+            }
+    }
+}
+
+export function draftFromRule({ count, tieBreak }: VotingRule): Draft {
+    const parts: DraftPart[] =
+        count.kind === "beats-everyone"
+            ? [{ kind: "one-on-one", need: "all" }, draftPart(count.otherwise)]
+            : [draftPart(count)]
+    return { parts, tieBreak }
 }
 
 /** The one rule ready to send. Two readings are not a rule until one is picked. */

@@ -1,6 +1,7 @@
 import { LabTopBar, Screen } from "@/components/stage/screen"
 import { Trail } from "@/components/stage/trail"
 import { CardContent } from "./card-content"
+import { DinnerProgress } from "./dinner-progress"
 import { problem, trailCopy } from "./script"
 import { describeDinnerCard } from "./trail-rows"
 import { useDinnerTrail } from "./use-dinner-trail"
@@ -14,6 +15,7 @@ export function FairElectionsLab({ words, byHand }: { words?: string; byHand?: b
 
     return (
         <Screen width="lab" className="dinner-lab" top={<LabTopBar title={problem.title} />}>
+            <DinnerProgress trail={trail} />
             <Trail
                 cards={trail}
                 describe={describeDinnerCard}

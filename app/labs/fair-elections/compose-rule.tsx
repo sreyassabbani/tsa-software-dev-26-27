@@ -1,14 +1,14 @@
-import { useId, useState } from "react"
+import { ArrowRight, Lightbulb, ListOrdered } from "lucide-react"
+import { useId } from "react"
 import { maxSentence } from "@/app/translator/request"
-import { BallotCards } from "@/components/stage/ballot-cards"
 import { Snag, SnagBubble, type SnagMood } from "@/components/stage/snag"
 import { TrailHeading } from "@/components/stage/trail"
 import { Button } from "@/components/ui/button"
 import type { Draft, VotingRule } from "@/labs/fair-elections"
-import { dinner, dinnerPlaces } from "@/labs/fair-elections/dinner"
-import { dinnerCards } from "./count-frames"
+import { dinner } from "@/labs/fair-elections/dinner"
+import { DinnerTable } from "./dinner-table"
 import { stepsResult } from "./invent"
-import { change, editor, playback, problem, reading } from "./script"
+import { change, editor, problem, reading } from "./script"
 import { StepEditor } from "./step-editor"
 import type { Writing } from "./trail"
 import { VotingSteps } from "./voting-steps"
@@ -45,6 +45,7 @@ export function SentenceForm({
     onRead,
     onHand,
     onHint,
+    prioritizeHand = false,
     label,
     submit,
     handLabel
@@ -54,6 +55,7 @@ export function SentenceForm({
     onRead?: (value: string) => void
     onHand?: () => void
     onHint?: () => void
+    prioritizeHand?: boolean
     label: string
     submit: string
     handLabel: string
@@ -65,9 +67,15 @@ export function SentenceForm({
                 <q>{text}</q>
             </blockquote>
         ) : null
+    const hand = onHand ? (
+        <Button type="button" tone={prioritizeHand ? undefined : "bare"} onClick={onHand}>
+            <ListOrdered size={17} aria-hidden="true" />
+            {handLabel}
+        </Button>
+    ) : null
     return (
         <form
-            className="grid max-w-xl gap-3"
+            className="dinner-sentence"
             onSubmit={(event) => {
                 event.preventDefault()
                 if (text.trim()) onRead(text.trim())
@@ -78,52 +86,31 @@ export function SentenceForm({
             </label>
             <textarea
                 id={id}
-                className="field min-h-24"
+                className="field"
+                rows={2}
                 value={text}
                 maxLength={maxSentence}
                 onChange={(event) => onText?.(event.target.value)}
             />
-            <div className="flex flex-wrap gap-2">
-                <Button type="submit" disabled={!text.trim()}>
+            <div className="dinner-sentence-actions">
+                {prioritizeHand ? hand : null}
+                <Button
+                    type="submit"
+                    tone={prioritizeHand ? "quiet" : undefined}
+                    disabled={!text.trim()}
+                >
                     {submit}
+                    <ArrowRight size={17} aria-hidden="true" />
                 </Button>
+                {prioritizeHand ? null : hand}
                 {onHint ? (
                     <Button type="button" tone="bare" onClick={onHint}>
+                        <Lightbulb size={17} aria-hidden="true" />
                         {reading.askHint}
-                    </Button>
-                ) : null}
-                {onHand ? (
-                    <Button type="button" tone="bare" onClick={onHand}>
-                        {handLabel}
                     </Button>
                 ) : null}
             </div>
         </form>
-    )
-}
-
-function GutPick({ picked, onPick }: { picked?: string; onPick: (place: string) => void }) {
-    return (
-        <fieldset className="dinner-gut grid max-w-xl gap-2">
-            <legend className="mb-2 font-semibold">{problem.gutAsk}</legend>
-            {dinnerPlaces.map((place) => (
-                <Button
-                    key={place}
-                    tone="quiet"
-                    width="full"
-                    aria-pressed={picked === place}
-                    className="justify-between aria-pressed:border-[color:var(--color-you)]"
-                    onClick={() => onPick(place)}
-                >
-                    {place}
-                    {picked === place ? (
-                        <span className="text-sm text-[color:var(--color-you)]">
-                            {problem.gutPicked}
-                        </span>
-                    ) : null}
-                </Button>
-            ))}
-        </fieldset>
     )
 }
 
@@ -154,32 +141,41 @@ export function ComposeRule({
     const made = stepsResult(draft)
     const rule = made.kind === "valid" ? made.rule : undefined
     const byHand = way === "steps"
-    const [gut, setGut] = useState<string>()
-    // A blank box is hard to start; a gut pick is easy, and the rule becomes the reason for it.
-    // Places only, never a way of counting (rule 10). Skipped once there are words to edit.
-    const asksGut =
-        kind === "problem" && !byHand && Boolean(onRead) && (gut !== undefined || !text.trim())
-    const boxShown = !asksGut || gut !== undefined
+    const opening = kind === "problem"
+    const form = (
+        <SentenceForm
+            text={text}
+            onText={onText}
+            onRead={onRead}
+            onHand={onHand}
+            onHint={onHint}
+            label={opening ? problem.prompt : reading.edit}
+            submit={opening ? problem.submit : change.submit}
+            handLabel={problem.byHand}
+        />
+    )
     return (
         <>
-            {kind === "problem" ? (
+            {opening ? (
                 <>
-                    <h1 data-card-heading tabIndex={-1} className="editorial-title">
-                        {problem.title}
-                    </h1>
-                    <p className="max-w-prose">{problem.introduction}</p>
-                    <BallotCards
-                        compact
-                        favoriteLabel={playback.favorite}
-                        label={problem.ballots}
-                        ballots={dinnerCards}
-                    />
+                    <header className="dinner-opening">
+                        <h1 data-card-heading tabIndex={-1} className="editorial-title">
+                            {problem.title}
+                        </h1>
+                        <p>{problem.introduction}</p>
+                    </header>
+                    <div className="dinner-setup">
+                        <DinnerTable />
+                        {!byHand ? form : null}
+                    </div>
                 </>
             ) : (
                 <CardHeading>
                     {kind === "editor"
                         ? byHand
-                            ? editor.opening
+                            ? hasGroup
+                                ? change.steps
+                                : editor.opening
                             : editor.wordOpening
                         : byHand
                           ? change.steps
@@ -188,9 +184,17 @@ export function ComposeRule({
                             : change.beforeExample}
                 </CardHeading>
             )}
+            {kind === "change" && hasGroup ? <p>{change.rerun}</p> : null}
             {byHand ? (
                 <section aria-label={editor.heading} className="grid max-w-xl gap-3">
-                    <h3 className="editorial-sub">{editor.heading}</h3>
+                    {!opening && onDraft ? (
+                        <details>
+                            <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+                                {editor.seeLists}
+                            </summary>
+                            <DinnerTable />
+                        </details>
+                    ) : null}
                     {onDraft ? (
                         <StepEditor draft={draft} onChange={onDraft} />
                     ) : rule ? (
@@ -207,32 +211,8 @@ export function ComposeRule({
                         </div>
                     ) : null}
                 </section>
-            ) : (
-                <>
-                    {asksGut ? <GutPick picked={gut} onPick={setGut} /> : null}
-                    {boxShown ? (
-                        <SentenceForm
-                            text={text}
-                            onText={onText}
-                            onRead={onRead}
-                            onHand={onHand}
-                            onHint={onHint}
-                            label={
-                                kind !== "problem"
-                                    ? reading.edit
-                                    : gut
-                                      ? problem.why(gut)
-                                      : problem.prompt
-                            }
-                            submit={kind === "problem" ? problem.submit : change.submit}
-                            handLabel={problem.byHand}
-                        />
-                    ) : onHand ? (
-                        <Button tone="bare" className="justify-self-start" onClick={onHand}>
-                            {problem.byHand}
-                        </Button>
-                    ) : null}
-                </>
+            ) : opening ? null : (
+                form
             )}
         </>
     )

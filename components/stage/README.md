@@ -45,7 +45,7 @@ recordLabEvents([events.snagBroke("the last two marks")])
 
 Import `recordLabEvents` from `app/lib/progress.ts`. Record method written,
 changed, broken or held, inventor met, and question finished as they happen.
-Use the question’s ID from its field map. Reuse the same step and optional key
+`labId` is the last segment of the lab's route (`/labs/torn-qr` → `"torn-qr"`); the field map uses it to mark the question done. Reuse the same step and optional key
 for a replay so it does not award XP twice.
 
 Keep your tagged union, transitions, visuals, copy, evidence and sources in the

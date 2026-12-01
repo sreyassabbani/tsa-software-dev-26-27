@@ -5,6 +5,7 @@ import { IsoTile, type IsoTileState } from "@/components/stage/iso-tile"
 import { Snag } from "@/components/stage/snag"
 import { defaultStepIcon, stepIcons } from "./icons"
 import type { MapTile } from "./map-state"
+import "./tile.css"
 
 function tileAppearance({ capstone, next, status }: MapTile): IsoTileState {
     if (capstone) return status === "done" ? "capstone-done" : "capstone"

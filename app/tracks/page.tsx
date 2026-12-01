@@ -7,7 +7,7 @@ import { type MapQuestion, mapState } from "./map-state"
 import { TrackTile } from "./tile"
 import "./track.css"
 
-const rowHeight = 132
+const rowHeight = 127
 const centerY = 37
 
 export function TrackPage({ track }: { track: { field: string; steps: readonly MapQuestion[] } }) {

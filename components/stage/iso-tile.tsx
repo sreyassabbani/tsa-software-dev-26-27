@@ -41,12 +41,13 @@ export function IsoTile({
             />
             <g transform={`translate(0 ${lift})`}>
                 <path d="M46 1q4-2 8 0l41 23q6 3 0 7L54 54q-4 2-8 0L5 31q-6-4 0-7Z" fill={top} />
-                <g transform="matrix(1 .29 -.87 .5 49 18)" color={ink}>
-                    <FaceIcon size={25} strokeWidth={2} />
+                {/* Upright, not skewed onto the face: a skewed 24px icon reads as a scribble. */}
+                <g transform="translate(37 14)" color={ink}>
+                    <FaceIcon size={26} strokeWidth={2.25} />
                 </g>
                 {state === "capstone-done" ? (
-                    <g transform="matrix(.55 .16 -.48 .28 72 18)" color="white">
-                        <Check size={24} strokeWidth={3} />
+                    <g transform="translate(66 9)" color="white">
+                        <Check size={16} strokeWidth={3} />
                     </g>
                 ) : null}
             </g>

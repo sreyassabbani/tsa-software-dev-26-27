@@ -59,6 +59,14 @@ const group = {
     }
 } as const
 
+const qr = {
+    icon: QrCode,
+    art: QrCodesArt,
+    ask: "Why does this QR code scan?",
+    situation: "A smudge covers part of the code, but it still scans.",
+    trackId: "qr-codes"
+} as const
+
 const upcoming: readonly (Question | IllustratedQuestion)[] = [
     {
         icon: Lock,
@@ -66,14 +74,6 @@ const upcoming: readonly (Question | IllustratedQuestion)[] = [
         ask: "How do you keep a message secret?",
         situation: "Pass a note across the table while everyone tries to read it.",
         trackId: "secrets"
-    },
-    {
-        icon: QrCode,
-        art: QrCodesArt,
-        ask: "How does a scratched QR code still scan?",
-        title: "Why does this QR code scan?",
-        situation: "A smudge covers part of the code, but it still scans.",
-        trackId: "qr-codes"
     },
     {
         icon: CookingPot,
@@ -172,29 +172,35 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
     return (
         <section aria-label="Questions" className="home-questions">
             <ul className="home-question-list">
-                {[group, ...upcomingCards].map((question) => {
-                    const { trackId } = question
-                    const live = trackId === group.trackId
-                    return (
-                        <li key={trackId}>
-                            <Link
-                                to="/tracks/$trackId"
-                                params={{ trackId }}
-                                aria-labelledby={`${trackId}-question-title ${trackId}-question-status`}
-                                aria-describedby={`${trackId}-question-situation ${trackId}-question-field`}
-                                className={live ? "home-card home-card-live" : "home-card"}
-                            >
-                                <QuestionCardContent
-                                    question={question}
-                                    status={live ? "live" : "soon"}
-                                    progress={
-                                        live ? questionStatus(record, "fair-elections") : "new"
-                                    }
-                                />
-                            </Link>
-                        </li>
-                    )
-                })}
+                {[group, ...upcomingCards.slice(0, 1), qr, ...upcomingCards.slice(1)].map(
+                    (question) => {
+                        const { trackId } = question
+                        const lab =
+                            trackId === group.trackId
+                                ? "fair-elections"
+                                : trackId === qr.trackId
+                                  ? "torn-qr"
+                                  : undefined
+                        const live = lab !== undefined
+                        return (
+                            <li key={trackId}>
+                                <Link
+                                    to="/tracks/$trackId"
+                                    params={{ trackId }}
+                                    aria-labelledby={`${trackId}-question-title ${trackId}-question-status`}
+                                    aria-describedby={`${trackId}-question-situation ${trackId}-question-field`}
+                                    className={live ? "home-card home-card-live" : "home-card"}
+                                >
+                                    <QuestionCardContent
+                                        question={question}
+                                        status={live ? "live" : "soon"}
+                                        progress={lab ? questionStatus(record, lab) : "new"}
+                                    />
+                                </Link>
+                            </li>
+                        )
+                    }
+                )}
             </ul>
         </section>
     )
@@ -230,6 +236,13 @@ function QuestionSheet() {
                     >
                         <group.icon size={20} aria-hidden="true" />
                         {group.ask}
+                    </Link>
+                    <Link
+                        to="/labs/torn-qr"
+                        className={buttonVariants({ width: "full", className: "question-open" })}
+                    >
+                        <qr.icon size={20} aria-hidden="true" />
+                        {qr.ask}
                     </Link>
                     <section aria-labelledby="upcoming-questions" className="question-upcoming">
                         <h3 id="upcoming-questions">Coming soon</h3>

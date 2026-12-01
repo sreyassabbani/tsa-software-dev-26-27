@@ -64,6 +64,32 @@ test("blocks inventor names and new moves even when they are phrased as question
     }
 })
 
+test("any natural question passes when it adds no move and names no method", () => {
+    for (const hint of [
+        'Ooh, how close is "really close" for seven friends?',
+        "If everyone is really far apart, what then?",
+        'When you say "Count the first picks", what happens next if it is close?',
+        "What would you look at on each friend's list?"
+    ]) {
+        expect(readHint(lab, { ...good, hint }, sentence)).toEqual({ kind: "hint", ...good, hint })
+    }
+    expect(
+        readHint(lab, { ...good, hint: "What if the second picks broke the tie?" }, sentence).kind
+    ).toBe("fallback")
+    // The learner brought up second choices, so a question about them is fair.
+    expect(
+        readHint(
+            lab,
+            {
+                hint: "What should happen if two places tie on second choices too?",
+                understood: [],
+                unclear: []
+            },
+            "Most first picks wins, and second choices break a tie."
+        ).kind
+    ).toBe("hint")
+})
+
 test("a forced giveaway at the HTTP boundary returns fallback spans in one model call", async () => {
     const seen: string[] = []
     const leak: Adapter = {

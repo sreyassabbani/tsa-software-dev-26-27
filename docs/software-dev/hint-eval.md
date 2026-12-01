@@ -1,5 +1,7 @@
 # Dinner lab hint eval
 
+> **Re-run needed (2026-11-30).** The numbers below were measured with a stricter guard that only accepted about 15 fixed question patterns. At the user's direction, the guard now accepts any natural question and refuses only method or inventor names, misquotes, and counting moves the learner didn't use themselves (`app/translator/hint-labs.ts`). The OpenAI account behind OpenCode hit its usage limit until 2026-12-04, so re-run both commands at the bottom then and update these numbers.
+
 OpenCode now defaults to `openai/gpt-6.1-terra-fast` at variant `low`. The dinner card uses a neutral tutor voice so the learner can get one specific question while Snag keeps its role of testing their idea. The editor stays available while the hint is requested.
 
 ## Live runs

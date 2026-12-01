@@ -690,9 +690,7 @@ async function checkDinner(page) {
     await goToWords("Choose dinner by the weather")
     await heading("I got stuck on your sentence.").waitFor()
     await card.locator("q").getByText("Choose dinner by the weather", { exact: true }).waitFor()
-    await card
-        .getByText("New sentences need the internet, and this device is offline.")
-        .waitFor()
+    await card.getByText("New sentences need the internet, and this device is offline.").waitFor()
     await sentence.fill("Go wherever the fewest people put it last")
     await button("Try these words").click()
     await alphabetical()

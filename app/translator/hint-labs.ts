@@ -1,9 +1,11 @@
 import type { LabId } from "../../engine/translation"
 import { hintGiveawayNames as dinnerNames } from "../../labs/fair-elections/method-names.fixtures"
+import { methodNames as rankNames } from "../../labs/ranking-web/method-names.fixtures"
 import { methodNames as secretNames } from "../../labs/secret-messages/method-names.fixtures"
 import { methodNames as qrNames } from "../../labs/torn-qr/method-names.fixtures"
 import { dinnerHintNotes } from "./fair-elections-hint-notes"
 import type { HintNotes } from "./hint-prompt"
+import { rankingWebHintNotes } from "./ranking-web-hint-notes"
 
 type HintLab = {
     readonly notes: HintNotes
@@ -99,6 +101,16 @@ export const hintLabs: Record<LabId, HintLab> = {
             /\bchecks?\b|\bchecksum|\bverif/i,
             /\bgroups?\b|\boverlap|\brows?\b|\bcolumns?\b/i,
             /\bopposite\b|\brevers|\bbackwards?\b/i
+        ]
+    },
+    "ranking-web": {
+        notes: rankingWebHintNotes,
+        names: rankNames,
+        moves: [
+            /\bcount\b|\bmost\b|\bincoming\b|\binbound\b/i,
+            /\bsplit\b|\bshar\w*\b|\bweigh\w*\b|\bimportant\b|\bmatter|\btrust/i,
+            /\bjump|\bhop|\brandom\b|\bbored\b|\bescape/i,
+            /\bloop|\btrap|\bring\b|\bfake|\bspam/i
         ]
     }
 }

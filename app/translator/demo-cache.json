@@ -659,5 +659,41 @@
             "kind": "needs-detail",
             "detail": "bit-meaning"
         }
+    },
+    "ranking-web": {
+        "count how many pages link to each page.": {
+            "kind": "readings",
+            "readings": [{ "linkWeight": "each-link-one", "randomJump": false }]
+        },
+        "the page with the most links pointing to it wins.": {
+            "kind": "readings",
+            "readings": [{ "linkWeight": "each-link-one", "randomJump": false }]
+        },
+        "a link counts more if it comes from a page that already has lots of links, splitting its score across its links.": {
+            "kind": "readings",
+            "readings": [{ "linkWeight": "split-sender", "randomJump": false }]
+        },
+        "each page splits its score across the pages it links to.": {
+            "kind": "readings",
+            "readings": [{ "linkWeight": "split-sender", "randomJump": false }]
+        },
+        "each page splits its score across its links, and sometimes a reader jumps to any random page.": {
+            "kind": "readings",
+            "readings": [{ "linkWeight": "split-sender", "randomJump": true }]
+        },
+        "pass importance along links and occasionally jump to any page at random.": {
+            "kind": "readings",
+            "readings": [{ "linkWeight": "split-sender", "randomJump": true }]
+        },
+        "use pagerank.": {
+            "kind": "named-method"
+        },
+        "pick the best page.": {
+            "kind": "needs-detail",
+            "detail": "how-to-score"
+        },
+        "order them alphabetically.": {
+            "kind": "unsupported"
+        }
     }
 }

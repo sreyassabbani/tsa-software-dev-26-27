@@ -72,7 +72,8 @@ test("blocks inventor names and new moves even when they are phrased as question
     for (const [otherLab, name] of [
         ["fair-elections", "Condorcet"],
         ["secret-messages", "Vigenère"],
-        ["torn-qr", "Hamming"]
+        ["torn-qr", "Hamming"],
+        ["ranking-web", "PageRank"]
     ] as const) {
         expect(
             readHint(

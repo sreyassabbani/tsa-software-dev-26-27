@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { Utensils } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { DashboardGallery } from "@/app/home/dashboard-gallery"
 import { CookingArt } from "@/components/art/cooking"
@@ -13,6 +14,7 @@ import { BallotCards, VisibleProblem } from "@/components/stage/ballot-cards"
 import { DetailPrompt, RulePrompt } from "@/components/stage/decision-prompt"
 import { FailurePanel } from "@/components/stage/failure-panel"
 import { GlyphRow, type GlyphState } from "@/components/stage/glyph"
+import { IsoTile, type IsoTileState } from "@/components/stage/iso-tile"
 import { PredecessorCard } from "@/components/stage/predecessor-card"
 import { Objection, PinnedChecks, RuleReveal, RuleTransfer } from "@/components/stage/rule-evidence"
 import {
@@ -46,6 +48,15 @@ const snagMoods = {
     impressed: "Impressed",
     thinking: "Thinking"
 } satisfies Record<SnagMood, string>
+
+const isoTileSamples = {
+    done: "Done",
+    next: "Next",
+    live: "Available",
+    soon: "Coming soon",
+    capstone: "Final question",
+    "capstone-done": "Final question done"
+} satisfies Record<IsoTileState, string>
 
 const questionArt = [
     { title: "Group decisions", Art: GroupDecisionsArt },
@@ -313,6 +324,20 @@ function Gallery() {
                             <h3 className="mt-1 mb-1.5 text-[17px]">{title}</h3>
                             <p className="text-ink-soft text-sm">{detail}</p>
                         </Card>
+                    ))}
+                </div>
+            </Section>
+
+            <Section title="Isometric tiles · samples">
+                <div className="flex flex-wrap gap-5">
+                    {Object.entries(isoTileSamples).map(([state, label]) => (
+                        <figure
+                            key={state}
+                            className="grid justify-items-center text-center text-sm"
+                        >
+                            <IsoTile state={state as IsoTileState} icon={Utensils} />
+                            <figcaption>{label}</figcaption>
+                        </figure>
                     ))}
                 </div>
             </Section>

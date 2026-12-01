@@ -1,5 +1,6 @@
 import type { Unavailable } from "@/app/translator/client"
-import type { DecodeResult, QrDetailKey, QrStep } from "@/labs/torn-qr"
+import type { QrDetailKey, QrStep } from "@/labs/torn-qr"
+import type { DecodeResult } from "@/labs/torn-qr/code"
 
 export const opening = {
     title: "Why does this QR code scan?",
@@ -8,8 +9,7 @@ export const opening = {
     sample: "Sample message",
     setup: "Try the same problem with four squares: each is a 0 or a 1.",
     ask: "What would you send so the phone could read this after one square changes?",
-    submit: "What would the phone read?",
-    hand: "Can I build it by hand?"
+    submit: "What would the phone read?"
 }
 
 export const writing = {
@@ -18,7 +18,6 @@ export const writing = {
     retry: "What would these words do?",
     hand: "Can I build it by hand?",
     words: "Can I put it in words?",
-    change: "Can I change what I send?",
     rerun: "What would this change?",
     working: "I’m turning your words into squares.",
     back: "Can I edit my words?",
@@ -27,7 +26,7 @@ export const writing = {
 
 export const reading = {
     stuck: "I got stuck on your words",
-    ambiguous: "I can read that two ways",
+    ambiguous: (count: number) => `I can read that ${count} ways`,
     option: (i: number) => `I meant this one (${i + 1})`,
     noMeaning: "Tell me what you’d send and how you’d make it.",
     waitHint: "I’m looking at your words again.",
@@ -49,6 +48,7 @@ export const reading = {
         "bit-meaning": "When would the square you add show 1?"
     } satisfies Record<QrDetailKey, string>,
     collision: "Two messages look the same",
+    same: "That sends the same squares",
     collisionFor: (a: string, b: string, sent: string) =>
         `Both ${a} and ${b} send ${sent}, so the phone can’t tell them apart.`
 }
@@ -102,24 +102,25 @@ export const run = {
     voice: "I’ll read the closest strip your idea could send.",
     action: "Drag or tap across squares to turn them over.",
     submitted: "Keep this smudge",
+    kept: "Smudge saved",
     more: "Where would this fail?",
     edit: "Can I change what I send?",
-    original: "Message",
     sent: "You send",
     received: "Phone sees",
-    turned: (i: number) => `Square ${i + 1} flipped`,
+    empty: (i: number) => `Square ${i + 1}, empty`,
+    scratched: (label: string) => `${label}, scratched`,
     tile: (i: number, bit: number) => `Square ${i + 1}, ${bit}`,
     damage: (count: number) => `${count} ${count === 1 ? "square" : "squares"} flipped`,
     blank: (count: number) =>
         `${count} scratched ${count === 1 ? "spot is" : "spots are"} now blank.`,
     result: "Phone read",
-    noRead: "Can’t tell",
     resultFor: (result: DecodeResult) =>
         result.kind === "decoded" ? result.word.join(" ") : "Can’t tell",
     right: "Read correctly",
     wrong: "Wrong message",
     uncertain: "More than one match",
-    changed: "Not an exact match",
+    closestCount: (count: number, distance: number) =>
+        `${count} matches, each ${distance} ${distance === 1 ? "square" : "squares"} away.`,
     closest: "What could the phone match?",
     candidates: "Closest messages",
     candidate: (from: string, distance: number) =>
@@ -128,15 +129,14 @@ export const run = {
 
 export const snag = {
     searching: "I’m trying the smudges your strip might get.",
+    skip: "What did Snag find?",
     title: "Here’s where it fails",
     heldTitle: "Every smudge I tried held up",
     single: "One changed square was enough.",
     double: "Every one-square smudge held up, so I tried two.",
     held: "I tried every one- and two-square smudge on every message.",
-    another: "Can I try another change?",
     first: "Can I change what I send?",
     reveal: "Who worked on this first?",
-    evidence: "What I changed",
     message: "Message sent"
 }
 
@@ -151,7 +151,9 @@ export const rerun = {
     stillBroken: "Still breaks",
     stillWorks: "Still works",
     regressed: "Now breaks",
-    more: "Where would this fail now?"
+    more: "Where would this fail now?",
+    evidence: "What would the phone see?",
+    spots: (spots: readonly number[]) => `Squares ${spots.map((i) => i + 1).join(", ")}`
 }
 
 export const history = {
@@ -160,6 +162,7 @@ export const history = {
     relatedTitle: "Hamming tried the same problem",
     paper: "Hamming’s paper",
     youMade: "What you sent",
+    theirGroups: "His three groups",
     story: "At Bell Labs, a bad mark could stop a computer job.",
     exact: "Your added squares single out which square changed.",
     grid: "Your row and column marks meet at the square that changed.",
@@ -171,7 +174,7 @@ export const history = {
     qr: "A QR code uses Reed–Solomon error correction to handle larger smudges.",
     reed: "Reed and Solomon’s paper",
     standard: "How QR codes recover",
-    source: "Where did this happen?",
+    source: "How does a QR code do it?",
     realLife: "Where else would this work?"
 }
 
@@ -182,7 +185,6 @@ export const life = {
     faces: "Face down = 0 · Face up = 1",
     sample: "Sample cards, laid out using your idea",
     tryAgain: "Can I try a different card?",
-    pickCard: "Which card was flipped?",
     hide: "Can my friend flip one?",
     show: "Which card does my idea find?",
     hideHelp: "Look away while your friend turns over exactly one card.",
@@ -191,7 +193,7 @@ export const life = {
     foundCard: (index: number) => `Your idea found card ${index + 1}.`,
     print: "Can I try a printed QR code?",
     finish: "Can I try another question?",
-    home: "Back to questions"
+    back: "Back to the card trick"
 }
 
 export const print = {
@@ -202,7 +204,8 @@ export const print = {
     alt: "Scannable QR code",
     outcome: "Both codes open the same text.",
     fact: "The highest recovery level can restore about 30% of the codewords.",
-    source: "QR code recovery levels"
+    source: "QR code recovery levels",
+    reference: "Denso Wave"
 }
 
 export const trail = (count: number) => `Your steps · ${count}`

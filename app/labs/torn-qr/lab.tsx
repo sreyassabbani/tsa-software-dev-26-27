@@ -1,150 +1,170 @@
-import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useState } from "react"
-import { AttackingView } from "@/app/labs/shared/attacking-view"
-import { markLabCompleted } from "@/app/lib/progress"
-import { ScenePlayer } from "@/components/stage/scene-player"
-import { type FlowEvent, type FlowState, startFlow, transition } from "@/engine/flow"
-import { recognize } from "@/engine/recognition"
-import {
-    arsenal,
-    createInvention,
-    cruxFor,
-    families,
-    firstEra,
-    open,
-    type QrInvention,
-    type QrRule
-} from "@/labs/torn-qr"
-import { QrInvent } from "./invent"
-import { blankDraft, yourRows } from "./invent-state"
-import type { Found, Outcome } from "./judged"
-import { JudgedView } from "./judged-view"
-import { QrLife } from "./life"
-import { RevealingView } from "./revealing"
-import type { Resumed, TornQrDraft } from "./saved-draft"
-import { useSavedDraft } from "./use-saved-draft"
+import { History, Lightbulb, PenLine, ScanLine, Search, Spade } from "lucide-react"
+import { LabTopBar, Screen } from "@/components/stage/screen"
+import { Trail, type TrailOwner, type TrailSummary } from "@/components/stage/trail"
+import { draftFor } from "./draft"
+import { CardFlip, QrReveal } from "./ending"
+import { HandEditor } from "./hand-editor"
+import { hand, history, life, opening, reading, rerun, run, snag, trail, writing } from "./script"
+import { Searching } from "./searching"
+import { type Card, earlierAuthors, earlierCases } from "./trail"
+import { Rerun, SnagBreak, TryStrip } from "./trial"
+import { useQrTrail } from "./use-qr-trail"
+import { Choices, Words } from "./words"
 
-type State = FlowState<Outcome, Found>
+function describe(card: Card): { owner: TrailOwner; summary: TrailSummary } {
+    switch (card.kind) {
+        case "opening":
+            return { owner: "you", summary: { Icon: ScanLine, value: opening.title } }
+        case "words":
+            return { owner: "you", summary: { Icon: PenLine, value: writing.title } }
+        case "hand":
+            return { owner: "you", summary: { Icon: PenLine, value: hand.title } }
+        case "stuck":
+            return { owner: "snag", summary: { Icon: Lightbulb, value: reading.stuck } }
+        case "choices":
+            return {
+                owner: "snag",
+                summary: { Icon: Lightbulb, value: reading.ambiguous(card.rules.length) }
+            }
+        case "run":
+            return {
+                owner: "you",
+                summary: { Icon: ScanLine, value: run.sent, result: run.damage(card.spots.length) }
+            }
+        case "rerun":
+            return { owner: "you", summary: { Icon: ScanLine, value: rerun.title } }
+        case "search":
+            return { owner: "snag", summary: { Icon: Search, value: snag.searching } }
+        case "snag":
+            return {
+                owner: "snag",
+                summary: {
+                    Icon: Search,
+                    value: card.result.kind === "held" ? snag.heldTitle : snag.title
+                }
+            }
+        case "history":
+            return { owner: "history", summary: { Icon: History, value: history.title } }
+        case "life":
+            return { owner: "you", summary: { Icon: Spade, value: life.title } }
+    }
+}
 
-const knowsAt = (era: number) =>
-    arsenal
-        .knownAt(era)
-        .map((t) => t.name.toLowerCase())
-        .join(" and ")
+function Content({
+    card,
+    index,
+    cards,
+    actions
+}: {
+    card: Card
+    index: number
+    cards: readonly Card[]
+    actions?: ReturnType<typeof useQrTrail>
+}) {
+    switch (card.kind) {
+        case "opening":
+        case "words":
+            return <Words card={{ ...card, kind: card.kind }} actions={actions?.wordActions} />
+        case "stuck":
+            return <Words card={card} actions={actions?.wordActions} />
+        case "choices":
+            return <Choices card={card} actions={actions?.wordActions} />
+        case "hand":
+            return (
+                <HandEditor
+                    draft={card.draft ?? draftFor(card.rule)}
+                    onEdit={actions?.editHand}
+                    onSubmit={actions?.handAccept}
+                    onWords={actions?.wordActions.words}
+                />
+            )
+        case "run":
+            return (
+                <TryStrip
+                    card={card}
+                    onToggle={actions?.scratch}
+                    onKeep={actions?.keep}
+                    onNext={
+                        actions
+                            ? () =>
+                                  actions.runCount > 1
+                                      ? actions.rerun(card.author)
+                                      : actions.search(card.author)
+                            : undefined
+                    }
+                    onChange={
+                        actions?.runCount === 1 ? () => actions.change(card.author) : undefined
+                    }
+                />
+            )
+        case "rerun": {
+            const before = cards.slice(0, index)
+            const previous = earlierAuthors(before).at(-2)
+            const lastRun = before.findLastIndex(({ kind }) => kind === "run")
+            return previous ? (
+                <Rerun
+                    before={previous}
+                    after={card.author}
+                    cases={earlierCases(before.slice(0, lastRun))}
+                    onNext={actions ? () => actions.search(card.author) : undefined}
+                />
+            ) : null
+        }
+        case "search":
+            return (
+                <Searching
+                    rule={card.author.rule}
+                    onFound={actions ? (result) => actions.found(card.author, result) : undefined}
+                />
+            )
+        case "snag": {
+            const canReveal =
+                card.result.kind === "held" ||
+                card.result.example.spots.length === 2 ||
+                earlierAuthors(cards.slice(0, index)).length > 1
+            return (
+                <SnagBreak
+                    card={card}
+                    onChange={actions ? () => actions.change(card.author) : undefined}
+                    onReveal={actions && canReveal ? () => actions.reveal(card.author) : undefined}
+                />
+            )
+        }
+        case "history":
+            return (
+                <QrReveal
+                    author={card.author}
+                    onNext={actions ? () => actions.life(card.author) : undefined}
+                />
+            )
+        case "life":
+            return (
+                <CardFlip
+                    author={card.author}
+                    onDone={actions ? () => actions.finish(card.author) : undefined}
+                />
+            )
+    }
+}
 
 export function TornQrLab() {
-    const navigate = useNavigate()
-    const [state, setState] = useState<State>(() => startFlow(firstEra))
-    const [draft, setDraft] = useState(blankDraft)
-    const [invention, setInvention] = useState<QrInvention>()
-    const [pending, setPending] = useState<{ outcome: Outcome; found: Found }>()
-    const [revealPlayed, setRevealPlayed] = useState(false)
-
-    const onResume = useCallback((saved: TornQrDraft, resumed: Resumed) => {
-        setDraft(saved.invent)
-        setRevealPlayed(saved.revealPlayed ?? false)
-        setInvention(resumed.invention)
-        setState(resumed.state)
-    }, [])
-    useSavedDraft({ state, draft, invention, revealPlayed }, onResume)
-
-    const dispatch = useCallback((event: FlowEvent<Outcome, Found>) => {
-        if (event.type === "reveal") setRevealPlayed(false)
-        setState((current) => {
-            const next = transition(current, event)
-            if (!next.ok) throw new Error(next.reason)
-            return next.state
-        })
-    }, [])
-
-    const lines = [
-        ...yourRows(draft),
-        ...(invention ? [`Sends ${invention.codewordLength} bits for every 4`] : [])
-    ]
-
-    const attack = (rule: QrRule, era: number, event: FlowEvent<Outcome, Found>) => {
-        const made = createInvention(rule)
-        if (made.kind !== "valid") return
-        const outcome = arsenal.attack(made.invention, era)
-        const found = recognize(made.invention, families)
-        setInvention(made.invention)
-        setPending({ outcome, found })
-
-        dispatch(event)
-        if (outcome.kind === "survived") dispatch({ type: "judge", outcome, found })
-    }
-
-    const era = "era" in state ? state.era : firstEra
-
-    const reveal = () => dispatch({ type: "reveal" })
-
-    switch (state.stage) {
-        case "opening":
-            return <ScenePlayer timeline={open} onClose={() => dispatch({ type: "begin" })} />
-        case "inventing":
-            return (
-                <QrInvent
-                    draft={draft}
-                    lastSent={invention?.rule}
-                    era={String(era)}
-                    knows={knowsAt(era)}
-                    onChange={setDraft}
-                    onSend={(rule) => attack(rule, era, { type: "submit" })}
-                />
-            )
-        case "attacking":
-            return (
-                <AttackingView
-                    outcome={pending?.outcome}
-                    cruxFor={cruxFor}
-                    onClose={() => pending && dispatch({ type: "judge", ...pending })}
-                />
-            )
-        case "judged":
-            if (!invention) return null
-            return (
-                <JudgedView
-                    outcome={state.outcome}
-                    found={state.found}
-                    invention={invention}
-                    lines={lines}
-                    era={era}
-                    onRepair={() => dispatch({ type: "repair" })}
-                    onNext={(year) =>
-                        attack(invention.rule, year, { type: "advanceEra", era: year })
-                    }
-                    onReveal={reveal}
-                />
-            )
-        case "revealing":
-            return (
-                <RevealingView
-                    found={state.found}
-                    lines={lines}
-                    invention={invention}
-                    played={revealPlayed}
-                    onPlayed={() => setRevealPlayed(true)}
-                    onReplay={() => setRevealPlayed(false)}
-                    onApply={() => dispatch({ type: "apply" })}
-                />
-            )
-        case "applying":
-            if (!invention) return null
-            return (
-                <QrLife
-                    invention={invention}
-                    onDone={() => {
-                        markLabCompleted("torn-qr")
-                        dispatch({ type: "finish" })
-                        void navigate({ to: "/" })
-                    }}
-                    onRetry={() => {
-                        setInvention(undefined)
-                        setState({ stage: "inventing", era: firstEra, attempts: 0 })
-                    }}
-                />
-            )
-        case "finished":
-            return null
-    }
+    const actions = useQrTrail()
+    return (
+        <Screen className="qr-lab" top={<LabTopBar title={opening.title} />}>
+            <Trail
+                cards={actions.cards}
+                describe={describe}
+                pastLabel={trail}
+                ready={actions.ready}
+                renderCard={(card, index, mode) => (
+                    <Content
+                        card={card}
+                        index={index}
+                        cards={actions.cards}
+                        actions={mode === "active" && actions.ready ? actions : undefined}
+                    />
+                )}
+            />
+        </Screen>
+    )
 }

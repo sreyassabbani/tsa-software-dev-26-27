@@ -35,6 +35,13 @@ export const hamming = {
     label: "Hamming (1950), Bell System Technical Journal 29(2), pp. 147–160"
 } as const
 
+/** The groups in Hamming's seven-position example, expressed as message positions 1–4. */
+export const hammingPaperGroups = [
+    [1, 2, 4],
+    [1, 3, 4],
+    [2, 3, 4]
+] as const
+
 export const reedSolomon = {
     by: "Irving S. Reed and Gustave Solomon",
     year: 1960,

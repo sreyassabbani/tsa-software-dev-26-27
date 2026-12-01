@@ -455,7 +455,13 @@ async function checkTornQr(page) {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto("/")
     await page.getByRole("link", { name: "Why does this QR code scan? Start" }).click()
-    await page.getByRole("link", { name: "Why does this QR code scan? Start" }).click()
+    await page.waitForURL("/tracks/qr-codes")
+    await page
+        .getByRole("list", { name: "Questions" })
+        .getByRole("link", {
+            name: "Why does this QR code scan? Start"
+        })
+        .click()
     await page.waitForURL("/labs/torn-qr")
     const active = page.locator("article[data-active]")
     const action = (name) => active.getByRole("button", { name, exact: true })
@@ -483,11 +489,17 @@ async function checkTornQr(page) {
         .getByRole("group", { name: "Phone sees" })
         .getByRole("button", { name: "Square 5, 1" })
         .press("Space")
-    await active.getByText("More than one match", { exact: true }).waitFor()
-    await action("Keep this smudge").press("Enter")
+    await active.getByText("Something changed. Which square?", { exact: true }).waitFor()
+    assert.equal(
+        await active.getByRole("list", { name: "Possible squares" }).getByRole("listitem").count(),
+        5
+    )
     await action("Where would this fail?").press("Enter")
     await heading("Here’s where it fails").waitFor()
-    await active.getByText("One changed square was enough.").waitFor()
+    await active
+        .getByText("You spotted one weak spot. This smudge does something different.")
+        .waitFor()
+    await active.getByText("Read it wrong without noticing").waitFor()
     await page.reload()
     await heading("Here’s where it fails").waitFor()
     await action("Can I change what I send?").press("Enter")
@@ -508,11 +520,19 @@ async function checkTornQr(page) {
         await added.getByRole("combobox").selectOption("odd")
     }
     await action("What would these steps do?").press("Enter")
+    await active
+        .getByRole("group", { name: "Phone sees" })
+        .getByRole("button", { name: /^Square 7,/ })
+        .press("Space")
+    await active.getByText("Found and fixed square 7").waitFor()
     await action("Where would this fail?").press("Enter")
     await heading("Here are your earlier smudges").waitFor()
-    assert.equal(await active.getByText("Fixed", { exact: true }).count(), 2)
+    assert.equal(await active.getByText("Fixed", { exact: true }).count(), 1)
+    assert.equal(await active.getByText("Still breaks", { exact: true }).count(), 1)
     await action("Where would this fail now?").press("Enter")
-    await active.getByText("Every one-square smudge held up, so I tried two.").waitFor()
+    await active
+        .getByText("Every one-square smudge held up. Here’s another two-square smudge.")
+        .waitFor()
     await action("Who worked on this first?").press("Enter")
     await heading("You found Hamming’s idea").waitFor()
     await action("Where else would this work?").press("Enter")
@@ -520,11 +540,15 @@ async function checkTornQr(page) {
     await active.getByRole("button", { name: /^Square 7,/ }).press("Space")
     await action("Which card does my idea find?").press("Enter")
     await active.getByText("Your idea found card 7.").waitFor()
-    await action("Can I try another question?").press("Enter")
+    await page.reload()
+    await active.getByText("Your idea found card 7.").waitFor()
+    await active.getByRole("link", { name: "What comes after this?" }).press("Enter")
+    await page.waitForURL("/tracks/qr-codes")
     await page.getByRole("link", { name: /Why does this QR code scan\? Done/ }).waitFor()
+    await page.getByRole("progressbar", { name: /^1 of / }).waitFor()
     await page.emulateMedia({ reducedMotion: "no-preference" })
     console.log(
-        "Offline QR: cached words, hand-built repair, same smudges rerun, inventor and card flip"
+        "Offline QR: noticed and missed flips, hand-built repair, inventor, saved card flip and map progress"
     )
 }
 

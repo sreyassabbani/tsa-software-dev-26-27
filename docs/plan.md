@@ -2,18 +2,25 @@
 
 What we're building now, what's cut, and which issues can run at the same time. Updated 2026-11-29. The previous plan is in git history.
 
-## Handoff (2026-11-30, afternoon)
+## Handoff (2026-11-30, evening)
 
 **Start here if you're picking up work.** Run it with `devenv shell -- bun run dev` and open http://127.0.0.1:3000. The rules for every change are in [AGENTS.md](../AGENTS.md); read rules 10–15 before touching any screen.
 
 **On main and working** (612 tests, offline check passes):
-- **Start page:** Snag's hero ("Every famous idea started as a plain sentence."), seven illustrated question cards (only group decisions is live), and the "Write yours" sheet. Returning visitors also see Snag's welcome line, XP, level, streak, Snag's score and "Your ideas".
+- **Start page:** Snag's hero ("Every famous idea started as a plain sentence."), seven illustrated question cards, each naming the field it leads to (only group decisions is live), and the "Write yours" sheet. Every card opens its **field map** (`/tracks/<id>`): isometric tiles from the everyday question to the field's famous idea (data: `labs/pathways/tracks.ts`). Returning visitors also see Snag's welcome line, XP, level, streak, Snag's score and "Your ideas".
 - **The dinner lab** (`/labs/fair-elections`): a gut pick, then a sentence; the read-back plays one step at a time on the ballots; Snag's objection; repair, with earlier groups rerun; Borda's words; both of your rules on the real 2016 Cy Young ballots. Every word is in `app/labs/fair-elections/script.ts`.
 - **Profile** (`/you`): the "demo account" field, real stats, and **Start over** (wipes the device, with undo). Use it between judges.
 - **Look:** Host Grotesk, tactile buttons, color by owner (blue yours, coral Snag's, gold history), Lucide icons plus our three custom ones, light theme only. Spec: [visual.md](software-dev/visual.md).
 - **Judging prep:** [presentation](software-dev/presentation.md), [code questions drill](software-dev/code-questions.md), [test report](software-dev/test-report.md), [user-test kit](software-dev/user-tests.md), and the demo recorder (`bun run record:demo` → `recordings/dinner-demo.webm`).
 
-**In flight:** the secret-message lab (#47), being built by Aarav's agent on `feat/secret-lab` (draft PR #48). Its reveal lines wait for the source checks (#46).
+**Building next: the first question in each field.** Each issue stands alone and is written to be pasted into an agent. Read [the lab playbook](lab-playbook.md) first: it says what must stay true and what's yours to invent. These can all run at the same time, one person each:
+- #47: secret messages (Aarav, draft PR #48)
+- #53: QR codes (rebuild on the existing `labs/torn-qr` engine)
+- #54: search ranking (rebuild on `labs/ranking-web`, which needs a translator)
+- #31: cooking · #30: claps · #39: treatment (new engines; earlier designs in `docs/pathways/`)
+- #55: hints from a live model (GPT-6.1 Terra) when a sentence can't be read; also makes Terra the demo's translator
+
+The other questions on each map stay "Coming soon". Build more only if time allows after these.
 
 **Open, for people (not agents):**
 - #46: verify six sources in a real browser (secret-message script).
@@ -22,7 +29,7 @@ What we're building now, what's cut, and which issues can run at the same time. 
 - #18: rehearse on the judging MacBook and the actual iPhone (`bun run phone`). Live translation needs `TRANSLATOR_ADAPTERS` set on the MacBook; `serve` and `phone` start with no model.
 - #19: the intraschool packet and AI reflection (recording script done in #50).
 
-**On hold** (`later`): the map of where your ideas work (#45), and the designed labs #30–#32 and #37–#40. Build them after #47, one at a time, each from a script edited to the dinner script's standard.
+**On hold:** the map of where your ideas work (#45). Closed as not this season: #32, #37, #38 and #40.
 
 ## What changed
 

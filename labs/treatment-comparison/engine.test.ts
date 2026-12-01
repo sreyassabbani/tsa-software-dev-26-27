@@ -62,7 +62,12 @@ describe("treatment comparison", () => {
                     ).toBe(false)
                 }
             }
-        for (const check of checks) expect(methodNames.test(check.label)).toBe(false)
+        for (const check of checks) {
+            // Cover any future pre-reveal descriptions as well as today's labels.
+            for (const value of Object.values(check)) {
+                if (typeof value === "string") expect(methodNames.test(value)).toBe(false)
+            }
+        }
     })
     test("branches use the same rule", () => {
         expect(runBranch(balanced, "crops").result?.estimate).toBe(2)

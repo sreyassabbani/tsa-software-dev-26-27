@@ -1,7 +1,7 @@
 import { evaluateClaps } from "./evaluate"
 import type { ClapRule } from "./rule"
 import { findUnevenWindows } from "./windows"
-export type ClapFamilyId = "balanced" | "fixed-origin" | "clumped" | "partial"
+export type ClapFamilyId = "balanced" | "grouping" | "fixed-origin" | "clumped" | "partial"
 export function recognizeClaps(rule: ClapRule): readonly ClapFamilyId[] {
     let balanced = true
     let origin = true
@@ -20,6 +20,7 @@ export function recognizeClaps(rule: ClapRule): readonly ClapFamilyId[] {
         }
     return [
         ...(balanced ? ["balanced" as const] : ["clumped" as const]),
-        ...(origin ? ["fixed-origin" as const] : [])
+        ...(origin ? ["fixed-origin" as const] : []),
+        ...(balanced && rule.kind === "pair" ? ["grouping" as const] : [])
     ]
 }

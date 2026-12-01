@@ -4,6 +4,7 @@
  * the browser both use these, so nothing here may be server-only.
  */
 import type { LabId, Translation } from "../../engine/translation"
+import { clapPatterns } from "./clap-patterns"
 import type { LabReadings } from "./client"
 import { fairElections } from "./fair-elections"
 import { secretMessages } from "./secret-messages"
@@ -30,6 +31,7 @@ export type LabTranslator<Lab extends LabId = LabId> = {
 export type LabTranslators = { readonly [Lab in LabId]?: LabTranslator<Lab> }
 
 export const labTranslators: LabTranslators = {
+    "clap-patterns": clapPatterns,
     "secret-messages": secretMessages,
     "torn-qr": tornQr,
     "fair-elections": fairElections

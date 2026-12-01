@@ -60,3 +60,19 @@ describe("clap instructions", () => {
         expect(recognizeClaps(rule({ kind: "stride", start: 0, every: 3 }))).toContain("partial")
     })
 })
+
+test("branch evidence measures the line and compares rotations", () => {
+    const result = runBranch(rule({ kind: "rounded", rounding: "floor", offset: 0 }), branches[0])
+    expect(result.trace.kind).toBe("played")
+    if (result.lineError) {
+        expect(result.matchesRhythm).toBe(true)
+        expect(result.lineError).toHaveLength(9)
+        expect(result.lineError[8]).toBe(0)
+    } else throw new Error("expected evidence")
+})
+
+test("recognition distinguishes grouping and fixed origin", () => {
+    expect(recognizeClaps(rule({ kind: "pair" }))).toContain("grouping")
+    expect(recognizeClaps(rule({ kind: "counter", start: 0 }))).not.toContain("grouping")
+    expect(recognizeClaps(rule({ kind: "counter", start: 0 }))).toContain("fixed-origin")
+})

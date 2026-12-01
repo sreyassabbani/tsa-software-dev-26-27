@@ -181,3 +181,18 @@ test("QR hints ask about the learner’s marks without supplying a move", () => 
         })
     }
 })
+
+test("clap hints do not name methods or introduce moves", () => {
+    for (const { sentence, ...example } of hintLabs["clap-patterns"].notes.examples ?? []) {
+        expect(readHint("clap-patterns", example, sentence).kind).toBe("hint")
+    }
+    for (const hint of [
+        "Would Bjorklund help?",
+        "Could you pair the groups?",
+        "What if you round down?"
+    ]) {
+        expect(
+            readHint("clap-patterns", { ...noHint, kind: "hint", hint }, "Make a sound")
+        ).toEqual(noHint)
+    }
+})

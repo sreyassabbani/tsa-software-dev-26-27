@@ -1,4 +1,5 @@
 import type { LabId } from "../../engine/translation"
+import { methodNames as clapNames } from "../../labs/clap-patterns/method-names.fixtures"
 import { hintGiveawayNames as dinnerNames } from "../../labs/fair-elections/method-names.fixtures"
 import { methodNames as secretNames } from "../../labs/secret-messages/method-names.fixtures"
 import { methodNames as qrNames } from "../../labs/torn-qr/method-names.fixtures"
@@ -16,6 +17,39 @@ type HintLab = {
 }
 
 export const hintLabs: Record<LabId, HintLab> = {
+    "clap-patterns": {
+        notes: {
+            situation: "The student is spreading claps over a repeating beat.",
+            examples: [
+                {
+                    sentence: "clap every few beats",
+                    hint: "How many beats apart would your claps be?",
+                    understood: [],
+                    unclear: ["few"]
+                },
+                {
+                    sentence: "leave some space",
+                    hint: "How much space would you leave?",
+                    understood: [],
+                    unclear: ["some space"]
+                },
+                {
+                    sentence: "start somewhere",
+                    hint: "Where would you start?",
+                    understood: [],
+                    unclear: ["somewhere"]
+                }
+            ]
+        },
+        names: clapNames,
+        moves: [
+            /\bevery\b|\bstride\b/i,
+            /\bgaps?\b|\bspaces?\b/i,
+            /\bcounter\b|\badd\b|\bsubtract\b|\bthreshold\b/i,
+            /\bround\w*\b|\bfloor\b|\bceil\w*\b/i,
+            /\bpairs?\b|\bgroup\w*\b/i
+        ]
+    },
     "fair-elections": {
         notes: dinnerHintNotes,
         names: dinnerNames,

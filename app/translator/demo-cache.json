@@ -4,7 +4,15 @@
             "kind": "readings",
             "readings": [
                 {
-                    "steps": [{ "kind": "move", "amount": { "kind": "fixed", "by": 3 } }]
+                    "steps": [
+                        {
+                            "kind": "move",
+                            "amount": {
+                                "kind": "fixed",
+                                "by": 3
+                            }
+                        }
+                    ]
                 }
             ]
         },
@@ -658,6 +666,40 @@
         "i would add a tiny square": {
             "kind": "needs-detail",
             "detail": "bit-meaning"
+        }
+    },
+    "clap-patterns": {
+        "place each clap at its share of the loop rounded down": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "kind": "rounded",
+                    "rounding": "floor",
+                    "offset": 0
+                }
+            ]
+        },
+        "clap on the first beat then every three beats": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "kind": "stride",
+                    "start": 0,
+                    "every": 3
+                }
+            ]
+        },
+        "start a counter at zero add the number of claps each beat and clap when it reaches the number of beats then subtract the number of beats": {
+            "kind": "readings",
+            "readings": [
+                {
+                    "kind": "counter",
+                    "start": 0,
+                    "add": "claps",
+                    "threshold": "beats",
+                    "subtract": "beats"
+                }
+            ]
         }
     }
 }

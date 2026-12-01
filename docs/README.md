@@ -1,11 +1,12 @@
 # Docs
 
-- [plan.md](plan.md): what we're building now, what's cut, and which issues can run at the same time. Start here if you're picking up work.
+- [plan.md](plan.md): what we're building now, what's cut, and who does what. Start here.
+- [lab-playbook.md](lab-playbook.md): how to build a lab: what must stay true, what's yours to invent, and the explore and break-it prompts.
+- [software-dev/dinner-script.md](software-dev/dinner-script.md): how the dinner lab's words were written; the model for every lab's script.
 - [roadmap.md](roadmap.md): the concept, the labs, who it's for, prior art and the release plan.
 - [invent-in-your-words.md](invent-in-your-words.md): how learners invent without a menu: the ideas behind it, the translator, edge cases and the build order.
 - [software-dev/README.md](software-dev/README.md): how the event is judged, line by line against the rating form. Start here.
 - [software-dev/intraschool-submission-plan.md](software-dev/intraschool-submission-plan.md): the Google Docs outline, whiteboard drawings, and demo video plan.
-- [lesson-design.md](lesson-design.md): the longer paper lectures and unlabeled challenge drafts.
 - [software-dev/spec.md](software-dev/spec.md): the lab contract, the Georgia State labs, screens, features and the first build.
 - [software-dev/presentation.md](software-dev/presentation.md): the seven minutes around the dinner lab, the three-minute version, expected questions, the table, and rehearsal.
 - [software-dev/code-questions.md](software-dev/code-questions.md): the cold-pick drill: the files judges are likely to pick, what each does, and questions to practice.

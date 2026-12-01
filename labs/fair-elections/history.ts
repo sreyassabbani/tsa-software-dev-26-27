@@ -96,12 +96,15 @@ export const wareExcerpt = {
     label: "Read Appendix M, p. 356"
 } as const
 
+// Essai (1785), p. 126, read on the archive.org scan. Our translation of
+// "si on les compare deux à deux"; the full passage is on archive/primary-source-quotes.
 export const condorcetExcerpt = {
     by: condorcet.by,
-    year: 1793,
-    quote: "Each voter should express their full preference by comparing all the candidates two at a time.",
-    source: "https://fr.wikisource.org/wiki/Plan_de_constitution%2C_pr%C3%A9sent%C3%A9_%C3%A0_la_Convention_nationale_les_15_et_16_f%C3%A9vrier_1793/Exposition_des_principes_et_des_motifs_du_plan_de_constitution",
-    label: "Read the original French"
+    year: 1785,
+    quote: "… ranking the candidates by worth, if one compares them two by two …",
+    source: "https://archive.org/details/essaisurlapplica00cond/page/n325",
+    translationCredit: "Our translation",
+    label: "Read the original French, p. 126"
 } as const
 
 export const approvalExcerpt = {

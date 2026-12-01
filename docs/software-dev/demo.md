@@ -50,7 +50,7 @@ Reinstall after every change we want in the demo. An update reaches an installed
 
 ## Between judges and between rounds
 
-- **Rehearsed cached sentences** (in `app/translator/demo-cache.json`, no API credentials needed; see [lab-track.md](lab-track.md) for the full scripted walkthroughs):
+- **Rehearsed cached sentences** (in `app/translator/demo-cache.json`, no API credentials needed):
   - **The dinner lab (`/labs/fair-elections`), the main demo:** `"whichever place gets the most first choices"` (picks Pizza; the objection shows Tacos beating Pizza 4–3); `"give 2 points for first, 1 for second"` (picks Thai 9–6–6; fixes the first group); `"drop the place with the fewest first choices and repeat"`; `"the place that beats every other place head to head"` (asks what happens when nobody does); `"pick the place nobody hates, ties by alphabet"` (two readings side by side); `"Go wherever the fewest people put it last"`. The offline check walks all six. The script is in [presentation.md](presentation.md#040340--the-demo-b-with-the-judge).
   - **Telegram (`/labs/telegram`):** `"move every letter one forward"` (1 reading; Al-Kindi breaks in 873); `"shift each letter by its place"` (2 readings to compare side by side); `"use the word lemon. each of its letters says how far to shift (a=0), and repeat the word"` (survives 1586, falls in 1863).
   - **Torn QR (`/labs/torn-qr`):** `"send it three times"` (2 readings: repeat each bit vs. resend whole message; survives 1 bit flip in 1947, breaks on 2 flips in 1960); `"add one more bit so the total number of 1s is always even"` (1 reading, 5-bit even parity).

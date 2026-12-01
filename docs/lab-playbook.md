@@ -37,6 +37,8 @@ Everything else. Please don't make your lab a reskin of the dinner lab.
 
 The only test is whether it's a good lesson: a stranger gets stuck in a useful way, has an idea, and feels the reveal land.
 
+**Build it as if it's the one we demo.** We'll show the two best labs to judges, picked once they exist, so every lab is built to that standard: polished in every respect, and nothing in it there for show. A feature earns its place by making the story or the lesson work better, never because it sounds impressive. Think divergently, then cut hard.
+
 ## How to build one well
 
 1. **Explore before building.** Run the *explore* prompt below with an Opus 5.5 (or similar) agent. You want three or more genuinely different interaction ideas, each sketched as a quick HTML mock or ASCII, then a pick with reasons. Throw away the obvious one if a better one appears.
@@ -62,7 +64,7 @@ The only test is whether it's a good lesson: a stranger gets stuck in a useful w
 
 ## Five people on one `main`
 
-Everyone pushes to `main`, and a few files are touched by every lab: `labs/pathways/tracks.ts`, `app/routes/index.tsx` (making your card live), `scripts/check-offline.mjs`, `app/translator/demo-cache.json`, the translator registry in `app/translator/labs.ts`, and the generated `app/routeTree.gen.ts`. Keep your edits there small and additive (append your entry, don't reorder), run `git pull --rebase` before every push, and commit often. If `routeTree.gen.ts` conflicts, take either side and let the dev server regenerate it.
+Everyone pushes to `main`. If the shared kit, the start page or another shared piece would make your lab better, improve it: creative freedom beats tidy diffs. Just `git pull --rebase` before every push, commit often, and say in your issue when you change something other labs use. If `app/routeTree.gen.ts` conflicts, take either side and let the dev server regenerate it.
 
 ## The dinner lab, as a worked example
 

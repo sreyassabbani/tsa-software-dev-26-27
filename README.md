@@ -4,7 +4,7 @@ Our entry for the TSA High School Software Development event ([prompt](SOFTWARE_
 
 **Where it stands:** Reframe lets you write how you'd solve an everyday problem in one plain sentence, then watch that sentence run on data you can see. Snag, the app's critic, looks for a case where your idea goes wrong. You fix it, and only then learn who had the same idea first.
 
-The lab we show is **"Where should we eat?"** (Fair Elections). Seven friends rank three restaurants. You say how they should decide. The engine reads your sentence back as numbered steps and plays them on the ballots. Then it shows you a new group where your rule upsets most of the friends. Every group you've seen stays as a check that reruns after each change. It ends with your rule, unchanged, counting the real 2016 American League Cy Young ballots. The home page offers this lab as the live question. The other built labs still have their own routes (below).
+The lab we show is **"Where should we eat?"** (Fair Elections). Seven friends rank three restaurants. You say how they should decide. The engine reads your sentence back as numbered steps and plays them on the ballots. Then it shows you a new group where your rule upsets most of the friends. Every group you've seen stays as a check that reruns after each change. It ends with your rule, unchanged, counting the real 2016 American League Cy Young ballots. The start page offers seven everyday questions, each opening a map of its field; five more labs are being built now (see the plan).
 
 - What we're building now, and what's cut: [docs/plan.md](docs/plan.md); how the lab should feel: [docs/interaction.md](docs/interaction.md)
 - How it's judged, and where the 160 points are: [docs/software-dev/README.md](docs/software-dev/README.md)
@@ -13,18 +13,19 @@ The lab we show is **"Where should we eat?"** (Fair Elections). Seven friends ra
 - How we build: [AGENTS.md](AGENTS.md); known gaps: [TODO.md](TODO.md); what we test and the latest results: [test report](docs/software-dev/test-report.md)
 - All docs: [docs/](docs/README.md)
 
-## Run it
+## Getting started
+
+1. Install [Nix with devenv](https://devenv.sh/getting-started/), or just Node 24 and [Bun](https://bun.sh) (then drop `devenv shell --` from the commands below).
+2. `devenv shell -- bun install`, then `devenv shell -- bun run dev` and open http://127.0.0.1:3000. `/dev` is the component gallery.
+3. Optional: sign in to [OpenCode](https://opencode.ai) with an OpenAI account so new sentences are read live by GPT-6.1 Terra. Without it, the labs use their rehearsed sentences and the by-hand route.
+4. To build a lab, read [docs/lab-playbook.md](docs/lab-playbook.md) and take an issue from [docs/plan.md](docs/plan.md). The playbook's prompts work in Claude Code or Codex.
 
 ```sh
-devenv shell -- bun install
-devenv shell -- bun run dev    # http://127.0.0.1:3000; /dev is the component gallery
-devenv shell -- bun run serve  # production LAN server for the judging table
-devenv shell -- bun run ci     # lint, type check, engine & lab tests, production build
-devenv shell -- bun run check:offline   # build, then walk the dinner lab offline in Chromium
+devenv shell -- bun run ci              # lint, type check, tests, production build
+devenv shell -- bun run check:offline   # build, then walk the labs offline in Chromium
+devenv shell -- bun run serve           # production LAN server for the judging table
+devenv shell -- bun run phone           # HTTPS on our tailnet so a phone can install it
 ```
-
-No Nix? Install Node 24 and Bun, then run the same commands without `devenv shell --` (devenv only provides those two).
-
 
 ## Code tour
 

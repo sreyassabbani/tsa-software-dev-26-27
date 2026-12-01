@@ -104,33 +104,6 @@ try {
         await afterSteps.waitFor()
         await readingProof.getByRole("button", { name: "Can Maya get my note back?" }).waitFor()
         console.log("Offline cached reading survives reload: /labs/telegram")
-        for (const [path, sentence, input, request] of [
-            [
-                "/labs/torn-qr",
-                "send it three times",
-                "Tell your friend what you’ll send",
-                "Read it back"
-            ]
-        ]) {
-            await readingProof.goto(path)
-            await readingProof.getByRole("button", { name: "Skip", exact: true }).click()
-            const text = readingProof.getByLabel(input)
-            await text.fill(sentence)
-            await readingProof.getByRole("button", { name: request }).click()
-            const send = readingProof.getByRole("button", { name: "Send it", exact: true })
-            if (path === "/labs/torn-qr") {
-                const firstReading = readingProof.getByRole("button", { name: "I meant way 1" })
-                await firstReading.waitFor()
-                assert.equal(await send.isEnabled(), false)
-                await firstReading.click()
-            }
-            const ready = send.and(readingProof.locator(":enabled"))
-            await ready.waitFor()
-            await readingProof.reload()
-            await ready.waitFor()
-            assert.equal(await text.inputValue(), sentence)
-            console.log(`Offline cached reading survives reload: ${path}`)
-        }
         // Leave the later by-hand exercises with fresh drafts.
         await readingProof.goto("/")
         await readingProof.evaluate(() => {
@@ -263,7 +236,6 @@ try {
         )
         console.log("Offline Secret Messages: unreadable → linked → revised → archive")
         const workbenches = [
-            ["/labs/torn-qr", "What will you send so a smudge can’t fool your friend?"],
             ["/labs/shorter-messages", "Give each letter its bits"],
             ["/versus", "How will you scramble it?"]
         ]
@@ -302,61 +274,16 @@ try {
         console.log(
             "Offline workbenches and the secret note: 320px phone, tablet, landscape and desktop"
         )
-        await page.goto("/labs/torn-qr")
-        // The layout pass above left an empty draft, so the lab resumes without its opening.
-        const sendBits = page.getByRole("button", { name: "Send it", exact: true })
-        assert.equal(await sendBits.isEnabled(), false)
-        const words = page.getByLabel("Tell your friend what you’ll send")
-        await words.fill("say every bit three times")
-        await page.getByRole("button", { name: "Read it back" }).click()
-        await page.getByText(/We couldn’t read that rule right now/).waitFor()
-        const asked = (message) =>
-            page.getByLabel(`Write what you’d send for the message ${message}`)
-        const checkIt = page.getByRole("button", { name: "Check it" })
-        await asked("1011").fill("111000111111")
-        await checkIt.click()
-        await asked("0110").fill("000111")
-        await page.reload()
-        assert.equal(await asked("0110").inputValue(), "000111")
-        await page.getByRole("list", { name: "What you wrote" }).getByText("111000111111").waitFor()
-        await asked("0110").fill("000111111000")
-        await checkIt.click()
-        const readBack = page.getByRole("heading", { name: "Here’s what you’ll send" })
-        await readBack.waitFor()
-        await page.reload()
-        await readBack.waitFor()
-        await page.getByRole("button", { name: "Or describe it in words" }).click()
-        assert.equal(await words.inputValue(), "say every bit three times")
-        await sendBits.click()
-        const harder = page.getByRole("button", { name: "Now flip two at once" })
-        await harder.waitFor()
-        await page.reload()
-        await harder.click()
-        const skip = page.getByRole("button", { name: "Skip", exact: true })
-        await skip.waitFor()
-        // Leaving during the attack shows no verdict on return.
-        await page.reload()
-        await readBack.waitFor()
-        const repairBits = page.getByRole("button", { name: "Repair it", exact: true })
-        assert.equal(await repairBits.count(), 0)
-        await sendBits.click()
-        await skip.click()
-        await repairBits.waitFor()
-        await page.reload()
-        await repairBits.click()
-        await page.getByText("That works the same way as before.").waitFor()
-        console.log(
-            "Offline Torn QR: words and examples survive reload, attacked twice, no verdict replayed"
-        )
         await page.goto("/labs/shorter-messages")
         await page.getByLabel("Code for E", { exact: true }).fill("101")
         await page.reload()
         assert.equal(await page.getByLabel("Code for E", { exact: true }).inputValue(), "101")
         console.log("Offline drafts: compression code survives reload")
         await checkDinner(page)
+        await checkTornQr(page)
         const printVisit = await page.goto("/print/torn-qr")
         assert.ok(printVisit?.fromServiceWorker(), "Expected offline /print/torn-qr")
-        await page.getByRole("heading", { name: "Torn QR prop" }).waitFor()
+        await page.getByRole("heading", { name: "Try a smudge on paper" }).waitFor()
         const printReload = await page.reload()
         assert.ok(printReload?.fromServiceWorker(), "Expected offline reload for /print/torn-qr")
         // `all()` doesn't wait, so counting straight after a reload could see half a page.
@@ -457,6 +384,108 @@ try {
     }
 } finally {
     await server.close()
+}
+
+async function checkTornQr(page) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/")
+    await page.getByRole("link", { name: "Why does this QR code scan? Start" }).click()
+    await page.waitForURL("/tracks/qr-codes")
+    await page
+        .getByRole("list", { name: "Questions" })
+        .getByRole("link", {
+            name: "Why does this QR code scan? Start"
+        })
+        .click()
+    await page.waitForURL("/labs/torn-qr")
+    const active = page.locator("article[data-active]")
+    const action = (name) => active.getByRole("button", { name, exact: true })
+    const heading = (name) => active.getByRole("heading", { name, exact: true })
+    const headingTitle = "Why does this QR code scan?"
+    await heading(headingTitle).waitFor()
+    for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 844 })
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    const opening = active.getByRole("textbox")
+    await opening.fill("send it three times")
+    await action("What would the phone read?").press("Enter")
+    await heading("I can read that 2 ways").waitFor()
+    await page.reload()
+    await action("Can I edit my words?").press("Enter")
+    assert.equal(await active.getByRole("textbox").inputValue(), "send it three times")
+    await active
+        .getByRole("textbox")
+        .fill("add one square that is 1 if there are an odd number of 1s")
+    await action("What would this change?").press("Enter")
+    await heading("Here’s what your idea sends").waitFor()
+    await active
+        .getByRole("group", { name: "Phone sees" })
+        .getByRole("button", { name: "Square 5, 1" })
+        .press("Space")
+    await active.getByText("Something changed. Which square?", { exact: true }).waitFor()
+    assert.equal(
+        await active.getByRole("list", { name: "Possible squares" }).getByRole("listitem").count(),
+        5
+    )
+    await action("Where would this fail?").press("Enter")
+    await heading("Here’s where it fails").waitFor()
+    await active
+        .getByText("You spotted one weak spot. This smudge does something different.")
+        .waitFor()
+    await active.getByText("Read it wrong without noticing").waitFor()
+    await page.reload()
+    await heading("Here’s where it fails").waitFor()
+    await action("Can I change what I send?").press("Enter")
+    await action("Can I build it by hand?").press("Enter")
+    await action("Remove step 1").press("Enter")
+    for (const [i, group] of [
+        [1, [1, 2, 3]],
+        [2, [1, 2, 4]],
+        [3, [1, 3, 4]]
+    ]) {
+        await action("Add a square").press("Enter")
+        const added = active.getByRole("group", { name: `Extra square ${i}` })
+        for (const position of group) {
+            await added
+                .getByRole("button", { name: `Use message square ${position}` })
+                .press("Space")
+        }
+        await added.getByRole("combobox").selectOption("odd")
+    }
+    await action("What would these steps do?").press("Enter")
+    await active
+        .getByRole("group", { name: "Phone sees" })
+        .getByRole("button", { name: /^Square 7,/ })
+        .press("Space")
+    await active.getByText("Found and fixed square 7").waitFor()
+    await action("Where would this fail?").press("Enter")
+    await heading("Here are your earlier smudges").waitFor()
+    assert.equal(await active.getByText("Fixed", { exact: true }).count(), 1)
+    assert.equal(await active.getByText("Still breaks", { exact: true }).count(), 1)
+    await action("Where would this fail now?").press("Enter")
+    await active
+        .getByText("Every one-square smudge held up. Here’s another two-square smudge.")
+        .waitFor()
+    await action("Who worked on this first?").press("Enter")
+    await heading("You found Hamming’s idea").waitFor()
+    await action("Where else would this work?").press("Enter")
+    await action("Can my friend flip one?").press("Enter")
+    await active.getByRole("button", { name: /^Square 7,/ }).press("Space")
+    await action("Which card does my idea find?").press("Enter")
+    await active.getByText("Your idea found card 7.").waitFor()
+    await page.reload()
+    await active.getByText("Your idea found card 7.").waitFor()
+    await active.getByRole("link", { name: "What comes after this?" }).press("Enter")
+    await page.waitForURL("/tracks/qr-codes")
+    await page.getByRole("link", { name: /Why does this QR code scan\? Done/ }).waitFor()
+    await page.getByRole("progressbar", { name: /^1 of / }).waitFor()
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    console.log(
+        "Offline QR: noticed and missed flips, hand-built repair, inventor, saved card flip and map progress"
+    )
 }
 
 async function checkDinner(page) {

@@ -4,11 +4,18 @@ import { SideBySide } from "./rule-evidence"
 export type RevealCardProps = {
     yours: ReactNode
     yoursLabel?: string
+    theirWork?: ReactNode
     inventor: ({ name: string; year: number } | { label: string }) & { words?: string }
     source: { href: string; label?: string; translationCredit?: string }
 }
 
-export function RevealCard({ yours, yoursLabel = "You wrote", inventor, source }: RevealCardProps) {
+export function RevealCard({
+    yours,
+    yoursLabel = "You wrote",
+    theirWork,
+    inventor,
+    source
+}: RevealCardProps) {
     return (
         <SideBySide
             left={
@@ -35,6 +42,7 @@ export function RevealCard({ yours, yoursLabel = "You wrote", inventor, source }
                             <q>{inventor.words}</q>
                         </blockquote>
                     ) : null}
+                    {theirWork}
                     <a
                         href={source.href}
                         className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"

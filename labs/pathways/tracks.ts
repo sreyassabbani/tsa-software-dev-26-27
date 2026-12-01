@@ -142,7 +142,7 @@ export const tracks: readonly Track[] = [
                 id: "smudge",
                 title: "Why does this QR code scan?",
                 situation: "A smudge covers part of the code, but it still scans.",
-                lab: { kind: "soon" },
+                lab: { kind: "live", route: "/labs/torn-qr" },
                 idea: "Hamming parity checks",
                 source: cite(hamming)
             },

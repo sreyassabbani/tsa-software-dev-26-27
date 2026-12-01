@@ -68,15 +68,16 @@ const secret = {
     link: { to: "/labs/telegram" }
 } as const
 
+const qr = {
+    icon: QrCode,
+    art: QrCodesArt,
+    ask: "Why does this QR code scan?",
+    situation: "A smudge covers part of the code, but it still scans.",
+    trackId: "qr-codes",
+    link: { to: "/labs/torn-qr" }
+} as const
+
 const upcoming: readonly (Question | IllustratedQuestion)[] = [
-    {
-        icon: QrCode,
-        art: QrCodesArt,
-        ask: "How does a scratched QR code still scan?",
-        title: "Why does this QR code scan?",
-        situation: "A smudge covers part of the code, but it still scans.",
-        trackId: "qr-codes"
-    },
     {
         icon: CookingPot,
         art: CookingArt,
@@ -117,7 +118,8 @@ const upcomingCards = upcoming.filter((question) => "art" in question)
 const fieldsById = new Map(tracks.map(({ id, field }) => [id, field]))
 const liveLabs = new Map<string, string>([
     [group.trackId, "fair-elections"],
-    [secret.trackId, "telegram"]
+    [secret.trackId, "telegram"],
+    [qr.trackId, "torn-qr"]
 ])
 
 function QuestionCardContent({
@@ -178,7 +180,7 @@ function QuestionCards({ record }: { record: LearnerRecord }) {
     return (
         <section aria-label="Questions" className="home-questions">
             <ul className="home-question-list">
-                {[group, secret, ...upcomingCards].map((question) => {
+                {[group, secret, qr, ...upcomingCards].map((question) => {
                     const { trackId } = question
                     const labId = liveLabs.get(trackId)
                     const live = labId !== undefined
@@ -242,6 +244,13 @@ function QuestionSheet() {
                     >
                         <secret.icon size={20} aria-hidden="true" />
                         {secret.ask}
+                    </Link>
+                    <Link
+                        {...qr.link}
+                        className={buttonVariants({ width: "full", className: "question-open" })}
+                    >
+                        <qr.icon size={20} aria-hidden="true" />
+                        {qr.ask}
                     </Link>
                     <section aria-labelledby="upcoming-questions" className="question-upcoming">
                         <h3 id="upcoming-questions">Coming soon</h3>

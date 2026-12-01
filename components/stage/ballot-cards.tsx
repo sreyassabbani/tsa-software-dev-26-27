@@ -1,4 +1,4 @@
-import { Star, Users } from "lucide-react"
+import { Users } from "lucide-react"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
@@ -107,17 +107,7 @@ export function BallotCards({
                                             aria-hidden="true"
                                             className="shrink-0 font-mono text-xs text-ink-soft"
                                         >
-                                            {favorite ? (
-                                                <Star
-                                                    size={11}
-                                                    className="inline-block align-baseline"
-                                                    style={{
-                                                        color: "var(--owner-color, currentColor)"
-                                                    }}
-                                                />
-                                            ) : (
-                                                (rank ?? "–")
-                                            )}
+                                            {rank ?? "–"}
                                         </span>
                                         {favorite ? (
                                             <span className="sr-only">{favoriteLabel}</span>

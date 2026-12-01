@@ -24,7 +24,7 @@ test("a dropped place stays crossed out and the next active choice gets the coun
     const run = countPlayback(dinner, knownRules.irv)
     const drop = run.frames.find((frame) => frame.removed === "Thai")
     const next = run.frames.find((frame) => frame.dropped.includes("Thai") && frame.round)
-    const ballot = dinnerCards.find((card) => card.label === "Fay, Gus")
+    const ballot = dinnerCards.find((card) => card.label === "Fay")
     if (!drop || !next || !ballot) throw new Error("expected a removal and a recount")
     expect(markBallot(drop, ballot, "Thai").kind).toBe("dropped")
     expect(markBallot(next, ballot, "Thai").kind).toBe("dropped")

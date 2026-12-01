@@ -22,12 +22,15 @@ export type FlipEvidence = {
     readonly checked: number
 }
 
-type FlipCase = {
+export type FlipCase = {
     readonly entry: CodeEntry
     readonly indices: readonly number[]
 }
 
-function* singleFlipCases(codebook: readonly CodeEntry[], length: number): Generator<FlipCase> {
+export function* singleFlipCases(
+    codebook: readonly CodeEntry[],
+    length: number
+): Generator<FlipCase> {
     for (let i = 0; i < length; i++) {
         for (const entry of codebook) {
             yield { entry, indices: [i] }
@@ -35,7 +38,10 @@ function* singleFlipCases(codebook: readonly CodeEntry[], length: number): Gener
     }
 }
 
-function* doubleFlipCases(codebook: readonly CodeEntry[], length: number): Generator<FlipCase> {
+export function* doubleFlipCases(
+    codebook: readonly CodeEntry[],
+    length: number
+): Generator<FlipCase> {
     for (let i = 0; i < length; i++) {
         for (let j = i + 1; j < length; j++) {
             for (const entry of codebook) {

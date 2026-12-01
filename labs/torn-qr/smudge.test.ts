@@ -23,6 +23,8 @@ describe("the same physical scratch on successive strips", () => {
         })
         expect(result.decoded.kind).toBe("ambiguous")
         expect(result.decoded.distance).toBe(1)
+        expect(result.outcome).toBe("noticed")
+        expect(result.possibleSpots).toEqual([0, 1, 2, 3, 4])
         expect(result.candidates).toHaveLength(5)
         expect(result.located).toBeUndefined()
     })
@@ -37,9 +39,18 @@ describe("the same physical scratch on successive strips", () => {
             for (let index = 0; index < code.codewordLength; index++) {
                 const result = runSmudge(code, { message, spots: [index] })
                 expect(result.correct).toBe(true)
+                expect(result.outcome).toBe("fixed")
                 expect(result.located).toBe(index)
+                expect(result.possibleSpots).toEqual([])
             }
         }
+    })
+
+    test("a smudge can look exactly like a different valid message", () => {
+        const result = runSmudge(invention([]), { message: sampleMessage, spots: [0] })
+        expect(result.outcome).toBe("missed")
+        expect(result.decoded).toEqual({ kind: "decoded", word: [0, 0, 1, 1], distance: 0 })
+        expect(result.possibleSpots).toEqual([])
     })
 
     test("preserves vanished positions when an edit shortens the strip", () => {
